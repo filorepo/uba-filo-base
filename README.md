@@ -1,0 +1,148 @@
+# UBA Filo — base de carrera
+
+Repositorio troncal de la **Licenciatura en Filosofía** (Facultad de Filosofía y Letras, UBA). Acá vive la información de carrera, documentación de ingreso/reglamento, el plan tentativo y los links a los repos de cada materia.
+
+Los repos de cursada son independientes; este repo no reemplaza campus ni SUIGA.
+
+## Datos de la carrera
+
+| Campo | Dato |
+| --- | --- |
+| Carrera | Licenciatura en Filosofía |
+| Título | Licenciado/a en Filosofía |
+| Título intermedio | Bachiller universitario en Filosofía |
+| Facultad | Filosofía y Letras (FI), UBA |
+| Modalidad | Presencial |
+| Duración teórica | 6 años |
+| Carga horaria total | 3162 horas |
+| Plan vigente | Texto ordenado 2024 ([PE Licenciatura](docs/ingreso/PE%20Licenciatura%20Filosof%C3%ADa%202024.pdf)) |
+
+También existe el **Profesorado** (plan compatible en gran parte). Resumen unificado: [planes de estudios](docs/ingreso/planes-de-estudios-resumen.md) · [PDF](docs/ingreso/planes%20de%20estudios%20filosof%C3%ADa.pdf). Comparativo Lic vs Prof: [md](docs/ingreso/comparativo-plan-de-estudios.md) · [xlsx](docs/ingreso/comparativo%20plan%20de%20estudios.xlsx).
+
+## Estructura curricular (Licenciatura)
+
+Fuente compacta: [planes-de-estudios-resumen.md](docs/ingreso/planes-de-estudios-resumen.md). Oficial: [PE 2024](docs/ingreso/PE%20Licenciatura%20Filosof%C3%ADa%202024.pdf).
+
+1. **CBC** (6 materias, 384 h) — IPC, ICSE, Filosofía + 3 electivas.
+2. **CFG — Ciclo de Formación General** (14 materias, 1344 h) — requiere CBC completo.
+   - **Tramo básico (11):** Historia Antigua, Medieval, Moderna, Pensamiento Argentino y Latinoamericano, Lógica, Filosofía Contemporánea, Gnoseología, Ética, Filosofía Política, Metafísica, Filosofía de las Ciencias.
+   - **Tramo electivo (3):** Fundamentos, Filosofía del Lenguaje, Antropología Filosófica, Filosofía de la Historia, Filosofía del Derecho, Estética, griego/latín filosófico, lenguas clásicas, materias de otros deptos. de Filo, etc.
+3. **CFO — Ciclo de Formación Orientada** (10 materias, 800 h) — requiere ≥ 4 materias del tramo básico regularizadas.
+   - Orientación (4) en Tradición / Teórica / Práctica / Propia.
+   - Electivo/optativo (6): seminarios del Depto. (3–5, **incl. 1 PST**), otras orientaciones, optativas, otras carreras/facultades (máx. 2).
+4. **Idiomas** (384 h) — 3 niveles sajón (inglés/alemán) + 3 niveles latino (italiano/portugués/francés).
+5. **Tesis** de licenciatura (250 h de trabajo autónomo).
+
+### Bachiller universitario (título intermedio)
+
+- CBC completo
+- 6 obligatorias CFG: Antigua, Medieval, Moderna, Pensamiento Argentino y Latinoamericano, Lógica, Contemporánea
+- 1 seminario del Departamento
+- 6 asignaturas a elegir del listado (Ética, Gnoseología, Metafísica, Fundamentos, etc. — ver [resumen](docs/ingreso/planes-de-estudios-resumen.md))
+
+### Profesorado (vista rápida)
+
+Mismo núcleo CFG básico + 2 electivas temáticas + 2 pedagógicas; luego CFE con tramo didáctico (Didáctica general, Teoría y práctica de la enseñanza filosófica, Didáctica especial) + electivas integradoras por orientación. Detalle: [resumen](docs/ingreso/planes-de-estudios-resumen.md) · [PE Profesorado](docs/ingreso/PE%20Profesorado%20Filosof%C3%ADa%202024.pdf).
+
+## Plan tentativo de carrera
+
+Fuente: [PLAN_CARRERA.pdf](docs/plan/PLAN_CARRERA.pdf) · volcado: [docs/plan/README.md](docs/plan/README.md).
+
+Perfil: CFG completo + CFO con énfasis en **filosofía teórica** (gnoseología, metafísica, lógica superior, filosofía de las ciencias), más seminarios y materias de otras orientaciones.
+
+| Cuatrimestre | Materias |
+| --- | --- |
+| **2/2026** (CFG) | Historia Antigua · Lógica · Fundamentos *(electiva)* · Ética |
+| **1/2027** (CFG) | Medieval · Metafísica · Antropología Filosófica *(electiva)* · Pensamiento Argentino y Latinoamericano |
+| **2/2027** (CFG) | Moderna · Gnoseología · Filosofía Política · Filosofía del Lenguaje *(electiva)* |
+| **1/2028** (CFG) | Contemporánea · Filosofía de las Ciencias · Filosofía de la Historia *(alt.)* · Estética |
+| **2/2028** (CFO) | Prob. Esp. Gnoseología · Prob. Esp. Metafísica · Historia de la Ciencia · Seminario 1 |
+| **1/2029** (CFO) | Lógica Superior · Filosofía Especial de las Ciencias · Seminario 2 · Materia de otra orientación |
+| **2/2029** (CFO) | Prob. Esp. Filosofía Contemporánea · Prob. Esp. Filosofía de la Historia · Seminario 3 · Seminario 4 / optativa |
+| **1/2030** | Seminario 5 / optativa · Materia libre/electiva final · Prep. tesis / idioma / finales · **Tesis (arranque)** |
+
+Idiomas: no están fijados por cuatrimestre; encajar en paralelo. Al menos un seminario debe ser **PST**.
+
+### Cursada efectiva — 2º cuatrimestre 2026
+
+Inscripción actual (repos activos): **Historia Antigua + Lógica + Fundamentos**.  
+El plan tentativo también lista **Ética** en este cuatrimestre (pendiente de confirmar si se cursa ahora o se reprograma).
+
+| Día | Horario | Materia | Tipo |
+| --- | --- | --- | --- |
+| Lunes | 12-14 | Fundamentos de Filosofía | Práctico |
+| Lunes | 14-18 | Historia de la Filosofía Antigua | Teórico |
+| Lunes | 18-20 | Lógica | Teórico-práctico |
+| Lunes | 20-22 | Lógica | Práctico |
+| Miércoles | 8-12 | Fundamentos de Filosofía | Teórico |
+| Miércoles | 18-20 | Lógica | Teórico |
+| Jueves | 10-12 | Historia de la Filosofía Antigua | Práctico |
+| Jueves | 14-16 | Historia de la Filosofía Antigua | Teórico-práctico |
+
+Horarios facultad: [Planilla 2C 2026](docs/ingreso/Planilla%20de%20horarios%202C%202026%20%5B2026-07-22%5D%20Definitiva.pdf).
+
+## Repos de materias
+
+| Código | Materia | Ciclo / rol | Repo |
+| --- | --- | --- | --- |
+| 12001 | Historia de la Filosofía Antigua | CFG — tramo básico | [juancancela/uba-12001-historia-filo-antigua](https://github.com/juancancela/uba-12001-historia-filo-antigua) |
+| 12005 | Lógica | CFG — tramo básico | [juancancela/uba-12005-logica](https://github.com/juancancela/uba-12005-logica) |
+| 12012 | Fundamentos de Filosofía | CFG — tramo electivo | [juancancela/uba-12012-fundamentos-filo](https://github.com/juancancela/uba-12012-fundamentos-filo) |
+
+Este repo base: [juancancela/uba-filo-base](https://github.com/juancancela/uba-filo-base).
+
+Convención: `uba-<código>-<slug-materia>`.
+
+## Documentación de ingreso
+
+Carpeta: [`docs/ingreso/`](docs/ingreso/).
+
+| Documento | Qué es |
+| --- | --- |
+| [PE Licenciatura Filosofía 2024.pdf](docs/ingreso/PE%20Licenciatura%20Filosof%C3%ADa%202024.pdf) | Plan oficial licenciatura |
+| [PE Profesorado Filosofía 2024.pdf](docs/ingreso/PE%20Profesorado%20Filosof%C3%ADa%202024.pdf) | Plan oficial profesorado |
+| [planes de estudios filosofía.pdf](docs/ingreso/planes%20de%20estudios%20filosof%C3%ADa.pdf) · [resumen md](docs/ingreso/planes-de-estudios-resumen.md) | Bachiller + Prof + Lic (resumen operativo) |
+| [comparativo plan de estudios.xlsx](docs/ingreso/comparativo%20plan%20de%20estudios.xlsx) / [md](docs/ingreso/comparativo-plan-de-estudios.md) | Lic vs Prof lado a lado |
+| [Preguntas frecuentes…pdf](docs/ingreso/Preguntas%20frecuentes%20estudiantes%20ingresantes.pdf) | FAQ ingreso |
+| [Planilla de horarios 2C 2026](docs/ingreso/Planilla%20de%20horarios%202C%202026%20%5B2026-07-22%5D%20Definitiva.pdf) | Grilla del cuatrimestre |
+| [Reglamento académico CD 4428](docs/ingreso/20171226%20CD%204428%20Reglamento%20acad%C3%A9mico.pdf) | Reglamento |
+| [REDEC-2022-111 Modif. Regl.](docs/ingreso/REDEC-2022-111-UBA-DCT%23FFYL%20-%20Modif.%20Regl.%20Acad.pdf) | Modificación del reglamento |
+| [PLAN_CARRERA.pdf](docs/plan/PLAN_CARRERA.pdf) · [volcado](docs/plan/README.md) | Plan personal tentativo |
+
+## Notas del FAQ (ingreso)
+
+De [Preguntas frecuentes…](docs/ingreso/Preguntas%20frecuentes%20estudiantes%20ingresantes.pdf):
+
+- Orientación en Puan: SEUBE; guía del estudiante en el sitio de Filo.
+- Sugerencia 1º cuatrimestre: Antigua + Ética + idioma latino I; si ya hechas → Medieval + Lógica.
+- **Teóricos** vs **prácticos:** teóricos = marco (obligatorios solo en PD); prácticos = asistencia obligatoria.
+- Lic + Profesorado compatibles (salvo tesis vs tramo didáctico).
+- Al menos **un seminario PST** (adecuación 2024).
+- Idiomas modernos se pueden rendir libres (incluso el superior de una vez).
+- Becas: SEUBE / CEFyL.
+
+## Criterios prácticos (cursada)
+
+- Distinguir régimen **PD** vs **regular + final**.
+- Confirmar comisión real en SUIGA/campus.
+- Cada materia → su repo con programa, bibliografía y material.
+
+## Estructura de este repo
+
+```text
+.
+├── README.md
+├── AGENTS.md
+└── docs/
+    ├── ingreso/     # planes oficiales, FAQ, horarios, resumenes
+    └── plan/        # PLAN_CARRERA.pdf + volcado markdown
+```
+
+## Pendientes
+
+- [x] Volcar `PLAN_CARRERA.pdf` a Markdown (`docs/plan/README.md`).
+- [x] Volcar `planes de estudios filosofía.pdf` a resumen Markdown.
+- [ ] Confirmar si Ética entra en 2/2026 o se reprograma.
+- [ ] Registrar estado CBC / materias aprobadas y correlatividades.
+- [ ] Agregar repos al cursar nuevas materias.
+- [ ] Calendario de idiomas (sajón + latino) en el plan.

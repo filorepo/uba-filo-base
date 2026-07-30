@@ -1,0 +1,116 @@
+# Comparativo plan de estudios (Licenciatura vs Profesorado)
+
+Fuente: `comparativo plan de estudios.xlsx`.
+
+- **Lic:** LICENCIATURA  ·  **Prof:** PROFESORADO
+- **Lic:** CICLO BÁSICO COMÚN (CBC) - 6 MATERIAS  ·  **Prof:** CICLO BÁSICO COMÚN (CBC) - 6 MATERIAS
+- **Lic:** 1.0 Introducción al Pensamiento Científico (IPC)  ·  **Prof:** 1.0 Introducción al Pensamiento Científico (IPC)
+- **Lic:** 2.0 Introducción al Conocimiento de la Sociedad y el Estado (ICSE)  ·  **Prof:** 2.0 Introducción al Conocimiento de la Sociedad y el Estado (ICSE)
+- **Lic:** 3.0 Filosofía  ·  **Prof:** 3.0 Filosofía
+- **Lic:** 4.0 electiva  ·  **Prof:** 4.0 Psicología
+- **Lic:** 5.0 electiva  ·  **Prof:** 5.0 electiva
+- **Lic:** 6.0 electiva  ·  **Prof:** 6.0 electiva
+- **Lic:** CICLO DE FORMACIÓN GENERAL (CFG) - 14 MATERIAS  ·  **Prof:** CICLO DE FORMACIÓN GENERAL (CFG) - 15 MATERIAS
+- **Lic:** TRAMO BÁSICO  ·  **Prof:** TRAMO BÁSICO
+- **Lic:** 7.0 Historia de la Filosofía Antigua  ·  **Prof:** 7.0 Historia de la Filosofía Antigua
+- **Lic:** 8.0 Historia de la Filosofía Medieval  ·  **Prof:** 8.0 Historia de la Filosofía Medieval
+- **Lic:** 9.0 Historia de la Filosofía Moderna  ·  **Prof:** 9.0 Historia de la Filosofía Moderna
+- **Lic:** 10.0 Filosofía Contemporánea  ·  **Prof:** 10.0 Filosofía Contemporánea
+- **Lic:** 11.0 Lógica  ·  **Prof:** 11.0 Lógica
+- **Lic:** 12.0 Ética  ·  **Prof:** 12.0 Ética
+- **Lic:** 13.0 Pensamiento Argentino y Latinoamericano  ·  **Prof:** 13.0 Pensamiento Argentino y Latinoamericano
+- **Lic:** 14.0 Metafísica  ·  **Prof:** 14.0 Metafísica
+- **Lic:** 15.0 Gnoseología  ·  **Prof:** 15.0 Gnoseología
+- **Lic:** 16.0 Filosofía de las Ciencias  ·  **Prof:** 16.0 Filosofía de las Ciencias
+- **Lic:** 17.0 Filosofía Política  ·  **Prof:** 17.0 Filosofía Política
+- **Lic:** 18.0 TRAMO ELECTIVO  ·  **Prof:** 18.0 TRAMO ELECTIVO
+- **Lic:** 19.0 TRAMO ELECTIVO  ·  **Prof:** 19.0 TRAMO ELECTIVO
+- 20.0 TRAMO ELECTIVO
+- **Lic:** Elegir entre:  ·  **Prof:** Elegir entre:
+- **Lic:** Fundamentos de Filosofía  ·  **Prof:** Fundamentos de Filosofía
+- **Lic:** Filosofía del Lenguaje  ·  **Prof:** Filosofía del Lenguaje
+- **Lic:** Antropología Filosófica  ·  **Prof:** Antropología Filosófica
+- **Lic:** Filosofía de la Historia  ·  **Prof:** Filosofía de la Historia
+- **Lic:** Filosofía del Derecho  ·  **Prof:** Filosofía del Derecho
+- **Lic:** Estética  ·  **Prof:** Estética
+- **Lic:** Lengua y Cultura Griegas I  ·  **Prof:** Lengua y Cultura Griegas I
+- **Lic:** Griego Filosófico I  ·  **Prof:** Griego Filosófico I
+- **Lic:** Lengua y Cultura Griegas II  ·  **Prof:** Lengua y Cultura Griegas II
+- **Lic:** Griego Filosófico II  ·  **Prof:** Griego Filosófico II
+- **Lic:** Lengua y Culturas Latinas I  ·  **Prof:** Lengua y Culturas Latinas I
+- **Lic:** Latín Filosófico I  ·  **Prof:** Latín Filosófico I
+- **Lic:** Lengua y Cultura Latinas II  ·  **Prof:** Lengua y Cultura Latinas II
+- **Lic:** Latín Filosófico II  ·  **Prof:** Latín Filosófico II
+- **Lic:** Gramática  ·  **Prof:** Gramática
+- **Lic:** Lingüística  ·  **Prof:** Lingüística
+- **Lic:** Teoría y Análisis Literario  ·  **Prof:** Teoría y Análisis Literario
+- **Lic:** Historia de la Teoría Antropológica  ·  **Prof:** Historia de la Teoría Antropológica
+- **Lic:** Antropología Sistemática I (Organización social y política)  ·  **Prof:** Antropología Sistemática I (Organización social y política)
+- **Lic:** Filosofía de la Educación  ·  **Prof:** Filosofía de la Educación
+- **Lic:** Historia Social General  ·  **Prof:** Historia Social General
+- **Lic:** Historia de los Sistemas Políticos  ·  **Prof:** Historia de los Sistemas Políticos
+- **Lic:** Historia de los Sistemas Económicos  ·  **Prof:** Historia de los Sistemas Económicos
+- 20.0 TRAMO DE ELECTIVAS PEDAGÓGICAS
+- 21.0 TRAMO DE ELECTIVAS PEDAGÓGICAS
+- Elegir entre:
+- Filosofía de la educación
+- Sociología de la educación
+- Historia social general de la educación
+- Historia de la educación argentina
+- Historia de la educación latinoamericana
+- Política educacional
+- Psicología Educacional
+- Análisis institucional de la Escuela
+- **Lic:** CICLO DE FORMACIÓN ORIENTADA (CFG) - 10 MATERIAS  ·  **Prof:** CICLO DE FORMACIÓN ESPECÍFICA (CFE) - 12 MATERIAS
+- **Lic:** Requiere haber cursado al menos cuatro materias del CFG  ·  **Prof:** Requiere haber cursado al menos cuatro materias del CFG
+- Tramo de orientación (elegir 4 materias de cada orientación)
+- **Lic:** TRADICIÓN FILOSÓFICA (materias 21, 22, 23, 24)  ·  **Prof:** 22.0 Didáctica General (Dictada por el Departamento de Ciencias de la Educación).
+- **Lic:** Problemas Especiales de Filosofía Antigua  ·  **Prof:** 23.0 Teoría y Práctica de la Enseñanza Filosófica
+- **Lic:** Problemas Especiales de Filosofía Medieval;  ·  **Prof:** 24.0 Didáctica Especial y Prácticas de la Enseñanza Filosófica
+- Problemas Especiales de Filosofía Moderna
+- **Lic:** Problemas Especiales de Filosofía Contemporánea  ·  **Prof:** Tramo de electivas integradoras (tres materias, UNA SOLA DE CADA ORIENTACIÓN)
+- Problemas Especiales de Pensamiento Argentino y Latinoamericano
+- **Lic:** Lengua y Cultura Griegas I  ·  **Prof:** 25.0 TRADICIÓN FILOSÓFICA
+- **Lic:** Griego Filosófico I  ·  **Prof:** Problemas Especiales de Filosofía Antigua
+- **Lic:** Lengua y Cultura Griegas II  ·  **Prof:** Problemas Especiales de Filosofía Medieval;
+- **Lic:** Griego Filosófico II  ·  **Prof:** Problemas Especiales de Filosofía Moderna
+- **Lic:** Lengua y Culturas Latinas I  ·  **Prof:** Problemas Especiales de Filosofía Contemporánea
+- **Lic:** Latín Filosófico I  ·  **Prof:** Problemas Especiales de Pensamiento Argentino y Latinoamericano
+- **Lic:** Lengua y Cultura Latinas II  ·  **Prof:** Lengua y Cultura Griegas I
+- **Lic:** Latín Filosófico II  ·  **Prof:** Griego Filosófico I
+- Lengua y Cultura Griegas II
+- **Lic:** FILOSOFÍA TEÓRICA (materias 21, 22, 23, 24)  ·  **Prof:** Griego Filosófico II
+- **Lic:** Filosofía del Lenguaje  ·  **Prof:** Lengua y Culturas Latinas I
+- **Lic:** Antropología Filosófica  ·  **Prof:** Latín Filosófico I
+- **Lic:** Historia de la Ciencia  ·  **Prof:** Lengua y Cultura Latinas II
+- **Lic:** Lógica Superior  ·  **Prof:** Latín Filosófico II
+- Problemas Especiales de Gnoseología
+- **Lic:** Problemas Especiales de Metafísica  ·  **Prof:** 26.0 FILOSOFÍA TEÓRICA
+- **Lic:** Filosofía Especial de las Ciencias  ·  **Prof:** Filosofía del Lenguaje
+- **Lic:** Problemas Especiales de Filosofía del Lenguaje  ·  **Prof:** Antropología Filosófica
+- **Lic:** Problemas Especiales de Antropología Filosófica  ·  **Prof:** Historia de la Ciencia
+- Lógica Superior
+- **Lic:** FILOSOFÍA PRÁCTICA (materias 21, 22, 23, 24)  ·  **Prof:** Problemas Especiales de Gnoseología
+- **Lic:** Filosofía de la Historia  ·  **Prof:** Problemas Especiales de Metafísica
+- **Lic:** Filosofía del Derecho  ·  **Prof:** Filosofía Especial de las Ciencias
+- **Lic:** Estética  ·  **Prof:** Problemas Especiales de Filosofía del Lenguaje
+- **Lic:** Problemas Especiales de Filosofía Política  ·  **Prof:** Problemas Especiales de Antropología Filosófica
+- Problemas Especiales de Filosofía de la Historia
+- **Lic:** Problemas Especiales de Filosofía del Derecho  ·  **Prof:** 27.0 FILOSOFÍA PRÁCTICA
+- **Lic:** Problemas Especiales de Estética  ·  **Prof:** Filosofía de la Historia
+- **Lic:** Problemas Especiales de Ética  ·  **Prof:** Filosofía del Derecho
+- Estética
+- Problemas Especiales de Filosofía Política
+- **Lic:** Tramo electivo  (seis materias y seminarios de OTRA ORIENTACIÓN)  ·  **Prof:** Problemas Especiales de Filosofía de la Historia
+- **Lic:** 25.0 SEMINARIO  ·  **Prof:** Problemas Especiales de Filosofía del Derecho
+- **Lic:** 26.0 SEMINARIO  ·  **Prof:** Problemas Especiales de Estética
+- **Lic:** 27.0 SEMINARIO  ·  **Prof:** Problemas Especiales de Ética
+- 28.0
+- **Lic:** 29.0  ·  **Prof:** Tramo electivo  (seis materias y seminarios de OTRA ORIENTACIÓN)
+- **Lic:** 30.0 MATERIA  ·  **Prof:** 28.0 SEMINARIO
+- 29.0 SEMINARIO
+- **Lic:** TESIS  ·  **Prof:** 30.0 SEMINARIO
+- 31.0
+- **Lic:** IDIOMAS  ·  **Prof:** 32.0
+- 33.0 MATERIA
+- IDIOMAS
