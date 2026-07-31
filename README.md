@@ -137,12 +137,3 @@ De [Preguntas frecuentes…](docs/ingreso/Preguntas%20frecuentes%20estudiantes%2
     ├── ingreso/     # planes oficiales, FAQ, horarios, resumenes
     └── plan/        # PLAN_CARRERA.pdf + volcado markdown
 ```
-
-## Pendientes
-
-- [x] Volcar `PLAN_CARRERA.pdf` a Markdown (`docs/plan/README.md`).
-- [x] Volcar `planes de estudios filosofía.pdf` a resumen Markdown.
-- [ ] Confirmar si Ética entra en 2/2026 o se reprograma.
-- [ ] Registrar estado CBC / materias aprobadas y correlatividades.
-- [ ] Agregar repos al cursar nuevas materias.
-- [ ] Calendario de idiomas (sajón + latino) en el plan.
