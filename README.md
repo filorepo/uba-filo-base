@@ -68,16 +68,17 @@ Idiomas: no están fijados por cuatrimestre; encajar en paralelo. Al menos un se
 Inscripción actual (repos activos): **Historia Antigua + Lógica + Fundamentos**.  
 El plan tentativo también lista **Ética** en este cuatrimestre (pendiente de confirmar si se cursa ahora o se reprograma).
 
-| Día | Horario | Materia | Tipo |
-| --- | --- | --- | --- |
-| Lunes | 12-14 | Fundamentos de Filosofía | Práctico |
-| Lunes | 14-18 | Historia de la Filosofía Antigua | Teórico |
-| Lunes | 18-20 | Lógica | Teórico-práctico |
-| Lunes | 20-22 | Lógica | Práctico |
-| Miércoles | 8-12 | Fundamentos de Filosofía | Teórico |
-| Miércoles | 18-20 | Lógica | Teórico |
-| Jueves | 10-12 | Historia de la Filosofía Antigua | Práctico |
-| Jueves | 14-16 | Historia de la Filosofía Antigua | Teórico-práctico |
+| Día | Horario | Materia | Tipo | Aula |
+| --- | --- | --- | --- | --- |
+| Lunes | 12-14 | Fundamentos de Filosofía | Práctico (com. 1 tent.) | 131 |
+| Lunes | 14-18 | Historia de la Filosofía Antigua | Teórico | 347 |
+| Lunes | 16-18 | Lógica | Consultas | Puan 404 |
+| Lunes | 18-20 | Lógica | Teórico-práctico | 233 |
+| Lunes | 20-22 | Lógica | Práctico (com. 3 tent.) | 233 |
+| Miércoles | 8-12 | Fundamentos de Filosofía | Teórico | B-101 |
+| Miércoles | 18-20 | Lógica | Teórico | 324 |
+| Jueves | 10-12 | Historia de la Filosofía Antigua | Práctico (com. 3 tent.) | 228 |
+| Jueves | 14-16 | Historia de la Filosofía Antigua | Teórico-práctico | 347 |
 
 Horarios facultad: [Planilla 2C 2026](docs/ingreso/Planilla%20de%20horarios%202C%202026%20%5B2026-07-22%5D%20Definitiva.pdf).
 
@@ -127,13 +128,29 @@ De [Preguntas frecuentes…](docs/ingreso/Preguntas%20frecuentes%20estudiantes%2
 - Confirmar comisión real en SUIGA/campus.
 - Cada materia → su repo con programa, bibliografía y material.
 
+## Contratos y plantillas (agentes)
+
+Para resúmenes de bibliografía en los repos de materia:
+
+| Pieza | Ruta |
+| --- | --- |
+| Contrato | [docs/agent-contratos/resumenes-bib.md](docs/agent-contratos/resumenes-bib.md) |
+| Plantilla | [templates/TEMPLATE_RESUMEN_BIB.md](templates/TEMPLATE_RESUMEN_BIB.md) |
+| Prompt | [prompts/resumen-bib.md](prompts/resumen-bib.md) |
+
+Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`, no en este repo.
+
 ## Estructura de este repo
 
 ```text
 .
 ├── README.md
 ├── AGENTS.md
+├── templates/              # plantillas canónicas
+├── prompts/                # prompts pegables
+├── .cursor/skills/         # shims Cursor → contratos
 └── docs/
-    ├── ingreso/     # planes oficiales, FAQ, horarios, resumenes
-    └── plan/        # PLAN_CARRERA.pdf + volcado markdown
+    ├── ingreso/            # planes oficiales, FAQ, horarios
+    ├── plan/               # PLAN_CARRERA.pdf + volcado markdown
+    └── agent-contratos/    # contratos agnósticos para agentes
 ```

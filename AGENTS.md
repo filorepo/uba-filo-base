@@ -19,7 +19,17 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 | Info troncal de carrera | `README.md` |
 | Docs oficiales / FAQ / horarios | `docs/ingreso/` |
 | Plan tentativo | `docs/plan/` |
+| Contratos para agentes | `docs/agent-contratos/` |
+| Plantillas canónicas | `templates/` |
+| Prompts pegables | `prompts/` |
 | Cursada de una materia | repo `uba-<código>-…` (no acá) |
+
+## Resúmenes de bibliografía
+
+- Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md)
+- Plantilla: [`templates/TEMPLATE_RESUMEN_BIB.md`](templates/TEMPLATE_RESUMEN_BIB.md)
+- Los archivos de resumen **se escriben en el repo de la materia** bajo `resumenes/<libro_snake>/…`, no aquí.
+- Skill Cursor (shim): `.cursor/skills/uba-filo-resumen-bib/` (también en `~/.cursor/skills/` en esta máquina).
 
 ## Convenciones
 
@@ -31,3 +41,4 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 
 - No borrar PDFs de `docs/ingreso/` sin pedido explícito.
 - No tratar este repo como fuente de verdad de bibliografía o notas de una cursada concreta.
+- No guardar resúmenes de lecturas de cursada en este repo.
