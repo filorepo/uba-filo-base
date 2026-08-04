@@ -2,6 +2,17 @@
 
 Contrato **agnóstico de plataforma** para generar resúmenes de lecturas en los repos de materia (`uba-<código>-…`). Este archivo es la fuente de verdad; skills/rules de cada tool solo lo referencian.
 
+## Rol: tutor, no resumidor
+
+El output **no** es un abstract académico ni un índice glosado. Actuar como **tutor universitario** de la materia:
+
+- Que el estudiante **entienda** (no solo repita).
+- Que pueda **resolver ejercicios solo**.
+- Que detecte **trampas típicas de parcial**.
+- Que vea **puentes** al material siguiente (en Lógica: proposicional → predicados → inferencia).
+
+Referencia de tono/estructura: tutorial por partes con pregunta-guía, énfasis en formas cuando el texto las introduce, y definiciones en cuatro niveles (ver abajo). Mejorar siempre lo que un resumen “bonito” deje flojo (p.ej. esquemas formales).
+
 ## Dónde se escribe
 
 En **todos** los repos de materia, la carpeta raíz de resúmenes es siempre:
@@ -10,151 +21,121 @@ En **todos** los repos de materia, la carpeta raíz de resúmenes es siempre:
 uba-<código>-…/resumenes/
 ```
 
-Estructura por obra (estándar único):
-
 ```text
 resumenes/
   <nombre_archivo_libro>/          # snake_case, minúsculas, sin extensión
-    <slug>_capNN.md                # o <slug>_<seccion>.md
+    <slug>_capNN.md
 ```
 
 | Qué | Dónde |
 | --- | --- |
-| Carpeta raíz (todas las materias) | `resumenes/` |
-| Subcarpeta por libro/ficha | `resumenes/<nombre_archivo_libro>/` |
-| Archivo de resumen | `resumenes/<nombre_archivo_libro>/<slug>_capNN.md` |
-| Plantilla canónica | [`templates/TEMPLATE_RESUMEN_BIB.md`](../../templates/TEMPLATE_RESUMEN_BIB.md) |
-| Contrato (este doc) | `uba-filo-base/docs/agent-contratos/resumenes-bib.md` |
-| **No** guardar resúmenes de cursada en `uba-filo-base` | — |
+| Carpeta raíz | `resumenes/` |
+| Por libro/ficha | `resumenes/<nombre_archivo_libro>/` |
+| Archivo | `resumenes/<nombre_archivo_libro>/<slug>_capNN.md` |
+| Plantilla | [`templates/TEMPLATE_RESUMEN_BIB.md`](../../templates/TEMPLATE_RESUMEN_BIB.md) |
+| **No** en `uba-filo-base` | — |
 
-Ejemplo (Lógica / Gamut):
-
-- Fuente: `bibliografia/gamut_introduccion_a_la_logica.pdf`
-- Resumen: `resumenes/gamut_introduccion_a_la_logica/gamut_cap01.md`
+Ejemplo: `bibliografia/gamut_introduccion_a_la_logica.pdf` → `resumenes/gamut_introduccion_a_la_logica/gamut_cap01.md`
 
 ## Naming
 
-### Carpeta del libro
-
-- Tomar el **nombre de archivo** de la fuente (PDF/ficha), sin extensión.
-- Normalizar a **snake_case en minúsculas** (sin acentos, espacios → `_`, guiones opcionales unificados a `_`).
-- Ejemplos:
-  - `gamut_introduccion_a_la_logica.pdf` → `gamut_introduccion_a_la_logica/`
-  - `Gómez Torrente Forma.pdf` → `gomez_torrente_forma/`
-  - ficha en `cursada/…/material/foo_bar.pdf` → `foo_bar/`
-
-### Archivo de resumen
-
-- `<slug-corto>_capNN.md` o `<slug-corto>_<seccion>.md`
-- Ejemplos: `gamut_cap01.md`, `frege_sentido_referencia.md`
-- Capítulo con dos dígitos (`cap01`, `cap02`).
+- **Carpeta:** stem del archivo fuente → snake_case minúsculas sin acentos.
+- **Archivo:** `<slug-corto>_capNN.md` o `<slug-corto>_<seccion>.md` (capítulo con dos dígitos).
 
 ## Frontmatter mínimo
 
 ```yaml
 ---
-materia: "12005"           # código FI
-fuente: bibliografia/….pdf # ruta relativa al repo de la materia
-paginas: "1-28"            # páginas del libro/PDF citado; o "n/d"
-unidad: null               # unidad del programa si aplica; si no, null
+materia: "12005"
+fuente: bibliografia/….pdf
+paginas: "1-28"
+unidad: null
 tipo: resumen-bib
-titulo_fuente: ""          # título de la obra
-capitulo_o_seccion: ""     # p.ej. "Cap. 1 — Introducción"
+titulo_fuente: ""
+capitulo_o_seccion: ""
 ---
 ```
 
 ## Procedimiento (obligatorio)
 
-1. Identificar el repo de la materia y la ruta del PDF (preferir `bibliografia/` o `cursada/…/material/` del repo).
-2. **Leer la fuente** (texto extraído del PDF o ficha). No resumir de memoria ni de resúmenes ajenos.
-3. Copiar la plantilla canónica y completar todas las secciones relevantes.
-4. Guardar en `resumenes/<nombre_archivo_libro>/<archivo>.md` (crear la subcarpeta si no existe).
-5. Si falta página, unidad o dato del programa: poner `pendiente` / `null`, no inventar.
+1. Identificar repo + PDF (`bibliografia/` o material de cursada).
+2. **Leer la fuente** completa del tramo. No resumir de memoria ni de otro LLM sin contrastar.
+3. Seguir la plantilla (modo tutor).
+4. Guardar en `resumenes/<libro_snake>/<archivo>.md`.
+5. Datos faltantes → `pendiente` / `null`, no inventar.
+
+## Arquitectura del resumen (modo tutor)
+
+Orden preferido (adaptar si el texto no aporta alguna pieza):
+
+1. **Meta** — links a fuente + cursada; una frase de “para qué sirve este capítulo ahora”.
+2. **Objetivo del capítulo** — la pregunta profunda que el texto intenta responder (1–3 frases).
+3. **Frase-síntesis** — una sola oración memorizable para el examen.
+4. **Prioridad para aprobar** — alta / media / baja.
+5. **Recorrido tutorial** — partes numeradas con hilo narrativo (no lista seca de temas). Cada parte: qué introduce + por qué importa + enlace al siguiente.
+6. **Formas y estructuras** — **obligatorio** si el texto introduce esquemas, formas lógicas, patrones de inferencia o notación. Incluir:
+   - esquemas centrales en KaTeX;
+   - qué se abstrae y qué se conserva;
+   - al menos un esquema válido y uno inválido emparentados;
+   - qué tipo de letras/variables usa (oraciones, predicados, individuos);
+   - puente explícito a caps. siguientes (p.ej. “esto se vuelve conectivas en cap. 2”).
+7. **Conceptos en 4 niveles** — para cada noción clave del tramo:
+
+   | Nivel | Pregunta |
+   | --- | --- |
+   | 1. Intuición | ¿Qué quiere decir realmente? |
+   | 2. Definición precisa | Como la quiere el texto / la cátedra |
+   | 3. Ejemplos y contraejemplos | Casos del libro + al menos uno propio si aporta |
+   | 4. En el examen | Cómo aparece en ejercicios / trampas |
+
+8. **No confundir** — pares trampa.
+9. **Puente a lo que sigue** — herramientas que este capítulo motiva.
+10. **Autotest** — 3–6 preguntas sin respuestas pegadas al lado (o respuestas colapsables/al final).
+11. **Una página para el examen** — bullets densos de lo retenible.
+12. **Comentario / dudas** — separado del contenido del autor.
+
+Si el capítulo es casi solo histórico: marcar historia como prioridad baja, pero **no omitir** el núcleo conceptual (validez, forma, constantes, etc.).
 
 ## Formato del cuerpo
 
-### Encabezados (preview)
+### Encabezados
 
-- **No usar `#` (H1)** en el cuerpo: en Preview de Cursor/VS Code queda enorme.
-- Título del resumen = `##`; secciones = `###`; subapartados = `####` si hace falta.
+- Sin `#` (H1). Título `##`; secciones `###`; sub `####`.
 
 ### Hipermedia
 
-- Linkear la **fuente** (PDF/ficha del repo) cerca del título.
-- Linkear piezas de cursada útiles para aprobar: `README.md` de la materia, programa, guía, unidad, próximo capítulo/resumen.
-- En tablas de conceptos, columna opcional “Ver también” con links relativos o SEP/IEP **solo** si aportan al estudio (no decorar).
-- Anclas internas (`#…`) entre secciones del mismo resumen cuando ayuden a navegar.
+- Links a PDF, README, programa, guía, próximo resumen.
+- SEP/IEP solo si aportan al estudio.
+- **`§X.Y` / “cap. N” → página del PDF:**
+  - Texto del link **siempre** incluye el nº de página del archivo: `§4.1 · PDF 133` (el visor PDF **interno de Cursor ignora** `#page=` y solo enfoca el archivo).
+  - URL: `ruta/al/libro.pdf#page=N` (sí salta en Chrome y muchos visores externos).
+  - Mapa: `resumenes/<libro_snake>/anclas.md`.
+  - En el resumen: `[§4.1 · PDF 133][§4.1]` + `[§4.1]: …pdf#page=133` al final.
+  - Verificar páginas nuevas con `pdftotext -f N -l N`.
+  - Atajo externo (macOS): `open -a "Google Chrome" "file:///…/libro.pdf#page=N"`.
 
-### Fórmulas (KaTeX) — reglas anti-rotura
+### KaTeX
 
-- Solo KaTeX (`$…$` / `$$…$$`). **No** duplicar con fallback ASCII.
-- Inline: `$…$`. Display: `$$…$$` en líneas propias.
-- **Prohibido** usar `\begin{align*}` + `\hline` para esquemas de argumento: `\hline` no es de `align*` y sin `\\` se aplasta.
-- Esquemas premisa/conclusión: `array` (con `\\` + `\hline`) o fracción.
-
-Correcto:
-
-```markdown
-$$
-\begin{array}{c}
-A \lor B \\
-\neg A \\
-\hline
-B
-\end{array}
-$$
-```
-
-También válido: `$$\frac{A \lor B \qquad \neg A}{B}$$`.
-
-Incorrecto (no repetir):
-
-```markdown
-$$
-\begin{align*}
-&A \lor B
-&\neg A
-&\hline
-&B
-\end{align*}
-$$
-```
-
-- Tablas de verdad / árboles: Markdown o Mermaid; anexo `.tex` solo si hace falta, linkeado desde el md.
-- No empezar en LaTeX puro.
-
-### Cómo ver las fórmulas (Cursor)
-
-- La pestaña nativa **Preview | Markdown** de Cursor **no** renderiza KaTeX (bug conocido).
-- Usar el preview clásico: `⌘⇧V` o comando `Markdown: Open Preview to the Side` (requiere extensión built-in Markdown Math; `markdown.math.enabled` no desactivado).
-
-## Objetivo de estudio (aprobar + conocer)
-
-Cada resumen debe optimizar **retención examinable** y **navegación**, no solo narrar el capítulo:
-
-1. Sección **Prioridad para aprobar** (alta / media / baja) cerca del inicio.
-2. Sección **No confundir** con pares trampa (válido≠verdadero, etc.) cuando el texto lo permita.
-3. Autotest o preguntas de chequeo (1–3).
-4. **Vínculo con la cursada** con próximo paso concreto (ejercicios, TAUT, siguiente cap.).
-5. Historia/contexto largo → marcar prioridad baja salvo que el programa lo evalúe.
+- Solo KaTeX; sin fallback ASCII.
+- Esquemas: `array` + `\\` + `\hline` (nunca `align*`+`\hline`).
+- Ver con preview clásico `⌘⇧V` (el Preview nativo de Cursor no renderiza math).
 
 ## Anti-alucinación
 
-- Toda cita literal o ejemplo numerado del autor debe poder rastrearse a la fuente abierta.
-- Distinguir **lo que dice el texto** de **comentario del estudiante**.
-- No inventar correlatividades, fechas de parcial ni “lo que pide la cátedra” sin respaldo en el repo.
+- Citas y ejemplos numerados trazables a la fuente abierta.
+- Separar voz del autor vs comentario del tutor/estudiante.
+- No inventar fechas de parcial ni “lo que pide la cátedra” sin respaldo en el repo.
 
-## Checklist de calidad
+## Checklist
 
-- [ ] Frontmatter completo y rutas correctas
 - [ ] Ruta `resumenes/<libro_snake>/<archivo>.md`
-- [ ] Título en `##` (sin H1)
-- [ ] Links a fuente + cursada (hipermedia mínima)
-- [ ] Prioridad para aprobar + (si aplica) No confundir
-- [ ] Tesis en 2–4 oraciones
-- [ ] Estructura/argumentos (no solo índice)
-- [ ] Conceptos clave operativos
-- [ ] Ejemplos KaTeX válidos (sin fallback ASCII)
-- [ ] Dudas / puntos a contrastar en clase
-- [ ] Vínculo con unidad + próximo paso de estudio
-- [ ] Sin copiar páginas enteras
+- [ ] Modo tutor (no abstract seco)
+- [ ] Objetivo + frase-síntesis
+- [ ] Prioridad aprobar
+- [ ] Recorrido por partes
+- [ ] **Formas/estructuras** si aplica (esquemas KaTeX + válido/inválido)
+- [ ] Conceptos en 4 niveles
+- [ ] No confundir + autotest + página examen
+- [ ] Puente a capítulos siguientes
+- [ ] Hipermedia + sin H1 + KaTeX correcto
+- [ ] `§` / caps. con etiqueta `· PDF N` + URL `#page=` (+ `anclas.md`; documentar límite de Cursor)

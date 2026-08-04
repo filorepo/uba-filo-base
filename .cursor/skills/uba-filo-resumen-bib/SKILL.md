@@ -1,39 +1,41 @@
 ---
 name: uba-filo-resumen-bib
 description: >-
-  Genera resúmenes de bibliografía FI UBA (Gamut, fichas, papers) en
+  Genera resúmenes-tutor de bibliografía FI UBA (Gamut, fichas, papers) en
   resumenes/<libro_snake>/ del repo de la materia. Usar cuando el usuario pida
   resumir un capítulo/lectura, generar resumen-bib, o aplicar el contrato de
-  resúmenes de uba-filo-base.
+  resúmenes de uba-filo-base. Estilo tutor (4 niveles, formas/estructuras,
+  trampas de parcial), no abstract seco.
 ---
 
-# Resumen bibliográfico (FI UBA)
+# Resumen bibliográfico (FI UBA) — modo tutor
 
-## Source of truth (leer primero)
+## Source of truth
 
 1. Contrato: [`docs/agent-contratos/resumenes-bib.md`](../../../docs/agent-contratos/resumenes-bib.md)
 2. Plantilla: [`templates/TEMPLATE_RESUMEN_BIB.md`](../../../templates/TEMPLATE_RESUMEN_BIB.md)
-3. Detalle KaTeX/esquemas: [`reference-katex.md`](reference-katex.md)
-4. `AGENTS.md` del repo de la materia (overrides locales)
+3. KaTeX: [`reference-katex.md`](reference-katex.md)
+4. `AGENTS.md` del repo de la materia
 
 ## Pasos
 
-1. Confirmar materia y ruta del PDF en ese repo.
-2. Extraer/leer el tramo pedido (no de memoria).
-3. Derivar carpeta: nombre de archivo de la fuente → snake_case minúsculas sin extensión.
-4. Escribir `resumenes/<libro_snake>/<slug>_capNN.md` con la plantilla.
-5. Pasar checklist del contrato (ruta, prioridad aprobar, hipermedia, KaTeX, sin H1).
+1. Confirmar materia + PDF; leer el tramo (no de memoria / no copiar otro LLM sin contrastar).
+2. Carpeta = stem del archivo fuente en snake_case.
+3. Escribir `resumenes/<libro_snake>/<slug>_capNN.md` con la plantilla **modo tutor**.
+4. Crear/actualizar `resumenes/<libro_snake>/anclas.md` y linkear cada `§X.Y` / cap. a `pdf#page=N`.
+5. Si el texto introduce esquemas: sección **Formas y estructuras** (válido + inválido emparentados).
+6. Conceptos centrales en **4 niveles**.
+7. Checklist del contrato.
 
 ## Reglas que no negociar
 
-- **Ruta:** `resumenes/<nombre_archivo_libro>/<archivo>.md` (nunca `resumenes/bibliografia/` plano).
-- **Sin `#` H1** (`##` título, `###` secciones).
-- **Hipermedia:** links a PDF fuente, README/programa/guía, próximo paso.
-- **Estudio:** Prioridad para aprobar + No confundir + próximo paso concreto.
-- **KaTeX solo:** `array` + `\\` + `\hline`; nunca `align*`+`\hline`; sin fallback ASCII.
+- Ruta: `resumenes/<libro_snake>/<archivo>.md`
+- Tutor ≠ resumidor
+- Formas/estructuras cuando el texto las tenga
+- `§` / caps. → etiqueta `· PDF N` + `#page=` + `anclas.md` (Cursor ignora `#page=` en su visor PDF)
+- Sin H1; solo KaTeX (`array`+`\\`+`\hline`); preview math con `⌘⇧V`
 
 ## Runtime notes (Cursor)
 
-- Shim: la lógica vive en el Markdown de `uba-filo-base`.
-- Si falta `uba-filo-base` en el workspace, abrir rutas bajo `Documents/education/uba-filo-base/`.
-- **KaTeX no se ve** en Preview nativo. Usar `⌘⇧V` / `Markdown: Open Preview to the Side`.
+- Si falta `uba-filo-base` en el workspace: `Documents/education/uba-filo-base/`
+- Click en link a PDF: el visor interno **no** salta de página; usá el nº `PDF N` del texto del link, o abrí en Chrome (`open -a "Google Chrome" "file://…#page=N"`).

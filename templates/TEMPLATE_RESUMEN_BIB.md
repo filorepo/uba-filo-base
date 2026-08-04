@@ -10,9 +10,19 @@ capitulo_o_seccion: ""
 
 ## Resumen — <obra>, <capítulo/sección>
 
-Fuente: [PDF](<ruta-relativa>) · pp. …  
-Cursada: [README](<…>) · [programa](<…>) · [guía / material](<…>).  
+Fuente: [PDF](<ruta>) · pp. …  
+Cursada: [README](<…>) · [programa](<…>) · [guía](<…>).  
 Siguiente: …
+
+> Modo tutor: entender · ejercitar · trampas de parcial · puente al material siguiente.
+
+### Objetivo del capítulo
+
+<!-- ¿Qué pregunta profunda responde este texto? -->
+
+### Frase-síntesis (examen)
+
+<!-- Una oración. -->
 
 ### Prioridad para aprobar
 
@@ -22,33 +32,21 @@ Siguiente: …
 | Media | | |
 | Baja | | |
 
-Autotest: …
+### Recorrido tutorial
 
-### Tesis
+#### Parte 1 — …
 
-<!-- 2–4 oraciones -->
+#### Parte 2 — …
 
-### Estructura / argumentos
+<!-- Narrativo: qué introduce, por qué importa, cómo engancha lo siguiente. -->
 
-1.
-2.
-3.
+### Hipermedia / anclas al libro
 
-### Conceptos clave
+<!-- Toda §X.Y como [§1.1 · PDF 15][§1.1] (Cursor ignora #page=; el nº va en el texto). Mantener anclas.md. -->
 
-| Concepto | Definición operativa | Ver también |
-| --- | --- | --- |
-| | | |
+### Formas y estructuras
 
-### No confundir
-
-| A | B | Trampa |
-| --- | --- | --- |
-| | | |
-
-### Ejemplos / esquemas
-
-<!-- Solo KaTeX: array + \\ + \hline; nunca align*+\hline. Ver fórmulas con ⌘⇧V (preview clásico). -->
+<!-- Obligatorio si hay esquemas / forma lógica. KaTeX array; válido vs inválido; qué abstraen las letras. -->
 
 $$
 \begin{array}{c}
@@ -58,17 +56,42 @@ $$
 \end{array}
 $$
 
-### Citas a retener
+### Conceptos clave (4 niveles)
 
-> …
+#### <Concepto>
+
+1. **Intuición:**
+2. **Definición precisa:**
+3. **Ejemplos / contraejemplos:**
+4. **En el examen:**
+
+### No confundir
+
+| A | B | Trampa |
+| --- | --- | --- |
+| | | |
+
+### Puente a lo que sigue
+
+<!-- Caps. / unidades siguientes y qué herramienta anticipa este texto. -->
+
+### Autotest
+
+1.
+2.
+3.
+
+### Una página para el examen
+
+-
 
 ### Comentario / dudas
 
-<!-- Separar del contenido del autor. -->
+<!-- Voz del estudiante/tutor; no mezclar con el autor. -->
 
 ### Vínculo con la cursada
 
-- Unidad del programa:
-- Para qué sirve ahora:
-- Próximo paso de estudio:
+- Unidad:
+- Para qué ahora:
+- Próximo paso:
 - Pendientes:

@@ -1,10 +1,17 @@
-# Prompt — resumen de bibliografía
+# Prompt — resumen de bibliografía (modo tutor)
 
-Usar con el contrato [`docs/agent-contratos/resumenes-bib.md`](../docs/agent-contratos/resumenes-bib.md) y la plantilla [`templates/TEMPLATE_RESUMEN_BIB.md`](../templates/TEMPLATE_RESUMEN_BIB.md).
+Usar contrato + plantilla en `uba-filo-base`.
 
 ```
-Resumí <obra> <capítulo/sección> siguiendo el contrato de resúmenes-bib
-en uba-filo-base. Fuente: <ruta al PDF en el repo de la materia>.
-Guardá en resumenes/<nombre_archivo_libro_snake>/<slug>_capNN.md
-usando la plantilla canónica. No inventes contenido fuera del PDF.
+Resumí <obra> <capítulo> como tutor universitario (no abstract seco),
+siguiendo el contrato resúmenes-bib. Fuente: <ruta PDF>.
+Guardá en resumenes/<libro_snake>/<slug>_capNN.md.
+
+Obligatorio: objetivo del capítulo, frase-síntesis, recorrido por partes,
+formas/estructuras con esquemas KaTeX si el texto las introduce
+(válido + inválido emparentados), conceptos en 4 niveles
+(intuición / definición / ejemplos-contraejemplos / examen),
+no confundir, puente a lo que sigue, autotest, una página para el examen.
+Hipervincular cada §X.Y / cap. N al PDF con #page=N; crear/actualizar
+resumenes/<libro>/anclas.md. No inventes fuera del PDF.
 ```
