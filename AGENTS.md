@@ -43,8 +43,17 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 - Preferir links relativos a `docs/` para PDFs locales.
 - No mezclar apuntes de clase de una materia dentro de este repo.
 
-## Qué no hacer
+## Links a bibliografía externa (`books/`)
 
-- No borrar PDFs de `docs/ingreso/` sin pedido explícito.
-- No tratar este repo como fuente de verdad de bibliografía o notas de una cursada concreta.
-- No guardar resúmenes de lecturas de cursada en este repo.
+En los README de materia, los links **(externo)** apuntan a `books/<autor>/<archivo>` vía un **symlink local** `books` → `/Users/jcancela/My Drive/books` (gitignored en cada repo).
+
+No usar paths absolutos tipo `/Users/jcancela/My%20Drive/books/…`: en el preview de Markdown de Cursor/VS Code, un link que empieza con `/` se resuelve **relativo al workspace**, no al filesystem, y el PDF abre vacío o falla.
+
+Al abrir un repo de materia en una máquina nueva:
+
+```bash
+ln -s "/Users/jcancela/My Drive/books" books
+```
+
+(asegurarse de que `books` esté en `.gitignore`).
+
