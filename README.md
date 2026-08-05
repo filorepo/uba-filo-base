@@ -70,14 +70,14 @@ El plan tentativo también lista **Ética** en este cuatrimestre (pendiente de c
 
 | Día | Horario | Materia | Tipo | Aula |
 | --- | --- | --- | --- | --- |
-| Lunes | 12-14 | Fundamentos de Filosofía | Práctico (com. 1 tent.) | 131 |
+| Lunes | 12-14 | Fundamentos de Filosofía | Práctico (com. 1, Zeller) | 131 |
 | Lunes | 14-18 | Historia de la Filosofía Antigua | Teórico | 347 |
 | Lunes | 16-18 | Lógica | Consultas | Puan 404 |
 | Lunes | 18-20 | Lógica | Teórico-práctico | 233 |
-| Lunes | 20-22 | Lógica | Práctico (com. 3 tent.) | 233 |
+| Lunes | 20-22 | Lógica | Práctico (com. 3, Franceschini) | 233 |
 | Miércoles | 8-12 | Fundamentos de Filosofía | Teórico | B-101 |
 | Miércoles | 18-20 | Lógica | Teórico | 324 |
-| Jueves | 10-12 | Historia de la Filosofía Antigua | Práctico (com. 3 tent.) | 228 |
+| Jueves | 10-12 | Historia de la Filosofía Antigua | Práctico (com. 3, Macías) | 228 |
 | Jueves | 14-16 | Historia de la Filosofía Antigua | Teórico-práctico | 347 |
 
 Horarios facultad: [Planilla 2C 2026](docs/ingreso/Planilla%20de%20horarios%202C%202026%20%5B2026-07-22%5D%20Definitiva.pdf).
@@ -125,7 +125,7 @@ De [Preguntas frecuentes…](docs/ingreso/Preguntas%20frecuentes%20estudiantes%2
 ## Criterios prácticos (cursada)
 
 - Distinguir régimen **PD** vs **regular + final**.
-- Confirmar comisión real en SUIGA/campus.
+- Comisiones de prácticos 2ºc 2026 confirmadas en los repos de materia (Fundamentos com. 1; Lógica com. 3; Antigua com. 3).
 - Cada materia → su repo con programa, bibliografía y material.
 
 ## Contratos y plantillas (agentes)
@@ -134,11 +134,13 @@ Para resúmenes de bibliografía en los repos de materia:
 
 | Pieza | Ruta |
 | --- | --- |
-| Contrato | [docs/agent-contratos/resumenes-bib.md](docs/agent-contratos/resumenes-bib.md) |
-| Plantilla | [templates/TEMPLATE_RESUMEN_BIB.md](templates/TEMPLATE_RESUMEN_BIB.md) |
-| Prompt | [prompts/resumen-bib.md](prompts/resumen-bib.md) |
+| Contrato resúmenes-bib | [docs/agent-contratos/resumenes-bib.md](docs/agent-contratos/resumenes-bib.md) |
+| Plantilla resúmenes-bib | [templates/TEMPLATE_RESUMEN_BIB.md](templates/TEMPLATE_RESUMEN_BIB.md) |
+| Prompt resúmenes-bib | [prompts/resumen-bib.md](prompts/resumen-bib.md) |
+| Contrato apuntes de clase | [docs/agent-contratos/apuntes-clase.md](docs/agent-contratos/apuntes-clase.md) |
+| Plantilla apuntes de clase | [templates/TEMPLATE_CLASE.md](templates/TEMPLATE_CLASE.md) |
 
-Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`, no en este repo.
+Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`; los apuntes de clase en `cursada/…/` del repo de materia. No en este repo.
 
 ## Estructura de este repo
 

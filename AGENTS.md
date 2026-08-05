@@ -31,6 +31,12 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 - Los archivos de resumen **se escriben en el repo de la materia** bajo `resumenes/<libro_snake>/…`, no aquí.
 - Skill Cursor (shim): `.cursor/skills/uba-filo-resumen-bib/` (también en `~/.cursor/skills/` en esta máquina).
 
+## Apuntes de clase
+
+- Contrato: [`docs/agent-contratos/apuntes-clase.md`](docs/agent-contratos/apuntes-clase.md)
+- Plantilla: [`templates/TEMPLATE_CLASE.md`](templates/TEMPLATE_CLASE.md)
+- Los apuntes **se escriben en el repo de la materia** bajo `cursada/<teorico\|practico\|…>/YYYY-MM-DD_tipo_tema.md`, no aquí.
+
 ## Convenciones
 
 - Al abrir una materia nueva: crear/linkear el repo `uba-<código>-<slug>` en la tabla del README.
