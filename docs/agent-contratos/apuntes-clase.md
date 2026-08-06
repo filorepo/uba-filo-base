@@ -1,55 +1,56 @@
 # Contrato — Apuntes de clase (FI UBA)
 
-Plantilla canónica: [`templates/TEMPLATE_CLASE.md`](../../templates/TEMPLATE_CLASE.md).
-
 Los apuntes se escriben en el **repo de la materia**, no en este repo:
 
 ```text
 uba-<código>-…/cursada/<teorico|practico|teorico-practico>/YYYY-MM-DD_tipo_tema.md
 ```
 
-Ej.: `uba-12012-fundamentos-filo/cursada/teorico/2026-08-05_teorico_practica_filosofica_gesto_ion.md`
+Crudo Whisper (si aplica):
+
+```text
+uba-<código>-…/cursada/<tipo>/desgrabado/YYYY-MM-DD_tipo_tema.txt
+```
+
+Prompt editorial por materia:
+
+```text
+uba-<código>-…/prompts/TRANSCRIPT_PROMPT.md
+```
+
+## Flujo preferido (desgrabación)
+
+1. Audio de la clase → CLI `sk transcribe` (repo `~/Documents/personal/sk`).
+2. Skill Cursor: `sk-transcribe`.
+3. La **estructura del Markdown** la define `prompts/TRANSCRIPT_PROMPT.md` de esa materia (Lógica ≠ Fundamentos ≠ Historia Antigua).
+4. No hay `TEMPLATE_CLASE.md` en los repos de materia: quedó obsoleto frente a los prompts por materia.
 
 ## Cuándo usar
 
 - Apunte de una clase teórica, práctica o teórico-práctica.
-- Notas a partir de grabación, dictado, campus o reconstrucción (ChatGPT/agente) de fragmentos.
-- Cuando el usuario pida “apunte de clase”, “markdown de la clase”, “guardar la clase”.
+- Especialmente a partir de grabación / Whisper.
+- Cuando el usuario pida “apunte de clase”, “desgrabá”, “markdown de la clase”.
 
 ## Principios
 
-1. **Exhaustivo, no telegráfico.** Conservar argumentos, ejemplos, intervenciones de estudiantes y matices de la cátedra. Condensar solo repeticiones y muletillas.
-2. **Organizado en bloques.** Un bloque = un tramo temático de la clase (no un “minuto a minuto”).
-3. **Estructura fija** (secciones del template). No inventar secciones nuevas sin actualizar este contrato y el template.
-4. **Diagramas cuando aclaran.** Preferir mermaid para cadenas causales, oposiciones y mapas de argumentos (p. ej. doble falla de la *téchne* en el *Ion*).
-5. **Anclar a fuentes del repo.** Programa, cronograma, PDFs de `material/`, links del README de la materia.
-6. **No inventar.** Si un pasaje de la grabación es ilegible, marcar `[¿?]` o “pendiente de confirmar”. No inventar citas textuales del autor clásico si no están en el material/clase.
-7. **Fecha del archivo = fecha de la clase** (`YYYY-MM-DD`). Si hay duda, usar cronograma y anotarlo en Datos.
-
-## Secciones obligatorias
-
-| Sección | Qué va |
-| --- | --- |
-| Datos | Tipo, docente, aula/horario, unidad del programa, lecturas, fuentes del apunte |
-| Mapa de la clase | Lista ordenada o mermaid del recorrido |
-| Objetivo de la clase | 2–5 oraciones: qué se buscó hacer |
-| Conceptos centrales | Lista o tabla término → sentido en la clase |
-| Desarrollo | Bloques numerados con subtítulos; el cuerpo del apunte |
-| Esquemas | Diagramas / tablas de argumentos (si aportan) |
-| Citas / pasajes | Frases de la cátedra o del texto leído en clase |
-| Discusión en clase | Intervenciones de estudiantes + respuesta docente |
-| Conexiones | Programa, otras unidades, próxima clase |
-| Preguntas abiertas | Para parcial / discusión (no inventar “la” respuesta) |
-| Dudas | Pendientes del estudiante |
-| Tareas | Lecturas / entregas |
+1. **Fiel a la clase.** No inventar bibliografía, citas ni tesis ausentes en la transcripción / material.
+2. **Unidad conceptual.** Reorganizar por problema/conceptos; no minuto a minuto.
+3. **Estructura = prompt de la materia.** Seguir `prompts/TRANSCRIPT_PROMPT.md`; no imponer el molde de otra materia.
+4. **Diagramas cuando aclaran.** Mermaid para relaciones, oposiciones, líneas históricas (si el prompt lo pide).
+5. **Anclar a fuentes del repo.** Programa, cronograma, PDFs, README.
+6. **Fecha del archivo = fecha de la clase** (`YYYY-MM-DD`). Si hay duda, cronograma + nota en Datos.
 
 ## Naming
 
 `YYYY-MM-DD_tipo_tema.md` — `tipo` ∈ `teorico` \| `practico` \| `teorico-practico`.  
-`tema` en snake_case, corto pero informativo (autores o conceptos clave).
+`tema` en snake_case, corto pero informativo.
 
 ## Relación con resúmenes-bib
 
 - **Apunte de clase** = lo que pasó en el aula (gesto pedagógico, recorrido, discusión).
 - **Resumen-bib** = lectura tutor de un texto ([`resumenes-bib.md`](resumenes-bib.md)).
-- No mezclar: si la clase lee un diálogo, el apunte cubre la sesión; un resumen-bib del *Ion* es otro archivo bajo `resumenes/`.
+- No mezclar.
+
+## Manual sin audio
+
+Si no hay grabación y se escribe a mano / desde notas sueltas: igual naming y carpeta `cursada/<tipo>/`; usar el `TRANSCRIPT_PROMPT.md` de la materia como guía de secciones (ignorando el bloque `{{TRANSCRIPT}}`) o adaptar con criterio.

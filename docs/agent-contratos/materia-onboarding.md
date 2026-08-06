@@ -1,0 +1,89 @@
+# Contrato — Onboarding de materia nueva (FI UBA)
+
+Usar cuando se abre una materia nueva (`uba-<código>-<slug>`). Skill: `uba-filo-materia-onboard`.
+
+## Objetivo
+
+Dejar el repo de materia listo para cursar y para que un LLM opere con determinismo: carpetas, AGENTS, prompt de desgrabación, registro en `sk` y link en `uba-filo-base`.
+
+## Inputs mínimos (pedir al usuario si faltan)
+
+| Campo | Ejemplo |
+| --- | --- |
+| Código FI | `12005` |
+| Nombre | Lógica |
+| Slug repo | `uba-12005-logica` |
+| Cuatrimestre | `2c2026` |
+| Perfil resumen-bib | `logica` \| `filosofia` |
+| Tipos de clase | teorico / practico / teorico-practico (los que apliquen) |
+| Path local del repo | `~/Documents/education/uba-…` |
+
+## Checklist (orden sugerido)
+
+### A. Scaffold del repo
+
+- [ ] Crear repo Git `uba-<código>-<slug>` (o clonar vacío)
+- [ ] Carpetas estándar:
+
+```text
+administracion/programa/
+administracion/inscripcion/
+bibliografia/
+cursada/teorico/desgrabado/
+cursada/practico/desgrabado/
+cursada/teorico-practico/desgrabado/   # omitir o NO_APLICA.md si no aplica
+examenes/parciales/
+examenes/finales/
+resumenes/
+trabajos-practicos/
+prompts/
+```
+
+- [ ] `AGENTS.md` (basado en una materia hermana + este contrato)
+- [ ] `README.md` (datos, comisión, evaluación, bibliografía, pendientes)
+- [ ] `.gitignore` con `books`, `.DS_Store`, etc.
+- [ ] Symlink `books` → My Drive/books (gitignored)
+- [ ] `prompts/TRANSCRIPT_PROMPT.md` (adaptar desde hermana o pedir al usuario el prompt editorial)
+
+### B. Material oficial
+
+- [ ] Bajar / ubicar **programa** → `administracion/programa/programa_YYYY.pdf`
+- [ ] Cronograma(s) si existen → `administracion/`
+- [ ] Inscripción / comprobantes → `administracion/inscripcion/`
+- [ ] Bibliografía del programa → `bibliografia/` + índice README
+- [ ] Actualizar sección Bibliografía del `README.md` (obligatoria vs complementaria, etc.)
+
+### C. Integración ecosistema
+
+- [ ] Agregar fila en tabla de repos de [`uba-filo-base/README.md`](../../README.md)
+- [ ] Si hay horarios de cursada: actualizar tabla “Cursada efectiva” en ese README (fuente de inferencia de `sk`)
+- [ ] Registrar contexto en `sk` (`~/.config/sk/config.json` o defaults en `sk/src/sk/config.py`):
+  - `id`: `uba-<código>-<slug>`
+  - `repo`, `course_name`, `code`, `kind: uba`
+- [ ] Verificar: `sk doctor` muestra el contexto con `prompt`
+- [ ] Skill desgrabación: `sk-transcribe` ya cubre; no hace falta skill por materia
+
+### D. Calidad / agentes
+
+- [ ] `AGENTS.md` apunta a `prompts/TRANSCRIPT_PROMPT.md` y al contrato de apuntes
+- [ ] Perfil resumen-bib correcto en AGENTS (`logica` vs `filosofia`)
+- [ ] Primera desgrabación de prueba (opcional) con un audio corto o `--enrich-only`
+
+## Plantillas de referencia
+
+| Pieza | Dónde |
+| --- | --- |
+| Contrato apuntes | [`apuntes-clase.md`](apuntes-clase.md) |
+| Contrato resumen-bib | [`resumenes-bib.md`](resumenes-bib.md) |
+| Prompt ejemplo (lógica) | `uba-12005-logica/prompts/TRANSCRIPT_PROMPT.md` |
+| Prompt ejemplo (fundamentos) | `uba-12012-fundamentos-filo/prompts/TRANSCRIPT_PROMPT.md` |
+| Prompt ejemplo (antigua) | `uba-12001-historia-filo-antigua/prompts/TRANSCRIPT_PROMPT.md` |
+| CLI / doctor | `~/Documents/personal/sk` |
+
+## Reglas
+
+1. No inventar fechas de parciales ni comisiones.
+2. No mezclar apuntes de otra materia en el repo nuevo.
+3. El prompt de transcripción **no** se embebe en AGENTS: vive en `prompts/TRANSCRIPT_PROMPT.md`.
+4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
+5. Marcar pendientes explícitos en el README si falta programa/bibliografía.

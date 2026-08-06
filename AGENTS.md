@@ -32,15 +32,20 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 - Los archivos de resumen **se escriben en el repo de la materia** bajo `resumenes/<libro_snake>/…`, no aquí.
 - Skill Cursor (shim): `.cursor/skills/uba-filo-resumen-bib/` (también en `~/.cursor/skills/` en esta máquina); elige perfil por materia.
 
-## Apuntes de clase
+## Apuntes de clase / desgrabaciones
 
 - Contrato: [`docs/agent-contratos/apuntes-clase.md`](docs/agent-contratos/apuntes-clase.md)
-- Plantilla: [`templates/TEMPLATE_CLASE.md`](templates/TEMPLATE_CLASE.md)
-- Los apuntes **se escriben en el repo de la materia** bajo `cursada/<teorico\|practico\|…>/YYYY-MM-DD_tipo_tema.md`, no aquí.
+- Prompt por materia: `<repo>/prompts/TRANSCRIPT_PROMPT.md` + CLI `sk transcribe` / skill `sk-transcribe`
+- Los apuntes se escriben en el repo de la materia bajo `cursada/<tipo>/YYYY-MM-DD_tipo_tema.md`
+
+## Onboarding de materia nueva
+
+- Contrato + checklist: [`docs/agent-contratos/materia-onboarding.md`](docs/agent-contratos/materia-onboarding.md)
+- Skill: `uba-filo-materia-onboard` (`.cursor/skills/uba-filo-materia-onboard/`)
 
 ## Convenciones
 
-- Al abrir una materia nueva: crear/linkear el repo `uba-<código>-<slug>` en la tabla del README.
+- Al abrir una materia nueva: seguir el checklist de onboarding; linkear el repo `uba-<código>-<slug>` en la tabla del README.
 - Preferir links relativos a `docs/` para PDFs locales.
 - No mezclar apuntes de clase de una materia dentro de este repo.
 

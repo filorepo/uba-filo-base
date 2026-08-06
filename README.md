@@ -139,9 +139,9 @@ Para resúmenes de bibliografía en los repos de materia:
 | Plantilla resúmenes-bib (filosofía) | [templates/TEMPLATE_RESUMEN_BIB_FILO.md](templates/TEMPLATE_RESUMEN_BIB_FILO.md) |
 | Prompt resúmenes-bib | [prompts/resumen-bib.md](prompts/resumen-bib.md) |
 | Contrato apuntes de clase | [docs/agent-contratos/apuntes-clase.md](docs/agent-contratos/apuntes-clase.md) |
-| Plantilla apuntes de clase | [templates/TEMPLATE_CLASE.md](templates/TEMPLATE_CLASE.md) |
+| Contrato onboarding materia | [docs/agent-contratos/materia-onboarding.md](docs/agent-contratos/materia-onboarding.md) |
 
-Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`; los apuntes de clase en `cursada/…/` del repo de materia. No en este repo.
+Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`; los apuntes de clase en `cursada/…/` del repo de materia (prompt: `prompts/TRANSCRIPT_PROMPT.md`). No en este repo.
 
 ## Estructura de este repo
 
