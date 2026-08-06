@@ -26,10 +26,11 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 
 ## Resúmenes de bibliografía
 
-- Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md)
-- Plantilla: [`templates/TEMPLATE_RESUMEN_BIB.md`](templates/TEMPLATE_RESUMEN_BIB.md)
+- Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md) — perfiles `logica` (12005) y `filosofia` (12012, 12001, …).
+- Plantilla lógica: [`templates/TEMPLATE_RESUMEN_BIB.md`](templates/TEMPLATE_RESUMEN_BIB.md)
+- Plantilla filosofía: [`templates/TEMPLATE_RESUMEN_BIB_FILO.md`](templates/TEMPLATE_RESUMEN_BIB_FILO.md)
 - Los archivos de resumen **se escriben en el repo de la materia** bajo `resumenes/<libro_snake>/…`, no aquí.
-- Skill Cursor (shim): `.cursor/skills/uba-filo-resumen-bib/` (también en `~/.cursor/skills/` en esta máquina).
+- Skill Cursor (shim): `.cursor/skills/uba-filo-resumen-bib/` (también en `~/.cursor/skills/` en esta máquina); elige perfil por materia.
 
 ## Apuntes de clase
 

@@ -1,11 +1,11 @@
 ---
 name: uba-filo-resumen-bib
 description: >-
-  Genera resúmenes-tutor de bibliografía FI UBA (Gamut, fichas, papers) en
-  resumenes/<libro_snake>/ del repo de la materia. Usar cuando el usuario pida
+  Genera resúmenes-tutor de bibliografía FI UBA (Gamut, diálogos, fichas, papers)
+  en resumenes/<libro_snake>/ del repo de la materia. Usar cuando el usuario pida
   resumir un capítulo/lectura, generar resumen-bib, o aplicar el contrato de
-  resúmenes de uba-filo-base. Estilo tutor (4 niveles, formas/estructuras,
-  trampas de parcial), no abstract seco.
+  resúmenes de uba-filo-base. Elige perfil por materia: logica (formas KaTeX) vs
+  filosofia (recorrido dialéctico). No abstract seco; no molde Gamut en filosofía.
 ---
 
 # Resumen bibliográfico (FI UBA) — modo tutor
@@ -13,27 +13,43 @@ description: >-
 ## Source of truth
 
 1. Contrato: [`docs/agent-contratos/resumenes-bib.md`](../../../docs/agent-contratos/resumenes-bib.md)
-2. Plantilla: [`templates/TEMPLATE_RESUMEN_BIB.md`](../../../templates/TEMPLATE_RESUMEN_BIB.md)
-3. KaTeX: [`reference-katex.md`](reference-katex.md)
-4. `AGENTS.md` del repo de la materia
+2. Plantilla **lógica**: [`templates/TEMPLATE_RESUMEN_BIB.md`](../../../templates/TEMPLATE_RESUMEN_BIB.md)
+3. Plantilla **filosofía**: [`templates/TEMPLATE_RESUMEN_BIB_FILO.md`](../../../templates/TEMPLATE_RESUMEN_BIB_FILO.md)
+4. KaTeX (solo perfil lógica): [`reference-katex.md`](reference-katex.md)
+5. `AGENTS.md` del repo de la materia
+
+## Elegir perfil por materia
+
+| Materia | Código | Perfil | Plantilla |
+| --- | --- | --- | --- |
+| Lógica | 12005 | `logica` | `TEMPLATE_RESUMEN_BIB.md` |
+| Fundamentos de Filosofía | 12012 | `filosofia` | `TEMPLATE_RESUMEN_BIB_FILO.md` |
+| Historia de la Filosofía Antigua | 12001 | `filosofia` | `TEMPLATE_RESUMEN_BIB_FILO.md` |
+| Otras de filosofía | — | `filosofia` | `TEMPLATE_RESUMEN_BIB_FILO.md` |
+
+**Regla:** filosofía ≠ molde de lógica. No poner “Formas y estructuras” con arrays válido/inválido como eje en 12012/12001.
 
 ## Pasos
 
-1. Confirmar materia + PDF; leer el tramo (no de memoria / no copiar otro LLM sin contrastar).
-2. Carpeta = stem del archivo fuente en snake_case.
-3. Escribir `resumenes/<libro_snake>/<slug>_capNN.md` con la plantilla **modo tutor**.
-4. Crear/actualizar `resumenes/<libro_snake>/anclas.md` y linkear cada `§X.Y` / cap. a `pdf#page=N`.
-5. Si el texto introduce esquemas: sección **Formas y estructuras** (válido + inválido emparentados).
-6. Conceptos centrales en **4 niveles**.
-7. Checklist del contrato.
+1. Confirmar materia + PDF/EPUB; leer el tramo (no de memoria / no copiar otro LLM sin contrastar).
+2. Fijar `perfil` en frontmatter y elegir plantilla.
+3. Carpeta = stem del archivo fuente en snake_case.
+4. Escribir `resumenes/<libro_snake>/<slug>_capNN.md` (o slug de diálogo) con la plantilla del perfil.
+5. Crear/actualizar `anclas.md` y linkear loci/`§` cuando aplique.
+6. **Si `logica`:** sección **Formas y estructuras** CENTRAL (válido + inválido emparentados, KaTeX).
+7. **Si `filosofia`:** eje = recorrido dialéctico; **Esquemas argumentales (accesorio)** en prosa/listas (después de conceptos/no confundir).
+8. Conceptos centrales en **4 niveles**.
+9. Checklist del contrato (sección del perfil).
 
 ## Reglas que no negociar
 
 - Ruta: `resumenes/<libro_snake>/<archivo>.md`
 - Tutor ≠ resumidor
-- Formas/estructuras cuando el texto las tenga
-- `§` / caps. → etiqueta `· PDF N` + `#page=` + `anclas.md` (Cursor ignora `#page=` en su visor PDF)
-- Sin H1; solo KaTeX (`array`+`\\`+`\hline`); preview math con `⌘⇧V`
+- Perfil correcto a la materia
+- `§` / caps. / loci → etiqueta estable + `anclas.md` (Cursor ignora `#page=` en su visor PDF)
+- Sin H1
+- Perfil lógica: solo KaTeX (`array`+`\\`+`\hline`); preview math con `⌘⇧V`
+- Perfil filosofía: sin molde Gamut; esquemas argumentales opcionales en prosa
 
 ## Runtime notes (Cursor)
 

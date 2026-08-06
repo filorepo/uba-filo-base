@@ -135,7 +135,8 @@ Para resúmenes de bibliografía en los repos de materia:
 | Pieza | Ruta |
 | --- | --- |
 | Contrato resúmenes-bib | [docs/agent-contratos/resumenes-bib.md](docs/agent-contratos/resumenes-bib.md) |
-| Plantilla resúmenes-bib | [templates/TEMPLATE_RESUMEN_BIB.md](templates/TEMPLATE_RESUMEN_BIB.md) |
+| Plantilla resúmenes-bib (lógica) | [templates/TEMPLATE_RESUMEN_BIB.md](templates/TEMPLATE_RESUMEN_BIB.md) |
+| Plantilla resúmenes-bib (filosofía) | [templates/TEMPLATE_RESUMEN_BIB_FILO.md](templates/TEMPLATE_RESUMEN_BIB_FILO.md) |
 | Prompt resúmenes-bib | [prompts/resumen-bib.md](prompts/resumen-bib.md) |
 | Contrato apuntes de clase | [docs/agent-contratos/apuntes-clase.md](docs/agent-contratos/apuntes-clase.md) |
 | Plantilla apuntes de clase | [templates/TEMPLATE_CLASE.md](templates/TEMPLATE_CLASE.md) |

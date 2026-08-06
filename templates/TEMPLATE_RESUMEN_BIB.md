@@ -1,5 +1,6 @@
 ---
 materia: ""
+perfil: logica
 fuente: ""
 paginas: ""
 unidad: null
@@ -14,7 +15,8 @@ Fuente: [PDF](<ruta>) · pp. …
 Cursada: [README](<…>) · [programa](<…>) · [guía](<…>).  
 Siguiente: …
 
-> Modo tutor: entender · ejercitar · trampas de parcial · puente al material siguiente.
+> Modo tutor (perfil lógica): entender · ejercitar · trampas de parcial · puente al material siguiente.  
+> Eje: **formas y estructuras** (KaTeX, válido/inválido).
 
 ### Objetivo del capítulo
 
@@ -46,7 +48,7 @@ Siguiente: …
 
 ### Formas y estructuras
 
-<!-- Obligatorio si hay esquemas / forma lógica. KaTeX array; válido vs inválido; qué abstraen las letras. -->
+<!-- CENTRAL en perfil lógica. Obligatorio si hay esquemas / forma lógica. KaTeX array; válido vs inválido; qué abstraen las letras. -->
 
 $$
 \begin{array}{c}
