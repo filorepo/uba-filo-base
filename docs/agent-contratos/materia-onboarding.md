@@ -41,7 +41,9 @@ prompts/
 
 - [ ] `AGENTS.md` (basado en una materia hermana + este contrato; debe apuntar a `TODO.md` para pendientes)
 - [ ] `TODO.md` (journal/checklist de pendientes de la materia; formato `- [ ] … · YYYY-MM-DD`)
-- [ ] `README.md` (datos, comisión, evaluación, bibliografía, pendientes)
+- [ ] `README.md` (datos, comisión, evaluación; **sin** embeber cronograma completo ni bibliografía completa)
+- [ ] `CRONOGRAMA.md` (horario semanal, fechas de clases/parciales, secuencia teórico/práctico; linkeado desde el README)
+- [ ] `BIBLIOGRAFIA.md` (listado del programa con links a `bibliografia/` / `books/`; linkeado desde el README)
 - [ ] `.gitignore` con `books`, `.DS_Store`, etc.
 - [ ] Symlink `books` → My Drive/books (gitignored)
 - [ ] `prompts/TRANSCRIPT_PROMPT.md` (adaptar desde hermana o pedir al usuario el prompt editorial)
@@ -49,10 +51,10 @@ prompts/
 ### B. Material oficial
 
 - [ ] Bajar / ubicar **programa** → `administracion/programa/programa_YYYY.pdf`
-- [ ] Cronograma(s) si existen → `administracion/`
+- [ ] Cronograma(s) PDF si existen → `administracion/` + volcado editable en `CRONOGRAMA.md`
 - [ ] Inscripción / comprobantes → `administracion/inscripcion/`
-- [ ] Bibliografía del programa → `bibliografia/` + índice README
-- [ ] Actualizar sección Bibliografía del `README.md` (obligatoria vs complementaria, etc.)
+- [ ] Bibliografía del programa → `bibliografia/` + índice `bibliografia/README.md` + listado en `BIBLIOGRAFIA.md`
+- [ ] README solo **linkea** a `CRONOGRAMA.md` y `BIBLIOGRAFIA.md` (no duplicar el contenido largo)
 
 ### C. Integración ecosistema
 
@@ -66,9 +68,19 @@ prompts/
 
 ### D. Calidad / agentes
 
-- [ ] `AGENTS.md` apunta a `prompts/TRANSCRIPT_PROMPT.md` y al contrato de apuntes
+- [ ] `AGENTS.md` apunta a `prompts/TRANSCRIPT_PROMPT.md`, `CRONOGRAMA.md`, `BIBLIOGRAFIA.md` y al contrato de apuntes
 - [ ] Perfil resumen-bib correcto en AGENTS (`logica` vs `filosofia`)
 - [ ] Primera desgrabación de prueba (opcional) con un audio corto o `--enrich-only`
+
+## Layout de Markdown en la raíz (estable)
+
+| Archivo | Contenido |
+| --- | --- |
+| `README.md` | Datos generales, evaluación, docentes/comisiones, links cortos a cronograma/biblio, resúmenes/apuntes si aplica |
+| `CRONOGRAMA.md` | Horario semanal + fechas clave + secuencia clase a clase (teórico y/o práctico/comisión) + links a PDFs en `administracion/` |
+| `BIBLIOGRAFIA.md` | Listado del programa (fuentes / obligatoria / complementaria / general) con `(bibliografia)` / `(externo)` / etc. |
+| `TODO.md` | Pendientes accionables |
+| `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
 
 ## Plantillas de referencia
 
@@ -87,4 +99,5 @@ prompts/
 2. No mezclar apuntes de otra materia en el repo nuevo.
 3. El prompt de transcripción **no** se embebe en AGENTS: vive en `prompts/TRANSCRIPT_PROMPT.md`.
 4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
-5. Marcar pendientes explícitos en el README si falta programa/bibliografía; registrar tareas accionables en `TODO.md`.
+5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas dudosas en `CRONOGRAMA.md` como pendiente.
+6. No volver a meter el listado bibliográfico completo ni el cronograma clase a clase dentro del `README.md`.

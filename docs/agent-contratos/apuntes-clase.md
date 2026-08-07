@@ -37,8 +37,8 @@ uba-<código>-…/prompts/TRANSCRIPT_PROMPT.md
 2. **Unidad conceptual.** Reorganizar por problema/conceptos; no minuto a minuto.
 3. **Estructura = prompt de la materia.** Seguir `prompts/TRANSCRIPT_PROMPT.md`; no imponer el molde de otra materia.
 4. **Diagramas cuando aclaran.** Mermaid para relaciones, oposiciones, líneas históricas (si el prompt lo pide).
-5. **Anclar a fuentes del repo.** Programa, cronograma, PDFs, README.
-6. **Fecha del archivo = fecha de la clase** (`YYYY-MM-DD`). Si hay duda, cronograma + nota en Datos.
+5. **Anclar a fuentes del repo.** Programa, `CRONOGRAMA.md`, `BIBLIOGRAFIA.md`, PDFs.
+6. **Fecha del archivo = fecha de la clase** (`YYYY-MM-DD`). Si hay duda, `CRONOGRAMA.md` + nota en Datos.
 
 ## Naming
 

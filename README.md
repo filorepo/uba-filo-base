@@ -128,7 +128,7 @@ De [Preguntas frecuentes…](docs/ingreso/Preguntas%20frecuentes%20estudiantes%2
 
 - Distinguir régimen **PD** vs **regular + final**.
 - Comisiones de prácticos 2ºc 2026 confirmadas en los repos de materia (Fundamentos com. 1; Lógica com. 3; Antigua com. 3).
-- Cada materia → su repo con programa, bibliografía y material.
+- Cada materia → su repo con `README.md`, `CRONOGRAMA.md`, `BIBLIOGRAFIA.md`, programa y material.
 
 ## Contratos y plantillas (agentes)
 

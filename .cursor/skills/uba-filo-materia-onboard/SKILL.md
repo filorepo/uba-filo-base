@@ -2,9 +2,10 @@
 name: uba-filo-materia-onboard
 description: >-
   Onboardea una materia nueva FI UBA: scaffold del repo uba-<código>-<slug>,
-  AGENTS, prompts/TRANSCRIPT_PROMPT.md, checklist de programa/bibliografía,
-  registro en sk y link en uba-filo-base. Usar cuando el usuario diga materia
-  nueva, abrir cursada, scaffold de materia, o onboarding de materia.
+  AGENTS, README + CRONOGRAMA.md + BIBLIOGRAFIA.md, prompts/TRANSCRIPT_PROMPT.md,
+  checklist de programa/bibliografía, registro en sk y link en uba-filo-base.
+  Usar cuando el usuario diga materia nueva, abrir cursada, scaffold de materia,
+  o onboarding de materia.
 ---
 
 # Onboarding de materia (FI UBA)
@@ -20,11 +21,12 @@ description: >-
 
 1. Pedir inputs mínimos del contrato (código, nombre, slug, cuatrimestre, perfil resumen-bib, tipos de clase, path).
 2. Seguir el checklist A→D del contrato; marcar cada ítem al completarlo.
-3. Scaffold de carpetas + `AGENTS.md` + `TODO.md` + `README.md` + `prompts/TRANSCRIPT_PROMPT.md`.
+3. Scaffold: carpetas + `AGENTS.md` + `TODO.md` + `README.md` + `CRONOGRAMA.md` + `BIBLIOGRAFIA.md` + `prompts/TRANSCRIPT_PROMPT.md`.
 4. Si el usuario aporta el prompt editorial, guardarlo en `prompts/TRANSCRIPT_PROMPT.md`; si no, copiar el de la materia hermana más cercana y dejar TODO para adaptar.
-5. Material oficial: programa, cronogramas, bibliografía (sin inventar).
-6. Integrar: fila en `uba-filo-base/README.md`, horarios si aplica, contexto en `sk` config/defaults.
-7. Correr `sk doctor` y reportar pendientes explícitos.
+5. Material oficial: programa → `administracion/programa/`; cronogramas PDF → `administracion/` **y** volcado en `CRONOGRAMA.md`; bibliografía → `bibliografia/` **y** listado en `BIBLIOGRAFIA.md` (sin inventar).
+6. El `README.md` queda liviano: datos, evaluación, comisiones; solo **linkea** a `CRONOGRAMA.md` y `BIBLIOGRAFIA.md`.
+7. Integrar: fila en `uba-filo-base/README.md`, horarios si aplica, contexto en `sk` config/defaults.
+8. Correr `sk doctor` y reportar pendientes explícitos.
 
 ## No hacer
 
@@ -32,6 +34,7 @@ description: >-
 - No embeber el prompt largo en AGENTS.
 - No inventar fechas de evaluación ni comisiones.
 - No mezclar contenidos de otra materia.
+- No meter el cronograma completo ni el listado bibliográfico largo dentro del `README.md`.
 
 ## Salida al usuario
 

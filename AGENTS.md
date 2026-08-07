@@ -26,6 +26,17 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 | Prompts pegables | `prompts/` |
 | Cursada de una materia | repo `uba-<código>-…` (no acá) |
 
+En cada repo de materia, el Markdown de raíz se reparte así:
+
+| Archivo | Rol |
+| --- | --- |
+| `README.md` | Datos, evaluación, comisiones (liviano) |
+| `CRONOGRAMA.md` | Horario, fechas, secuencia de clases |
+| `BIBLIOGRAFIA.md` | Listado del programa + links a PDFs |
+| `TODO.md` | Pendientes accionables |
+
+Contrato de onboarding: [`docs/agent-contratos/materia-onboarding.md`](docs/agent-contratos/materia-onboarding.md).
+
 ## Resúmenes de bibliografía
 
 - Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md) — perfiles `logica` (12005) y `filosofia` (12012, 12001, …).
@@ -53,7 +64,7 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 
 ## Links a bibliografía externa (`books/`)
 
-En los README de materia, los links **(externo)** apuntan a `books/<autor>/<archivo>` vía un **symlink local** `books` → `/Users/jcancela/My Drive/books` (gitignored en cada repo).
+En los `BIBLIOGRAFIA.md` de materia (y links `(externo)`), las rutas apuntan a `books/<autor>/<archivo>` vía un **symlink local** `books` → `/Users/jcancela/My Drive/books` (gitignored en cada repo).
 
 No usar paths absolutos tipo `/Users/jcancela/My%20Drive/books/…`: en el preview de Markdown de Cursor/VS Code, un link que empieza con `/` se resuelve **relativo al workspace**, no al filesystem, y el PDF abre vacío o falla.
 
