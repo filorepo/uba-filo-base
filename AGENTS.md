@@ -9,13 +9,15 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 ## Antes de editar
 
 1. Leer `README.md`.
-2. No inventar estados de aprobación, notas ni correlatividades sin fuente en el repo o indicación del usuario.
-3. El plan tentativo está en `docs/plan/PLAN_CARRERA.pdf` (volcado en `docs/plan/README.md`). Resumen de planes: `docs/ingreso/planes-de-estudios-resumen.md`.
+2. Si el usuario pregunta **qué hay que hacer**, **qué está pendiente** o el estado de tareas troncales/carrera: leer y actualizar [`TODO.md`](TODO.md). Pendientes de una materia puntual viven en el `TODO.md` del repo de esa materia.
+3. No inventar estados de aprobación, notas ni correlatividades sin fuente en el repo o indicación del usuario.
+4. El plan tentativo está en `docs/plan/PLAN_CARRERA.pdf` (volcado en `docs/plan/README.md`). Resumen de planes: `docs/ingreso/planes-de-estudios-resumen.md`.
 
 ## Dónde va cada cosa
 
 | Tipo | Ubicación |
 | --- | --- |
+| Pendientes / TODO troncales | [`TODO.md`](TODO.md) |
 | Info troncal de carrera | `README.md` |
 | Docs oficiales / FAQ / horarios | `docs/ingreso/` |
 | Plan tentativo | `docs/plan/` |

@@ -4,6 +4,8 @@ Repositorio troncal de la **Licenciatura en Filosofía** (Facultad de Filosofía
 
 Los repos de cursada son independientes; este repo no reemplaza campus ni SUIGA.
 
+Pendientes troncales: [`TODO.md`](TODO.md). Cada materia tiene el suyo en su repo.
+
 ## Datos de la carrera
 
 | Campo | Dato |

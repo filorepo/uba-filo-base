@@ -39,7 +39,8 @@ trabajos-practicos/
 prompts/
 ```
 
-- [ ] `AGENTS.md` (basado en una materia hermana + este contrato)
+- [ ] `AGENTS.md` (basado en una materia hermana + este contrato; debe apuntar a `TODO.md` para pendientes)
+- [ ] `TODO.md` (journal/checklist de pendientes de la materia; formato `- [ ] … · YYYY-MM-DD`)
 - [ ] `README.md` (datos, comisión, evaluación, bibliografía, pendientes)
 - [ ] `.gitignore` con `books`, `.DS_Store`, etc.
 - [ ] Symlink `books` → My Drive/books (gitignored)
@@ -86,4 +87,4 @@ prompts/
 2. No mezclar apuntes de otra materia en el repo nuevo.
 3. El prompt de transcripción **no** se embebe en AGENTS: vive en `prompts/TRANSCRIPT_PROMPT.md`.
 4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
-5. Marcar pendientes explícitos en el README si falta programa/bibliografía.
+5. Marcar pendientes explícitos en el README si falta programa/bibliografía; registrar tareas accionables en `TODO.md`.
