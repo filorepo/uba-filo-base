@@ -24,6 +24,7 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 | Contratos para agentes | `docs/agent-contratos/` |
 | Plantillas canónicas | `templates/` |
 | Prompts pegables | `prompts/` |
+| Artefactos intermedios `sk lecture` | `__data/<stem>/` (gitignored) |
 | Cursada de una materia | repo `uba-<código>-…` (no acá) |
 
 En cada repo de materia, el Markdown de raíz se reparte así:
