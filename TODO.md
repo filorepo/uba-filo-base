@@ -11,10 +11,6 @@ Pendientes de cada materia viven en el `TODO.md` del repo correspondiente (`uba-
 
 Los agentes deben leer este archivo cuando se pregunte qué hay que hacer a nivel carrera/base, o el estado de tareas troncales.
 
-## Pendientes
+## Items
 
 <!-- Agregar ítems nuevos arriba -->
-
-## Hecho
-
-<!-- Mover acá al completar; dejar la fecha -->
