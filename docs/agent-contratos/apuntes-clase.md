@@ -1,15 +1,12 @@
 # Contrato — Apuntes de clase (FI UBA)
 
-Los apuntes se escriben en el **repo de la materia**, no en este repo:
+Los artefactos de una clase se escriben en el **repo de la materia**, no en este repo:
 
 ```text
-uba-<código>-…/cursada/<teorico|practico|teorico-practico>/YYYY-MM-DD_tipo_tema.md
-```
-
-Crudo Whisper (si aplica):
-
-```text
-uba-<código>-…/cursada/<tipo>/desgrabado/YYYY-MM-DD_tipo_tema.txt
+uba-<código>-…/cursada/<teorico|practico|teorico-practico>/<YYYY-MM-DD>/
+  YYYY-MM-DD_tipo_tema.txt   # desgrabado Whisper (si aplica)
+  YYYY-MM-DD_tipo_tema.md    # apunte enriquecido
+  YYYY-MM-DD_tipo_tema.mp4   # lecture Remotion (si aplica)
 ```
 
 Prompt editorial por materia:
@@ -22,14 +19,15 @@ uba-<código>-…/prompts/TRANSCRIPT_PROMPT.md
 
 1. Audio de la clase → CLI `sk transcribe` (repo `~/Documents/personal/sk`).
 2. Skill Cursor: `sk-transcribe`.
-3. La **estructura del Markdown** la define `prompts/TRANSCRIPT_PROMPT.md` de esa materia (Lógica ≠ Fundamentos ≠ Historia Antigua).
-4. No hay `TEMPLATE_CLASE.md` en los repos de materia: quedó obsoleto frente a los prompts por materia.
+3. Video-clase opcional → `sk lecture` (skill `sk-lecture`).
+4. La **estructura del Markdown** la define `prompts/TRANSCRIPT_PROMPT.md` de esa materia (Lógica ≠ Fundamentos ≠ Historia Antigua).
+5. No hay `TEMPLATE_CLASE.md` en los repos de materia: quedó obsoleto frente a los prompts por materia.
 
 ## Cuándo usar
 
 - Apunte de una clase teórica, práctica o teórico-práctica.
 - Especialmente a partir de grabación / Whisper.
-- Cuando el usuario pida “apunte de clase”, “desgrabá”, “markdown de la clase”.
+- Cuando el usuario pida “apunte de clase”, “desgrabá”, “markdown de la clase”, “lecture”.
 
 ## Principios
 
@@ -42,8 +40,9 @@ uba-<código>-…/prompts/TRANSCRIPT_PROMPT.md
 
 ## Naming
 
-`YYYY-MM-DD_tipo_tema.md` — `tipo` ∈ `teorico` \| `practico` \| `teorico-practico`.  
-`tema` en snake_case, corto pero informativo.
+`YYYY-MM-DD_tipo_tema.{md,txt,mp4}` — `tipo` ∈ `teorico` \| `practico` \| `teorico-practico`.  
+`tema` en snake_case, corto pero informativo.  
+Carpeta contenedora: `cursada/<tipo>/<YYYY-MM-DD>/`.
 
 ## Relación con resúmenes-bib
 
@@ -53,4 +52,4 @@ uba-<código>-…/prompts/TRANSCRIPT_PROMPT.md
 
 ## Manual sin audio
 
-Si no hay grabación y se escribe a mano / desde notas sueltas: igual naming y carpeta `cursada/<tipo>/`; usar el `TRANSCRIPT_PROMPT.md` de la materia como guía de secciones (ignorando el bloque `{{TRANSCRIPT}}`) o adaptar con criterio.
+Si no hay grabación y se escribe a mano / desde notas sueltas: igual naming y carpeta `cursada/<tipo>/<YYYY-MM-DD>/`; usar el `TRANSCRIPT_PROMPT.md` de la materia como guía de secciones (ignorando el bloque `{{TRANSCRIPT}}`) o adaptar con criterio.

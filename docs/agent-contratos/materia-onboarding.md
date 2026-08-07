@@ -29,16 +29,15 @@ Dejar el repo de materia listo para cursar y para que un LLM opere con determini
 administracion/programa/
 administracion/inscripcion/
 bibliografia/
-cursada/teorico/desgrabado/
-cursada/practico/desgrabado/
-cursada/teorico-practico/desgrabado/   # omitir o NO_APLICA.md si no aplica
+cursada/teorico/          # clases: cursada/teorico/<YYYY-MM-DD>/…
+cursada/practico/
+cursada/teorico-practico/ # omitir o NO_APLICA.md si no aplica
 examenes/parciales/
 examenes/finales/
 resumenes/
 trabajos-practicos/
 prompts/
 ```
-
 - [ ] `AGENTS.md` (basado en una materia hermana + este contrato; debe apuntar a `TODO.md` para pendientes)
 - [ ] `TODO.md` (journal/checklist de pendientes de la materia; formato `- [ ] … · YYYY-MM-DD`)
 - [ ] `README.md` (datos, comisión, evaluación; **sin** embeber cronograma completo ni bibliografía completa)
