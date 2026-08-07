@@ -72,9 +72,9 @@ El plan tentativo también lista **Ética** en este cuatrimestre (pendiente de c
 
 | Día | Horario | Materia | Tipo | Aula |
 | --- | --- | --- | --- | --- |
-| Lunes | 12-14 | Fundamentos de Filosofía | Práctico (com. 1, Zeller) | 131 |
+| Lunes | 12-14 | Fundamentos de Filosofía | Práctico (com. 1, Zeller) | B-131 |
 | Lunes | 14-18 | Historia de la Filosofía Antigua | Teórico | 347 |
-| Lunes | 16-18 | Lógica | Consultas | Puan 404 |
+| Lunes | 16-18 | Lógica | Consultas | 404 |
 | Lunes | 18-20 | Lógica | Teórico-práctico | 233 |
 | Lunes | 20-22 | Lógica | Práctico (com. 3, Franceschini) | 233 |
 | Miércoles | 8-12 | Fundamentos de Filosofía | Teórico | B-101 |
