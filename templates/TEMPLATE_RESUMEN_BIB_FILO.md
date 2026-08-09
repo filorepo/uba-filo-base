@@ -11,12 +11,13 @@ capitulo_o_seccion: ""
 
 ## Resumen — <obra>, <capítulo/sección>
 
-Fuente: [PDF/EPUB](<ruta>) · pp. / loci …  
-Cursada: [README](<…>) · [programa](<…>).  
+Fuente: [PDF/EPUB][src] · pp. [N][pN] · [mapa de anclas](anclas.md).  
+Cursada: [README](../../README.md) · [Bibliografía](../../BIBLIOGRAFIA.md) · [Cronograma](../../CRONOGRAMA.md) · [programa](../../administracion/programa/programa_2026.pdf).  
 Siguiente: …
 
 > Modo tutor (perfil filosofía): entender · reconstruir el argumento · trampas de parcial · puente a lo que sigue.  
-> Eje: **tesis + recorrido dialéctico**. **No** usar el molde de Lógica (Formas KaTeX válido/inválido como eje).
+> Eje: **tesis + recorrido dialéctico**. **No** usar el molde de Lógica (Formas KaTeX válido/inválido como eje).  
+> **Cursor:** el visor PDF interno **ignora** `#page=`. Usá el nº **PDF N** del link.
 
 ### Objetivo
 
@@ -41,6 +42,7 @@ Siguiente: …
 #### Parte 2 — …
 
 <!-- Walkthrough dialéctico/narrativo: movimientos del argumento, concesiones, giros. No lista seca de temas. -->
+<!-- Si aporta: tabla periodos/tesis + mermaid timeline, o imagen Commons estable con caption. -->
 
 ### Conceptos clave (4 niveles)
 
@@ -92,3 +94,8 @@ Siguiente: …
 - Para qué ahora:
 - Próximo paso:
 - Pendientes:
+
+<!-- Anclas al final:
+[src]: ../../bibliografia/<archivo>.pdf
+[pN]: ../../bibliografia/<archivo>.pdf#page=N
+-->

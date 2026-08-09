@@ -158,12 +158,20 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 - **`§X.Y` / “cap. N” → página del PDF:**
   - Texto del link **siempre** incluye el nº de página del archivo: `§4.1 · PDF 133` (el visor PDF **interno de Cursor ignora** `#page=` y solo enfoca el archivo).
   - URL: `ruta/al/libro.pdf#page=N` (sí salta en Chrome y muchos visores externos).
-  - Mapa: `resumenes/<libro_snake>/anclas.md`.
+  - Mapa: `resumenes/<libro_snake>/anclas.md` (crear/actualizar si hay ≥3 loci).
   - En el resumen: `[§4.1 · PDF 133][§4.1]` + `[§4.1]: …pdf#page=133` al final.
   - Verificar páginas nuevas con `pdftotext -f N -l N`.
   - Atajo externo (macOS): `open -a "Google Chrome" "file:///…/libro.pdf#page=N"`.
 - Fuentes no-PDF (EPUB, Stephanus): citar por locus estable + `anclas.md`.
 - Idioma: español en el cuerpo; evitar plantillas en inglés (`from … infer …`).
+
+### Densidad visual (ambos perfiles)
+
+- **No** entregar un bloque plano numerado (“1. Meta 2. Objetivo…”) sin headings: usar `##` / `###` / `####` como en las plantillas.
+- **Prioridad** y **No confundir** van en **tablas** Markdown.
+- Si el tramo es panorámico (periodos, escuelas, contraste de tesis): agregar **al menos una** tabla de mapa mental y, si aporta, un diagrama `mermaid` (timeline / flowchart) **o** una imagen Wikimedia Commons **estable** (`upload.wikimedia.org/…`) con caption + link a la página Commons / licencia.
+- No inventar URLs de imágenes; si no hay Commons confiable, omitir la imagen.
+- Cada recurso visual debe enseñar una distinción (no decorar).
 
 ## Anti-alucinación
 
@@ -186,6 +194,8 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 - [ ] Puente a lo que sigue
 - [ ] Hipermedia + sin H1
 - [ ] `§` / caps. / loci con anclas cuando aplique
+- [ ] Prioridad + No confundir en tablas
+- [ ] Densidad visual (tabla de mapa / mermaid / Commons) si el tramo lo amerita
 
 ### Solo `logica`
 
