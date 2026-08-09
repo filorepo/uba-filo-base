@@ -32,6 +32,8 @@ resumenes/
     <slug>_capNN.md
 ```
 
+**Separación:** `bibliografia/` guarda **solo fuentes originales** (PDFs/libros). Todo lo generado (`sk summary`, `sk say`, `sk lecture`, …) vive bajo `resumenes/<stem>/`.
+
 | Qué | Dónde |
 | --- | --- |
 | Carpeta raíz | `resumenes/` |
