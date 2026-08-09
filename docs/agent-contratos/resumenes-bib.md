@@ -41,7 +41,7 @@ resumenes/
 | Plantilla filosofía | [`templates/TEMPLATE_RESUMEN_BIB_FILO.md`](../../templates/TEMPLATE_RESUMEN_BIB_FILO.md) |
 | **No** en `uba-filo-base` | — |
 
-Ejemplo lógica: `bibliografia/gamut_introduccion_a_la_logica.pdf` → `resumenes/gamut_introduccion_a_la_logica/gamut_cap01.md`  
+Ejemplo lógica: `bibliografia/gamut_introduccion_a_la_logica.pdf` → `resumenes/gamut_introduccion_a_la_logica/2026-08-08_gamut_cap01.md`  
 Ejemplo filosofía: `books/platon/platon_i_gredos.epub` → `resumenes/platon_i_gredos/platon_ion.md`
 
 CLI preferida: **`sk summary`** (OpenAI vía `sk.openai_client`). Prompt por materia: `prompts/SUMMARY_PROMPT.md` (+ `--instruction`). Salida default de la CLI: `resumenes/<libro_snake>/YYYY-MM-DD_<slug>.md`.
@@ -152,6 +152,7 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 
 - Links a PDF/EPUB, README, programa, guía, próximo resumen.
 - SEP/IEP solo si aportan al estudio.
+- **Paths relativos desde `resumenes/<libro_snake>/`:** p.ej. `../../bibliografia/….pdf`, `../../README.md`, `../../BIBLIOGRAFIA.md`, `../../CRONOGRAMA.md`. No dejar nombres de archivo como texto plano sin `[texto](url)`.
 - **`§X.Y` / “cap. N” → página del PDF:**
   - Texto del link **siempre** incluye el nº de página del archivo: `§4.1 · PDF 133` (el visor PDF **interno de Cursor ignora** `#page=` y solo enfoca el archivo).
   - URL: `ruta/al/libro.pdf#page=N` (sí salta en Chrome y muchos visores externos).
@@ -160,6 +161,7 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
   - Verificar páginas nuevas con `pdftotext -f N -l N`.
   - Atajo externo (macOS): `open -a "Google Chrome" "file:///…/libro.pdf#page=N"`.
 - Fuentes no-PDF (EPUB, Stephanus): citar por locus estable + `anclas.md`.
+- Idioma: español en el cuerpo; evitar plantillas en inglés (`from … infer …`).
 
 ## Anti-alucinación
 
