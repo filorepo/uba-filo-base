@@ -40,7 +40,7 @@ Contrato de onboarding: [`docs/agent-contratos/materia-onboarding.md`](docs/agen
 
 ## Resúmenes de bibliografía
 
-- Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md) — perfiles `logica` (12005) y `filosofia` (12012, 12001, …). Incluye hipermedia relativa, tablas Prioridad/No confundir y densidad visual (mermaid/Commons si aporta).
+- Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md) — perfiles `logica` (12005) y `filosofia` (12012, 12001, …). Incluye hipermedia relativa, tablas Prioridad/No confundir y densidad visual (tablas de mapa / Commons; evitar mermaid en preview Cursor).
 - Plantilla lógica: [`templates/TEMPLATE_RESUMEN_BIB.md`](templates/TEMPLATE_RESUMEN_BIB.md)
 - Plantilla filosofía: [`templates/TEMPLATE_RESUMEN_BIB_FILO.md`](templates/TEMPLATE_RESUMEN_BIB_FILO.md)
 - Los archivos de resumen **se escriben en el repo de la materia** bajo `resumenes/<libro_snake>/…`, no aquí.

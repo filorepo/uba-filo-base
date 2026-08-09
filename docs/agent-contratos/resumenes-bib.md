@@ -169,7 +169,8 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 
 - **No** entregar un bloque plano numerado (“1. Meta 2. Objetivo…”) sin headings: usar `##` / `###` / `####` como en las plantillas.
 - **Prioridad** y **No confundir** van en **tablas** Markdown.
-- Si el tramo es panorámico (periodos, escuelas, contraste de tesis): agregar **al menos una** tabla de mapa mental y, si aporta, un diagrama `mermaid` (timeline / flowchart) **o** una imagen Wikimedia Commons **estable** (`upload.wikimedia.org/…`) con caption + link a la página Commons / licencia.
+- Si el tramo es panorámico (periodos, escuelas, contraste de tesis): agregar **al menos una** tabla de mapa mental (secuencia, contraste, criterios). Opcional: imagen Wikimedia Commons **estable** (`upload.wikimedia.org/…`) con caption + link a Commons / licencia.
+- **Evitar ` ```mermaid `** en resúmenes: el preview Markdown de Cursor no lo renderiza (se ve el código). Preferir tablas; mermaid solo si el destino explícito es GitHub/chat y el usuario lo pide.
 - No inventar URLs de imágenes; si no hay Commons confiable, omitir la imagen.
 - Cada recurso visual debe enseñar una distinción (no decorar).
 
@@ -195,7 +196,7 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 - [ ] Hipermedia + sin H1
 - [ ] `§` / caps. / loci con anclas cuando aplique
 - [ ] Prioridad + No confundir en tablas
-- [ ] Densidad visual (tabla de mapa / mermaid / Commons) si el tramo lo amerita
+- [ ] Densidad visual (tabla de mapa / Commons; sin mermaid salvo pedido) si el tramo lo amerita
 
 ### Solo `logica`
 

@@ -42,7 +42,7 @@ Siguiente: …
 #### Parte 2 — …
 
 <!-- Walkthrough dialéctico/narrativo: movimientos del argumento, concesiones, giros. No lista seca de temas. -->
-<!-- Si aporta: tabla periodos/tesis + mermaid timeline, o imagen Commons estable con caption. -->
+<!-- Si aporta: tabla periodos/tesis / secuencia 1→2→…, o imagen Commons estable con caption. Evitar mermaid (Cursor preview no lo renderiza). -->
 
 ### Conceptos clave (4 niveles)
 
