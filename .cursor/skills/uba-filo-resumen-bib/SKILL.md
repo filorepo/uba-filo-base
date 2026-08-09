@@ -31,15 +31,16 @@ description: >-
 
 ## Pasos
 
-1. Confirmar materia + PDF/EPUB; leer el tramo (no de memoria / no copiar otro LLM sin contrastar).
-2. Fijar `perfil` en frontmatter y elegir plantilla.
-3. Carpeta = stem del archivo fuente en snake_case.
-4. Escribir `resumenes/<libro_snake>/<slug>_capNN.md` (o slug de diálogo) con la plantilla del perfil.
-5. Crear/actualizar `anclas.md` y linkear loci/`§` cuando aplique.
-6. **Si `logica`:** sección **Formas y estructuras** CENTRAL (válido + inválido emparentados, KaTeX).
-7. **Si `filosofia`:** eje = recorrido dialéctico; **Esquemas argumentales (accesorio)** en prosa/listas (después de conceptos/no confundir).
-8. Conceptos centrales en **4 niveles**.
-9. Checklist del contrato (sección del perfil).
+1. Preferí **`sk summary PATH`** (OpenAI vía sk; prompt `SUMMARY_PROMPT.md` + `--instruction`) cuando el usuario pida generar el resumen por CLI.
+2. Confirmar materia + PDF/EPUB; leer el tramo (no de memoria / no copiar otro LLM sin contrastar).
+3. Fijar `perfil` en frontmatter y elegir plantilla.
+4. Carpeta = stem del archivo fuente en snake_case.
+5. Escribir `resumenes/<libro_snake>/<slug>_capNN.md` (o slug de diálogo) con la plantilla del perfil — o dejar que `sk summary` escriba `YYYY-MM-DD_<slug>.md`.
+6. Crear/actualizar `anclas.md` y linkear loci/`§` cuando aplique.
+7. **Si `logica`:** sección **Formas y estructuras** CENTRAL (válido + inválido emparentados, KaTeX).
+8. **Si `filosofia`:** eje = recorrido dialéctico; **Esquemas argumentales (accesorio)** en prosa/listas (después de conceptos/no confundir).
+9. Conceptos centrales en **4 niveles**.
+10. Checklist del contrato (sección del perfil).
 
 ## Reglas que no negociar
 

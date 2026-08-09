@@ -44,6 +44,8 @@ resumenes/
 Ejemplo lógica: `bibliografia/gamut_introduccion_a_la_logica.pdf` → `resumenes/gamut_introduccion_a_la_logica/gamut_cap01.md`  
 Ejemplo filosofía: `books/platon/platon_i_gredos.epub` → `resumenes/platon_i_gredos/platon_ion.md`
 
+CLI preferida: **`sk summary`** (OpenAI vía `sk.openai_client`). Prompt por materia: `prompts/SUMMARY_PROMPT.md` (+ `--instruction`). Salida default de la CLI: `resumenes/<libro_snake>/YYYY-MM-DD_<slug>.md`.
+
 ## Naming
 
 - **Carpeta:** stem del archivo fuente → snake_case minúsculas sin acentos.

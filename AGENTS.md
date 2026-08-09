@@ -45,6 +45,7 @@ Contrato de onboarding: [`docs/agent-contratos/materia-onboarding.md`](docs/agen
 - Plantilla filosofía: [`templates/TEMPLATE_RESUMEN_BIB_FILO.md`](templates/TEMPLATE_RESUMEN_BIB_FILO.md)
 - Los archivos de resumen **se escriben en el repo de la materia** bajo `resumenes/<libro_snake>/…`, no aquí.
 - Skill Cursor (shim): `.cursor/skills/uba-filo-resumen-bib/` (también en `~/.cursor/skills/` en esta máquina); elige perfil por materia.
+- CLI: `sk summary` (prompt `prompts/SUMMARY_PROMPT.md` por materia + `--instruction`).
 
 ## Apuntes de clase / desgrabaciones
 
