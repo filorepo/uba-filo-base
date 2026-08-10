@@ -34,7 +34,7 @@ uba-<código>-…/prompts/TRANSCRIPT_PROMPT.md
 1. **Fiel a la clase.** No inventar bibliografía, citas ni tesis ausentes en la transcripción / material.
 2. **Unidad conceptual.** Reorganizar por problema/conceptos; no minuto a minuto.
 3. **Estructura = prompt de la materia.** Seguir `prompts/TRANSCRIPT_PROMPT.md`; no imponer el molde de otra materia.
-4. **Diagramas cuando aclaran.** Mermaid para relaciones, oposiciones, líneas históricas (si el prompt lo pide).
+4. **Mapas con tablas.** Preferir tablas Markdown (secuencias, contrastes, relaciones). **No usar Mermaid** en apuntes: el preview Markdown de Cursor muestra el código crudo.
 5. **Anclar a fuentes del repo.** Programa, `CRONOGRAMA.md`, `BIBLIOGRAFIA.md`, PDFs.
 6. **Fecha del archivo = fecha de la clase** (`YYYY-MM-DD`). Si hay duda, `CRONOGRAMA.md` + nota en Datos.
 

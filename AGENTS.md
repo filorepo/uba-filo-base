@@ -52,6 +52,7 @@ Contrato de onboarding: [`docs/agent-contratos/materia-onboarding.md`](docs/agen
 - Contrato: [`docs/agent-contratos/apuntes-clase.md`](docs/agent-contratos/apuntes-clase.md)
 - Prompt por materia: `<repo>/prompts/TRANSCRIPT_PROMPT.md` + CLI `sk transcribe` / skill `sk-transcribe`
 - Los apuntes se escriben en el repo de la materia bajo `cursada/<tipo>/<YYYY-MM-DD>/YYYY-MM-DD_tipo_tema.md`
+- Mapas/relaciones: **tablas** Markdown; evitar Mermaid (preview Cursor no lo renderiza).
 
 ## Onboarding de materia nueva
 
