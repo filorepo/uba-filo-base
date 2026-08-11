@@ -56,8 +56,10 @@ Archivo fijo `notas.md` en la carpeta de la clase: comentarios, cruces bibliogr�
 | --- | --- |
 | Path | `cursada/<tipo>/<YYYY-MM-DD>/notas.md` |
 | Índice | Actualizar `cursada/README.md` al crear/editar |
+| Cabecera | Incluir **ficha de clase** (PDF de cátedra) si existe; si no, `Ficha: TBD` |
 | Links | Relativos a `bibliografia/`, `resumenes/`, apunte de la misma carpeta |
 | Imágenes | Si aportan (diagramas, contrastes): guardar junto a `notas.md` o en `assets/` y embeber con Markdown; caption breve |
+| Tono | Guía didáctica enriquecida pero **resumida** (no volcar el apunte ni un tratado) |
 | No es | Sustituto del apunte `YYYY-MM-DD_tipo_tema.md` ni de un resumen-bib |
 
 ## Relación con resúmenes-bib
