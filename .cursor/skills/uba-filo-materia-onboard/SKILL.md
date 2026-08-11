@@ -23,7 +23,7 @@ description: >-
 2. Seguir el checklist A→D del contrato; marcar cada ítem al completarlo.
 3. Scaffold: carpetas + `AGENTS.md` + `TODO.md` + `README.md` + `CRONOGRAMA.md` + `BIBLIOGRAFIA.md` + `prompts/TRANSCRIPT_PROMPT.md`.
 4. Si el usuario aporta el prompt editorial, guardarlo en `prompts/TRANSCRIPT_PROMPT.md`; si no, copiar el de la materia hermana más cercana y dejar TODO para adaptar.
-5. Material oficial: programa → `administracion/programa/`; cronogramas PDF → `administracion/` **y** volcado en `CRONOGRAMA.md`; bibliografía → `bibliografia/` **y** listado en `BIBLIOGRAFIA.md` (sin inventar).
+5. Material oficial: programa → `administracion/programa/`; cronogramas PDF → `administracion/` **y** volcado en `CRONOGRAMA.md`; bibliografía → `bibliografia/{practica,teorico[,teorico-practico]}/` **y** listado en `BIBLIOGRAFIA.md` (sin inventar; ver layout target en el contrato).
 6. El `README.md` queda liviano: datos, evaluación, comisiones; solo **linkea** a `CRONOGRAMA.md` y `BIBLIOGRAFIA.md`.
 7. Integrar: fila en `uba-filo-base/README.md`, horarios si aplica, contexto en `sk` config/defaults.
 8. Correr `sk doctor` y reportar pendientes explícitos.

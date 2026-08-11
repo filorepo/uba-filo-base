@@ -36,8 +36,19 @@ En cada repo de materia, el Markdown de raíz se reparte así:
 | `BIBLIOGRAFIA.md` | Listado del programa + links a PDFs |
 | `TODO.md` | Pendientes accionables |
 
-Contrato de onboarding: [`docs/agent-contratos/materia-onboarding.md`](docs/agent-contratos/materia-onboarding.md).
+Contrato de onboarding: [`docs/agent-contratos/materia-onboarding.md`](docs/agent-contratos/materia-onboarding.md) (incluye layout target de `bibliografia/{practica,teorico,teorico-practico}/`).
 
+## Layout de bibliografía en repos de materia (target)
+
+```text
+bibliografia/
+  practica/                 # pack comisión / guía
+  teorico/unidad_N/         # o teorico/ plano si no hay unidades limpias
+  teorico-practico/         # solo si aplica
+  README.md
+```
+
+Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboarding.
 ## Resúmenes de bibliografía
 
 - Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md) — perfiles `logica` (12005) y `filosofia` (12012, 12001, …). Incluye hipermedia relativa, tablas Prioridad/No confundir y densidad visual (tablas de mapa / Commons; evitar mermaid en preview Cursor).

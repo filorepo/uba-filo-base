@@ -52,7 +52,22 @@ prompts/
 - [ ] Bajar / ubicar **programa** → `administracion/programa/programa_YYYY.pdf`
 - [ ] Cronograma(s) PDF si existen → `administracion/` + volcado editable en `CRONOGRAMA.md`
 - [ ] Inscripción / comprobantes → `administracion/inscripcion/`
-- [ ] Bibliografía del programa → `bibliografia/` + índice `bibliografia/README.md` + listado en `BIBLIOGRAFIA.md`
+- [ ] Bibliografía del programa → `bibliografia/` con layout target + índice `bibliografia/README.md` + listado en `BIBLIOGRAFIA.md`
+
+Layout target de `bibliografia/` (adaptar a los tipos de clase de la materia):
+
+```text
+bibliografia/
+  practica/                    # pack de comisión / guía de ejercicios
+    primario/ | secundario/ …  # si el pack lo distingue (p.ej. Macías)
+  teorico/
+    unidad_1/ … unidad_N/      # cuando el programa parte por unidades y los PDFs se mapean limpio
+    campus/                    # opcional: packs de teórico multi-unidad / aún no clasificados
+  teorico-practico/            # solo si la materia tiene TP; omitir o NO_APLICA si no aplica
+  README.md
+```
+
+Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del programa; las carpetas reflejan **dónde se usa en la cursada**. Lógica suele omitir `unidad_N` (textos transversales). Fundamentos omite `teorico-practico/`.
 - [ ] README solo **linkea** a `CRONOGRAMA.md` y `BIBLIOGRAFIA.md` (no duplicar el contenido largo)
 
 ### C. Integración ecosistema
