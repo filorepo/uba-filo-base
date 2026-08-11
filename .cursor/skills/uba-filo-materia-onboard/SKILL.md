@@ -21,12 +21,13 @@ description: >-
 
 1. Pedir inputs mínimos del contrato (código, nombre, slug, cuatrimestre, perfil resumen-bib, tipos de clase, path).
 2. Seguir el checklist A→D del contrato; marcar cada ítem al completarlo.
-3. Scaffold: carpetas + `AGENTS.md` + `TODO.md` + `README.md` + `CRONOGRAMA.md` + `BIBLIOGRAFIA.md` + `prompts/TRANSCRIPT_PROMPT.md`.
+3. Scaffold: carpetas + `AGENTS.md` + `TODO.md` + `README.md` + `CRONOGRAMA.md` + `BIBLIOGRAFIA.md` + `cursada/README.md` + `prompts/TRANSCRIPT_PROMPT.md`.
 4. Si el usuario aporta el prompt editorial, guardarlo en `prompts/TRANSCRIPT_PROMPT.md`; si no, copiar el de la materia hermana más cercana y dejar TODO para adaptar.
 5. Material oficial: programa → `administracion/programa/`; cronogramas PDF → `administracion/` **y** volcado en `CRONOGRAMA.md`; bibliografía → `bibliografia/{practica,teorico[,teorico-practico]}/` **y** listado en `BIBLIOGRAFIA.md` (sin inventar; ver layout target en el contrato).
-6. El `README.md` queda liviano: datos, evaluación, comisiones; solo **linkea** a `CRONOGRAMA.md` y `BIBLIOGRAFIA.md`.
-7. Integrar: fila en `uba-filo-base/README.md`, horarios si aplica, contexto en `sk` config/defaults.
-8. Correr `sk doctor` y reportar pendientes explícitos.
+6. El `README.md` queda liviano: datos, evaluación, comisiones; solo **linkea** a `CRONOGRAMA.md`, `BIBLIOGRAFIA.md` y `cursada/README.md`.
+7. Por clase: carpeta `cursada/<tipo>/<YYYY-MM-DD>/` con apunte; opcional `notas.md` (+ assets). Actualizar el índice `cursada/README.md`.
+8. Integrar: fila en `uba-filo-base/README.md`, horarios si aplica, contexto en `sk` config/defaults.
+9. Correr `sk doctor` y reportar pendientes explícitos.
 
 ## No hacer
 

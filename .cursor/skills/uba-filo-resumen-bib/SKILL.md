@@ -41,6 +41,7 @@ description: >-
 8. **Si `filosofia`:** eje = recorrido dialéctico; **Esquemas argumentales (accesorio)** en prosa/listas (después de conceptos/no confundir).
 9. Conceptos centrales en **4 niveles**.
 10. Checklist del contrato (sección del perfil).
+11. Si aporta: imagen pedagógica en `resumenes/<stem>/assets/` (o Commons estable) + caption que enseña una distinción.
 
 ## Reglas que no negociar
 

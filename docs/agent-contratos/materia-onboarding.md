@@ -29,15 +29,18 @@ Dejar el repo de materia listo para cursar y para que un LLM opere con determini
 administracion/programa/
 administracion/inscripcion/
 bibliografia/
-cursada/teorico/          # clases: cursada/teorico/<YYYY-MM-DD>/…
-cursada/practico/
-cursada/teorico-practico/ # omitir o NO_APLICA.md si no aplica
+cursada/
+  README.md                 # índice de clases (apunte / notas / lecture)
+  teorico/                  # clases: cursada/teorico/<YYYY-MM-DD>/…
+  practico/
+  teorico-practico/         # omitir o NO_APLICA.md si no aplica
 examenes/parciales/
 examenes/finales/
 resumenes/
 trabajos-practicos/
 prompts/
 ```
+- [ ] En cada fecha de clase: `cursada/<tipo>/<YYYY-MM-DD>/` puede incluir `notas.md` (comentarios adicionales) además del apunte `YYYY-MM-DD_tipo_tema.*`
 - [ ] `AGENTS.md` (basado en una materia hermana + este contrato; debe apuntar a `TODO.md` para pendientes)
 - [ ] `TODO.md` (journal/checklist de pendientes de la materia; formato `- [ ] … · YYYY-MM-DD`)
 - [ ] `README.md` (datos, comisión, evaluación; **sin** embeber cronograma completo ni bibliografía completa)
@@ -95,6 +98,9 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `BIBLIOGRAFIA.md` | Listado del programa (fuentes / obligatoria / complementaria / general) con `(bibliografia)` / `(externo)` / etc. |
 | `TODO.md` | Pendientes accionables |
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
+| `cursada/README.md` | Índice de clases: fecha, tipo, apunte, `notas.md`, lecture |
+
+Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `YYYY-MM-DD_tipo_tema.{md,txt,mp4}` + opcional `notas.md` (+ assets visuales). Contrato: [`apuntes-clase.md`](apuntes-clase.md).
 
 ## Plantillas de referencia
 

@@ -7,7 +7,11 @@ uba-<código>-…/cursada/<teorico|practico|teorico-practico>/<YYYY-MM-DD>/
   YYYY-MM-DD_tipo_tema.txt   # desgrabado Whisper (si aplica)
   YYYY-MM-DD_tipo_tema.md    # apunte enriquecido
   YYYY-MM-DD_tipo_tema.mp4   # lecture Remotion (si aplica)
+  notas.md                   # notas/comentarios adicionales del estudiante (opcional)
+  *.png|*.webp               # assets visuales de notas.md (opcional; mismos folder o subcarpeta assets/)
 ```
+
+Índice de la materia: `cursada/README.md` (lista clases + links a apunte / notas / lecture).
 
 Prompt editorial por materia:
 
@@ -44,9 +48,22 @@ uba-<código>-…/prompts/TRANSCRIPT_PROMPT.md
 `tema` en snake_case, corto pero informativo.  
 Carpeta contenedora: `cursada/<tipo>/<YYYY-MM-DD>/`.
 
+## `notas.md` (opcional por fecha)
+
+Archivo fijo `notas.md` en la carpeta de la clase: comentarios, cruces bibliográficos, desarrollos propios o material que el estudiante considera valioso **además** del apunte desgrabado.
+
+| Qué | Regla |
+| --- | --- |
+| Path | `cursada/<tipo>/<YYYY-MM-DD>/notas.md` |
+| Índice | Actualizar `cursada/README.md` al crear/editar |
+| Links | Relativos a `bibliografia/`, `resumenes/`, apunte de la misma carpeta |
+| Imágenes | Si aportan (diagramas, contrastes): guardar junto a `notas.md` o en `assets/` y embeber con Markdown; caption breve |
+| No es | Sustituto del apunte `YYYY-MM-DD_tipo_tema.md` ni de un resumen-bib |
+
 ## Relación con resúmenes-bib
 
 - **Apunte de clase** = lo que pasó en el aula (gesto pedagógico, recorrido, discusión).
+- **`notas.md`** = capa personal / cruces / desarrollos post-clase.
 - **Resumen-bib** = lectura tutor de un texto ([`resumenes-bib.md`](resumenes-bib.md)).
 - No mezclar.
 

@@ -51,7 +51,7 @@ bibliografia/
 Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboarding.
 ## Resúmenes de bibliografía
 
-- Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md) — perfiles `logica` (12005) y `filosofia` (12012, 12001, …). Incluye hipermedia relativa, tablas Prioridad/No confundir y densidad visual (tablas de mapa / Commons; evitar mermaid en preview Cursor).
+- Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md) — perfiles `logica` (12005) y `filosofia` (12012, 12001, …). Incluye hipermedia relativa, tablas Prioridad/No confundir, densidad visual (tablas / **imágenes** en `resumenes/<stem>/assets/` o Commons; evitar mermaid en preview Cursor).
 - Plantilla lógica: [`templates/TEMPLATE_RESUMEN_BIB.md`](templates/TEMPLATE_RESUMEN_BIB.md)
 - Plantilla filosofía: [`templates/TEMPLATE_RESUMEN_BIB_FILO.md`](templates/TEMPLATE_RESUMEN_BIB_FILO.md)
 - Los archivos de resumen **se escriben en el repo de la materia** bajo `resumenes/<libro_snake>/…`, no aquí.
@@ -63,6 +63,7 @@ Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboardi
 - Contrato: [`docs/agent-contratos/apuntes-clase.md`](docs/agent-contratos/apuntes-clase.md)
 - Prompt por materia: `<repo>/prompts/TRANSCRIPT_PROMPT.md` + CLI `sk transcribe` / skill `sk-transcribe`
 - Los apuntes se escriben en el repo de la materia bajo `cursada/<tipo>/<YYYY-MM-DD>/YYYY-MM-DD_tipo_tema.md`
+- Opcional: `notas.md` (+ `assets/`) por fecha; índice `cursada/README.md` (scaffold en onboarding)
 - Mapas/relaciones: **tablas** Markdown; evitar Mermaid (preview Cursor no lo renderiza).
 
 ## Onboarding de materia nueva
