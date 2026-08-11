@@ -40,7 +40,7 @@ resumenes/
 trabajos-practicos/
 prompts/
 ```
-- [ ] En cada fecha de clase: `cursada/<tipo>/<YYYY-MM-DD>/` puede incluir `notas.md` (comentarios adicionales) además del apunte `YYYY-MM-DD_tipo_tema.*`
+- [ ] En cada fecha de clase: `cursada/<tipo>/<YYYY-MM-DD>/` puede incluir `notas.md` (**suplemento corto**: de qué se trató + two-liners + links + espacio libre; plantilla `TEMPLATE_NOTAS_CLASE.md`) además del apunte `YYYY-MM-DD_tipo_tema.*`
 - [ ] `AGENTS.md` (basado en una materia hermana + este contrato; debe apuntar a `TODO.md` para pendientes)
 - [ ] `TODO.md` (journal/checklist de pendientes de la materia; formato `- [ ] … · YYYY-MM-DD`)
 - [ ] `README.md` (datos, comisión, evaluación; **sin** embeber cronograma completo ni bibliografía completa)
@@ -100,13 +100,14 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
 | `cursada/README.md` | Índice de clases: fecha, tipo, apunte, `notas.md`, lecture |
 
-Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `YYYY-MM-DD_tipo_tema.{md,txt,mp4}` + opcional `notas.md` (+ assets visuales). Contrato: [`apuntes-clase.md`](apuntes-clase.md).
+Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `YYYY-MM-DD_tipo_tema.{md,txt,mp4}` + opcional `notas.md` suplemento corto (+ assets). Contrato: [`apuntes-clase.md`](apuntes-clase.md) · plantilla: [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md).
 
 ## Plantillas de referencia
 
 | Pieza | Dónde |
 | --- | --- |
 | Contrato apuntes | [`apuntes-clase.md`](apuntes-clase.md) |
+| Plantilla notas de clase | [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md) |
 | Contrato resumen-bib | [`resumenes-bib.md`](resumenes-bib.md) |
 | Prompt ejemplo (lógica) | `uba-12005-logica/prompts/TRANSCRIPT_PROMPT.md` |
 | Prompt ejemplo (fundamentos) | `uba-12012-fundamentos-filo/prompts/TRANSCRIPT_PROMPT.md` |

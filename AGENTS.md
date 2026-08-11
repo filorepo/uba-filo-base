@@ -63,7 +63,7 @@ Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboardi
 - Contrato: [`docs/agent-contratos/apuntes-clase.md`](docs/agent-contratos/apuntes-clase.md)
 - Prompt por materia: `<repo>/prompts/TRANSCRIPT_PROMPT.md` + CLI `sk transcribe` / skill `sk-transcribe`
 - Los apuntes se escriben en el repo de la materia bajo `cursada/<tipo>/<YYYY-MM-DD>/YYYY-MM-DD_tipo_tema.md`
-- Opcional: `notas.md` (+ `assets/`) por fecha; índice `cursada/README.md` (scaffold en onboarding)
+- Opcional: `notas.md` por fecha = **suplemento corto** (tema + two-liners + links + espacio libre); plantilla [`templates/TEMPLATE_NOTAS_CLASE.md`](templates/TEMPLATE_NOTAS_CLASE.md); índice `cursada/README.md`. No reescribir notas legacy largas salvo pedido.
 - Mapas/relaciones: **tablas** Markdown; evitar Mermaid (preview Cursor no lo renderiza).
 
 ## Onboarding de materia nueva
