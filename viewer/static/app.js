@@ -87,6 +87,7 @@
     treeCache: new Map(),
     searchTimer: null,
     homeData: null,
+    applyingHash: false,
   };
 
   const els = {
@@ -165,11 +166,19 @@
     return `/raw/${encodeURIComponent(repoId)}/${encodePath(path)}`;
   }
 
-  function setHash(repoId, path) {
-    const next = path && path !== "__home__" ? `#/${repoId}/${path}` : `#/${repoId}`;
-    if (location.hash !== next) {
-      history.replaceState(null, "", next);
-    }
+  function hashFor(repoId, path) {
+    return path && path !== "__home__" ? `#/${repoId}/${path}` : `#/${repoId}`;
+  }
+
+  function setHash(repoId, path, mode = "push") {
+    const next = hashFor(repoId, path);
+    if (location.hash === next) return;
+    state.applyingHash = true;
+    if (mode === "replace") history.replaceState(null, "", next);
+    else history.pushState(null, "", next);
+    queueMicrotask(() => {
+      state.applyingHash = false;
+    });
   }
 
   function parseHash() {
@@ -469,10 +478,10 @@
     }, 280);
   }
 
-  async function openHome(repoId) {
+  async function openHome(repoId, historyMode = "push") {
     state.repoId = repoId;
     state.path = null;
-    setHash(repoId, null);
+    setHash(repoId, null, historyMode);
     setCrumb(repoId, null);
     markActive("__home__");
     els.viewport.innerHTML = '<div class="empty"><p>Cargando HOME…</p></div>';
@@ -622,14 +631,14 @@
     el.appendChild(weeksWrap);
   }
 
-  async function openFile(repoId, path) {
+  async function openFile(repoId, path, historyMode = "push") {
     if (!path || path === "__home__") {
-      await openHome(repoId);
+      await openHome(repoId, historyMode);
       return;
     }
     state.repoId = repoId;
     state.path = path;
-    setHash(repoId, path);
+    setHash(repoId, path, historyMode);
     setCrumb(repoId, path);
     markActive(path);
 
@@ -878,11 +887,19 @@
       state.repos.find((r) => r.exists)?.id ||
       "base";
     const id = repoId && state.repos.some((r) => r.id === repoId && r.exists) ? repoId : fallback;
+    if (id === state.repoId && (path || null) === (state.path || null) && els.viewport.querySelector(".home, .reader, .pdf-frame, .media-frame, .img-wrap")) {
+      return;
+    }
     setRepoTrigger(id);
     state.treeCache.clear();
     await renderSidebar(id);
-    if (path) await openFile(id, path);
-    else await openHome(id);
+    if (path) await openFile(id, path, "replace");
+    else await openHome(id, "replace");
+  }
+
+  function onHistoryNav() {
+    if (state.applyingHash) return;
+    bootFromHash().catch((err) => showError(err.message || String(err)));
   }
 
   async function init() {
@@ -933,9 +950,8 @@
       }
     });
 
-    window.addEventListener("hashchange", () => {
-      bootFromHash().catch((err) => showError(err.message || String(err)));
-    });
+    window.addEventListener("hashchange", onHistoryNav);
+    window.addEventListener("popstate", onHistoryNav);
     await bootFromHash();
   }
 

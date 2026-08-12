@@ -19,7 +19,7 @@
   --sans: "Roboto", "Helvetica Neue", Arial, sans-serif;
   --mono: "Roboto Mono", "SF Mono", Menlo, Consolas, monospace;
   --sidebar-w: 300px;
-  --sidebar-collapsed-w: 48px;
+  --sidebar-collapsed-w: 64px;
   --read-max: 92ch;
   --radius: 4px;
 }
@@ -59,14 +59,22 @@ body.sidebar-collapsed .shell {
 }
 
 body.sidebar-collapsed .sidebar {
-  overflow: hidden;
-  padding: 0.55rem 0.3rem;
+  overflow: visible;
+  padding: 0.45rem 0.45rem;
 }
 
 body.sidebar-collapsed .sidebar-body,
 body.sidebar-collapsed .brand-text,
 body.sidebar-collapsed .sidebar-resize {
   display: none;
+}
+
+body.sidebar-collapsed .brand {
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+  justify-content: center;
+  align-items: center;
 }
 
 .sidebar {
@@ -993,7 +1001,7 @@ body.sidebar-resizing .shell {
 
   body.sidebar-collapsed .shell {
     grid-template-columns: 1fr;
-    grid-template-rows: 48px minmax(0, 1fr);
+    grid-template-rows: 64px minmax(0, 1fr);
   }
 
   .sidebar {
