@@ -145,12 +145,29 @@ Para resúmenes de bibliografía en los repos de materia:
 
 Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`; los apuntes de clase en `cursada/…/` del repo de materia (prompt: `prompts/TRANSCRIPT_PROMPT.md`). No en este repo.
 
+## Viewer local
+
+Navegador de lectura para este repo + materias hermanas (Markdown + PDF):
+
+```bash
+python3 viewer/serve.py
+```
+
+O desde cualquier terminal (después de `source ~/.zshrc`):
+
+```bash
+uba
+```
+
+(arranca el server si no está y abre Chrome). Detalle: [`viewer/README.md`](viewer/README.md).
+
 ## Estructura de este repo
 
 ```text
 .
 ├── README.md
 ├── AGENTS.md
+├── viewer/                 # SPA + servidor local (lectura multi-repo)
 ├── templates/              # plantillas canónicas
 ├── prompts/                # prompts pegables
 ├── .cursor/skills/         # shims Cursor → contratos

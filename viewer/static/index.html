@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UBA Filo — viewer</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <header class="brand">
+        <p class="brand-mark">UBA Filo</p>
+        <p class="brand-sub">viewer local</p>
+      </header>
+
+      <div class="repo-picker" id="repo-picker">
+        <span class="repo-label">Materia</span>
+        <button type="button" class="repo-trigger" id="repo-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span class="repo-trigger-label" id="repo-trigger-label">Elegí…</span>
+          <span class="repo-trigger-chev" aria-hidden="true">▾</span>
+        </button>
+        <ul class="repo-menu" id="repo-menu" role="listbox" hidden></ul>
+      </div>
+
+      <nav class="shortcuts" id="shortcuts" aria-label="Atajos"></nav>
+      <nav class="sections" id="sections" aria-label="Secciones"></nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn" id="sidebar-toggle" title="Colapsar menú" aria-label="Colapsar menú" aria-pressed="false">☰</button>
+        <div class="crumb" id="crumb">
+          <span class="crumb-muted">Elegí un archivo</span>
+        </div>
+        <button type="button" class="icon-btn search-btn" id="search-open" title="Buscar documentos" aria-label="Buscar documentos">🔍</button>
+      </header>
+      <div class="viewport" id="viewport">
+        <div class="empty" id="empty">
+          <p>Navegá el menú o abrí un atajo (README, CRONOGRAMA…).</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="search-overlay" id="search-overlay" hidden>
+    <div class="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-title">
+      <div class="search-head">
+        <h2 id="search-title">Buscar documentos</h2>
+        <button type="button" class="icon-btn" id="search-close" aria-label="Cerrar">✕</button>
+      </div>
+      <input type="search" id="search-input" class="search-input" placeholder="Nombre o texto en md/txt…" autocomplete="off" />
+      <p class="search-hint" id="search-hint">Escribí al menos 2 caracteres. Enter o esperá un momento.</p>
+      <ul class="search-results" id="search-results"></ul>
+    </div>
+  </div>
+</body>
+</html>
