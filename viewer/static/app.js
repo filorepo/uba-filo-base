@@ -34,6 +34,19 @@
   ];
 
   const DOW = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+  const CAL_FROM = "2026-08-05";
+  const CAL_TO = "2026-12-23";
+  const TIPO_LABEL = {
+    teorico: "teórico",
+    practico: "práctico",
+    "teorico-practico": "teórico-práctico",
+    parcial: "parcial",
+    recuperatorio: "recuperatorio",
+    final: "final",
+    tp: "TP",
+    examen: "examen",
+    clase: "clase",
+  };
   const IMAGE_EXT = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"]);
   const VIDEO_EXT = new Set([".mp4", ".webm"]);
   const AUDIO_EXT = new Set([".mp3", ".wav", ".m4a", ".ogg"]);
@@ -73,7 +86,6 @@
     path: null,
     treeCache: new Map(),
     searchTimer: null,
-    weekStart: mondayOf(new Date()),
     homeData: null,
   };
 
@@ -116,11 +128,21 @@
     return x;
   }
 
-  function formatWeekLabel(start) {
-    const end = addDays(start, 6);
-    const fmt = (d) =>
-      d.toLocaleDateString("es-AR", { day: "numeric", month: "short" });
-    return `${fmt(start)} – ${fmt(end)} ${end.getFullYear()}`;
+  function parseIso(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function tipoLabel(tipo) {
+    if (!tipo) return "";
+    return TIPO_LABEL[tipo] || tipo.replace(/-/g, " ");
+  }
+
+  function eventLabel(ev) {
+    const materia = ev.repo_label || ev.repo || "";
+    const tipo = tipoLabel(ev.tipo);
+    const title = ev.title || "";
+    return [materia, tipo, title].filter(Boolean).join(" · ");
   }
 
   function repoMeta(id) {
@@ -468,7 +490,7 @@
     wrap.className = "home";
     const agg = data.aggregate
       ? "TODOs y calendario de todas las materias."
-      : "Pendientes abiertos y semana de cursada / exámenes.";
+      : "Pendientes abiertos y calendario de cursada / exámenes (5 ago – 23 dic 2026).";
     wrap.innerHTML = `
       <h1>HOME · ${escapeHtml(data.label || "")}</h1>
       <p class="home-lead">${agg}</p>
@@ -495,7 +517,7 @@
     ul.className = "todo-list";
     todos.forEach((t) => {
       const li = document.createElement("li");
-      const repo = data.aggregate ? `<span class="todo-due">${escapeHtml(t.repo_label)}</span>` : "";
+      const repo = `<span class="todo-due">${escapeHtml(t.repo_label || "")}</span>`;
       const due = t.due ? `<span class="todo-due">vence ${escapeHtml(t.due)}</span>` : "";
       li.innerHTML = `${escapeHtml(t.text)}${repo}${due}`;
       ul.appendChild(li);
@@ -519,7 +541,7 @@
         typeof ex.days_until === "number" && ex.days_until >= 0 && ex.days_until <= 10
           ? " ⚠️"
           : "";
-      const repo = data.aggregate ? ` · ${ex.repo_label}` : "";
+      const repo = ` · ${ex.repo_label || ""}`;
       li.innerHTML = `<strong>${escapeHtml(ex.instance)}</strong>${soon}
         <span class="exam-meta">${escapeHtml(when)} · ${escapeHtml(ex.kind || "")} · ${escapeHtml(ex.status || "")}${escapeHtml(repo)}</span>`;
       ul.appendChild(li);
@@ -532,31 +554,10 @@
     el.innerHTML = "";
     const nav = document.createElement("div");
     nav.className = "cal-nav";
-    const prev = document.createElement("button");
-    prev.type = "button";
-    prev.className = "icon-btn";
-    prev.textContent = "‹";
-    prev.title = "Semana anterior";
-    const next = document.createElement("button");
-    next.type = "button";
-    next.className = "icon-btn";
-    next.textContent = "›";
-    next.title = "Semana siguiente";
     const title = document.createElement("h2");
-    title.textContent = formatWeekLabel(state.weekStart);
-    nav.appendChild(prev);
+    title.textContent = "Calendario · 5 ago – 23 dic 2026";
     nav.appendChild(title);
-    nav.appendChild(next);
     el.appendChild(nav);
-
-    const grid = document.createElement("div");
-    grid.className = "cal-grid";
-    DOW.forEach((d) => {
-      const h = document.createElement("div");
-      h.className = "cal-dow";
-      h.textContent = d;
-      grid.appendChild(h);
-    });
 
     const todayIso = isoDate(new Date());
     const byDate = {};
@@ -565,44 +566,60 @@
       (byDate[ev.date] || (byDate[ev.date] = [])).push(ev);
     });
 
-    for (let i = 0; i < 7; i += 1) {
-      const day = addDays(state.weekStart, i);
-      const iso = isoDate(day);
-      const cell = document.createElement("div");
-      cell.className = "cal-day";
-      if (iso === todayIso) cell.classList.add("today");
-      const num = document.createElement("div");
-      num.className = "cal-day-num";
-      num.textContent = String(day.getDate());
-      cell.appendChild(num);
-      (byDate[iso] || []).forEach((ev) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = `cal-chip${ev.kind === "examen" ? " examen" : ""}`;
-        const prefix = data.aggregate ? `${ev.repo_label}: ` : "";
-        const tipo = ev.tipo ? ` · ${ev.tipo}` : "";
-        chip.textContent = `${prefix}${ev.title}${tipo}`;
-        chip.title = chip.textContent;
-        const target =
-          (ev.files && ev.files.find((f) => f.ext === ".md")) ||
-          (ev.files && ev.files[0]);
-        chip.addEventListener("click", () => {
-          if (target) navigate(ev.repo, target.path);
-        });
-        cell.appendChild(chip);
-      });
-      grid.appendChild(cell);
-    }
-    el.appendChild(grid);
+    const rangeStart = mondayOf(parseIso(CAL_FROM));
+    const rangeEnd = parseIso(CAL_TO);
+    const weeksWrap = document.createElement("div");
+    weeksWrap.className = "cal-weeks";
 
-    prev.addEventListener("click", () => {
-      state.weekStart = addDays(state.weekStart, -7);
-      renderCalendar(el, data);
+    const head = document.createElement("div");
+    head.className = "cal-grid cal-grid-head";
+    DOW.forEach((d) => {
+      const h = document.createElement("div");
+      h.className = "cal-dow";
+      h.textContent = d;
+      head.appendChild(h);
     });
-    next.addEventListener("click", () => {
-      state.weekStart = addDays(state.weekStart, 7);
-      renderCalendar(el, data);
-    });
+    weeksWrap.appendChild(head);
+
+    for (let week = new Date(rangeStart); week <= rangeEnd; week = addDays(week, 7)) {
+      const weekLabel = document.createElement("div");
+      weekLabel.className = "cal-week-label";
+      const weekEnd = addDays(week, 6);
+      weekLabel.textContent = `${week.toLocaleDateString("es-AR", { day: "numeric", month: "short" })} – ${weekEnd.toLocaleDateString("es-AR", { day: "numeric", month: "short" })}`;
+      weeksWrap.appendChild(weekLabel);
+
+      const grid = document.createElement("div");
+      grid.className = "cal-grid";
+      for (let i = 0; i < 7; i += 1) {
+        const day = addDays(week, i);
+        const iso = isoDate(day);
+        const cell = document.createElement("div");
+        cell.className = "cal-day";
+        if (iso === todayIso) cell.classList.add("today");
+        if (iso < CAL_FROM || iso > CAL_TO) cell.classList.add("outside");
+        const num = document.createElement("div");
+        num.className = "cal-day-num";
+        num.textContent = String(day.getDate());
+        cell.appendChild(num);
+        (byDate[iso] || []).forEach((ev) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = `cal-chip${ev.kind === "examen" ? " examen" : ""}`;
+          chip.textContent = eventLabel(ev);
+          chip.title = eventLabel(ev);
+          const target =
+            (ev.files && ev.files.find((f) => f.ext === ".md")) ||
+            (ev.files && ev.files[0]);
+          chip.addEventListener("click", () => {
+            if (target) navigate(ev.repo, target.path);
+          });
+          cell.appendChild(chip);
+        });
+        grid.appendChild(cell);
+      }
+      weeksWrap.appendChild(grid);
+    }
+    el.appendChild(weeksWrap);
   }
 
   async function openFile(repoId, path) {
