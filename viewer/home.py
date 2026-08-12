@@ -1,0 +1,244 @@
+"""HOME payload: open TODOs, exam dates, cursada calendar events."""
+
+from __future__ import annotations
+
+import re
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+TODO_OPEN_RE = re.compile(r"^[-*]\s+\[(?: |)?\]\s+(.*\S)\s*$")
+DATE_DIR_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DUE_TAIL_RE = re.compile(r"\s*·\s*(\d{4}-\d{2}-\d{2})\s*$")
+
+CLASS_KINDS = ("teorico", "practico", "teorico-practico")
+EVENT_EXTS = {".md", ".txt", ".mp4", ".pdf", ".m4a", ".mp3"}
+SKIP_NAMES = {".gitkeep", "NO_APLICA.md"}
+
+EXAM_SOON_DAYS = 10
+
+
+def today() -> date:
+    return date.today()
+
+
+def parse_open_todos(text: str) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for line in text.splitlines():
+        m = TODO_OPEN_RE.match(line.strip())
+        if not m:
+            continue
+        raw = m.group(1).strip()
+        due = None
+        dm = DUE_TAIL_RE.search(raw)
+        if dm:
+            due = dm.group(1)
+            raw = DUE_TAIL_RE.sub("", raw).strip()
+        items.append({"text": raw, "due": due})
+    return items
+
+
+def parse_fechas_md(text: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    in_table = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            continue
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        head = [c.lower() for c in cells]
+        if "instancia" in head[0] and "fecha" in head[1]:
+            in_table = True
+            continue
+        if not in_table:
+            continue
+        if set(stripped.replace("|", "").replace("-", "").replace(" ", "")) == set():
+            continue
+        instancia = cells[0]
+        fecha = cells[1] if len(cells) > 1 else "TBD"
+        tipo = cells[2] if len(cells) > 2 else "otro"
+        estado = cells[3] if len(cells) > 3 else "pendiente"
+        iso = fecha if ISO_DATE_RE.match(fecha) else None
+        item: dict[str, Any] = {
+            "instance": instancia,
+            "date": iso,
+            "date_raw": fecha,
+            "kind": tipo.lower(),
+            "status": estado.lower(),
+        }
+        if iso:
+            d = date.fromisoformat(iso)
+            item["days_until"] = (d - today()).days
+        else:
+            item["days_until"] = None
+        rows.append(item)
+    return rows
+
+
+def exam_soon(exams: list[dict[str, Any]]) -> bool:
+    for ex in exams:
+        days = ex.get("days_until")
+        if isinstance(days, int) and 0 <= days <= EXAM_SOON_DAYS:
+            return True
+    return False
+
+
+def next_exam(exams: list[dict[str, Any]]) -> dict[str, Any] | None:
+    upcoming = [
+        ex
+        for ex in exams
+        if isinstance(ex.get("days_until"), int) and ex["days_until"] >= 0
+    ]
+    upcoming.sort(key=lambda e: e["days_until"])
+    return upcoming[0] if upcoming else None
+
+
+def load_todos(root: Path) -> list[dict[str, Any]]:
+    path = root / "TODO.md"
+    if not path.is_file():
+        return []
+    try:
+        return parse_open_todos(path.read_text(encoding="utf-8"))
+    except OSError:
+        return []
+
+
+def load_exams(root: Path) -> list[dict[str, Any]]:
+    path = root / "examenes" / "fechas.md"
+    if not path.is_file():
+        return []
+    try:
+        return parse_fechas_md(path.read_text(encoding="utf-8"))
+    except OSError:
+        return []
+
+
+def scan_cursada(root: Path) -> list[dict[str, Any]]:
+    events: list[dict[str, Any]] = []
+    cursada = root / "cursada"
+    if not cursada.is_dir():
+        return events
+    for kind in CLASS_KINDS:
+        kind_dir = cursada / kind
+        if not kind_dir.is_dir():
+            continue
+        try:
+            dates = sorted(kind_dir.iterdir())
+        except OSError:
+            continue
+        for day_dir in dates:
+            if not day_dir.is_dir() or not DATE_DIR_RE.match(day_dir.name):
+                continue
+            files: list[dict[str, str]] = []
+            title = None
+            try:
+                children = sorted(day_dir.iterdir(), key=lambda p: p.name.lower())
+            except OSError:
+                children = []
+            for child in children:
+                if not child.is_file() or child.name in SKIP_NAMES:
+                    continue
+                ext = child.suffix.lower()
+                if ext not in EVENT_EXTS and child.name != "notas.md":
+                    continue
+                rel = str(child.relative_to(root)).replace("\\", "/")
+                files.append({"name": child.name, "path": rel, "ext": ext})
+                if title is None and ext == ".md" and child.name != "notas.md":
+                    stem = child.stem
+                    prefix = f"{day_dir.name}_{kind}_"
+                    title = stem[len(prefix) :] if stem.startswith(prefix) else stem
+                    title = title.replace("_", " ")
+            if title is None:
+                title = kind.replace("-", " ")
+            events.append(
+                {
+                    "date": day_dir.name,
+                    "kind": "clase",
+                    "tipo": kind,
+                    "title": title,
+                    "folder": str(day_dir.relative_to(root)).replace("\\", "/"),
+                    "files": files,
+                }
+            )
+    events.sort(key=lambda e: (e["date"], e["tipo"]))
+    return events
+
+
+def annotate_repo(items: list[dict[str, Any]], info: dict[str, Any]) -> list[dict[str, Any]]:
+    out = []
+    for item in items:
+        row = dict(item)
+        row["repo"] = info["id"]
+        row["repo_label"] = info["label"]
+        out.append(row)
+    return out
+
+
+def repo_home(info: dict[str, Any]) -> dict[str, Any]:
+    root: Path = info["root"]
+    todos = annotate_repo(load_todos(root), info)
+    exams = annotate_repo(load_exams(root), info)
+    events = annotate_repo(scan_cursada(root), info)
+    for ex in exams:
+        if ex.get("date"):
+            events.append(
+                {
+                    "date": ex["date"],
+                    "kind": "examen",
+                    "tipo": ex.get("kind") or "examen",
+                    "title": ex["instance"],
+                    "folder": "examenes/fechas.md",
+                    "files": [{"name": "fechas.md", "path": "examenes/fechas.md", "ext": ".md"}],
+                    "repo": info["id"],
+                    "repo_label": info["label"],
+                    "status": ex.get("status"),
+                }
+            )
+    events.sort(key=lambda e: (e["date"], e.get("kind", ""), e.get("tipo", "")))
+    nxt = next_exam(exams)
+    return {
+        "repo": info["id"],
+        "label": info["label"],
+        "todos": todos,
+        "exams": exams,
+        "events": events,
+        "todo_open": len(todos),
+        "exam_soon": exam_soon(exams),
+        "next_exam": nxt,
+    }
+
+
+def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
+    todos: list[dict[str, Any]] = []
+    exams: list[dict[str, Any]] = []
+    events: list[dict[str, Any]] = []
+    for info in repos:
+        if not info.get("exists"):
+            continue
+        payload = repo_home(info)
+        todos.extend(payload["todos"])
+        exams.extend(payload["exams"])
+        events.extend(payload["events"])
+    events.sort(key=lambda e: (e["date"], e.get("repo", ""), e.get("tipo", "")))
+    nxt = next_exam(exams)
+    return {
+        "repo": "base",
+        "label": "Carrera (todas las materias)",
+        "aggregate": True,
+        "todos": todos,
+        "exams": exams,
+        "events": events,
+        "todo_open": len(todos),
+        "exam_soon": exam_soon(exams),
+        "next_exam": nxt,
+    }
+
+
+def week_bounds(anchor: date | None = None) -> tuple[str, str]:
+    d = anchor or today()
+    monday = d - timedelta(days=d.weekday())
+    sunday = monday + timedelta(days=6)
+    return monday.isoformat(), sunday.isoformat()

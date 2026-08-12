@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UBA Filo — viewer</title>
   <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,26 +21,31 @@
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <header class="brand">
-        <p class="brand-mark">UBA Filo</p>
-        <p class="brand-sub">viewer local</p>
+        <div class="brand-text">
+          <p class="brand-mark">UBA Filo</p>
+          <p class="brand-sub">viewer local</p>
+        </div>
+        <button type="button" class="icon-btn" id="sidebar-toggle" title="Colapsar menú" aria-label="Colapsar menú" aria-pressed="false">«</button>
       </header>
 
-      <div class="repo-picker" id="repo-picker">
-        <span class="repo-label">Materia</span>
-        <button type="button" class="repo-trigger" id="repo-trigger" aria-haspopup="listbox" aria-expanded="false">
-          <span class="repo-trigger-label" id="repo-trigger-label">Elegí…</span>
-          <span class="repo-trigger-chev" aria-hidden="true">▾</span>
-        </button>
-        <ul class="repo-menu" id="repo-menu" role="listbox" hidden></ul>
-      </div>
+      <div class="sidebar-body">
+        <div class="repo-picker" id="repo-picker">
+          <span class="repo-label">Materia</span>
+          <button type="button" class="repo-trigger" id="repo-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="repo-trigger-label" id="repo-trigger-label">Elegí…</span>
+            <span class="repo-trigger-chev" aria-hidden="true">▾</span>
+          </button>
+          <ul class="repo-menu" id="repo-menu" role="listbox" hidden></ul>
+        </div>
 
-      <nav class="shortcuts" id="shortcuts" aria-label="Atajos"></nav>
-      <nav class="sections" id="sections" aria-label="Secciones"></nav>
+        <nav class="shortcuts" id="shortcuts" aria-label="Atajos"></nav>
+        <nav class="sections" id="sections" aria-label="Secciones"></nav>
+      </div>
+      <div class="sidebar-resize" id="sidebar-resize" title="Arrastrá para ensanchar"></div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <button type="button" class="icon-btn" id="sidebar-toggle" title="Colapsar menú" aria-label="Colapsar menú" aria-pressed="false">☰</button>
         <div class="crumb" id="crumb">
           <span class="crumb-muted">Elegí un archivo</span>
         </div>
@@ -47,7 +53,7 @@
       </header>
       <div class="viewport" id="viewport">
         <div class="empty" id="empty">
-          <p>Navegá el menú o abrí un atajo (README, CRONOGRAMA…).</p>
+          <p>Navegá el menú o abrí HOME.</p>
         </div>
       </div>
     </main>

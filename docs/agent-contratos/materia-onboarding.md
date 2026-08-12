@@ -43,6 +43,7 @@ prompts/
 - [ ] En cada fecha de clase: `cursada/<tipo>/<YYYY-MM-DD>/` puede incluir `notas.md` (**suplemento corto**: de qué se trató + two-liners + links + espacio libre; plantilla `TEMPLATE_NOTAS_CLASE.md`) además del apunte `YYYY-MM-DD_tipo_tema.*`
 - [ ] `AGENTS.md` (basado en una materia hermana + este contrato; debe apuntar a `TODO.md` para pendientes)
 - [ ] `TODO.md` (journal/checklist de pendientes de la materia; formato `- [ ] … · YYYY-MM-DD`)
+- [ ] `examenes/fechas.md` (tabla parseable de parciales/final; `TBD` si no hay fecha)
 - [ ] `README.md` (datos, comisión, evaluación; **sin** embeber cronograma completo ni bibliografía completa)
 - [ ] `CRONOGRAMA.md` (horario semanal, fechas de clases/parciales, secuencia teórico/práctico; linkeado desde el README)
 - [ ] `BIBLIOGRAFIA.md` (listado del programa con links a `bibliografia/` / `books/`; linkeado desde el README)
@@ -96,7 +97,8 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `README.md` | Datos generales, evaluación, docentes/comisiones, links cortos a cronograma/biblio, resúmenes/apuntes si aplica |
 | `CRONOGRAMA.md` | Horario semanal + fechas clave + secuencia clase a clase (teórico y/o práctico/comisión) + links a PDFs en `administracion/` |
 | `BIBLIOGRAFIA.md` | Listado del programa (fuentes / obligatoria / complementaria / general) con `(bibliografia)` / `(externo)` / etc. |
-| `TODO.md` | Pendientes accionables |
+| `TODO.md` | Pendientes accionables (`- [ ]` / `- []` abiertos; `- [x]` hechos) |
+| `examenes/fechas.md` | Fechas de evaluación **parseables** (ISO `YYYY-MM-DD` o `TBD`) para el viewer HOME / calendario. Plantilla: [`TEMPLATE_FECHAS_EXAMEN.md`](../../templates/TEMPLATE_FECHAS_EXAMEN.md) |
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
 | `cursada/README.md` | Índice de clases: fecha, tipo, apunte, `notas.md`, lecture |
 
@@ -120,5 +122,5 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `YYYY-MM-DD_tipo_tema.{md,txt
 2. No mezclar apuntes de otra materia en el repo nuevo.
 3. El prompt de transcripción **no** se embebe en AGENTS: vive en `prompts/TRANSCRIPT_PROMPT.md`.
 4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
-5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas dudosas en `CRONOGRAMA.md` como pendiente.
+5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas de examen en `examenes/fechas.md` (`TBD` si no están confirmadas) y el volcado humano en `CRONOGRAMA.md`.
 6. No volver a meter el listado bibliográfico completo ni el cronograma clase a clase dentro del `README.md`.

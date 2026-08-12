@@ -3,6 +3,10 @@
 (() => {
   "use strict";
 
+  const SIDEBAR_DEFAULT = 300;
+  const SIDEBAR_MIN = 240;
+  const SIDEBAR_MAX = 560;
+
   const REPO_META = {
     base: { emoji: "🏫", meta: "uba-filo-base" },
     "12001": { emoji: "🏛️", meta: "Historia Antigua · 12001" },
@@ -11,6 +15,7 @@
   };
 
   const SHORTCUTS = [
+    { emoji: "🏠", label: "HOME", path: "__home__" },
     { emoji: "📘", label: "README", path: "README.md" },
     { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md" },
     { emoji: "📚", label: "BIBLIOGRAFIA", path: "BIBLIOGRAFIA.md" },
@@ -21,12 +26,14 @@
     { id: "cursada", path: "cursada", emoji: "📝", repos: "materia" },
     { id: "bibliografia", path: "bibliografia", emoji: "📖", repos: "materia" },
     { id: "resumenes", path: "resumenes", emoji: "✨", repos: "materia" },
+    { id: "examenes", path: "examenes", emoji: "📝", repos: "materia" },
     { id: "administracion", path: "administracion", emoji: "🗂️", repos: "materia" },
     { id: "docs", path: "docs", emoji: "📄", repos: "base" },
     { id: "templates", path: "templates", emoji: "🧩", repos: "base" },
     { id: "prompts", path: "prompts", emoji: "💬", repos: "all" },
   ];
 
+  const DOW = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
   const IMAGE_EXT = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"]);
   const VIDEO_EXT = new Set([".mp4", ".webm"]);
   const AUDIO_EXT = new Set([".mp3", ".wav", ".m4a", ".ogg"]);
@@ -66,6 +73,8 @@
     path: null,
     treeCache: new Map(),
     searchTimer: null,
+    weekStart: mondayOf(new Date()),
+    homeData: null,
   };
 
   const els = {
@@ -78,6 +87,7 @@
     crumb: document.getElementById("crumb"),
     viewport: document.getElementById("viewport"),
     sidebarToggle: document.getElementById("sidebar-toggle"),
+    sidebarResize: document.getElementById("sidebar-resize"),
     searchOpen: document.getElementById("search-open"),
     searchClose: document.getElementById("search-close"),
     searchOverlay: document.getElementById("search-overlay"),
@@ -85,6 +95,33 @@
     searchHint: document.getElementById("search-hint"),
     searchResults: document.getElementById("search-results"),
   };
+
+  function mondayOf(d) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = (x.getDay() + 6) % 7;
+    x.setDate(x.getDate() - day);
+    return x;
+  }
+
+  function isoDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function addDays(d, n) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+
+  function formatWeekLabel(start) {
+    const end = addDays(start, 6);
+    const fmt = (d) =>
+      d.toLocaleDateString("es-AR", { day: "numeric", month: "short" });
+    return `${fmt(start)} – ${fmt(end)} ${end.getFullYear()}`;
+  }
 
   function repoMeta(id) {
     return REPO_META[id] || { emoji: "📘", meta: id };
@@ -107,7 +144,7 @@
   }
 
   function setHash(repoId, path) {
-    const next = path ? `#/${repoId}/${path}` : `#/${repoId}`;
+    const next = path && path !== "__home__" ? `#/${repoId}/${path}` : `#/${repoId}`;
     if (location.hash !== next) {
       history.replaceState(null, "", next);
     }
@@ -118,7 +155,8 @@
     if (!raw) return { repoId: null, path: null };
     const parts = raw.split("/").map(decodeURIComponent);
     const repoId = parts[0] || null;
-    const path = parts.length > 1 ? parts.slice(1).join("/") : null;
+    const rest = parts.length > 1 ? parts.slice(1).join("/") : null;
+    const path = !rest || rest === "__home__" ? null : rest;
     return { repoId, path };
   }
 
@@ -219,8 +257,8 @@
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
     const label = repo ? `${meta.emoji} ${repo.label}` : repoId;
-    if (!path) {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong>`;
+    if (!path || path === "__home__") {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · HOME`;
       return;
     }
     els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · <span>${escapeHtml(path)}</span>`;
@@ -234,11 +272,20 @@
       .replace(/"/g, "&quot;");
   }
 
+  function setSidebarWidth(px) {
+    const w = Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, Math.round(px)));
+    document.documentElement.style.setProperty("--sidebar-w", `${w}px`);
+  }
+
   function setSidebarCollapsed(collapsed) {
     document.body.classList.toggle("sidebar-collapsed", collapsed);
     els.sidebarToggle.setAttribute("aria-pressed", collapsed ? "true" : "false");
+    els.sidebarToggle.textContent = collapsed ? "»" : "«";
     els.sidebarToggle.title = collapsed ? "Mostrar menú" : "Colapsar menú";
     els.sidebarToggle.setAttribute("aria-label", els.sidebarToggle.title);
+    if (!collapsed) {
+      setSidebarWidth(SIDEBAR_DEFAULT);
+    }
     try {
       localStorage.setItem("uba-viewer-sidebar", collapsed ? "1" : "0");
     } catch {
@@ -250,6 +297,26 @@
     setSidebarCollapsed(!document.body.classList.contains("sidebar-collapsed"));
   }
 
+  function bindSidebarResize() {
+    if (!els.sidebarResize) return;
+    let dragging = false;
+    els.sidebarResize.addEventListener("mousedown", (ev) => {
+      if (document.body.classList.contains("sidebar-collapsed")) return;
+      dragging = true;
+      document.body.classList.add("sidebar-resizing");
+      ev.preventDefault();
+    });
+    window.addEventListener("mousemove", (ev) => {
+      if (!dragging) return;
+      setSidebarWidth(ev.clientX);
+    });
+    window.addEventListener("mouseup", () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove("sidebar-resizing");
+    });
+  }
+
   function clearActive() {
     document.querySelectorAll(".shortcuts button.active, .tree-file.active").forEach((el) => {
       el.classList.remove("active");
@@ -258,8 +325,9 @@
 
   function markActive(path) {
     clearActive();
+    const key = path || "__home__";
     document.querySelectorAll(".shortcuts button, .tree-file").forEach((el) => {
-      if (el.dataset.path === path) el.classList.add("active");
+      if (el.dataset.path === key) el.classList.add("active");
     });
   }
 
@@ -299,12 +367,21 @@
       btn.className = "repo-option";
       btn.dataset.repoId = r.id;
       btn.setAttribute("role", "option");
+      const count = r.todo_open || 0;
+      const warn = r.exam_soon
+        ? `<span class="exam-warn" title="Examen en ≤10 días">⚠️</span>`
+        : "";
+      const badge =
+        count > 0
+          ? `<span class="todo-badge" title="${count} TODO${count === 1 ? "" : "s"} pendientes">${count}</span>`
+          : "";
       btn.innerHTML = `
         <span class="repo-option-emoji" aria-hidden="true">${meta.emoji}</span>
         <span class="repo-option-text">
           <span class="repo-option-title">${escapeHtml(r.label)}</span>
           <span class="repo-option-meta">${escapeHtml(meta.meta)}</span>
-        </span>`;
+        </span>
+        <span class="repo-option-badges">${warn}${badge}</span>`;
       btn.addEventListener("click", () => {
         closeRepoMenu();
         if (r.id !== state.repoId) onRepoChange(r.id);
@@ -345,6 +422,7 @@
         btn.type = "button";
         btn.className = "search-hit";
         const emoji = FILE_EMOJI[hit.ext] || "📎";
+        btn.title = `${hit.repo_label} · ${hit.path}`;
         btn.innerHTML = `
           <span class="search-hit-title">${emoji} ${escapeHtml(hit.name)}</span>
           <span class="search-hit-path">${escapeHtml(hit.repo_label)} · ${escapeHtml(hit.path)}</span>
@@ -369,7 +447,169 @@
     }, 280);
   }
 
+  async function openHome(repoId) {
+    state.repoId = repoId;
+    state.path = null;
+    setHash(repoId, null);
+    setCrumb(repoId, null);
+    markActive("__home__");
+    els.viewport.innerHTML = '<div class="empty"><p>Cargando HOME…</p></div>';
+    try {
+      const data = await api(`/api/home?repo=${encodeURIComponent(repoId)}`);
+      state.homeData = data;
+      renderHome(data);
+    } catch (err) {
+      showError(err.message || String(err));
+    }
+  }
+
+  function renderHome(data) {
+    const wrap = document.createElement("div");
+    wrap.className = "home";
+    const agg = data.aggregate
+      ? "TODOs y calendario de todas las materias."
+      : "Pendientes abiertos y semana de cursada / exámenes.";
+    wrap.innerHTML = `
+      <h1>HOME · ${escapeHtml(data.label || "")}</h1>
+      <p class="home-lead">${agg}</p>
+      <div class="home-grid">
+        <section class="home-card" id="home-todos"></section>
+        <section class="home-card" id="home-exams"></section>
+        <section class="home-card" id="home-cal"></section>
+      </div>`;
+    els.viewport.innerHTML = "";
+    els.viewport.appendChild(wrap);
+    renderTodoCard(wrap.querySelector("#home-todos"), data);
+    renderExamCard(wrap.querySelector("#home-exams"), data);
+    renderCalendar(wrap.querySelector("#home-cal"), data);
+  }
+
+  function renderTodoCard(el, data) {
+    const todos = data.todos || [];
+    el.innerHTML = `<h2>TODOs abiertos (${todos.length})</h2>`;
+    if (!todos.length) {
+      el.innerHTML += '<p class="muted">Nada pendiente.</p>';
+      return;
+    }
+    const ul = document.createElement("ul");
+    ul.className = "todo-list";
+    todos.forEach((t) => {
+      const li = document.createElement("li");
+      const repo = data.aggregate ? `<span class="todo-due">${escapeHtml(t.repo_label)}</span>` : "";
+      const due = t.due ? `<span class="todo-due">vence ${escapeHtml(t.due)}</span>` : "";
+      li.innerHTML = `${escapeHtml(t.text)}${repo}${due}`;
+      ul.appendChild(li);
+    });
+    el.appendChild(ul);
+  }
+
+  function renderExamCard(el, data) {
+    const exams = data.exams || [];
+    el.innerHTML = "<h2>Exámenes</h2>";
+    if (!exams.length) {
+      el.innerHTML += '<p class="muted">Sin <code>examenes/fechas.md</code>.</p>';
+      return;
+    }
+    const ul = document.createElement("ul");
+    ul.className = "exam-list";
+    exams.forEach((ex) => {
+      const li = document.createElement("li");
+      const when = ex.date || ex.date_raw || "TBD";
+      const soon =
+        typeof ex.days_until === "number" && ex.days_until >= 0 && ex.days_until <= 10
+          ? " ⚠️"
+          : "";
+      const repo = data.aggregate ? ` · ${ex.repo_label}` : "";
+      li.innerHTML = `<strong>${escapeHtml(ex.instance)}</strong>${soon}
+        <span class="exam-meta">${escapeHtml(when)} · ${escapeHtml(ex.kind || "")} · ${escapeHtml(ex.status || "")}${escapeHtml(repo)}</span>`;
+      ul.appendChild(li);
+    });
+    el.appendChild(ul);
+  }
+
+  function renderCalendar(el, data) {
+    const events = data.events || [];
+    el.innerHTML = "";
+    const nav = document.createElement("div");
+    nav.className = "cal-nav";
+    const prev = document.createElement("button");
+    prev.type = "button";
+    prev.className = "icon-btn";
+    prev.textContent = "‹";
+    prev.title = "Semana anterior";
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "icon-btn";
+    next.textContent = "›";
+    next.title = "Semana siguiente";
+    const title = document.createElement("h2");
+    title.textContent = formatWeekLabel(state.weekStart);
+    nav.appendChild(prev);
+    nav.appendChild(title);
+    nav.appendChild(next);
+    el.appendChild(nav);
+
+    const grid = document.createElement("div");
+    grid.className = "cal-grid";
+    DOW.forEach((d) => {
+      const h = document.createElement("div");
+      h.className = "cal-dow";
+      h.textContent = d;
+      grid.appendChild(h);
+    });
+
+    const todayIso = isoDate(new Date());
+    const byDate = {};
+    events.forEach((ev) => {
+      if (!ev.date) return;
+      (byDate[ev.date] || (byDate[ev.date] = [])).push(ev);
+    });
+
+    for (let i = 0; i < 7; i += 1) {
+      const day = addDays(state.weekStart, i);
+      const iso = isoDate(day);
+      const cell = document.createElement("div");
+      cell.className = "cal-day";
+      if (iso === todayIso) cell.classList.add("today");
+      const num = document.createElement("div");
+      num.className = "cal-day-num";
+      num.textContent = String(day.getDate());
+      cell.appendChild(num);
+      (byDate[iso] || []).forEach((ev) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `cal-chip${ev.kind === "examen" ? " examen" : ""}`;
+        const prefix = data.aggregate ? `${ev.repo_label}: ` : "";
+        const tipo = ev.tipo ? ` · ${ev.tipo}` : "";
+        chip.textContent = `${prefix}${ev.title}${tipo}`;
+        chip.title = chip.textContent;
+        const target =
+          (ev.files && ev.files.find((f) => f.ext === ".md")) ||
+          (ev.files && ev.files[0]);
+        chip.addEventListener("click", () => {
+          if (target) navigate(ev.repo, target.path);
+        });
+        cell.appendChild(chip);
+      });
+      grid.appendChild(cell);
+    }
+    el.appendChild(grid);
+
+    prev.addEventListener("click", () => {
+      state.weekStart = addDays(state.weekStart, -7);
+      renderCalendar(el, data);
+    });
+    next.addEventListener("click", () => {
+      state.weekStart = addDays(state.weekStart, 7);
+      renderCalendar(el, data);
+    });
+  }
+
   async function openFile(repoId, path) {
+    if (!path || path === "__home__") {
+      await openHome(repoId);
+      return;
+    }
     state.repoId = repoId;
     state.path = path;
     setHash(repoId, path);
@@ -462,11 +702,6 @@
     els.viewport.innerHTML = `<div class="error">${escapeHtml(msg)}</div>`;
   }
 
-  function showEmpty() {
-    els.viewport.innerHTML =
-      '<div class="empty"><p>Navegá el menú o abrí un atajo (README, CRONOGRAMA…).</p></div>';
-  }
-
   async function navigate(repoId, path) {
     if (state.repoId !== repoId) {
       state.treeCache.clear();
@@ -474,24 +709,24 @@
       await renderSidebar(repoId);
     }
     if (path) await openFile(repoId, path);
-    else {
-      state.repoId = repoId;
-      state.path = null;
-      setHash(repoId, null);
-      setCrumb(repoId, null);
-      clearActive();
-      showEmpty();
-    }
+    else await openHome(repoId);
   }
 
   function renderShortcuts(repoId) {
     els.shortcuts.innerHTML = "";
     SHORTCUTS.forEach((item) => {
+      if (item.path !== "__home__" && repoId === "base" && !["README.md", "TODO.md"].includes(item.path)) {
+        return;
+      }
       const btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = `${item.emoji}  ${item.label}`;
       btn.dataset.path = item.path;
-      btn.addEventListener("click", () => openFile(repoId, item.path));
+      btn.title = item.label;
+      btn.addEventListener("click", () => {
+        if (item.path === "__home__") openHome(repoId);
+        else openFile(repoId, item.path);
+      });
       els.shortcuts.appendChild(btn);
     });
   }
@@ -527,7 +762,8 @@
       const head = document.createElement("button");
       head.type = "button";
       head.className = "section-head";
-      head.innerHTML = `<span class="chev">▸</span><span>${def.emoji}  ${escapeHtml(def.path)}/</span>`;
+      head.title = def.path;
+      head.innerHTML = `<span class="chev">▸</span><span>${def.emoji}  ${escapeHtml(def.path)}</span>`;
 
       const treeRoot = document.createElement("div");
       treeRoot.className = "tree";
@@ -569,7 +805,8 @@
         const toggle = document.createElement("button");
         toggle.type = "button";
         toggle.className = "tree-toggle";
-        toggle.innerHTML = `<span class="chev">▸</span> 📁 ${escapeHtml(child.name)}/`;
+        toggle.title = child.name;
+        toggle.innerHTML = `<span class="chev">▸</span> 📁 ${escapeHtml(child.name)}`;
         const kids = document.createElement("div");
         kids.className = "tree-children";
         kids.hidden = true;
@@ -613,11 +850,8 @@
     state.path = null;
     state.treeCache.clear();
     setRepoTrigger(repoId);
-    setHash(repoId, null);
-    setCrumb(repoId, null);
-    clearActive();
-    showEmpty();
     await renderSidebar(repoId);
+    await openHome(repoId);
   }
 
   async function bootFromHash() {
@@ -631,15 +865,12 @@
     state.treeCache.clear();
     await renderSidebar(id);
     if (path) await openFile(id, path);
-    else {
-      setHash(id, null);
-      setCrumb(id, null);
-      showEmpty();
-    }
+    else await openHome(id);
   }
 
   async function init() {
     configureMarked();
+    setSidebarWidth(SIDEBAR_DEFAULT);
     try {
       if (localStorage.getItem("uba-viewer-sidebar") === "1") {
         setSidebarCollapsed(true);
@@ -657,6 +888,7 @@
       toggleRepoMenu();
     });
     els.sidebarToggle.addEventListener("click", toggleSidebar);
+    bindSidebarResize();
     els.searchOpen.addEventListener("click", openSearch);
     els.searchClose.addEventListener("click", closeSearch);
     els.searchOverlay.addEventListener("click", (ev) => {

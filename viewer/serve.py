@@ -15,6 +15,10 @@ from pathlib import Path
 from typing import Any
 
 VIEWER_DIR = Path(__file__).resolve().parent
+if str(VIEWER_DIR) not in sys.path:
+    sys.path.insert(0, str(VIEWER_DIR))
+from home import aggregate_home, exam_soon, load_exams, load_todos, next_exam, repo_home
+
 STATIC_DIR = VIEWER_DIR / "static"
 BASE_REPO = VIEWER_DIR.parent
 EDU_ROOT = BASE_REPO.parent
@@ -361,16 +365,37 @@ class ViewerHandler(BaseHTTPRequestHandler):
         qs = urllib.parse.parse_qs(parsed.query)
 
         if path == "/api/repos":
-            repos = [
-                {
-                    "id": r["id"],
-                    "label": r["label"],
-                    "dirname": r["dirname"],
-                    "exists": r["exists"],
-                }
-                for r in repo_map().values()
-            ]
+            repos = []
+            for r in repo_map().values():
+                todos = load_todos(r["root"]) if r["exists"] else []
+                exams = load_exams(r["root"]) if r["exists"] else []
+                nxt = next_exam(exams) if exams else None
+                repos.append(
+                    {
+                        "id": r["id"],
+                        "label": r["label"],
+                        "dirname": r["dirname"],
+                        "exists": r["exists"],
+                        "todo_open": len(todos),
+                        "exam_soon": exam_soon(exams) if exams else False,
+                        "next_exam": nxt,
+                    }
+                )
             self._send_json({"repos": repos})
+            return
+
+        if path == "/api/home":
+            repo = (qs.get("repo") or [""])[0]
+            repos = repo_map()
+            if repo == "base":
+                payload = aggregate_home(list(repos.values()))
+                self._send_json(payload)
+                return
+            info = repos.get(repo)
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            self._send_json(repo_home(info))
             return
 
         if path == "/api/tree":

@@ -23,9 +23,10 @@ Ctrl+C para parar.
 ## Qué hace
 
 - Lista repos existentes junto a este (`uba-filo-base`, Lógica, Fundamentos, Historia Antigua).
-- Sidebar con atajos (`README`, `CRONOGRAMA`, `BIBLIOGRAFIA`, `TODO`) y árboles lazy (`cursada/`, `bibliografia/`, `resumenes/`, …).
-- Botón ☰ para colapsar el menú; se colapsa solo al abrir un PDF o al dar play a un video.
-- Buscar documentos (🔍 o `⌘/Ctrl+K`): nombre/ruta + contenido en `.md`/`.txt`.
+- Sidebar: **HOME** (TODOs abiertos + calendario semanal de `cursada/` y `examenes/fechas.md`), atajos y árboles lazy. En filo-base, HOME agrega todas las materias.
+- Colapsar el menú con « (arriba a la derecha del sidebar). Segundo click vuelve al ancho default. Arrastrar el borde derecho para ensanchar.
+- Buscar documentos (🔍 o `⌘/Ctrl+K`). Nombres largos se truncan.
+- Dropdown de materia: badge con TODOs abiertos; ⚠️ si hay examen en ≤10 días (`examenes/fechas.md`).
 - Renderiza Markdown (marked + KaTeX) y abre PDFs en iframe; videos con HTTP Range (seek).
 - Deep-links por hash: `#/12005/cursada/teorico/2026-08-10/notas.md`.
 
