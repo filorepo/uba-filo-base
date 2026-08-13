@@ -171,9 +171,9 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 - **No** entregar un bloque plano numerado (“1. Cabecera 2. Objetivo…”) sin headings: usar `##` / `###` / `####` como en las plantillas.
 - **Prioridad** y **No confundir** van en **tablas** Markdown.
 - Si el tramo es panorámico (periodos, escuelas, contraste de tesis): agregar **al menos una** tabla de mapa mental (secuencia, contraste, criterios).
-- **Imágenes (preferidas cuando aportan):** diagrama pedagógico, contraste de tesis, mapa de un experimento mental, etc.
-  - Guardar en `resumenes/<stem>/assets/` (mismo stem que el resumen) y embeber con Markdown relativo + caption.
-  - Alternativa: Wikimedia Commons **estable** (`upload.wikimedia.org/…`) con caption + link a Commons / licencia.
+- **Imágenes de internet cuando aportan:** diagrama pedagógico, contraste de tesis, mapa, retrato de cátedra, experimento mental, etc.
+  - Preferí Wikimedia Commons **estable** (`upload.wikimedia.org/…`) con caption + link a Commons / licencia.
+  - Si otra imagen pedagógica de internet es claramente útil: guardarla en `resumenes/<stem>/assets/` y embeber con caption + URL de origen (evitar hotlink frágil).
   - Cada imagen debe **enseñar una distinción** (no decorar). Si no aporta, omitir.
 - **Evitar ` ```mermaid `** en resúmenes: el preview Markdown de Cursor no lo renderiza (se ve el código). Preferir tablas o imagen estática; mermaid solo si el destino explícito es GitHub/chat y el usuario lo pide.
 - No inventar URLs de imágenes; si no hay Commons confiable ni asset local, omitir la imagen.

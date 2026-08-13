@@ -2,7 +2,7 @@
 
 Usar contrato + plantilla en `uba-filo-base`. Elegir **perfil** según la materia.
 
-**No** YAML. **No** `anclas.md`. Cabecera = `##` + Fuente / Cursada / Siguiente. Tono académico y de clase; tablas para conceptualizar.
+**No** YAML. **No** `anclas.md`. Cabecera = `##` + Fuente / Cursada / Siguiente. Tono académico y de clase; tablas para conceptualizar. Imágenes de internet (Commons o `assets/` con fuente) si enseñan una distinción. Sin secciones sobre cómo se generó el texto.
 
 ## Perfil lógica (12005)
 
