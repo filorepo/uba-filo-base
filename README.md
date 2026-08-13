@@ -79,7 +79,7 @@ El plan tentativo también lista **Ética** en este cuatrimestre (pendiente de c
 | Lunes | 20-22 | Lógica | Práctico (com. 3, Franceschini) | 233 |
 | Miércoles | 8-12 | Fundamentos de Filosofía | Teórico | B-101 |
 | Miércoles | 18-20 | Lógica | Teórico | 346 |
-| Jueves | 10-12 | Historia de la Filosofía Antigua | Práctico (com. 3, Macías) | 228 |
+| Jueves | 10-12 | Historia de la Filosofía Antigua | Práctico (com. 3, Macías) | B-402 |
 | Jueves | 14-16 | Historia de la Filosofía Antigua | Teórico-práctico | 347 |
 
 Horarios facultad: [Planilla 2C 2026](docs/ingreso/Planilla%20de%20horarios%202C%202026%20%5B2026-07-22%5D%20Definitiva.pdf).
