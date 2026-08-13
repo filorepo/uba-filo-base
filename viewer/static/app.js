@@ -88,6 +88,9 @@
     searchTimer: null,
     homeData: null,
     applyingHash: false,
+    historyNavQueued: false,
+    sidebarGen: 0,
+    bootSeq: 0,
   };
 
   const els = {
@@ -802,6 +805,7 @@
   }
 
   async function renderSidebar(repoId) {
+    const gen = ++state.sidebarGen;
     state.repoId = repoId;
     renderShortcuts(repoId);
     els.sections.innerHTML = "";
@@ -816,6 +820,7 @@
       } catch {
         exists = false;
       }
+      if (gen !== state.sidebarGen) return;
       if (!exists) continue;
 
       const section = document.createElement("div");
@@ -918,25 +923,35 @@
   }
 
   async function bootFromHash() {
+    const seq = ++state.bootSeq;
     const { repoId, path } = parseHash();
     const fallback =
       state.repos.find((r) => r.exists && r.id !== "base")?.id ||
       state.repos.find((r) => r.exists)?.id ||
       "base";
     const id = repoId && state.repos.some((r) => r.id === repoId && r.exists) ? repoId : fallback;
-    if (id === state.repoId && (path || null) === (state.path || null) && els.viewport.querySelector(".home, .reader, .pdf-frame, .media-frame, .img-wrap")) {
+    const sameRepo = id === state.repoId;
+    if (sameRepo && (path || null) === (state.path || null) && els.viewport.querySelector(".home, .reader, .pdf-frame, .media-frame, .img-wrap")) {
       return;
     }
     setRepoTrigger(id);
-    state.treeCache.clear();
-    await renderSidebar(id);
+    if (!sameRepo) {
+      state.treeCache.clear();
+      await renderSidebar(id);
+    }
+    if (seq !== state.bootSeq) return;
     if (path) await openFile(id, path, "replace");
     else await openHome(id, "replace");
   }
 
   function onHistoryNav() {
     if (state.applyingHash) return;
-    bootFromHash().catch((err) => showError(err.message || String(err)));
+    if (state.historyNavQueued) return;
+    state.historyNavQueued = true;
+    queueMicrotask(() => {
+      state.historyNavQueued = false;
+      bootFromHash().catch((err) => showError(err.message || String(err)));
+    });
   }
 
   async function init() {
