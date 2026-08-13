@@ -107,6 +107,7 @@
     searchInput: document.getElementById("search-input"),
     searchHint: document.getElementById("search-hint"),
     searchResults: document.getElementById("search-results"),
+    openEditor: document.getElementById("open-editor"),
   };
 
   function mondayOf(d) {
@@ -478,12 +479,45 @@
     }, 280);
   }
 
+  function hideOpenEditor() {
+    if (!els.openEditor) return;
+    els.openEditor.hidden = true;
+    els.openEditor.dataset.repo = "";
+    els.openEditor.dataset.path = "";
+  }
+
+  function showOpenEditor(repoId, path) {
+    if (!els.openEditor) return;
+    els.openEditor.dataset.repo = repoId;
+    els.openEditor.dataset.path = path;
+    els.openEditor.hidden = false;
+  }
+
+  async function openInEditor() {
+    const repoId = els.openEditor?.dataset.repo;
+    const path = els.openEditor?.dataset.path;
+    if (!repoId || !path) return;
+    try {
+      await api(
+        `/api/open?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent(path)}`
+      );
+    } catch (err) {
+      const abs = err.data && err.data.abs;
+      if (abs) {
+        window.location.href = `cursor://file${abs}`;
+        return;
+      }
+      els.openEditor.title = err.message || "No se pudo abrir Cursor";
+    }
+  }
+
   async function openHome(repoId, historyMode = "push") {
     state.repoId = repoId;
     state.path = null;
     setHash(repoId, null, historyMode);
     setCrumb(repoId, null);
     markActive("__home__");
+    hideOpenEditor();
     els.viewport.innerHTML = '<div class="empty"><p>Cargando HOME…</p></div>';
     try {
       const data = await api(`/api/home?repo=${encodeURIComponent(repoId)}`);
@@ -643,6 +677,7 @@
     markActive(path);
 
     const ext = extOf(path);
+    hideOpenEditor();
     els.viewport.innerHTML = "";
 
     if (ext === ".pdf") {
@@ -701,6 +736,7 @@
           reader.innerHTML = rewriteMdLinks(html, repoId, path);
           els.viewport.appendChild(reader);
           renderKatex(reader);
+          showOpenEditor(repoId, path);
         } else {
           const reader = document.createElement("article");
           reader.className = "reader";
@@ -725,6 +761,7 @@
   }
 
   function showError(msg) {
+    hideOpenEditor();
     els.viewport.innerHTML = `<div class="error">${escapeHtml(msg)}</div>`;
   }
 
@@ -923,6 +960,7 @@
     });
     els.sidebarToggle.addEventListener("click", toggleSidebar);
     bindSidebarResize();
+    els.openEditor.addEventListener("click", openInEditor);
     els.searchOpen.addEventListener("click", openSearch);
     els.searchClose.addEventListener("click", closeSearch);
     els.searchOverlay.addEventListener("click", (ev) => {

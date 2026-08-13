@@ -28,6 +28,7 @@ Ctrl+C para parar.
 - Buscar documentos (🔍 o `⌘/Ctrl+K`). Nombres largos se truncan.
 - Dropdown de materia: badge con TODOs abiertos; ⚠️ si hay examen en ≤10 días (`examenes/fechas.md`).
 - Renderiza Markdown (marked + KaTeX) y abre PDFs en iframe; videos con HTTP Range (seek).
+- En `.md`, botón chico arriba a la derecha para abrir el archivo en Cursor.
 - Deep-links por hash: `#/12005/cursada/teorico/2026-08-10/notas.md`.
 
 ## Requisitos

@@ -7,6 +7,8 @@ import argparse
 import json
 import mimetypes
 import re
+import shutil
+import subprocess
 import sys
 import urllib.parse
 import webbrowser
@@ -205,6 +207,43 @@ def read_text_file(repo_id: str, rel: str) -> dict[str, Any]:
         "ext": ext,
         "size": path.stat().st_size,
         "content": text,
+    }
+
+
+def open_in_editor(repo_id: str, rel: str) -> dict[str, Any]:
+    path = safe_resolve(repo_id, rel)
+    if path is None or not path.is_file():
+        return {"error": "file not found", "repo": repo_id, "path": rel}
+    if path.suffix.lower() != ".md":
+        return {"error": "only markdown files", "repo": repo_id, "path": rel}
+
+    abs_path = str(path)
+    attempts: list[list[str]] = [
+        ["open", "-a", "Cursor", abs_path],
+        ["open", "-b", "com.todesktop.230313mzl4w4u92", abs_path],
+    ]
+    cursor_bin = shutil.which("cursor")
+    if cursor_bin:
+        attempts.append([cursor_bin, "-g", abs_path])
+    code_bin = shutil.which("code")
+    if code_bin:
+        attempts.append([code_bin, "-g", abs_path])
+    attempts.append(["open", "-a", "Visual Studio Code", abs_path])
+
+    last_err = ""
+    for cmd in attempts:
+        try:
+            subprocess.run(cmd, check=True, capture_output=True, timeout=8)
+            return {"ok": True, "editor": cmd[0], "abs": abs_path}
+        except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as exc:
+            last_err = str(exc)
+            continue
+    return {
+        "error": "no se pudo abrir el editor",
+        "detail": last_err,
+        "abs": abs_path,
+        "repo": repo_id,
+        "path": rel,
     }
 
 
@@ -410,6 +449,14 @@ class ViewerHandler(BaseHTTPRequestHandler):
             repo = (qs.get("repo") or [""])[0]
             rel = (qs.get("path") or [""])[0]
             payload = read_text_file(repo, rel)
+            status = 200 if "error" not in payload else 404
+            self._send_json(payload, status)
+            return
+
+        if path == "/api/open":
+            repo = (qs.get("repo") or [""])[0]
+            rel = (qs.get("path") or [""])[0]
+            payload = open_in_editor(repo, rel)
             status = 200 if "error" not in payload else 404
             self._send_json(payload, status)
             return
