@@ -24,8 +24,10 @@ Ctrl+C para parar.
 
 - Lista repos existentes junto a este (`uba-filo-base`, Lógica, Fundamentos, Historia Antigua).
 - Sidebar: **HOME** (TODOs abiertos + calendario semanal de `cursada/` y `examenes/fechas.md`), atajos y árboles lazy. En filo-base, HOME agrega todas las materias.
-- Colapsar el menú con « (arriba a la derecha del sidebar). Segundo click vuelve al ancho default. Arrastrar el borde derecho para ensanchar.
-- Buscar documentos (🔍 o `⌘/Ctrl+K`). Nombres largos se truncan.
+- Colapsar el menú con « (arriba a la derecha del sidebar) o la tecla `v`. Segundo click / `v` otra vez vuelve al ancho default. Arrastrar el borde derecho para ensanchar.
+- Buscar documentos (🔍, `b`, o `⌘/Ctrl+K`). Nombres largos se truncan.
+- En `.md`, botón chico arriba a la derecha (o tecla `n`) para abrir el archivo en Cursor.
+- `h` abre un popup con la lista de atajos. `Esc` cierra búsqueda, ayuda o el menú de materia.
 - Dropdown de materia: badge con TODOs abiertos; ⚠️ si hay examen en ≤10 días (`examenes/fechas.md`).
 - Renderiza Markdown (marked + KaTeX) y abre PDFs en iframe; videos con HTTP Range (seek).
 - En `.md`, botón chico arriba a la derecha para abrir el archivo en Cursor.

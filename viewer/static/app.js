@@ -91,6 +91,7 @@
     historyNavQueued: false,
     sidebarGen: 0,
     bootSeq: 0,
+    fileGen: 0,
   };
 
   const els = {
@@ -111,6 +112,8 @@
     searchHint: document.getElementById("search-hint"),
     searchResults: document.getElementById("search-results"),
     openEditor: document.getElementById("open-editor"),
+    helpOverlay: document.getElementById("help-overlay"),
+    helpClose: document.getElementById("help-close"),
   };
 
   function mondayOf(d) {
@@ -185,14 +188,24 @@
     });
   }
 
-  function parseHash() {
-    const raw = location.hash.replace(/^#\/?/, "");
+  function parseHashString(hash) {
+    const raw = String(hash || "").replace(/^#\/?/, "");
     if (!raw) return { repoId: null, path: null };
-    const parts = raw.split("/").map(decodeURIComponent);
+    const parts = raw.split("/").map((p) => {
+      try {
+        return decodeURIComponent(p);
+      } catch {
+        return p;
+      }
+    });
     const repoId = parts[0] || null;
     const rest = parts.length > 1 ? parts.slice(1).join("/") : null;
     const path = !rest || rest === "__home__" ? null : rest;
     return { repoId, path };
+  }
+
+  function parseHash() {
+    return parseHashString(location.hash);
   }
 
   async function api(url) {
@@ -246,10 +259,6 @@
       const resolved = resolveRelative(baseDir, href.split("#")[0]);
       if (!resolved) return;
       a.setAttribute("href", `#/${repoId}/${resolved}`);
-      a.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        navigate(repoId, resolved);
-      });
     });
 
     wrap.querySelectorAll("img[src]").forEach((img) => {
@@ -427,6 +436,7 @@
   }
 
   function openSearch() {
+    closeHelp();
     els.searchOverlay.hidden = false;
     els.searchInput.focus();
     els.searchInput.select();
@@ -434,6 +444,28 @@
 
   function closeSearch() {
     els.searchOverlay.hidden = true;
+  }
+
+  function openHelp() {
+    closeSearch();
+    closeRepoMenu();
+    if (els.helpOverlay) els.helpOverlay.hidden = false;
+  }
+
+  function closeHelp() {
+    if (els.helpOverlay) els.helpOverlay.hidden = true;
+  }
+
+  function toggleHelp() {
+    if (!els.helpOverlay || els.helpOverlay.hidden) openHelp();
+    else closeHelp();
+  }
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    const tag = (el.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return true;
+    return Boolean(el.isContentEditable);
   }
 
   async function runSearch(q) {
@@ -515,18 +547,25 @@
   }
 
   async function openHome(repoId, historyMode = "push") {
+    const gen = ++state.fileGen;
     state.repoId = repoId;
     state.path = null;
     setHash(repoId, null, historyMode);
     setCrumb(repoId, null);
     markActive("__home__");
     hideOpenEditor();
-    els.viewport.innerHTML = '<div class="empty"><p>Cargando HOME…</p></div>';
+    els.viewport.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "empty";
+    loading.innerHTML = "<p>Cargando HOME…</p>";
+    els.viewport.appendChild(loading);
     try {
       const data = await api(`/api/home?repo=${encodeURIComponent(repoId)}`);
+      if (gen !== state.fileGen) return;
       state.homeData = data;
       renderHome(data);
     } catch (err) {
+      if (gen !== state.fileGen) return;
       showError(err.message || String(err));
     }
   }
@@ -673,6 +712,7 @@
       await openHome(repoId, historyMode);
       return;
     }
+    const gen = ++state.fileGen;
     state.repoId = repoId;
     state.path = path;
     setHash(repoId, path, historyMode);
@@ -681,7 +721,7 @@
 
     const ext = extOf(path);
     hideOpenEditor();
-    els.viewport.innerHTML = "";
+    els.viewport.replaceChildren();
 
     if (ext === ".pdf") {
       setSidebarCollapsed(true);
@@ -689,7 +729,8 @@
       iframe.className = "pdf-frame";
       iframe.title = path;
       iframe.src = rawUrl(repoId, path);
-      els.viewport.appendChild(iframe);
+      if (gen !== state.fileGen) return;
+      els.viewport.replaceChildren(iframe);
       return;
     }
 
@@ -700,7 +741,8 @@
       img.src = rawUrl(repoId, path);
       img.alt = path;
       wrap.appendChild(img);
-      els.viewport.appendChild(wrap);
+      if (gen !== state.fileGen) return;
+      els.viewport.replaceChildren(wrap);
       return;
     }
 
@@ -711,7 +753,8 @@
       video.preload = "metadata";
       video.src = rawUrl(repoId, path);
       video.addEventListener("play", () => setSidebarCollapsed(true), { once: false });
-      els.viewport.appendChild(video);
+      if (gen !== state.fileGen) return;
+      els.viewport.replaceChildren(video);
       return;
     }
 
@@ -723,7 +766,8 @@
       audio.preload = "metadata";
       audio.src = rawUrl(repoId, path);
       wrap.appendChild(audio);
-      els.viewport.appendChild(wrap);
+      if (gen !== state.fileGen) return;
+      els.viewport.replaceChildren(wrap);
       return;
     }
 
@@ -732,12 +776,13 @@
         const data = await api(
           `/api/file?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent(path)}`
         );
+        if (gen !== state.fileGen) return;
         if (ext === ".md") {
           const reader = document.createElement("article");
           reader.className = "reader";
           const html = marked.parse(data.content || "");
           reader.innerHTML = rewriteMdLinks(html, repoId, path);
-          els.viewport.appendChild(reader);
+          els.viewport.replaceChildren(reader);
           renderKatex(reader);
           showOpenEditor(repoId, path);
         } else {
@@ -748,9 +793,10 @@
           code.textContent = data.content || "";
           pre.appendChild(code);
           reader.appendChild(pre);
-          els.viewport.appendChild(reader);
+          els.viewport.replaceChildren(reader);
         }
       } catch (err) {
+        if (gen !== state.fileGen) return;
         showError(err.message || String(err));
       }
       return;
@@ -760,12 +806,16 @@
     fallback.className = "fallback";
     fallback.innerHTML = `<p>Vista previa no disponible para <code>${escapeHtml(ext || path)}</code>.</p>
       <p><a href="${rawUrl(repoId, path)}" target="_blank" rel="noopener">Abrir / descargar</a></p>`;
-    els.viewport.appendChild(fallback);
+    if (gen !== state.fileGen) return;
+    els.viewport.replaceChildren(fallback);
   }
 
   function showError(msg) {
     hideOpenEditor();
-    els.viewport.innerHTML = `<div class="error">${escapeHtml(msg)}</div>`;
+    const box = document.createElement("div");
+    box.className = "error";
+    box.textContent = msg;
+    els.viewport.replaceChildren(box);
   }
 
   async function navigate(repoId, path) {
@@ -981,6 +1031,24 @@
     els.searchOverlay.addEventListener("click", (ev) => {
       if (ev.target === els.searchOverlay) closeSearch();
     });
+    if (els.helpClose) {
+      els.helpClose.addEventListener("click", closeHelp);
+    }
+    if (els.helpOverlay) {
+      els.helpOverlay.addEventListener("click", (ev) => {
+        if (ev.target === els.helpOverlay) closeHelp();
+      });
+    }
+    els.viewport.addEventListener("click", (ev) => {
+      const a = ev.target.closest("a[href]");
+      if (!a || !els.viewport.contains(a)) return;
+      const href = a.getAttribute("href") || "";
+      if (!href.startsWith("#/")) return;
+      ev.preventDefault();
+      const next = parseHashString(href);
+      if (!next.repoId) return;
+      navigate(next.repoId, next.path);
+    });
     els.searchInput.addEventListener("input", scheduleSearch);
     els.searchInput.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter") {
@@ -996,10 +1064,36 @@
       if (ev.key === "Escape") {
         closeRepoMenu();
         closeSearch();
+        closeHelp();
+        return;
       }
       if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
         ev.preventDefault();
+        closeHelp();
         openSearch();
+        return;
+      }
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (isTypingTarget(ev.target)) return;
+      const key = ev.key.toLowerCase();
+      if (key === "h") {
+        ev.preventDefault();
+        toggleHelp();
+        return;
+      }
+      if (!els.searchOverlay.hidden) return;
+      if (key === "v") {
+        ev.preventDefault();
+        closeHelp();
+        toggleSidebar();
+      } else if (key === "b") {
+        ev.preventDefault();
+        closeHelp();
+        openSearch();
+      } else if (key === "n") {
+        ev.preventDefault();
+        closeHelp();
+        openInEditor();
       }
     });
 

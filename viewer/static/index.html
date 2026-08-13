@@ -75,5 +75,28 @@
       <ul class="search-results" id="search-results"></ul>
     </div>
   </div>
+
+  <div class="search-overlay" id="help-overlay" hidden>
+    <div class="search-modal help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="search-head">
+        <h2 id="help-title">Atajos de teclado</h2>
+        <button type="button" class="icon-btn" id="help-close" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="search-hint">No aplican si estás escribiendo en un campo (p. ej. el buscador).</p>
+      <table class="help-table">
+        <thead>
+          <tr><th>Tecla</th><th>Qué hace</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>v</kbd></td><td>Colapsar / mostrar el menú lateral</td></tr>
+          <tr><td><kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
+          <tr><td><kbd>n</kbd></td><td>Abrir el Markdown actual en el editor (botón ✎)</td></tr>
+          <tr><td><kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Cerrar búsqueda, ayuda o el menú de materia</td></tr>
+          <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Abrir la búsqueda</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </body>
 </html>
