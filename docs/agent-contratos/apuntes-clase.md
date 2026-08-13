@@ -4,9 +4,9 @@ Los artefactos de una clase se escriben en el **repo de la materia**, no en este
 
 ```text
 uba-<código>-…/cursada/<teorico|practico|teorico-practico>/<YYYY-MM-DD>/
-  YYYY-MM-DD_tipo_tema.txt   # desgrabado Whisper (si aplica)
-  YYYY-MM-DD_tipo_tema.md    # apunte enriquecido
-  YYYY-MM-DD_tipo_tema.mp4   # lecture Remotion (si aplica)
+  <tipo>_<tema>.txt          # desgrabado Whisper (si aplica)
+  <tipo>_<tema>.md           # apunte enriquecido
+  <tipo>_<tema>.mp4          # lecture Remotion (si aplica)
   notas.md                   # suplemento corto de la clase (opcional; ver sección abajo)
   assets/                    # opcional: pocas imágenes si aportan a notas.md
 ```
@@ -44,17 +44,17 @@ Plantilla de notas (nueva / moving forward): [`templates/TEMPLATE_NOTAS_CLASE.md
 3. **Estructura = prompt de la materia.** Seguir `prompts/TRANSCRIPT_PROMPT.md`; no imponer el molde de otra materia.
 4. **Mapas con tablas.** Preferir tablas Markdown (secuencias, contrastes, relaciones). **No usar Mermaid** en apuntes: el preview Markdown de Cursor muestra el código crudo.
 5. **Anclar a fuentes del repo.** Programa, `CRONOGRAMA.md`, `BIBLIOGRAFIA.md`, PDFs.
-6. **Fecha del archivo = fecha de la clase** (`YYYY-MM-DD`). Si hay duda, `CRONOGRAMA.md` + nota en Datos.
+6. **Fecha de la clase** en la carpeta (`cursada/<tipo>/<YYYY-MM-DD>/`), no en el nombre del archivo. Si hay duda, `CRONOGRAMA.md` + nota en Datos.
 
 ## Naming
 
-`YYYY-MM-DD_tipo_tema.{md,txt,mp4}` — `tipo` ∈ `teorico` \| `practico` \| `teorico-practico`.  
+`<tipo>_<tema>.{md,txt,mp4}` — `tipo` ∈ `teorico` \| `practico` \| `teorico-practico`.  
 `tema` en snake_case, corto pero informativo.  
-Carpeta contenedora: `cursada/<tipo>/<YYYY-MM-DD>/`.
+Carpeta contenedora: `cursada/<tipo>/<YYYY-MM-DD>/` (ahí vive la fecha).
 
 ## `notas.md` (opcional por fecha) — suplemento corto
 
-Archivo fijo `notas.md`: **documento suplementario breve** de la clase. Evitar tensión/duplicación con el apunte (`YYYY-MM-DD_tipo_tema.md`) y con los resumenes-bib (`resumenes/…`).
+Archivo fijo `notas.md`: **documento suplementario breve** de la clase. Evitar tensión/duplicación con el apunte (`<tipo>_<tema>.md`) y con los resumenes-bib (`resumenes/…`).
 
 ### Qué debe contener (moving forward)
 
