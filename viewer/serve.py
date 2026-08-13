@@ -42,6 +42,7 @@ REPO_CATALOG: list[dict[str, str]] = [
 
 IGNORE_NAMES = {
     ".git",
+    ".gitkeep",
     "__pycache__",
     ".DS_Store",
     "node_modules",
@@ -130,6 +131,22 @@ def safe_resolve(repo_id: str, rel: str) -> Path | None:
     return candidate
 
 
+def is_tree_empty(path: Path) -> bool:
+    """True if the directory has no visible files (only .gitkeep / hidden / empty dirs)."""
+    try:
+        entries = list(path.iterdir())
+    except OSError:
+        return True
+    for entry in entries:
+        if entry.name in IGNORE_NAMES or entry.name.startswith("."):
+            continue
+        if entry.is_file():
+            return False
+        if entry.is_dir() and not is_tree_empty(entry):
+            return False
+    return True
+
+
 def list_tree(repo_id: str, rel: str) -> dict[str, Any]:
     path = safe_resolve(repo_id, rel)
     if path is None:
@@ -150,6 +167,8 @@ def list_tree(repo_id: str, rel: str) -> dict[str, Any]:
         if name in IGNORE_NAMES or name.startswith("."):
             continue
         if name == "books":
+            continue
+        if entry.is_dir() and is_tree_empty(entry):
             continue
         kind = "dir" if entry.is_dir() else "file"
         item: dict[str, Any] = {

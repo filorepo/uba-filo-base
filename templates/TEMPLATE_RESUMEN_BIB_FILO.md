@@ -6,11 +6,11 @@ Siguiente: …
 
 ### Objetivo
 
-<!-- 1 párrafo: pregunta profunda + qué hace el texto. Tono académico y de clase. Sin YAML. -->
+<!-- 1 párrafo: pregunta del texto + qué hace el autor. -->
 
 ### Frase-síntesis (examen)
 
-<!-- Una oración. -->
+<!-- 1–2 párrafos que ya enseñan la tesis (no una oración telegráfica). Griego + transliteración + glosa cuando el texto lo pide. -->
 
 ### Prioridad para aprobar
 
@@ -20,43 +20,9 @@ Siguiente: …
 | Media | | |
 | Baja | | |
 
-### Recorrido
-
-<!-- Prosa continua. Al menos una tabla que conceptualice (secuencia, contraste, mapa). -->
-
-#### Parte 1 — …
-
-| Distinción | A | B |
-| --- | --- | --- |
-| | | |
-
-#### Parte 2 — …
-
-### Conceptos clave (4 niveles)
-
-#### <Concepto>
-
-1. **Intuición:**
-2. **Definición precisa:**
-3. **Ejemplos / contraejemplos:**
-4. **En el examen:**
-
-### No confundir
-
-| A | B | Trampa |
-| --- | --- | --- |
-| | | |
-
-### Esquemas argumentales (accesorio)
-
-**Argumento clave — <nombre>**
-
-1. Premisa: …
-2. Premisa: …
-3. Premisa: …
-4. **Conclusión:** …
-
-### Puente a lo que sigue
+<!-- Cuerpo: un párrafo (o más) por sección del PDF, en el orden del autor.
+     Modelo de calidad: resumenes/bravo_f_2004_…/resumen.md
+     No uses Conceptos 4 niveles / No confundir / Esquemas como eje. -->
 
 ### Autotest
 
@@ -69,14 +35,6 @@ Siguiente: …
 -
 
 ### Comentario / dudas
-
-<!-- Voz del estudiante/tutor; no mezclar con el autor. -->
-
-### Vínculo con la cursada
-
-- Unidad:
-- Para qué ahora:
-- Próximo paso:
 
 <!-- Links al final:
 [src]: ../../bibliografia/<archivo>.pdf

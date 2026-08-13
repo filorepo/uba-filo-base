@@ -32,10 +32,9 @@ Resumí <obra> <capítulo/diálogo> como tutor universitario de filosofía
 Fuente: <ruta PDF/EPUB>. Guardá en resumenes/<libro_snake>/<slug>.md.
 Sin YAML. Sin anclas.md. Usá TEMPLATE_RESUMEN_BIB_FILO — NO el molde de Lógica.
 
-Eje: tesis + recorrido dialéctico. Obligatorio: objetivo, frase-síntesis,
-prioridad, recorrido por partes con al menos una tabla conceptual, conceptos
-en 4 niveles, no confundir, esquemas argumentales (accesorio) como
-premisas→conclusión en prosa/listas (sin arrays KaTeX válido/inválido estilo
-Gamut), puente, autotest, una página para el examen. Loci en el mismo resumen.
-No inventes fuera de la fuente.
+Eje: prosa continua por secciones del PDF (modelo Bravo 2004 editado).
+Obligatorio: objetivo, frase-síntesis de 1–2 párrafos, prioridad, cuerpo
+sección por sección, autotest, una página para el examen. Griego +
+transliteración + glosa cuando el texto lo pide. No uses 4 niveles / No
+confundir como eje. Loci en el mismo resumen. No inventes fuera de la fuente.
 ```

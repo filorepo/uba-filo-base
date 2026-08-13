@@ -124,18 +124,16 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 
 ### Arquitectura (orden preferido)
 
+Modelo de calidad (artículos / fichas): el Bravo 2004 editado a mano en Historia Antigua (`resumenes/bravo_f_2004_la_teoria_de_la_definicion_en_menon/resumen.md`). El peso está en **prosa continua por secciones del PDF**, no en un molde de fichas.
+
 1. **Cabecera** — links a fuente + cursada (sin heading «Meta», sin YAML).
-2. **Objetivo** — pregunta profunda del texto/diálogo.
-3. **Frase-síntesis**
-4. **Prioridad para aprobar**
-5. **Recorrido** — walkthrough dialéctico/narrativo por partes (movimientos del argumento, no lista seca); **al menos una tabla** que conceptualice (secuencia, contraste de tesis, mapa).
-6. **Conceptos en 4 niveles**
-7. **No confundir**
-8. **Esquemas argumentales (accesorio)** — *después* de conceptos/no confundir (o antes del puente). Premisas → conclusión en **prosa o listas**, no como formas Gamut. Tablas/prosa para cadenas, dilemas, polaridades.
-9. **Puente a lo que sigue**
-10. **Autotest**
-11. **Una página para el examen**
-12. **Comentario / dudas** + vínculo cursada.
+2. **Objetivo** — 1 párrafo.
+3. **Frase-síntesis** — 1–2 párrafos que ya enseñan la tesis (griego + transliteración + glosa cuando corresponda).
+4. **Prioridad para aprobar** — tabla corta.
+5. **Cuerpo** — un párrafo (o más) **por sección del autor**, en su orden. Distinciones con «por eso / en cambio». **No** usar como eje «Conceptos clave (4 niveles)», «No confundir» ni «Esquemas argumentales».
+6. **Autotest**
+7. **Una página para el examen**
+8. **Comentario / dudas** + vínculo cursada.
 
 ### Esquemas argumentales (accesorio)
 
@@ -193,9 +191,8 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 - [ ] Plantilla correcta al perfil
 - [ ] Tono académico y de clase (no ficha burocrática)
 - [ ] Objetivo + frase-síntesis + prioridad
-- [ ] Recorrido por partes + **al menos una tabla conceptual**
-- [ ] Conceptos en 4 niveles
-- [ ] No confundir + autotest + página examen
+- [ ] Cuerpo por secciones de la fuente (prosa densa; no ficha de 4 niveles como eje)
+- [ ] Autotest + página examen
 - [ ] Puente a lo que sigue
 - [ ] Hipermedia + sin H1
 - [ ] Loci `§` / caps. citados **en el resumen** (PDF N en el texto del link); **sin** `anclas.md`
@@ -210,6 +207,5 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 
 ### Solo `filosofia`
 
-- [ ] Recorrido dialéctico como eje (no moldes Gamut)
-- [ ] **Esquemas argumentales (accesorio)** en prosa/listas si aportan
+- [ ] Prosa por secciones de la fuente (modelo Bravo 2004; no moldes Gamut)
 - [ ] Sin sección “Formas y estructuras” estilo Lógica

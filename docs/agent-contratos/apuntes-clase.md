@@ -28,7 +28,7 @@ Plantilla de notas (nueva / moving forward): [`templates/TEMPLATE_NOTAS_CLASE.md
 3. Video-clase opcional → `sk lecture` (skill `sk-lecture`).
 4. La **estructura del Markdown** la define `prompts/TRANSCRIPT_PROMPT.md` de esa materia (Lógica ≠ Fundamentos ≠ Historia Antigua).
 5. No hay `TEMPLATE_CLASE.md` en los repos de materia: quedó obsoleto frente a los prompts por materia.
-6. `notas.md` (si hace falta): **después** del apunte; usar plantilla de notas; no duplicar el apunte ni el resumen-bib.
+6. `notas.md` (si hace falta): **después** del apunte; usar plantilla de notas; no duplicar el apunte ni el resumen-bib. **No** crear `notas.md` vacío: si la fecha no tiene contenido, dejar la carpeta (`.gitkeep` si hace falta). El viewer no muestra carpetas que solo tienen `.gitkeep` / ocultos.
 
 ## Cuándo usar
 

@@ -38,8 +38,8 @@ description: >-
 5. Escribir `resumenes/<libro_snake>/<slug>_capNN.md` (o slug de diálogo) con la plantilla del perfil — o dejar que `sk summary` escriba `<slug>.md`.
 6. Linkear loci/`§` **en el mismo resumen** (`[§2.1 · PDF 42][§2.1]` + definición `#page=` al final).
 7. **Si `logica`:** sección **Formas y estructuras** CENTRAL (válido + inválido emparentados, KaTeX).
-8. **Si `filosofia`:** eje = recorrido dialéctico; **Esquemas argumentales (accesorio)** en prosa/listas (después de conceptos/no confundir).
-9. Conceptos centrales en **4 niveles**. Recorrido con **al menos una tabla conceptual**.
+8. **Si `filosofia`:** eje = prosa por **secciones del PDF** (modelo Bravo 2004 editado). No uses 4 niveles / No confundir como eje.
+9. Frase-síntesis de 1–2 párrafos; griego + transliteración + glosa cuando el texto lo pide.
 10. Checklist del contrato (sección del perfil).
 11. Si aporta: imagen de internet (Commons estable o descarga a `resumenes/<stem>/assets/` con URL de origen) + caption que enseña una distinción.
 

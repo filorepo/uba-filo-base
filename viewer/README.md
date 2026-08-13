@@ -23,6 +23,7 @@ Ctrl+C para parar.
 ## Qué hace
 
 - Lista repos existentes junto a este (`uba-filo-base`, Lógica, Fundamentos, Historia Antigua).
+- El árbol **no muestra carpetas vacías** (solo `.gitkeep` / ocultos). Las fechas de `cursada/` se crean de antemano; aparecen cuando hay apunte, lecture o `notas.md` con contenido.
 - Sidebar: **HOME** (TODOs abiertos + calendario semanal de `cursada/` y `examenes/fechas.md`), atajos y árboles lazy. En filo-base, HOME agrega todas las materias.
 - Colapsar el menú con « (arriba a la derecha del sidebar) o la tecla `v`. Segundo click / `v` otra vez vuelve al ancho default. Arrastrar el borde derecho para ensanchar.
 - Buscar documentos (🔍, `b`, o `⌘/Ctrl+K`). Nombres largos se truncan.

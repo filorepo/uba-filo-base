@@ -151,6 +151,8 @@ def scan_cursada(root: Path) -> list[dict[str, Any]]:
                     prefix = f"{day_dir.name}_{kind}_"
                     title = stem[len(prefix) :] if stem.startswith(prefix) else stem
                     title = title.replace("_", " ")
+            if not files:
+                continue
             if title is None:
                 title = kind.replace("-", " ")
             events.append(
