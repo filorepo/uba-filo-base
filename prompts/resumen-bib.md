@@ -1,40 +1,41 @@
-# Prompt — resumen de bibliografía (modo tutor)
+# Prompt — resumen de bibliografía (tutor de clase)
 
 Usar contrato + plantilla en `uba-filo-base`. Elegir **perfil** según la materia.
 
+**No** YAML. **No** `anclas.md`. Cabecera = `##` + Fuente / Cursada / Siguiente. Tono académico y de clase; tablas para conceptualizar.
+
 ## Perfil lógica (12005)
 
-Plantilla: `templates/TEMPLATE_RESUMEN_BIB.md` · `perfil: logica`
+Plantilla: `templates/TEMPLATE_RESUMEN_BIB.md` · perfil `logica`
 
 ```
-Resumí <obra> <capítulo> como tutor universitario (perfil lógica; no abstract seco),
+Resumí <obra> <capítulo> como tutor universitario de Lógica (no abstract seco),
 siguiendo el contrato resúmenes-bib. Fuente: <ruta PDF>.
 Guardá en resumenes/<libro_snake>/<slug>_capNN.md.
-Frontmatter: perfil: logica.
+Sin YAML. Sin anclas.md. Loci § en el mismo resumen (PDF N en el texto del link).
 
-Obligatorio: objetivo del capítulo, frase-síntesis, recorrido por partes,
-formas/estructuras CENTRAL con esquemas KaTeX si el texto las introduce
-(válido + inválido emparentados), conceptos en 4 niveles
-(intuición / definición / ejemplos-contraejemplos / examen),
+Obligatorio: objetivo del capítulo, frase-síntesis, recorrido por partes
+con al menos una tabla conceptual, formas/estructuras CENTRAL con esquemas
+KaTeX si el texto las introduce (válido + inválido emparentados), conceptos
+en 4 niveles (intuición / definición / ejemplos-contraejemplos / examen),
 no confundir, puente a lo que sigue, autotest, una página para el examen.
-Hipervincular cada §X.Y / cap. N al PDF con #page=N; crear/actualizar
-resumenes/<libro>/anclas.md. No inventes fuera del PDF.
+Hipervincular cada §X.Y / cap. N al PDF con #page=N. No inventes fuera del PDF.
 ```
 
 ## Perfil filosofía (12012, 12001, …)
 
-Plantilla: `templates/TEMPLATE_RESUMEN_BIB_FILO.md` · `perfil: filosofia`
+Plantilla: `templates/TEMPLATE_RESUMEN_BIB_FILO.md` · perfil `filosofia`
 
 ```
-Resumí <obra> <capítulo/diálogo> como tutor universitario (perfil filosofía; no abstract seco),
-siguiendo el contrato resúmenes-bib. Fuente: <ruta PDF/EPUB>.
-Guardá en resumenes/<libro_snake>/<slug>.md.
-Frontmatter: perfil: filosofia.
-Usá TEMPLATE_RESUMEN_BIB_FILO — NO el molde de Lógica.
+Resumí <obra> <capítulo/diálogo> como tutor universitario de filosofía
+(académico y de clase; no abstract seco), siguiendo el contrato resúmenes-bib.
+Fuente: <ruta PDF/EPUB>. Guardá en resumenes/<libro_snake>/<slug>.md.
+Sin YAML. Sin anclas.md. Usá TEMPLATE_RESUMEN_BIB_FILO — NO el molde de Lógica.
 
 Eje: tesis + recorrido dialéctico. Obligatorio: objetivo, frase-síntesis,
-prioridad, recorrido por partes, conceptos en 4 niveles, no confundir,
-esquemas argumentales (accesorio) como premisas→conclusión en prosa/listas
-(sin arrays KaTeX válido/inválido estilo Gamut), puente, autotest,
-una página para el examen. Anclas/loci cuando aplique. No inventes fuera de la fuente.
+prioridad, recorrido por partes con al menos una tabla conceptual, conceptos
+en 4 niveles, no confundir, esquemas argumentales (accesorio) como
+premisas→conclusión en prosa/listas (sin arrays KaTeX válido/inválido estilo
+Gamut), puente, autotest, una página para el examen. Loci en el mismo resumen.
+No inventes fuera de la fuente.
 ```

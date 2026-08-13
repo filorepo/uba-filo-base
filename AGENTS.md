@@ -53,7 +53,7 @@ bibliografia/
 Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboarding.
 ## Resúmenes de bibliografía
 
-- Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md) — perfiles `logica` (12005) y `filosofia` (12012, 12001, …). Incluye hipermedia relativa, tablas Prioridad/No confundir, densidad visual (tablas / **imágenes** en `resumenes/<stem>/assets/` o Commons; evitar mermaid en preview Cursor).
+- Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md) — perfiles `logica` (12005) y `filosofia` (12012, 12001, …). Cabecera sin YAML; loci PDF en el mismo resumen (no `anclas.md`); tablas Prioridad/No confundir y mapas conceptuales; densidad visual (tablas / **imágenes** en `resumenes/<stem>/assets/` o Commons; evitar mermaid en preview Cursor).
 - Plantilla lógica: [`templates/TEMPLATE_RESUMEN_BIB.md`](templates/TEMPLATE_RESUMEN_BIB.md)
 - Plantilla filosofía: [`templates/TEMPLATE_RESUMEN_BIB_FILO.md`](templates/TEMPLATE_RESUMEN_BIB_FILO.md)
 - Los archivos de resumen **se escriben en el repo de la materia** bajo `resumenes/<libro_snake>/…`, no aquí.

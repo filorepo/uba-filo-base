@@ -1,27 +1,12 @@
----
-materia: ""
-perfil: filosofia
-fuente: ""
-paginas: ""
-unidad: null
-tipo: resumen-bib
-titulo_fuente: ""
-capitulo_o_seccion: ""
----
-
 ## Resumen — <obra>, <capítulo/sección>
 
-Fuente: [PDF/EPUB][src] · pp. [N][pN] · [mapa de anclas](anclas.md).  
+Fuente: [PDF/EPUB][src] · pp. [PDF N][pN].  
 Cursada: [README](../../README.md) · [Bibliografía](../../BIBLIOGRAFIA.md) · [Cronograma](../../CRONOGRAMA.md) · [programa](../../administracion/programa/programa_2026.pdf).  
 Siguiente: …
 
-> Modo tutor (perfil filosofía): entender · reconstruir el argumento · trampas de parcial · puente a lo que sigue.  
-> Eje: **tesis + recorrido dialéctico**. **No** usar el molde de Lógica (Formas KaTeX válido/inválido como eje).  
-> **Cursor:** el visor PDF interno **ignora** `#page=`. Usá el nº **PDF N** del link.
-
 ### Objetivo
 
-<!-- ¿Qué pregunta profunda responde este texto/diálogo? -->
+<!-- 1 párrafo: pregunta profunda + qué hace el texto. Tono académico y de clase. Sin YAML. -->
 
 ### Frase-síntesis (examen)
 
@@ -37,14 +22,15 @@ Siguiente: …
 
 ### Recorrido
 
-<!-- Preferí imagen pedagógica en assets/ si el contraste o experimento mental lo amerita. -->
+<!-- Prosa continua. Al menos una tabla que conceptualice (secuencia, contraste, mapa). -->
 
 #### Parte 1 — …
 
-#### Parte 2 — …
+| Distinción | A | B |
+| --- | --- | --- |
+| | | |
 
-<!-- Walkthrough dialéctico/narrativo: movimientos del argumento, concesiones, giros. No lista seca de temas. -->
-<!-- Si aporta: tabla periodos/tesis / secuencia 1→2→…, o imagen Commons estable con caption. Evitar mermaid (Cursor preview no lo renderiza). -->
+#### Parte 2 — …
 
 ### Conceptos clave (4 niveles)
 
@@ -63,8 +49,6 @@ Siguiente: …
 
 ### Esquemas argumentales (accesorio)
 
-<!-- Accesorio: NO es el eje. Premisas → conclusión en prosa o listas. Sin arrays KaTeX “válido/inválido” estilo Gamut. Cadenas, dilemas, polaridades: tablas o prosa. -->
-
 **Argumento clave — <nombre>**
 
 1. Premisa: …
@@ -73,8 +57,6 @@ Siguiente: …
 4. **Conclusión:** …
 
 ### Puente a lo que sigue
-
-<!-- Lecturas / unidades siguientes y qué anticipa este texto. -->
 
 ### Autotest
 
@@ -95,9 +77,8 @@ Siguiente: …
 - Unidad:
 - Para qué ahora:
 - Próximo paso:
-- Pendientes:
 
-<!-- Anclas al final:
+<!-- Links al final:
 [src]: ../../bibliografia/<archivo>.pdf
 [pN]: ../../bibliografia/<archivo>.pdf#page=N
 -->

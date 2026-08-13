@@ -8,7 +8,7 @@ description: >-
   filosofia (recorrido dialéctico). No abstract seco; no molde Gamut en filosofía.
 ---
 
-# Resumen bibliográfico (FI UBA) — modo tutor
+# Resumen bibliográfico (FI UBA) — tutor de clase
 
 ## Source of truth
 
@@ -33,25 +33,27 @@ description: >-
 
 1. Preferí **`sk summary PATH`** (OpenAI vía sk; prompt `SUMMARY_PROMPT.md` + `--instruction`) cuando el usuario pida generar el resumen por CLI.
 2. Confirmar materia + PDF/EPUB; leer el tramo (no de memoria / no copiar otro LLM sin contrastar).
-3. Fijar `perfil` en frontmatter y elegir plantilla.
+3. Elegir plantilla por perfil. **No** YAML. **No** `anclas.md`.
 4. Carpeta = stem del archivo fuente en snake_case.
 5. Escribir `resumenes/<libro_snake>/<slug>_capNN.md` (o slug de diálogo) con la plantilla del perfil — o dejar que `sk summary` escriba `<slug>.md`.
-6. Crear/actualizar `anclas.md` y linkear loci/`§` cuando aplique.
+6. Linkear loci/`§` **en el mismo resumen** (`[§2.1 · PDF 42][§2.1]` + definición `#page=` al final).
 7. **Si `logica`:** sección **Formas y estructuras** CENTRAL (válido + inválido emparentados, KaTeX).
 8. **Si `filosofia`:** eje = recorrido dialéctico; **Esquemas argumentales (accesorio)** en prosa/listas (después de conceptos/no confundir).
-9. Conceptos centrales en **4 niveles**.
+9. Conceptos centrales en **4 niveles**. Recorrido con **al menos una tabla conceptual**.
 10. Checklist del contrato (sección del perfil).
 11. Si aporta: imagen pedagógica en `resumenes/<stem>/assets/` (o Commons estable) + caption que enseña una distinción.
 
 ## Reglas que no negociar
 
 - Ruta: `resumenes/<libro_snake>/<archivo>.md`
-- Tutor ≠ resumidor
+- Tutor de clase ≠ resumidor; tono académico y ameno
 - Perfil correcto a la materia
-- `§` / caps. / loci → etiqueta estable + `anclas.md` (Cursor ignora `#page=` en su visor PDF)
-- Sin H1
+- Cabecera = `##` + Fuente/Cursada; **sin YAML**; **sin** `anclas.md`
+- `§` / caps. / loci → etiqueta estable **en el resumen** (el nº `PDF N` va en el texto del link; Cursor ignora `#page=`)
+- Sin H1; sin heading `### Meta`
 - Perfil lógica: solo KaTeX (`array`+`\\`+`\hline`); preview math con `⌘⇧V`
 - Perfil filosofía: sin molde Gamut; esquemas argumentales opcionales en prosa
+- **No mermaid** (preferí tablas)
 
 ## Runtime notes (Cursor)
 

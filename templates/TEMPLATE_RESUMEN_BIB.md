@@ -1,26 +1,12 @@
----
-materia: ""
-perfil: logica
-fuente: ""
-paginas: ""
-unidad: null
-tipo: resumen-bib
-titulo_fuente: ""
-capitulo_o_seccion: ""
----
-
 ## Resumen — <obra>, <capítulo/sección>
 
-Fuente: [PDF](<ruta>) · pp. …  
-Cursada: [README](<…>) · [programa](<…>) · [guía](<…>).  
+Fuente: [PDF][src] · [§X.Y · PDF N][§X.Y].  
+Cursada: [README](../../README.md) · [Bibliografía](../../BIBLIOGRAFIA.md) · [Cronograma](../../CRONOGRAMA.md) · [programa](../../administracion/programa/programa_2026.pdf).  
 Siguiente: …
-
-> Modo tutor (perfil lógica): entender · ejercitar · trampas de parcial · puente al material siguiente.  
-> Eje: **formas y estructuras** (KaTeX, válido/inválido).
 
 ### Objetivo del capítulo
 
-<!-- ¿Qué pregunta profunda responde este texto? -->
+<!-- 1–3 frases: pregunta profunda. Tono académico y de clase. Sin YAML. -->
 
 ### Frase-síntesis (examen)
 
@@ -36,15 +22,15 @@ Siguiente: …
 
 ### Recorrido tutorial
 
+<!-- Prosa continua. Al menos una tabla que conceptualice (esquema, contraste, mapa). -->
+
 #### Parte 1 — …
 
+| Distinción | A | B |
+| --- | --- | --- |
+| | | |
+
 #### Parte 2 — …
-
-<!-- Narrativo: qué introduce, por qué importa, cómo engancha lo siguiente. -->
-
-### Hipermedia / anclas al libro
-
-<!-- Toda §X.Y como [§1.1 · PDF 15][§1.1] (Cursor ignora #page=; el nº va en el texto). Mantener anclas.md. -->
 
 ### Formas y estructuras
 
@@ -75,8 +61,6 @@ $$
 
 ### Puente a lo que sigue
 
-<!-- Caps. / unidades siguientes y qué herramienta anticipa este texto. -->
-
 ### Autotest
 
 1.
@@ -96,4 +80,8 @@ $$
 - Unidad:
 - Para qué ahora:
 - Próximo paso:
-- Pendientes:
+
+<!-- Links al final:
+[src]: ../../bibliografia/<archivo>.pdf
+[§X.Y]: ../../bibliografia/<archivo>.pdf#page=N
+-->

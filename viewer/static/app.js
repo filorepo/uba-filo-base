@@ -316,6 +316,13 @@
       .replace(/"/g, "&quot;");
   }
 
+  function stripYamlFrontmatter(md) {
+    const m = String(md).match(/^---\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/);
+    if (!m) return md;
+    if (!/(?:^|\n)(?:materia|perfil)\s*:/m.test(m[1])) return md;
+    return md.slice(m[0].length).replace(/^\s+/, "");
+  }
+
   function setSidebarWidth(px) {
     const w = Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, Math.round(px)));
     document.documentElement.style.setProperty("--sidebar-w", `${w}px`);
@@ -780,7 +787,7 @@
         if (ext === ".md") {
           const reader = document.createElement("article");
           reader.className = "reader";
-          const html = marked.parse(data.content || "");
+          const html = marked.parse(stripYamlFrontmatter(data.content || ""));
           reader.innerHTML = rewriteMdLinks(html, repoId, path);
           els.viewport.replaceChildren(reader);
           renderKatex(reader);

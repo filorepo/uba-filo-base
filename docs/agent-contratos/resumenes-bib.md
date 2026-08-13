@@ -11,6 +11,8 @@ El output **no** es un abstract académico ni un índice glosado. Actuar como **
 - Que detecte **trampas típicas de parcial**.
 - Que vea **puentes** al material siguiente.
 
+Tono: **académico y de clase** — preciso con los términos, prosa continua, no ficha burocrática ni «en criollo: imaginate…». Conceptualizar con **tablas** (flujo, polaridades, mapa de distinciones). **No mermaid** (Cursor y el viewer local no lo renderizan).
+
 Hay **dos perfiles**. No aplicar el molde de Lógica a diálogos o ensayos filosóficos.
 
 | Perfil | Materias | Plantilla |
@@ -63,20 +65,9 @@ CLI preferida: **`sk summary`** (OpenAI vía `sk.openai_client`). Prompt por mat
 - **Carpeta:** stem del archivo fuente → snake_case minúsculas sin acentos.
 - **Archivo:** `<slug-corto>_capNN.md` o `<slug-corto>_<seccion>.md` (capítulo con dos dígitos).
 
-## Frontmatter mínimo
+## Encabezado (sin YAML)
 
-```yaml
----
-materia: "12005"          # o "12012" / "12001"
-perfil: logica            # logica | filosofia
-fuente: bibliografia/….pdf
-paginas: "1-28"
-unidad: null
-tipo: resumen-bib
-titulo_fuente: ""
-capitulo_o_seccion: ""
----
-```
+**No** poner frontmatter YAML: el visor lo renderiza como un segundo encabezado. El título es `## Resumen — …` y debajo el bloque Fuente / Cursada / Siguiente (links reales). No hay archivo `anclas.md`.
 
 Elegir `perfil` según la materia (tabla arriba). No mezclar plantillas.
 
@@ -97,11 +88,11 @@ Eje: **formas y estructuras** (KaTeX, válido/inválido). El estudiante debe pod
 
 ### Arquitectura (orden preferido)
 
-1. **Meta** — links a fuente + cursada; para qué sirve este capítulo ahora.
+1. **Cabecera** — links a fuente + cursada (sin heading «Meta», sin YAML).
 2. **Objetivo del capítulo** — pregunta profunda (1–3 frases).
 3. **Frase-síntesis** — una oración memorizable.
 4. **Prioridad para aprobar** — alta / media / baja.
-5. **Recorrido tutorial** — partes numeradas con hilo narrativo.
+5. **Recorrido tutorial** — partes numeradas con hilo narrativo; **al menos una tabla** que conceptualice (esquema, contraste, mapa).
 6. **Formas y estructuras** — **CENTRAL / obligatorio** si el texto introduce esquemas, formas lógicas, patrones de inferencia o notación:
    - esquemas centrales en KaTeX;
    - qué se abstrae y qué se conserva;
@@ -133,11 +124,11 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 
 ### Arquitectura (orden preferido)
 
-1. **Meta** — links a fuente + cursada.
+1. **Cabecera** — links a fuente + cursada (sin heading «Meta», sin YAML).
 2. **Objetivo** — pregunta profunda del texto/diálogo.
 3. **Frase-síntesis**
 4. **Prioridad para aprobar**
-5. **Recorrido** — walkthrough dialéctico/narrativo por partes (movimientos del argumento, no lista seca).
+5. **Recorrido** — walkthrough dialéctico/narrativo por partes (movimientos del argumento, no lista seca); **al menos una tabla** que conceptualice (secuencia, contraste de tesis, mapa).
 6. **Conceptos en 4 niveles**
 7. **No confundir**
 8. **Esquemas argumentales (accesorio)** — *después* de conceptos/no confundir (o antes del puente). Premisas → conclusión en **prosa o listas**, no como formas Gamut. Tablas/prosa para cadenas, dilemas, polaridades.
@@ -168,16 +159,16 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 - **`§X.Y` / “cap. N” → página del PDF:**
   - Texto del link **siempre** incluye el nº de página del archivo: `§4.1 · PDF 133` (el visor PDF **interno de Cursor ignora** `#page=` y solo enfoca el archivo).
   - URL: `ruta/al/libro.pdf#page=N` (sí salta en Chrome y muchos visores externos).
-  - Mapa: `resumenes/<libro_snake>/anclas.md` (crear/actualizar si hay ≥3 loci).
   - En el resumen: `[§4.1 · PDF 133][§4.1]` + `[§4.1]: …pdf#page=133` al final.
   - Verificar páginas nuevas con `pdftotext -f N -l N`.
   - Atajo externo (macOS): `open -a "Google Chrome" "file:///…/libro.pdf#page=N"`.
-- Fuentes no-PDF (EPUB, Stephanus): citar por locus estable + `anclas.md`.
+- Fuentes no-PDF (EPUB, Stephanus): citar por locus estable **en el mismo resumen**.
+- **No** crear `anclas.md`.
 - Idioma: español en el cuerpo; evitar plantillas en inglés (`from … infer …`).
 
 ### Densidad visual (ambos perfiles)
 
-- **No** entregar un bloque plano numerado (“1. Meta 2. Objetivo…”) sin headings: usar `##` / `###` / `####` como en las plantillas.
+- **No** entregar un bloque plano numerado (“1. Cabecera 2. Objetivo…”) sin headings: usar `##` / `###` / `####` como en las plantillas.
 - **Prioridad** y **No confundir** van en **tablas** Markdown.
 - Si el tramo es panorámico (periodos, escuelas, contraste de tesis): agregar **al menos una** tabla de mapa mental (secuencia, contraste, criterios).
 - **Imágenes (preferidas cuando aportan):** diagrama pedagógico, contraste de tesis, mapa de un experimento mental, etc.
@@ -198,16 +189,16 @@ Eje: **tesis + recorrido dialéctico/argumental**. El estudiante debe poder reco
 ### Común
 
 - [ ] Ruta `resumenes/<libro_snake>/<archivo>.md`
-- [ ] Frontmatter con `perfil: logica` o `perfil: filosofia`
+- [ ] Sin YAML; cabecera = `##` + Fuente/Cursada
 - [ ] Plantilla correcta al perfil
-- [ ] Modo tutor (no abstract seco)
+- [ ] Tono académico y de clase (no ficha burocrática)
 - [ ] Objetivo + frase-síntesis + prioridad
-- [ ] Recorrido por partes
+- [ ] Recorrido por partes + **al menos una tabla conceptual**
 - [ ] Conceptos en 4 niveles
 - [ ] No confundir + autotest + página examen
 - [ ] Puente a lo que sigue
 - [ ] Hipermedia + sin H1
-- [ ] `§` / caps. / loci con anclas cuando aplique
+- [ ] Loci `§` / caps. citados **en el resumen** (PDF N en el texto del link); **sin** `anclas.md`
 - [ ] Prioridad + No confundir en tablas
 - [ ] Densidad visual (tabla de mapa / imagen pedagógica o Commons; sin mermaid salvo pedido) si el tramo lo amerita
 - [ ] Si hay imagen: archivo en `resumenes/<stem>/assets/` (o Commons estable) + caption que enseña una distinción
