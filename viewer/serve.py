@@ -246,6 +246,173 @@ def open_in_editor(repo_id: str, rel: str) -> dict[str, Any]:
     }
 
 
+META_DIR = ".meta"
+ANN_MAX_BODY = 512_000
+ANN_TYPES = {"highlight", "comment"}
+
+
+def annotations_paths(repo_id: str, rel: str) -> tuple[Path | None, Path | None, str | None]:
+    """Map a markdown file to its sidecar: <repo>/.meta/<relpath>.json."""
+    source = safe_resolve(repo_id, rel)
+    if source is None:
+        return None, None, "repo or path not found"
+    if not source.is_file():
+        return None, None, "file not found"
+    if source.suffix.lower() != ".md":
+        return None, None, "only markdown files"
+    repos = repo_map()
+    root: Path = repos[repo_id]["root"]
+    rel_norm = str(source.relative_to(root)).replace("\\", "/")
+    meta_root = (root / META_DIR).resolve()
+    meta = (root / META_DIR / (rel_norm + ".json")).resolve()
+    try:
+        meta.relative_to(meta_root)
+        source.relative_to(root)
+    except ValueError:
+        return None, None, "forbidden"
+    return source, meta, None
+
+
+def _prune_empty_meta_dirs(meta: Path, repo_root: Path) -> None:
+    meta_root = (repo_root / META_DIR).resolve()
+    current = meta.parent
+    while True:
+        try:
+            current.resolve().relative_to(meta_root)
+        except ValueError:
+            break
+        try:
+            current.rmdir()
+        except OSError:
+            break
+        if current.resolve() == meta_root:
+            break
+        current = current.parent
+
+
+def empty_annotations(rel: str, meta_rel: str | None = None) -> dict[str, Any]:
+    return {
+        "version": 1,
+        "source": rel,
+        "meta": meta_rel,
+        "annotations": [],
+    }
+
+
+def meta_rel_path(repo_id: str, meta: Path) -> str:
+    root: Path = repo_map()[repo_id]["root"]
+    return str(meta.relative_to(root)).replace("\\", "/")
+
+
+def load_annotations(repo_id: str, rel: str) -> dict[str, Any]:
+    source, meta, err = annotations_paths(repo_id, rel)
+    if err or source is None or meta is None:
+        return {"error": err or "not found", "repo": repo_id, "path": rel}
+    rel_norm = str(source.relative_to(repo_map()[repo_id]["root"])).replace("\\", "/")
+    meta_rel = meta_rel_path(repo_id, meta)
+    if not meta.is_file():
+        return empty_annotations(rel_norm, meta_rel)
+    try:
+        payload = json.loads(meta.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"error": f"invalid annotations file: {exc}", "repo": repo_id, "path": rel}
+    if not isinstance(payload, dict):
+        return empty_annotations(rel_norm, meta_rel)
+    anns = payload.get("annotations")
+    if not isinstance(anns, list):
+        anns = []
+    try:
+        version = int(payload.get("version") or 1)
+    except (TypeError, ValueError):
+        version = 1
+    return {
+        "version": version,
+        "source": rel_norm,
+        "meta": meta_rel,
+        "annotations": [a for a in anns if isinstance(a, dict)],
+    }
+
+
+def _clean_annotation(item: dict[str, Any]) -> dict[str, Any] | None:
+    typ = item.get("type")
+    quote = item.get("quote")
+    ident = str(item.get("id") or "").strip()
+    if typ not in ANN_TYPES or not ident or not isinstance(quote, str) or not quote:
+        return None
+    rec: dict[str, Any] = {
+        "id": ident,
+        "type": typ,
+        "quote": quote,
+        "prefix": str(item.get("prefix") or ""),
+        "suffix": str(item.get("suffix") or ""),
+        "created": str(item.get("created") or ""),
+        "updated": str(item.get("updated") or ""),
+    }
+    if typ == "comment":
+        rec["comment"] = str(item.get("comment") or "")
+    return rec
+
+
+def save_annotations(repo_id: str, rel: str, body: Any) -> dict[str, Any]:
+    source, meta, err = annotations_paths(repo_id, rel)
+    if err or source is None or meta is None:
+        return {"error": err or "not found", "repo": repo_id, "path": rel}
+    if not isinstance(body, dict):
+        return {"error": "body must be a JSON object", "repo": repo_id, "path": rel}
+    raw_list = body.get("annotations")
+    if raw_list is None:
+        raw_list = []
+    if not isinstance(raw_list, list):
+        return {"error": "annotations must be a list", "repo": repo_id, "path": rel}
+
+    cleaned: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in raw_list:
+        if not isinstance(item, dict):
+            continue
+        rec = _clean_annotation(item)
+        if rec is None or rec["id"] in seen:
+            continue
+        seen.add(rec["id"])
+        cleaned.append(rec)
+
+    root: Path = repo_map()[repo_id]["root"]
+    rel_norm = str(source.relative_to(root)).replace("\\", "/")
+    meta_rel = meta_rel_path(repo_id, meta)
+
+    if not cleaned:
+        if meta.is_file():
+            try:
+                meta.unlink()
+            except OSError as exc:
+                return {"error": str(exc), "repo": repo_id, "path": rel}
+        _prune_empty_meta_dirs(meta, root)
+        return empty_annotations(rel_norm, meta_rel)
+
+    payload = {
+        "version": 1,
+        "source": rel_norm,
+        "annotations": cleaned,
+    }
+    try:
+        meta.parent.mkdir(parents=True, exist_ok=True)
+        tmp = meta.with_name(meta.name + ".tmp")
+        tmp.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        tmp.replace(meta)
+    except OSError as exc:
+        return {"error": str(exc), "repo": repo_id, "path": rel}
+
+    return {
+        "version": 1,
+        "source": rel_norm,
+        "meta": meta_rel,
+        "annotations": cleaned,
+    }
+
+
 def _snippet(text: str, query: str, radius: int = 70) -> str | None:
     lower = text.lower()
     idx = lower.find(query)
@@ -468,11 +635,62 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload, status)
             return
 
+        if path == "/api/annotations":
+            repo = (qs.get("repo") or [""])[0]
+            rel = (qs.get("path") or [""])[0]
+            payload = load_annotations(repo, rel)
+            status = 200 if "error" not in payload else 404
+            self._send_json(payload, status)
+            return
+
         if path.startswith("/raw/"):
             self._serve_raw(path[len("/raw/") :], head_only=head_only)
             return
 
         self._serve_static(path)
+
+    def _read_json_body(self) -> tuple[Any | None, str | None]:
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return None, "invalid Content-Length"
+        if length <= 0:
+            return None, "empty body"
+        if length > ANN_MAX_BODY:
+            return None, "body too large"
+        raw = self.rfile.read(length)
+        try:
+            return json.loads(raw.decode("utf-8")), None
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return None, f"invalid JSON: {exc}"
+
+    def do_PUT(self) -> None:  # noqa: N802
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        qs = urllib.parse.parse_qs(parsed.query)
+        if path != "/api/annotations":
+            self._send_json({"error": "not found"}, 404)
+            return
+        repo = (qs.get("repo") or [""])[0]
+        rel = (qs.get("path") or [""])[0]
+        body, err = self._read_json_body()
+        if err:
+            self._send_json({"error": err}, 400)
+            return
+        payload = save_annotations(repo, rel, body)
+        status = 200 if "error" not in payload else 404
+        if payload.get("error") in {
+            "body must be a JSON object",
+            "annotations must be a list",
+            "only markdown files",
+            "empty body",
+            "body too large",
+            "invalid Content-Length",
+        } or str(payload.get("error") or "").startswith("invalid JSON"):
+            status = 400
+        if payload.get("error") == "forbidden":
+            status = 403
+        self._send_json(payload, status)
 
     def _serve_raw(self, rest: str, head_only: bool = False) -> None:
         rest = urllib.parse.unquote(rest)

@@ -538,6 +538,16 @@
     els.openEditor.dataset.path = "";
   }
 
+  function notifyMdLeave() {
+    document.dispatchEvent(new CustomEvent("viewer:md-leave"));
+  }
+
+  function notifyMdReady(repoId, path, reader) {
+    document.dispatchEvent(
+      new CustomEvent("viewer:md-ready", { detail: { repoId, path, reader } })
+    );
+  }
+
   function showOpenEditor(repoId, path) {
     if (!els.openEditor) return;
     els.openEditor.dataset.repo = repoId;
@@ -571,6 +581,7 @@
     setCrumb(repoId, null);
     markActive("__home__");
     hideOpenEditor();
+    notifyMdLeave();
     els.viewport.replaceChildren();
     const loading = document.createElement("div");
     loading.className = "empty";
@@ -738,6 +749,7 @@
 
     const ext = extOf(path);
     hideOpenEditor();
+    notifyMdLeave();
     els.viewport.replaceChildren();
 
     if (ext === ".pdf") {
@@ -802,6 +814,7 @@
           els.viewport.replaceChildren(reader);
           renderKatex(reader);
           showOpenEditor(repoId, path);
+          notifyMdReady(repoId, path, reader);
         } else {
           const reader = document.createElement("article");
           reader.className = "reader";
@@ -829,6 +842,7 @@
 
   function showError(msg) {
     hideOpenEditor();
+    notifyMdLeave();
     const box = document.createElement("div");
     box.className = "error";
     box.textContent = msg;

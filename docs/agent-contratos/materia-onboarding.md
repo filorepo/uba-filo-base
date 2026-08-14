@@ -124,3 +124,4 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
 5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas de examen en `examenes/fechas.md` (`TBD` si no están confirmadas) y el volcado humano en `CRONOGRAMA.md`.
 6. No volver a meter el listado bibliográfico completo ni el cronograma clase a clase dentro del `README.md`.
+7. `.meta/` lo crea el viewer (resaltado/comentario de `.md`: `.meta/<ruta>.json`). No scaffold; no agregarlo al `.gitignore`; no borrar sin pedido.

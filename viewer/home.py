@@ -18,6 +18,7 @@ SKIP_NAMES = {".gitkeep", "NO_APLICA.md"}
 TREE_IGNORE = {
     ".git",
     ".gitkeep",
+    ".meta",
     "__pycache__",
     ".DS_Store",
     "node_modules",

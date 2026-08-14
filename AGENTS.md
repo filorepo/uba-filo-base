@@ -26,6 +26,7 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 | Prompts pegables | `prompts/` |
 | Artefactos intermedios `sk lecture` | `__data/<stem>/` (gitignored) |
 | Viewer local (HTML dinámico) | [`viewer/`](viewer/) — `python3 viewer/serve.py` |
+| Anotaciones del viewer (highlight / comentario en `.md`) | `.meta/<ruta-del-archivo>.json` en **cada repo** (espejo desde la raíz; no modifica el Markdown) |
 | Cursada de una materia | repo `uba-<código>-…` (no acá) |
 
 En cada repo de materia, el Markdown de raíz se reparte así:
@@ -81,6 +82,7 @@ Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboardi
 - Al abrir una materia nueva: seguir el checklist de onboarding; linkear el repo `uba-<código>-<slug>` en la tabla del README.
 - Preferir links relativos a `docs/` para PDFs locales.
 - No mezclar apuntes de clase de una materia dentro de este repo.
+- **Anotaciones del viewer** (resaltado / comentario al seleccionar texto en un `.md`): sidecar en `<repo>/.meta/<ruta-relativa>.json` (p. ej. `resumen.md` → `.meta/resumen.md.json`). No editar el Markdown fuente para marcar texto; no borrar `.meta/` sin pedido. El árbol del viewer oculta `.meta`. Detalle: [`viewer/README.md`](viewer/README.md).
 
 ## Links a bibliografía externa (`books/`)
 

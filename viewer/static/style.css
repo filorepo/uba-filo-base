@@ -1,4 +1,4 @@
-/* Poncho-inspired (argentina.gob.ar): Roboto, celeste institucional, layout claro */
+/* Poncho-inspired (argentina.gob.ar): Roboto en chrome, Literata en Markdown, celeste institucional */
 
 :root {
   --primary: #0072bb;
@@ -17,6 +17,7 @@
   --focus: #f9a822;
   --code-bg: #eef6fb;
   --sans: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Literata", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --mono: "Roboto Mono", "SF Mono", Menlo, Consolas, monospace;
   --sidebar-w: 300px;
   --sidebar-collapsed-w: 64px;
@@ -708,8 +709,10 @@ body.sidebar-resizing .shell {
   max-width: var(--read-max);
   margin: 0 auto;
   padding: 2.1rem 1.6rem 4.5rem;
+  font-family: var(--serif);
+  font-optical-sizing: auto;
   font-size: 1.2rem;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.75;
   color: var(--ink);
 }
@@ -1096,6 +1099,189 @@ body.sidebar-resizing .shell {
 .cal-chip:hover {
   background: var(--primary);
   color: #fff;
+}
+
+.reader mark.md-ann-highlight {
+  background: #b8f5c4;
+  color: inherit;
+  padding: 0.08em 0;
+  border-radius: 2px;
+}
+
+.reader mark.md-ann-comment {
+  background: transparent;
+  color: inherit;
+  border-bottom: 2px solid var(--primary);
+  cursor: help;
+  padding: 0;
+  border-radius: 0;
+}
+
+.reader mark.md-ann-highlight mark.md-ann-comment,
+.reader mark.md-ann-comment mark.md-ann-highlight {
+  background: #b8f5c4;
+  border-bottom: 2px solid var(--primary);
+  cursor: help;
+}
+
+.ann-menu {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.28rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(0, 60, 110, 0.16);
+  user-select: none;
+}
+
+.ann-menu[hidden] {
+  display: none;
+}
+
+.ann-menu button {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--primary-dark);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ann-menu button:hover,
+.ann-menu button:focus {
+  background: var(--hover);
+  outline: none;
+}
+
+.ann-comment-modal {
+  width: min(560px, 100%);
+}
+
+.ann-comment-input {
+  width: 100%;
+  min-height: 10rem;
+  margin-top: 0.35rem;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ann-comment-input:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.ann-comment-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.ann-comment-spacer {
+  flex: 1 1 auto;
+}
+
+.ann-comment-actions button,
+.ann-hover-actions button {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: var(--radius);
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+
+.ann-btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: 2px solid var(--primary);
+}
+
+.ann-btn-primary:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+.ann-btn-danger {
+  background: transparent;
+  color: #c62828;
+  border: 1px solid #e0b4b4;
+}
+
+.ann-btn-danger:hover {
+  background: #fdecec;
+}
+
+.ann-hover {
+  position: fixed;
+  z-index: 90;
+  max-width: min(420px, 92vw);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--primary);
+  border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(0, 60, 110, 0.16);
+  padding: 0.7rem 0.8rem 0.55rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.ann-hover[hidden] {
+  display: none;
+}
+
+.ann-hover-body {
+  max-height: min(40vh, 280px);
+  overflow: auto;
+}
+
+.ann-hover-body > :first-child {
+  margin-top: 0;
+}
+
+.ann-hover-body > :last-child {
+  margin-bottom: 0;
+}
+
+.ann-hover-body p {
+  margin: 0.45em 0;
+}
+
+.ann-hover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.ann-hover-actions button {
+  background: transparent;
+  border: 0;
+  color: var(--primary);
+  padding: 0.25rem 0.4rem;
+}
+
+.ann-hover-actions button:hover {
+  text-decoration: underline;
+}
+
+#ann-hover-delete {
+  color: #c62828;
 }
 
 @media (max-width: 860px) {

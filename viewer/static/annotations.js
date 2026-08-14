@@ -1,0 +1,631 @@
+/* global marked */
+
+(() => {
+  "use strict";
+
+  const CONTEXT_CHARS = 40;
+  const HOVER_DELAY = 180;
+
+  const state = {
+    repoId: null,
+    path: null,
+    reader: null,
+    annotations: [],
+    pending: null,
+    editingId: null,
+    hoverTimer: null,
+    hoverId: null,
+  };
+
+  const els = {
+    menu: document.getElementById("ann-menu"),
+    highlightBtn: document.getElementById("ann-highlight"),
+    commentBtn: document.getElementById("ann-comment"),
+    removeBtn: document.getElementById("ann-remove"),
+    overlay: document.getElementById("ann-comment-overlay"),
+    input: document.getElementById("ann-comment-input"),
+    saveBtn: document.getElementById("ann-comment-save"),
+    cancelBtn: document.getElementById("ann-comment-cancel"),
+    deleteBtn: document.getElementById("ann-comment-delete"),
+    hover: document.getElementById("ann-hover"),
+    hoverBody: document.getElementById("ann-hover-body"),
+    hoverEdit: document.getElementById("ann-hover-edit"),
+    hoverDelete: document.getElementById("ann-hover-delete"),
+  };
+
+  function uid() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return `ann-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+
+  function nowIso() {
+    return new Date().toISOString();
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function isUi(el) {
+    if (!el || !el.closest) return false;
+    return Boolean(
+      el.closest("#ann-menu, #ann-hover, #ann-comment-overlay")
+    );
+  }
+
+  async function api(url, opts) {
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || res.statusText || "request failed");
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+
+  function annUrl() {
+    return `/api/annotations?repo=${encodeURIComponent(state.repoId)}&path=${encodeURIComponent(state.path)}`;
+  }
+
+  function buildTextMap(root) {
+    const nodes = [];
+    let text = "";
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const value = node.nodeValue || "";
+      nodes.push({ node, start: text.length, end: text.length + value.length });
+      text += value;
+    }
+    return { text, nodes };
+  }
+
+  function pointToOffset(map, container, offset) {
+    if (!container) return null;
+    if (container.nodeType === Node.TEXT_NODE) {
+      const entry = map.nodes.find((n) => n.node === container);
+      if (!entry) return null;
+      const len = container.nodeValue ? container.nodeValue.length : 0;
+      return entry.start + Math.max(0, Math.min(offset, len));
+    }
+    const kids = container.childNodes;
+    if (offset >= kids.length) {
+      let last = null;
+      for (let i = 0; i < map.nodes.length; i += 1) {
+        if (container.contains(map.nodes[i].node)) last = map.nodes[i];
+      }
+      if (last) return last.end;
+      for (let i = 0; i < map.nodes.length; i += 1) {
+        if (container.compareDocumentPosition(map.nodes[i].node) & Node.DOCUMENT_POSITION_FOLLOWING) {
+          return map.nodes[i].start;
+        }
+      }
+      return map.text.length;
+    }
+    if (offset <= 0) {
+      for (let i = 0; i < map.nodes.length; i += 1) {
+        const n = map.nodes[i];
+        if (container === n.node.parentNode || container.contains(n.node)) return n.start;
+      }
+    }
+    const child = kids[offset];
+    if (!child) return null;
+    if (child.nodeType === Node.TEXT_NODE) {
+      const entry = map.nodes.find((n) => n.node === child);
+      return entry ? entry.start : null;
+    }
+    for (let i = 0; i < map.nodes.length; i += 1) {
+      const n = map.nodes[i];
+      if (child === n.node || (child.contains && child.contains(n.node))) return n.start;
+      if (child.compareDocumentPosition(n.node) & Node.DOCUMENT_POSITION_FOLLOWING) return n.start;
+    }
+    return map.text.length;
+  }
+
+  function captureRange(root, range) {
+    if (!root || !range || range.collapsed) return null;
+    if (!root.contains(range.commonAncestorContainer) && range.commonAncestorContainer !== root) {
+      return null;
+    }
+    const map = buildTextMap(root);
+    const start = pointToOffset(map, range.startContainer, range.startOffset);
+    const end = pointToOffset(map, range.endContainer, range.endOffset);
+    if (start == null || end == null) return null;
+    const a = Math.min(start, end);
+    const b = Math.max(start, end);
+    if (a >= b) return null;
+    const quote = map.text.slice(a, b);
+    if (!quote.trim()) return null;
+    return {
+      quote,
+      prefix: map.text.slice(Math.max(0, a - CONTEXT_CHARS), a),
+      suffix: map.text.slice(b, Math.min(map.text.length, b + CONTEXT_CHARS)),
+    };
+  }
+
+  function findQuoteOffset(text, quote, prefix, suffix) {
+    if (!quote) return null;
+    const hits = [];
+    let from = 0;
+    while (from <= text.length) {
+      const i = text.indexOf(quote, from);
+      if (i < 0) break;
+      hits.push(i);
+      from = i + 1;
+    }
+    if (!hits.length) return null;
+    if (hits.length === 1) return hits[0];
+    let best = hits[0];
+    let bestScore = -1;
+    hits.forEach((i) => {
+      let score = 0;
+      const before = text.slice(Math.max(0, i - (prefix || "").length), i);
+      const after = text.slice(i + quote.length, i + quote.length + (suffix || "").length);
+      if (prefix && before === prefix) score += 3;
+      else if (prefix && before.endsWith(prefix.slice(-16))) score += 1;
+      if (suffix && after === suffix) score += 3;
+      else if (suffix && after.startsWith(suffix.slice(0, 16))) score += 1;
+      if (score > bestScore) {
+        bestScore = score;
+        best = i;
+      }
+    });
+    return best;
+  }
+
+  function wrapOffsets(root, start, end, className, id) {
+    const map = buildTextMap(root);
+    if (start < 0 || end > map.text.length || start >= end) return false;
+    const ops = [];
+    map.nodes.forEach((entry) => {
+      const a = Math.max(start, entry.start);
+      const b = Math.min(end, entry.end);
+      if (a < b) {
+        ops.push({
+          node: entry.node,
+          start: a - entry.start,
+          end: b - entry.start,
+        });
+      }
+    });
+    if (!ops.length) return false;
+    for (let i = ops.length - 1; i >= 0; i -= 1) {
+      const op = ops[i];
+      const node = op.node;
+      if (!node.parentNode || !node.nodeValue) continue;
+      if (op.end < node.nodeValue.length) node.splitText(op.end);
+      const mid = op.start > 0 ? node.splitText(op.start) : node;
+      const mark = document.createElement("mark");
+      mark.className = className;
+      mark.dataset.annId = id;
+      mid.parentNode.insertBefore(mark, mid);
+      mark.appendChild(mid);
+    }
+    return true;
+  }
+
+  function classFor(ann) {
+    return ann.type === "comment" ? "md-ann-comment" : "md-ann-highlight";
+  }
+
+  function applyOne(reader, ann) {
+    if (!ann || !ann.quote || !ann.id) return;
+    const map = buildTextMap(reader);
+    const start = findQuoteOffset(map.text, ann.quote, ann.prefix, ann.suffix);
+    if (start == null) return;
+    wrapOffsets(reader, start, start + ann.quote.length, classFor(ann), ann.id);
+  }
+
+  function applyAll(reader, annotations) {
+    (annotations || []).forEach((ann) => applyOne(reader, ann));
+  }
+
+  function unwrapId(reader, id) {
+    if (!reader || !id) return;
+    reader.querySelectorAll("mark[data-ann-id]").forEach((mark) => {
+      if (mark.dataset.annId !== id) return;
+      const parent = mark.parentNode;
+      if (!parent) return;
+      while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+      parent.removeChild(mark);
+      parent.normalize();
+    });
+  }
+
+  function matchingHighlight(sel) {
+    return state.annotations.find(
+      (a) =>
+        a.type === "highlight" &&
+        a.quote === sel.quote &&
+        a.prefix === sel.prefix &&
+        a.suffix === sel.suffix
+    );
+  }
+
+  function hideMenu() {
+    if (!els.menu) return;
+    els.menu.hidden = true;
+  }
+
+  function placeFixed(el, rangeOrMark) {
+    let rect;
+    if (rangeOrMark.getClientRects) {
+      const rects = rangeOrMark.getClientRects();
+      rect = rects[rects.length - 1] || rangeOrMark.getBoundingClientRect();
+    } else {
+      rect = rangeOrMark.getBoundingClientRect();
+    }
+    el.hidden = false;
+    const pad = 8;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    let top = rect.bottom + pad;
+    let left = rect.left;
+    if (left + w > window.innerWidth - pad) left = window.innerWidth - w - pad;
+    if (top + h > window.innerHeight - pad) top = rect.top - h - pad;
+    if (left < pad) left = pad;
+    if (top < pad) top = pad;
+    el.style.top = `${Math.round(top)}px`;
+    el.style.left = `${Math.round(left)}px`;
+  }
+
+  function currentSelection() {
+    if (!state.reader) return null;
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
+    const range = sel.getRangeAt(0);
+    if (!state.reader.contains(range.commonAncestorContainer) && range.commonAncestorContainer !== state.reader) {
+      return null;
+    }
+    const captured = captureRange(state.reader, range);
+    if (!captured) return null;
+    return { range, ...captured };
+  }
+
+  function showMenuForSelection() {
+    if (!els.menu || !state.reader) return;
+    if (els.overlay && !els.overlay.hidden) return;
+    const captured = currentSelection();
+    if (!captured) {
+      hideMenu();
+      state.pending = null;
+      return;
+    }
+    state.pending = captured;
+    const existing = matchingHighlight(captured);
+    if (els.removeBtn) els.removeBtn.hidden = !existing;
+    if (els.highlightBtn) els.highlightBtn.hidden = Boolean(existing);
+    placeFixed(els.menu, captured.range);
+  }
+
+  function hideHover() {
+    clearTimeout(state.hoverTimer);
+    state.hoverTimer = null;
+    state.hoverId = null;
+    if (els.hover) els.hover.hidden = true;
+  }
+
+  function commentById(id) {
+    return state.annotations.find((a) => a.id === id && a.type === "comment");
+  }
+
+  function renderCommentHtml(text) {
+    const raw = String(text || "").trim();
+    if (!raw) return "<p class=\"muted\">(sin texto)</p>";
+    if (typeof marked !== "undefined" && typeof marked.parse === "function") {
+      return marked.parse(raw);
+    }
+    return `<p>${escapeHtml(raw).replace(/\n/g, "<br>")}</p>`;
+  }
+
+  function showHover(mark) {
+    const ann = commentById(mark.dataset.annId);
+    if (!ann || !els.hover || !els.hoverBody) return;
+    state.hoverId = ann.id;
+    els.hoverBody.innerHTML = renderCommentHtml(ann.comment);
+    placeFixed(els.hover, mark);
+  }
+
+  function scheduleHideHover(next) {
+    clearTimeout(state.hoverTimer);
+    state.hoverTimer = setTimeout(() => {
+      if (next && (next.closest("#ann-hover") || next.closest("mark.md-ann-comment"))) return;
+      hideHover();
+    }, HOVER_DELAY);
+  }
+
+  function closeCommentDialog() {
+    state.editingId = null;
+    if (els.overlay) els.overlay.hidden = true;
+    if (els.input) els.input.value = "";
+    if (els.deleteBtn) els.deleteBtn.hidden = true;
+  }
+
+  function openCommentDialog(existing) {
+    hideMenu();
+    hideHover();
+    if (!els.overlay || !els.input) return;
+    state.editingId = existing ? existing.id : null;
+    els.input.value = existing && existing.comment ? existing.comment : "";
+    if (els.deleteBtn) els.deleteBtn.hidden = !existing;
+    els.overlay.hidden = false;
+    els.input.focus();
+  }
+
+  async function persist() {
+    const data = await api(annUrl(), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ annotations: state.annotations }),
+    });
+    state.annotations = data.annotations || state.annotations;
+  }
+
+  async function addHighlight() {
+    const pending = state.pending;
+    if (!pending || !state.reader) return;
+    if (matchingHighlight(pending)) {
+      hideMenu();
+      return;
+    }
+    const ann = {
+      id: uid(),
+      type: "highlight",
+      quote: pending.quote,
+      prefix: pending.prefix,
+      suffix: pending.suffix,
+      created: nowIso(),
+      updated: nowIso(),
+    };
+    applyOne(state.reader, ann);
+    state.annotations.push(ann);
+    hideMenu();
+    window.getSelection()?.removeAllRanges();
+    try {
+      await persist();
+    } catch (err) {
+      state.annotations = state.annotations.filter((a) => a.id !== ann.id);
+      unwrapId(state.reader, ann.id);
+      window.alert(err.message || "No se pudo guardar el resaltado.");
+    }
+  }
+
+  async function removeHighlight() {
+    const pending = state.pending;
+    if (!pending) return;
+    const existing = matchingHighlight(pending);
+    if (!existing) return;
+    unwrapId(state.reader, existing.id);
+    state.annotations = state.annotations.filter((a) => a.id !== existing.id);
+    hideMenu();
+    window.getSelection()?.removeAllRanges();
+    try {
+      await persist();
+    } catch (err) {
+      state.annotations.push(existing);
+      if (state.reader) applyOne(state.reader, existing);
+      window.alert(err.message || "No se pudo quitar el resaltado.");
+    }
+  }
+
+  async function saveComment() {
+    if (!state.reader) return;
+    const text = (els.input && els.input.value) || "";
+    if (state.editingId) {
+      const ann = commentById(state.editingId);
+      if (!ann) {
+        closeCommentDialog();
+        return;
+      }
+      const prev = ann.comment;
+      ann.comment = text;
+      ann.updated = nowIso();
+      closeCommentDialog();
+      try {
+        await persist();
+      } catch (err) {
+        ann.comment = prev;
+        window.alert(err.message || "No se pudo guardar el comentario.");
+      }
+      return;
+    }
+    const pending = state.pending;
+    if (!pending) {
+      closeCommentDialog();
+      return;
+    }
+    const ann = {
+      id: uid(),
+      type: "comment",
+      quote: pending.quote,
+      prefix: pending.prefix,
+      suffix: pending.suffix,
+      comment: text,
+      created: nowIso(),
+      updated: nowIso(),
+    };
+    applyOne(state.reader, ann);
+    state.annotations.push(ann);
+    closeCommentDialog();
+    window.getSelection()?.removeAllRanges();
+    try {
+      await persist();
+    } catch (err) {
+      state.annotations = state.annotations.filter((a) => a.id !== ann.id);
+      unwrapId(state.reader, ann.id);
+      window.alert(err.message || "No se pudo guardar el comentario.");
+    }
+  }
+
+  async function deleteComment(id) {
+    const ann = commentById(id);
+    if (!ann || !state.reader) return;
+    unwrapId(state.reader, ann.id);
+    state.annotations = state.annotations.filter((a) => a.id !== ann.id);
+    closeCommentDialog();
+    hideHover();
+    try {
+      await persist();
+    } catch (err) {
+      state.annotations.push(ann);
+      applyOne(state.reader, ann);
+      window.alert(err.message || "No se pudo borrar el comentario.");
+    }
+  }
+
+  function detach() {
+    hideMenu();
+    hideHover();
+    closeCommentDialog();
+    state.repoId = null;
+    state.path = null;
+    state.reader = null;
+    state.annotations = [];
+    state.pending = null;
+  }
+
+  async function attach({ repoId, path, reader }) {
+    detach();
+    if (!reader || !repoId || !path) return;
+    state.repoId = repoId;
+    state.path = path;
+    state.reader = reader;
+    try {
+      const data = await api(annUrl());
+      if (state.reader !== reader) return;
+      state.annotations = data.annotations || [];
+      applyAll(reader, state.annotations);
+    } catch {
+      state.annotations = [];
+    }
+  }
+
+  function onMouseUp(ev) {
+    if (!state.reader) return;
+    if (isUi(ev.target)) return;
+    setTimeout(showMenuForSelection, 0);
+  }
+
+  function onKeyUp(ev) {
+    if (!state.reader) return;
+    if (ev.key === "Escape") return;
+    if (ev.shiftKey || ev.key.startsWith("Arrow")) showMenuForSelection();
+  }
+
+  function bind() {
+    if (els.menu) {
+      els.menu.addEventListener("mousedown", (ev) => ev.preventDefault());
+    }
+    if (els.highlightBtn) els.highlightBtn.addEventListener("click", () => addHighlight());
+    if (els.removeBtn) els.removeBtn.addEventListener("click", () => removeHighlight());
+    if (els.commentBtn) {
+      els.commentBtn.addEventListener("click", () => {
+        if (!state.pending) return;
+        openCommentDialog(null);
+      });
+    }
+    if (els.saveBtn) els.saveBtn.addEventListener("click", () => saveComment());
+    if (els.cancelBtn) els.cancelBtn.addEventListener("click", () => closeCommentDialog());
+    if (els.deleteBtn) {
+      els.deleteBtn.addEventListener("click", () => {
+        if (state.editingId) deleteComment(state.editingId);
+      });
+    }
+    if (els.overlay) {
+      els.overlay.addEventListener("click", (ev) => {
+        if (ev.target === els.overlay) closeCommentDialog();
+      });
+    }
+    if (els.input) {
+      els.input.addEventListener("keydown", (ev) => {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
+          ev.preventDefault();
+          saveComment();
+        }
+      });
+    }
+    if (els.hoverEdit) {
+      els.hoverEdit.addEventListener("click", () => {
+        const ann = commentById(state.hoverId);
+        if (ann) openCommentDialog(ann);
+      });
+    }
+    if (els.hoverDelete) {
+      els.hoverDelete.addEventListener("click", () => {
+        if (state.hoverId) deleteComment(state.hoverId);
+      });
+    }
+    if (els.hover) {
+      els.hover.addEventListener("mouseenter", () => clearTimeout(state.hoverTimer));
+      els.hover.addEventListener("mouseleave", (ev) => scheduleHideHover(ev.relatedTarget));
+    }
+
+    document.addEventListener("mouseup", onMouseUp);
+    document.addEventListener("keyup", onKeyUp);
+    document.addEventListener("mousedown", (ev) => {
+      if (!isUi(ev.target)) hideMenu();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape") return;
+      if (els.overlay && !els.overlay.hidden) {
+        ev.stopPropagation();
+        closeCommentDialog();
+        return;
+      }
+      hideMenu();
+      hideHover();
+    });
+    document.addEventListener("mouseover", (ev) => {
+      if (!state.reader) return;
+      const mark = ev.target.closest && ev.target.closest("mark.md-ann-comment");
+      if (!mark || !state.reader.contains(mark)) return;
+      clearTimeout(state.hoverTimer);
+      showHover(mark);
+    });
+    document.addEventListener("mouseout", (ev) => {
+      const mark = ev.target.closest && ev.target.closest("mark.md-ann-comment");
+      if (!mark) return;
+      scheduleHideHover(ev.relatedTarget);
+    });
+    document.addEventListener("click", (ev) => {
+      if (!state.reader) return;
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      const mark = ev.target.closest && ev.target.closest("mark.md-ann-comment");
+      if (!mark || !state.reader.contains(mark)) return;
+      const ann = commentById(mark.dataset.annId);
+      if (ann) openCommentDialog(ann);
+    });
+
+    const viewport = document.getElementById("viewport");
+    if (viewport) {
+      viewport.addEventListener("scroll", () => {
+        hideMenu();
+        hideHover();
+      });
+    }
+    window.addEventListener("resize", () => {
+      hideMenu();
+      hideHover();
+    });
+
+    document.addEventListener("viewer:md-ready", (ev) => {
+      attach(ev.detail || {});
+    });
+    document.addEventListener("viewer:md-leave", () => detach());
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bind);
+  } else {
+    bind();
+  }
+})();
