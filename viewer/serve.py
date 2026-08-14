@@ -19,7 +19,16 @@ from typing import Any
 VIEWER_DIR = Path(__file__).resolve().parent
 if str(VIEWER_DIR) not in sys.path:
     sys.path.insert(0, str(VIEWER_DIR))
-from home import aggregate_home, exam_soon, load_exams, load_todos, next_exam, repo_home
+from home import (
+    TREE_IGNORE,
+    aggregate_home,
+    exam_soon,
+    is_tree_empty,
+    load_exams,
+    load_todos,
+    next_exam,
+    repo_home,
+)
 
 STATIC_DIR = VIEWER_DIR / "static"
 BASE_REPO = VIEWER_DIR.parent
@@ -40,20 +49,7 @@ REPO_CATALOG: list[dict[str, str]] = [
     },
 ]
 
-IGNORE_NAMES = {
-    ".git",
-    ".gitkeep",
-    "__pycache__",
-    ".DS_Store",
-    "node_modules",
-    ".venv",
-    "venv",
-    "books",
-    ".cursor",
-    ".idea",
-    "__data",
-    "viewer",
-}
+IGNORE_NAMES = TREE_IGNORE
 
 SEARCHABLE_EXTS = {
     ".md",
@@ -129,22 +125,6 @@ def safe_resolve(repo_id: str, rel: str) -> Path | None:
     except ValueError:
         return None
     return candidate
-
-
-def is_tree_empty(path: Path) -> bool:
-    """True if the directory has no visible files (only .gitkeep / hidden / empty dirs)."""
-    try:
-        entries = list(path.iterdir())
-    except OSError:
-        return True
-    for entry in entries:
-        if entry.name in IGNORE_NAMES or entry.name.startswith("."):
-            continue
-        if entry.is_file():
-            return False
-        if entry.is_dir() and not is_tree_empty(entry):
-            return False
-    return True
 
 
 def list_tree(repo_id: str, rel: str) -> dict[str, Any]:

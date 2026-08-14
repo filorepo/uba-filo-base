@@ -15,6 +15,37 @@ DUE_TAIL_RE = re.compile(r"\s*·\s*(\d{4}-\d{2}-\d{2})\s*$")
 CLASS_KINDS = ("teorico", "practico", "teorico-practico")
 EVENT_EXTS = {".md", ".txt", ".mp4", ".pdf", ".m4a", ".mp3"}
 SKIP_NAMES = {".gitkeep", "NO_APLICA.md"}
+TREE_IGNORE = {
+    ".git",
+    ".gitkeep",
+    "__pycache__",
+    ".DS_Store",
+    "node_modules",
+    ".venv",
+    "venv",
+    "books",
+    ".cursor",
+    ".idea",
+    "__data",
+    "viewer",
+    "NO_APLICA.md",
+}
+
+
+def is_tree_empty(path: Path) -> bool:
+    """True if the directory has no visible files (only .gitkeep / hidden / empty dirs)."""
+    try:
+        entries = list(path.iterdir())
+    except OSError:
+        return True
+    for entry in entries:
+        if entry.name in TREE_IGNORE or entry.name.startswith("."):
+            continue
+        if entry.is_file():
+            return False
+        if entry.is_dir() and not is_tree_empty(entry):
+            return False
+    return True
 
 EXAM_SOON_DAYS = 10
 
@@ -131,6 +162,8 @@ def scan_cursada(root: Path) -> list[dict[str, Any]]:
             continue
         for day_dir in dates:
             if not day_dir.is_dir() or not DATE_DIR_RE.match(day_dir.name):
+                continue
+            if is_tree_empty(day_dir):
                 continue
             files: list[dict[str, str]] = []
             title = None
