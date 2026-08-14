@@ -71,7 +71,7 @@ bibliografia/
   README.md
 ```
 
-Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del programa; las carpetas reflejan **dónde se usa en la cursada**. Lógica suele omitir `unidad_N` (textos transversales). Fundamentos omite `teorico-practico/`. `sk ocr` de un PDF de `bibliografia/` va al lado (`mismo_stem.md`); al citarlo, PDF + MD con icono AI (`ocr-md`, `assets/ai-sparkle.svg`).
+Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del programa; las carpetas reflejan **dónde se usa en la cursada**. Lógica suele omitir `unidad_N` (textos transversales). Fundamentos omite `teorico-practico/`. `sk ocr` de un PDF de `bibliografia/` va al lado (`mismo_stem.md`); imágenes en `.assets/<stem>/`; al citarlo, PDF + MD con icono AI (`ocr-md`, `assets/ai-sparkle.svg`).
 - [ ] README solo **linkea** a `CRONOGRAMA.md` y `BIBLIOGRAFIA.md` (no duplicar el contenido largo)
 
 ### C. Integración ecosistema

@@ -53,7 +53,7 @@ bibliografia/
 
 Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboarding.
 
-`bibliografia/` guarda fuentes originales. Excepción: **`sk ocr`** escribe `libro.md` al lado de `libro.pdf` (digitalización, no resumen). `sk summary` / `say` / `lecture` siguen en `resumenes/<stem>/`. Al citar una fuente con OCR: link PDF + link MD con icono AI (`<a class="ocr-md">` + `assets/ai-sparkle.svg`; canónico: [`assets/ai-sparkle.svg`](assets/ai-sparkle.svg)). Skill: `sk-ocr`.
+`bibliografia/` guarda fuentes originales. Excepción: **`sk ocr`** escribe `libro.md` al lado de `libro.pdf` (digitalización, no resumen); imágenes en `.assets/<stem>/` (el viewer no lista esa carpeta). `sk summary` / `say` / `lecture` siguen en `resumenes/<stem>/`. Al citar una fuente con OCR: link PDF + link MD con icono AI (`<a class="ocr-md">` + `assets/ai-sparkle.svg`; canónico: [`assets/ai-sparkle.svg`](assets/ai-sparkle.svg)). Skill: `sk-ocr`.
 
 ## Resúmenes de bibliografía
 

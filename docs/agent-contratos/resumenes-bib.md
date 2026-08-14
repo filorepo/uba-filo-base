@@ -34,7 +34,7 @@ resumenes/
     <slug>_capNN.md
 ```
 
-**Separación:** `bibliografia/` guarda **fuentes originales** (PDFs/libros), organizadas por tipo de clase. Excepción: `sk ocr` deja `libro.md` al lado de `libro.pdf`. Al citar esa fuente: PDF + MD (`ocr-md` + `assets/ai-sparkle.svg`).
+**Separación:** `bibliografia/` guarda **fuentes originales** (PDFs/libros), organizadas por tipo de clase. Excepción: `sk ocr` deja `libro.md` al lado de `libro.pdf` e imágenes en `.assets/<stem>/`. Al citar esa fuente: PDF + MD (`ocr-md` + `assets/ai-sparkle.svg`).
 
 ```text
 bibliografia/

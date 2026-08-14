@@ -19,6 +19,7 @@ TREE_IGNORE = {
     ".git",
     ".gitkeep",
     ".meta",
+    ".assets",
     "__pycache__",
     ".DS_Store",
     "node_modules",
