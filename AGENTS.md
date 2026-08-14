@@ -51,6 +51,9 @@ bibliografia/
 ```
 
 Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboarding.
+
+`bibliografia/` guarda fuentes originales. Excepción: **`sk ocr`** escribe `libro.md` al lado de `libro.pdf` (digitalización, no resumen). `sk summary` / `say` / `lecture` siguen en `resumenes/<stem>/`. Al citar una fuente con OCR: link PDF + link MD con icono AI (`<a class="ocr-md">` + `assets/ai-sparkle.svg`; canónico: [`assets/ai-sparkle.svg`](assets/ai-sparkle.svg)). Skill: `sk-ocr`.
+
 ## Resúmenes de bibliografía
 
 - Contrato: [`docs/agent-contratos/resumenes-bib.md`](docs/agent-contratos/resumenes-bib.md) — perfiles `logica` (12005) y `filosofia` (12012, 12001, …). Cabecera sin YAML; loci PDF en el mismo resumen (no `anclas.md`); tablas Prioridad/No confundir y mapas conceptuales; densidad visual (tablas / **imágenes de internet** en Commons o `resumenes/<stem>/assets/` con fuente; evitar mermaid en preview Cursor). Sin secciones sobre cómo se generó el texto.

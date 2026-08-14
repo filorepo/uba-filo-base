@@ -745,10 +745,36 @@ body.sidebar-resizing .shell {
   margin: 0.9em 0;
 }
 
+.reader p.ocr-page {
+  text-align: right;
+  margin: 1.15em 0 0.25em;
+  line-height: 1.2;
+}
+
+.reader p.ocr-page strong {
+  color: var(--primary);
+  font-weight: 700;
+}
+
 .reader a {
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.reader a.ocr-md {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  white-space: nowrap;
+}
+
+.reader a.ocr-md img {
+  width: 0.95em;
+  height: 0.95em;
+  margin: 0;
+  display: inline-block;
+  vertical-align: -0.12em;
 }
 
 .reader a:hover {

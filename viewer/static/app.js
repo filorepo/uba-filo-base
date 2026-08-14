@@ -270,6 +270,16 @@
       if (resolved) img.setAttribute("src", rawUrl(repoId, resolved));
     });
 
+    wrap.querySelectorAll("a.ocr-md").forEach((a) => {
+      if (a.querySelector("img")) return;
+      const img = document.createElement("img");
+      img.src = "/ai-sparkle.svg";
+      img.alt = "";
+      img.width = 14;
+      img.height = 14;
+      a.prepend(img);
+    });
+
     return wrap.innerHTML;
   }
 

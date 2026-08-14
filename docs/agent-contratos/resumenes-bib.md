@@ -34,7 +34,7 @@ resumenes/
     <slug>_capNN.md
 ```
 
-**Separación:** `bibliografia/` guarda **solo fuentes originales** (PDFs/libros), organizadas por tipo de clase:
+**Separación:** `bibliografia/` guarda **fuentes originales** (PDFs/libros), organizadas por tipo de clase. Excepción: `sk ocr` deja `libro.md` al lado de `libro.pdf`. Al citar esa fuente: PDF + MD (`ocr-md` + `assets/ai-sparkle.svg`).
 
 ```text
 bibliografia/
@@ -43,7 +43,7 @@ bibliografia/
   teorico-practico/   # si aplica
 ```
 
-Todo lo generado (`sk summary`, `sk say`, `sk lecture`, …) vive bajo `resumenes/<stem>/`.
+Resúmenes y audio/video (`sk summary`, `sk say`, `sk lecture`) viven bajo `resumenes/<stem>/`. El OCR de la fuente no: va junto al PDF.
 
 | Qué | Dónde |
 | --- | --- |
