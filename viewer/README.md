@@ -24,11 +24,12 @@ Ctrl+C para parar.
 
 - Lista repos existentes junto a este (`uba-filo-base`, Lógica, Fundamentos, Historia Antigua).
 - El árbol **y el calendario de HOME** no muestran carpetas vacías (solo `.gitkeep` / ocultos). Las fechas de `cursada/` se crean de antemano; aparecen cuando hay apunte, lecture o `notas.md` con contenido.
-- Sidebar: **HOME** (TODOs abiertos + calendario semanal de `cursada/` y `examenes/fechas.md`), atajos y árboles lazy. En filo-base, HOME agrega todas las materias.
+- Sidebar: **HOME** (TODOs abiertos, tabla de markdowns anotados, calendario semanal). En filo-base, HOME agrega todas las materias.
 - Colapsar el menú con « (arriba a la derecha del sidebar) o la tecla `v`. Segundo click / `v` otra vez vuelve al ancho default. Arrastrar el borde derecho para ensanchar.
 - Buscar documentos (🔍, `b`, o `⌘/Ctrl+K`). Nombres largos se truncan.
 - En `.md`, botón chico arriba a la derecha (o tecla `n`) para abrir el archivo en Cursor.
 - En `.md`, al seleccionar texto aparece un menú para **resaltar** (verde) o **comentar** (subrayado + popup al hover). La metadata vive en `<repo>/.meta/<ruta-del-archivo>.json` y no modifica el Markdown.
+- Al reabrir un `.md`, el viewer vuelve a la última posición de lectura (nº de página OCR si hay, si no el scroll).
 - `h` abre un popup con la lista de atajos. `Esc` cierra búsqueda, ayuda o el menú de materia.
 - Dropdown de materia: badge con TODOs abiertos; ⚠️ si hay examen en ≤10 días (`examenes/fechas.md`).
 - Renderiza Markdown (marked + KaTeX) y abre PDFs en iframe; videos con HTTP Range (seek).

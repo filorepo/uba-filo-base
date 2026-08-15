@@ -1,7 +1,8 @@
-"""HOME payload: open TODOs, exam dates, cursada calendar events."""
+"""HOME payload: open TODOs, annotated books, exam dates, cursada calendar events."""
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import date, timedelta
 from pathlib import Path
@@ -149,6 +150,63 @@ def load_exams(root: Path) -> list[dict[str, Any]]:
         return []
 
 
+def load_annotated_books(root: Path, info: dict[str, Any]) -> list[dict[str, Any]]:
+    """Markdown files with highlight/comment sidecars under <repo>/.meta/."""
+    meta_root = root / ".meta"
+    if not meta_root.is_dir():
+        return []
+    books: list[dict[str, Any]] = []
+    try:
+        json_files = list(meta_root.rglob("*.md.json"))
+    except OSError:
+        return []
+    for json_path in json_files:
+        try:
+            rel_meta = json_path.relative_to(meta_root).as_posix()
+        except ValueError:
+            continue
+        if not rel_meta.endswith(".md.json"):
+            continue
+        source = rel_meta[: -len(".json")]
+        try:
+            payload = json.loads(json_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            continue
+        anns = payload.get("annotations") if isinstance(payload, dict) else None
+        if not isinstance(anns, list):
+            continue
+        comments = 0
+        highlights = 0
+        for item in anns:
+            if not isinstance(item, dict):
+                continue
+            typ = item.get("type")
+            if typ == "comment":
+                comments += 1
+            elif typ == "highlight":
+                highlights += 1
+        if comments + highlights == 0:
+            continue
+        books.append(
+            {
+                "path": source,
+                "name": Path(source).stem,
+                "comments": comments,
+                "highlights": highlights,
+                "repo": info["id"],
+                "repo_label": info["label"],
+            }
+        )
+    books.sort(
+        key=lambda b: (
+            -(b["comments"] + b["highlights"]),
+            b.get("repo_label") or "",
+            b["path"],
+        )
+    )
+    return books
+
+
 def scan_cursada(root: Path) -> list[dict[str, Any]]:
     events: list[dict[str, Any]] = []
     cursada = root / "cursada"
@@ -236,12 +294,14 @@ def repo_home(info: dict[str, Any]) -> dict[str, Any]:
             )
     events.sort(key=lambda e: (e["date"], e.get("kind", ""), e.get("tipo", "")))
     nxt = next_exam(exams)
+    annotated = load_annotated_books(root, info)
     return {
         "repo": info["id"],
         "label": info["label"],
         "todos": todos,
         "exams": exams,
         "events": events,
+        "annotated": annotated,
         "todo_open": len(todos),
         "exam_soon": exam_soon(exams),
         "next_exam": nxt,
@@ -252,6 +312,7 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
     todos: list[dict[str, Any]] = []
     exams: list[dict[str, Any]] = []
     events: list[dict[str, Any]] = []
+    annotated: list[dict[str, Any]] = []
     for info in repos:
         if not info.get("exists"):
             continue
@@ -259,7 +320,15 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
         todos.extend(payload["todos"])
         exams.extend(payload["exams"])
         events.extend(payload["events"])
+        annotated.extend(payload.get("annotated") or [])
     events.sort(key=lambda e: (e["date"], e.get("repo", ""), e.get("tipo", "")))
+    annotated.sort(
+        key=lambda b: (
+            -(b["comments"] + b["highlights"]),
+            b.get("repo_label") or "",
+            b["path"],
+        )
+    )
     nxt = next_exam(exams)
     return {
         "repo": "base",
@@ -268,6 +337,7 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
         "todos": todos,
         "exams": exams,
         "events": events,
+        "annotated": annotated,
         "todo_open": len(todos),
         "exam_soon": exam_soon(exams),
         "next_exam": nxt,

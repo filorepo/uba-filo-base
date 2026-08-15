@@ -92,6 +92,8 @@
     sidebarGen: 0,
     bootSeq: 0,
     fileGen: 0,
+    posTimer: null,
+    restoringPos: false,
   };
 
   const els = {
@@ -546,6 +548,126 @@
     document.dispatchEvent(
       new CustomEvent("viewer:md-ready", { detail: { repoId, path, reader } })
     );
+    restoreMdPos(repoId, path, reader);
+  }
+
+  function posStorageKey(repoId, path) {
+    return `uba-viewer-pos:${repoId}:${path}`;
+  }
+
+  function visibleOcrPage() {
+    const vp = els.viewport;
+    if (!vp) return null;
+    const marks = vp.querySelectorAll("p.ocr-page strong");
+    if (!marks.length) return null;
+    const vpTop = vp.getBoundingClientRect().top;
+    let page = null;
+    marks.forEach((el) => {
+      const n = parseInt(String(el.textContent || "").trim(), 10);
+      if (!Number.isFinite(n)) return;
+      const y = el.getBoundingClientRect().top - vpTop;
+      if (y <= 96) page = n;
+    });
+    return page;
+  }
+
+  function rememberMdPos() {
+    if (state.restoringPos) return;
+    if (!state.repoId || !state.path || extOf(state.path) !== ".md") return;
+    const vp = els.viewport;
+    if (!vp) return;
+    const rec = {
+      scrollTop: vp.scrollTop,
+      scrollHeight: vp.scrollHeight,
+      ratio: vp.scrollHeight > 0 ? vp.scrollTop / vp.scrollHeight : 0,
+      page: visibleOcrPage(),
+    };
+    try {
+      localStorage.setItem(posStorageKey(state.repoId, state.path), JSON.stringify(rec));
+    } catch {
+      /* ignore quota */
+    }
+  }
+
+  function scheduleRememberMdPos() {
+    if (state.restoringPos) return;
+    clearTimeout(state.posTimer);
+    state.posTimer = setTimeout(rememberMdPos, 180);
+  }
+
+  function restoreMdPos(repoId, path, reader) {
+    let rec = null;
+    try {
+      rec = JSON.parse(localStorage.getItem(posStorageKey(repoId, path)) || "null");
+    } catch {
+      rec = null;
+    }
+    if (!rec || !els.viewport) return;
+
+    const apply = () => {
+      if (state.fileGen && (state.repoId !== repoId || state.path !== path)) return;
+      const vp = els.viewport;
+      state.restoringPos = true;
+      let done = false;
+      if (rec.page != null && reader) {
+        const marks = reader.querySelectorAll("p.ocr-page strong");
+        for (const el of marks) {
+          if (parseInt(String(el.textContent || "").trim(), 10) === rec.page) {
+            const target = el.closest("p.ocr-page") || el;
+            target.scrollIntoView({ block: "start" });
+            done = true;
+            break;
+          }
+        }
+      }
+      if (!done) {
+        if (typeof rec.ratio === "number" && vp.scrollHeight > 0) {
+          vp.scrollTop = rec.ratio * vp.scrollHeight;
+        } else if (typeof rec.scrollTop === "number") {
+          vp.scrollTop = rec.scrollTop;
+        }
+      }
+      requestAnimationFrame(() => {
+        state.restoringPos = false;
+      });
+    };
+
+    const waitImagesThenApply = () => {
+      const imgs = reader ? [...reader.querySelectorAll("img")] : [];
+      const pending = imgs.filter((img) => !img.complete);
+      if (!pending.length) {
+        apply();
+        return;
+      }
+      let left = pending.length;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        apply();
+      };
+      pending.forEach((img) => {
+        img.addEventListener(
+          "load",
+          () => {
+            left -= 1;
+            if (left <= 0) finish();
+          },
+          { once: true }
+        );
+        img.addEventListener(
+          "error",
+          () => {
+            left -= 1;
+            if (left <= 0) finish();
+          },
+          { once: true }
+        );
+      });
+      setTimeout(finish, 900);
+    };
+
+    requestAnimationFrame(waitImagesThenApply);
   }
 
   function showOpenEditor(repoId, path) {
@@ -574,6 +696,7 @@
   }
 
   async function openHome(repoId, historyMode = "push") {
+    rememberMdPos();
     const gen = ++state.fileGen;
     state.repoId = repoId;
     state.path = null;
@@ -610,12 +733,14 @@
       <div class="home-grid">
         <section class="home-card" id="home-todos"></section>
         <section class="home-card" id="home-exams"></section>
+        <section class="home-card" id="home-annotated"></section>
         <section class="home-card" id="home-cal"></section>
       </div>`;
     els.viewport.innerHTML = "";
     els.viewport.appendChild(wrap);
     renderTodoCard(wrap.querySelector("#home-todos"), data);
     renderExamCard(wrap.querySelector("#home-exams"), data);
+    renderAnnotatedCard(wrap.querySelector("#home-annotated"), data);
     renderCalendar(wrap.querySelector("#home-cal"), data);
   }
 
@@ -660,6 +785,39 @@
       ul.appendChild(li);
     });
     el.appendChild(ul);
+  }
+
+  function renderAnnotatedCard(el, data) {
+    const books = data.annotated || [];
+    el.innerHTML = `<h2>Anotaciones (${books.length})</h2>`;
+    if (!books.length) {
+      el.innerHTML += '<p class="muted">Todavía no hay comentarios ni resaltados.</p>';
+      return;
+    }
+    const table = document.createElement("table");
+    table.className = "home-ann-table";
+    table.innerHTML = `<thead><tr>
+      <th>Libro</th>
+      <th>Comentarios</th>
+      <th>Resaltados</th>
+    </tr></thead>`;
+    const tbody = document.createElement("tbody");
+    books.forEach((book) => {
+      const tr = document.createElement("tr");
+      const href = hashFor(book.repo, book.path);
+      const repoBit = `<span class="exam-meta">${escapeHtml(
+        data.aggregate ? `${book.repo_label || ""} · ${book.path || ""}` : book.path || ""
+      )}</span>`;
+      tr.innerHTML = `<td>
+          <a href="${escapeHtml(href)}">${escapeHtml(book.name || book.path)}</a>
+          ${repoBit}
+        </td>
+        <td>${book.comments || 0}</td>
+        <td>${book.highlights || 0}</td>`;
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    el.appendChild(table);
   }
 
   function renderCalendar(el, data) {
@@ -740,6 +898,7 @@
       await openHome(repoId, historyMode);
       return;
     }
+    rememberMdPos();
     const gen = ++state.fileGen;
     state.repoId = repoId;
     state.path = path;
@@ -1130,6 +1289,9 @@
 
     window.addEventListener("hashchange", onHistoryNav);
     window.addEventListener("popstate", onHistoryNav);
+    els.viewport.addEventListener("scroll", scheduleRememberMdPos, { passive: true });
+    window.addEventListener("pagehide", rememberMdPos);
+    window.addEventListener("beforeunload", rememberMdPos);
     await bootFromHash();
   }
 
