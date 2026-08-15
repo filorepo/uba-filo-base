@@ -16,6 +16,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+mimetypes.add_type("application/epub+zip", ".epub")
+
 VIEWER_DIR = Path(__file__).resolve().parent
 if str(VIEWER_DIR) not in sys.path:
     sys.path.insert(0, str(VIEWER_DIR))
@@ -110,6 +112,21 @@ def json_bytes(payload: Any, status: int = 200) -> tuple[int, bytes, str]:
     return status, body, "application/json; charset=utf-8"
 
 
+def _normalize_rel(rel: str) -> str | None:
+    """Collapse . / .. without following symlinks. None if it escapes the root."""
+    parts: list[str] = []
+    for part in Path(rel.replace("\\", "/")).parts:
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if not parts:
+                return None
+            parts.pop()
+            continue
+        parts.append(part)
+    return "/".join(parts)
+
+
 def safe_resolve(repo_id: str, rel: str) -> Path | None:
     repos = repo_map()
     info = repos.get(repo_id)
@@ -119,7 +136,26 @@ def safe_resolve(repo_id: str, rel: str) -> Path | None:
     rel = urllib.parse.unquote(rel or "").lstrip("/")
     if rel.startswith("~") or Path(rel).is_absolute():
         return None
-    candidate = (root / rel).resolve()
+    rel_norm = _normalize_rel(rel)
+    if rel_norm is None:
+        return None
+
+    # `books/` is a gitignored symlink to My Drive. Resolve() would leave the
+    # repo, so allow it explicitly while staying under the symlink target.
+    books_link = root / "books"
+    if rel_norm == "books" or rel_norm.startswith("books/"):
+        if not (books_link.is_symlink() or books_link.is_dir()):
+            return None
+        books_root = books_link.resolve()
+        rest = rel_norm[len("books") :].lstrip("/")
+        candidate = (books_root / rest).resolve() if rest else books_root
+        try:
+            candidate.relative_to(books_root)
+        except ValueError:
+            return None
+        return candidate
+
+    candidate = (root / rel_norm).resolve()
     try:
         candidate.relative_to(root)
     except ValueError:

@@ -86,7 +86,7 @@ Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboardi
 
 ## Links a bibliografía externa (`books/`)
 
-En los `BIBLIOGRAFIA.md` de materia (y links `(externo)`), las rutas apuntan a `books/<autor>/<archivo>` vía un **symlink local** `books` → `/Users/jcancela/My Drive/books` (gitignored en cada repo).
+En los `BIBLIOGRAFIA.md` de materia (y links `(externo)`), las rutas apuntan a `books/<autor>/<archivo>` vía un **symlink local** `books` → `/Users/jcancela/My Drive/books` (gitignored en cada repo). El viewer local sirve esos archivos; el árbol no lista `books/`.
 
 No usar paths absolutos tipo `/Users/jcancela/My%20Drive/books/…`: en el preview de Markdown de Cursor/VS Code, un link que empieza con `/` se resuelve **relativo al workspace**, no al filesystem, y el PDF abre vacío o falla.
 
