@@ -1268,7 +1268,7 @@ body.sidebar-resizing .shell {
 .ann-hover {
   position: fixed;
   z-index: 90;
-  max-width: min(1050px, 92vw);
+  max-width: min(600px, 92vw);
   background: #fff;
   border: 1px solid var(--line);
   border-top: 3px solid var(--primary);
@@ -1285,7 +1285,7 @@ body.sidebar-resizing .shell {
 }
 
 .ann-hover-body {
-  max-height: min(40vh, 280px);
+  max-height: min(700px, 92vh);
   overflow: auto;
 }
 
