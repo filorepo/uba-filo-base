@@ -1193,6 +1193,17 @@ body.sidebar-resizing .shell {
   padding: 0.4rem 0.7rem;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ann-menu button svg {
+  flex: none;
+}
+
+.ann-menu button[hidden] {
+  display: none;
 }
 
 .ann-menu button:hover,
