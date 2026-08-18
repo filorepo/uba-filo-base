@@ -55,7 +55,7 @@ Resúmenes y audio/video (`sk summary`, `sk say`, `sk lecture`) viven bajo `resu
 | **No** en `uba-filo-base` | — |
 
 Ejemplo lógica: `bibliografia/teorico/gamut_introduccion_a_la_logica.pdf` → `resumenes/gamut_introduccion_a_la_logica/gamut_cap01.md`  
-Ejemplo filosofía: `books/platon/platon_i_gredos.epub` → `resumenes/platon_i_gredos/platon_ion.md`  
+Ejemplo filosofía: `bibliografia/teorico/externos/platon/platon_i_gredos.md` → `resumenes/platon_i_gredos/platon_ion.md`  
 Ejemplo ficha: `bibliografia/teorico/unidad_1/periodizacion_….pdf` → `resumenes/periodizacion_…/…`
 
 CLI preferida: **`sk summary`** (OpenAI vía `sk.openai_client`). Prompt por materia: `prompts/SUMMARY_PROMPT.md` (+ `--instruction`). Salida default de la CLI: `resumenes/<libro_snake>/<slug>.md`.
@@ -73,7 +73,7 @@ Elegir `perfil` según la materia (tabla arriba). No mezclar plantillas.
 
 ## Procedimiento (obligatorio)
 
-1. Identificar repo + PDF/EPUB (`bibliografia/`, material de cursada, o `books/…`).
+1. Identificar repo + PDF/MD (`bibliografia/`, material de cursada, o `bibliografia/.../externos/`).
 2. Elegir **perfil** (`logica` vs `filosofia`) y la plantilla correspondiente.
 3. **Leer la fuente** completa del tramo. No resumir de memoria ni de otro LLM sin contrastar.
 4. Seguir la plantilla del perfil (modo tutor).

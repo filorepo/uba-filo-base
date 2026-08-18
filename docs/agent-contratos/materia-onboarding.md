@@ -46,9 +46,9 @@ prompts/
 - [ ] `examenes/fechas.md` (tabla parseable de parciales/final; `TBD` si no hay fecha)
 - [ ] `README.md` (datos, comisión, evaluación; **sin** embeber cronograma completo ni bibliografía completa)
 - [ ] `CRONOGRAMA.md` (horario semanal, fechas de clases/parciales, secuencia teórico/práctico; linkeado desde el README)
-- [ ] `BIBLIOGRAFIA.md` (listado del programa con links a `bibliografia/` / `books/`; linkeado desde el README)
-- [ ] `.gitignore` con `books`, `.DS_Store`, etc.
-- [ ] Symlink `books` → My Drive/books (gitignored)
+- [ ] `BIBLIOGRAFIA.md` (listado del programa con links a `bibliografia/`; linkeado desde el README)
+- [ ] `.gitignore` con `.DS_Store`, etc. (`books` solo si todavía hay lote OCR pendiente)
+- [ ] Libros de biblioteca personal: `bibliografia/{practica,teorico}/externos/<autor>/` (MD vía `sk ocr`), no symlink `books/` salvo lote pendiente
 - [ ] `prompts/TRANSCRIPT_PROMPT.md` (adaptar desde hermana o pedir al usuario el prompt editorial)
 
 ### B. Material oficial
@@ -64,9 +64,11 @@ Layout target de `bibliografia/` (adaptar a los tipos de clase de la materia):
 bibliografia/
   practica/                    # pack de comisión / guía de ejercicios
     primario/ | secundario/ …  # si el pack lo distingue (p.ej. Macías)
+    externos/                  # libros de biblioteca personal (MD vía sk ocr)
   teorico/
     unidad_1/ … unidad_N/      # cuando el programa parte por unidades y los PDFs se mapean limpio
     campus/                    # opcional: packs de teórico multi-unidad / aún no clasificados
+    externos/
   teorico-practico/            # solo si la materia tiene TP; omitir o NO_APLICA si no aplica
   README.md
 ```
@@ -96,7 +98,7 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | --- | --- |
 | `README.md` | Datos generales, evaluación, docentes/comisiones, links cortos a cronograma/biblio, resúmenes/apuntes si aplica |
 | `CRONOGRAMA.md` | Horario semanal + fechas clave + secuencia clase a clase (teórico y/o práctico/comisión) + links a PDFs en `administracion/` |
-| `BIBLIOGRAFIA.md` | Listado del programa (fuentes / obligatoria / complementaria / general) con `(bibliografia)` / `(externo)` / etc. |
+| `BIBLIOGRAFIA.md` | Listado del programa (fuentes / obligatoria / complementaria / general) con `(bibliografia)` / `(externo)` (este último = `bibliografia/.../externos/` o `books/` si el lote OCR no lo cubrió) |
 | `TODO.md` | Pendientes accionables (`- [ ]` / `- []` abiertos; `- [x]` hechos) |
 | `examenes/fechas.md` | Fechas de evaluación **parseables** (ISO `YYYY-MM-DD` o `TBD`) para el viewer HOME / calendario. Plantilla: [`TEMPLATE_FECHAS_EXAMEN.md`](../../templates/TEMPLATE_FECHAS_EXAMEN.md) |
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |

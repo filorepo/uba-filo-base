@@ -46,14 +46,18 @@ Contrato de onboarding: [`docs/agent-contratos/materia-onboarding.md`](docs/agen
 ```text
 bibliografia/
   practica/                 # pack comisión / guía
+    externos/               # libros de biblioteca personal (MD vía sk ocr)
   teorico/unidad_N/         # o teorico/ plano si no hay unidades limpias
+    externos/
   teorico-practico/         # solo si aplica
   README.md
 ```
 
 Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboarding.
 
-`bibliografia/` guarda fuentes originales. Excepción: **`sk ocr`** escribe `libro.md` al lado de `libro.pdf` (digitalización, no resumen); imágenes en `.assets/<stem>/` (el viewer no lista esa carpeta). `sk summary` / `say` / `lecture` siguen en `resumenes/<stem>/`. Al citar una fuente con OCR: link PDF + link MD con icono AI (`<a class="ocr-md">` + `assets/ai-sparkle.svg`; canónico: [`assets/ai-sparkle.svg`](assets/ai-sparkle.svg)). Skill: `sk-ocr`.
+`bibliografia/` guarda fuentes originales. **`sk ocr`** escribe `libro.md` al lado de `libro.pdf` (digitalización, no resumen); imágenes en `.assets/<stem>/` (el viewer no lista esa carpeta). Libros de biblioteca personal: `bibliografia/{practica,teorico}/externos/<autor>/`. `sk summary` / `say` / `lecture` siguen en `resumenes/<stem>/`. Al citar una fuente con OCR: link PDF + link MD con icono AI (`<a class="ocr-md">` + `assets/ai-sparkle.svg`; canónico: [`assets/ai-sparkle.svg`](assets/ai-sparkle.svg)). Skill: `sk-ocr`.
+
+El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD / EPUB / TXT / …).
 
 ## Resúmenes de bibliografía
 
@@ -84,17 +88,11 @@ Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboardi
 - No mezclar apuntes de clase de una materia dentro de este repo.
 - **Anotaciones del viewer** (resaltado / comentario al seleccionar texto en un `.md`): sidecar en `<repo>/.meta/<ruta-relativa>.json` (p. ej. `resumen.md` → `.meta/resumen.md.json`). No editar el Markdown fuente para marcar texto; no borrar `.meta/` sin pedido. El árbol del viewer oculta `.meta`. Detalle: [`viewer/README.md`](viewer/README.md).
 
-## Links a bibliografía externa (`books/`)
+## Libros de biblioteca personal (`bibliografia/.../externos/`)
 
-En los `BIBLIOGRAFIA.md` de materia (y links `(externo)`), las rutas apuntan a `books/<autor>/<archivo>` vía un **symlink local** `books` → `/Users/jcancela/My Drive/books` (gitignored en cada repo). El viewer local sirve esos archivos; el árbol no lista `books/`.
+Los libros que antes se leían vía symlink `books/` (My Drive) van a `bibliografia/{practica,teorico,teorico-practico}/externos/<autor>/<stem>.md` (OCR `sk ocr`; imágenes en `.assets/<stem>/` junto al MD). El lote OCR 2026-08 todavía no cubre todos: los pendientes siguen en `books/…` (symlink gitignored; el viewer los sirve; el árbol no lista `books/`). Lista: [`docs/ocr-externos-remaining.md`](docs/ocr-externos-remaining.md).
 
-No usar paths absolutos tipo `/Users/jcancela/My%20Drive/books/…`: en el preview de Markdown de Cursor/VS Code, un link que empieza con `/` se resuelve **relativo al workspace**, no al filesystem, y el PDF abre vacío o falla.
+No usar paths absolutos tipo `/Users/jcancela/My%20Drive/books/…`: en el preview de Markdown de Cursor/VS Code, un link que empieza con `/` se resuelve **relativo al workspace**, no al filesystem.
 
-Al abrir un repo de materia en una máquina nueva:
-
-```bash
-ln -s "/Users/jcancela/My Drive/books" books
-```
-
-(asegurarse de que `books` esté en `.gitignore`).
+Cuando el lote termine, borrar el symlink `books` de cada repo y esta excepción del viewer.
 

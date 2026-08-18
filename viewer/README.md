@@ -33,7 +33,8 @@ Ctrl+C para parar.
 - `h` abre un popup con la lista de atajos. `Esc` cierra búsqueda, ayuda o el menú de materia.
 - Dropdown de materia: badge con TODOs abiertos; ⚠️ si hay examen en ≤10 días (`examenes/fechas.md`).
 - Renderiza Markdown (marked + KaTeX) y abre PDFs en iframe; videos con HTTP Range (seek).
-- Links `books/…` (symlink gitignored a My Drive) se sirven aunque el destino esté fuera del repo. El árbol no lista esa carpeta.
+- En el árbol, archivos con el mismo stem y distinta extensión (`.pdf` / `.md` / `.epub` / `.txt` / …) son **una sola fila**; a la izquierda, un icono por formato disponible. Click en el icono abre ese archivo.
+- Links `books/…` (symlink gitignored a My Drive) se sirven aunque el destino esté fuera del repo, mientras quede lote OCR pendiente. El árbol no lista esa carpeta. Destino final: `bibliografia/.../externos/`.
 - Deep-links por hash: `#/12005/cursada/teorico/2026-08-10/notas.md`.
 
 ## Requisitos

@@ -6,6 +6,7 @@
   const SIDEBAR_DEFAULT = 300;
   const SIDEBAR_MIN = 240;
   const SIDEBAR_MAX = 560;
+  let sidebarFitGen = 0;
 
   const REPO_META = {
     base: { emoji: "🏫", meta: "uba-filo-base" },
@@ -78,7 +79,19 @@
     ".gif": "🖼️",
     ".webp": "🖼️",
     ".svg": "🖼️",
+    ".epub": "📘",
   };
+
+  const FMT_ORDER = [".pdf", ".md", ".epub", ".txt", ".mp4", ".mp3"];
+  const FMT_LABEL = {
+    ".pdf": "PDF",
+    ".md": "MD",
+    ".epub": "EPUB",
+    ".txt": "TXT",
+    ".mp4": "MP4",
+    ".mp3": "MP3",
+  };
+  const PREFERRED_EXT = [".md", ".pdf", ".epub", ".txt", ".mp4", ".mp3"];
 
   const state = {
     repos: [],
@@ -346,6 +359,7 @@
     els.sidebarToggle.textContent = collapsed ? "»" : "«";
     els.sidebarToggle.title = collapsed ? "Mostrar menú" : "Colapsar menú";
     els.sidebarToggle.setAttribute("aria-label", els.sidebarToggle.title);
+    sidebarFitGen += 1;
     if (!collapsed) {
       setSidebarWidth(SIDEBAR_DEFAULT);
     }
@@ -358,6 +372,84 @@
 
   function toggleSidebar() {
     setSidebarCollapsed(!document.body.classList.contains("sidebar-collapsed"));
+  }
+
+  function sidebarHalfMax() {
+    return Math.max(SIDEBAR_DEFAULT, Math.floor(window.innerWidth / 2));
+  }
+
+  // Ancho natural del label (sin ellipsis). scrollWidth no sirve con text-overflow.
+  function measureNaturalWidth(el) {
+    const cs = getComputedStyle(el);
+    const clone = el.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    clone.style.cssText =
+      "position:absolute;left:0;top:-9999px;visibility:hidden;pointer-events:none;" +
+      "width:max-content;max-width:none;height:auto;" +
+      "overflow:visible;white-space:nowrap;text-overflow:clip;flex:0 0 auto;" +
+      `font:${cs.font};padding:${cs.padding};box-sizing:border-box;`;
+    clone.querySelectorAll("*").forEach((node) => {
+      node.style.overflow = "visible";
+      node.style.textOverflow = "clip";
+      node.style.maxWidth = "none";
+      node.style.minWidth = "auto";
+      node.style.flexShrink = "0";
+      node.style.whiteSpace = "nowrap";
+    });
+    document.body.appendChild(clone);
+    const w = clone.getBoundingClientRect().width;
+    clone.remove();
+    return w;
+  }
+
+  function isShownTreeLabel(el) {
+    if (!el.getClientRects().length) return false;
+    if (el.closest(".tree-children[hidden]")) return false;
+    const tree = el.closest(".tree");
+    if (tree && !tree.closest(".section.open")) return false;
+    return true;
+  }
+
+  // Ensancha el sidebar hasta que los nombres visibles no se corten con "…",
+  // sin superar la mitad del ancho de la pantalla.
+  function fitSidebarToVisibleNames() {
+    if (document.body.classList.contains("sidebar-collapsed")) return;
+    if (window.matchMedia("(max-width: 860px)").matches) return;
+    const sidebar = document.querySelector(".sidebar");
+    if (!sidebar) return;
+    const sideLeft = sidebar.getBoundingClientRect().left;
+    const labels = sidebar.querySelectorAll(".tree-file, .tree-toggle, .section-head");
+    let needed = SIDEBAR_DEFAULT;
+    labels.forEach((el) => {
+      if (!isShownTreeLabel(el)) return;
+      const indent = el.getBoundingClientRect().left - sideLeft;
+      needed = Math.max(needed, indent + measureNaturalWidth(el) + 20);
+    });
+    const width = Math.round(Math.min(needed, sidebarHalfMax()));
+    document.documentElement.style.setProperty("--sidebar-w", `${width}px`);
+  }
+
+  function resetSidebarWidth() {
+    sidebarFitGen += 1;
+    if (document.body.classList.contains("sidebar-collapsed")) return;
+    setSidebarWidth(SIDEBAR_DEFAULT);
+  }
+
+  function scheduleFitSidebar() {
+    const gen = ++sidebarFitGen;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (gen !== sidebarFitGen) return;
+        fitSidebarToVisibleNames();
+      });
+    });
+  }
+
+  // Tras tocar un item que no es archivo (sección o carpeta): re-marcamos el activo
+  // (por si la rama se cargó ahora) y expandimos el sidebar si el nombre no entra.
+  function onTreeItemToggle() {
+    if (state.path && state.path !== "__home__") markActive(state.path);
+    scheduleFitSidebar();
   }
 
   function bindSidebarResize() {
@@ -381,7 +473,7 @@
   }
 
   function clearActive() {
-    document.querySelectorAll(".shortcuts button.active, .tree-file.active").forEach((el) => {
+    document.querySelectorAll(".shortcuts button.active, .tree-file.active, .tree-fmt.active, .tree-group.active").forEach((el) => {
       el.classList.remove("active");
     });
   }
@@ -389,8 +481,12 @@
   function markActive(path) {
     clearActive();
     const key = path || "__home__";
-    document.querySelectorAll(".shortcuts button, .tree-file").forEach((el) => {
+    document.querySelectorAll(".shortcuts button, .tree-file, .tree-fmt").forEach((el) => {
       if (el.dataset.path === key) el.classList.add("active");
+    });
+    document.querySelectorAll(".tree-group").forEach((g) => {
+      const hit = [...g.querySelectorAll("[data-path]")].some((el) => el.dataset.path === key);
+      if (hit) g.classList.add("active");
     });
   }
 
@@ -703,6 +799,7 @@
     setHash(repoId, null, historyMode);
     setCrumb(repoId, null);
     markActive("__home__");
+    resetSidebarWidth();
     hideOpenEditor();
     notifyMdLeave();
     els.viewport.replaceChildren();
@@ -905,6 +1002,7 @@
     setHash(repoId, path, historyMode);
     setCrumb(repoId, path);
     markActive(path);
+    resetSidebarWidth(); // al abrir un archivo (clic o refresh) vuelve al ancho default
 
     const ext = extOf(path);
     hideOpenEditor();
@@ -1014,8 +1112,12 @@
       setRepoTrigger(repoId);
       await renderSidebar(repoId);
     }
-    if (path) await openFile(repoId, path);
-    else await openHome(repoId);
+    if (path) {
+      await openFile(repoId, path);
+      await expandSidebarTo(repoId, path);
+    } else {
+      await openHome(repoId);
+    }
   }
 
   function renderShortcuts(repoId) {
@@ -1089,12 +1191,56 @@
             treeRoot.innerHTML = `<div class="tree-file">${escapeHtml(err.message)}</div>`;
           }
         }
+        onTreeItemToggle();
       });
 
       section.appendChild(head);
       section.appendChild(treeRoot);
       els.sections.appendChild(section);
     }
+  }
+
+  function stemOf(name) {
+    const ext = extOf(name);
+    return ext ? name.slice(0, -ext.length) : name;
+  }
+
+  function preferredFile(files) {
+    const byExt = new Map(files.map((f) => [extOf(f.name), f]));
+    for (const ext of PREFERRED_EXT) {
+      if (byExt.has(ext)) return byExt.get(ext);
+    }
+    return files[0];
+  }
+
+  function sortedFormats(files) {
+    return [...files].sort((a, b) => {
+      const ea = extOf(a.name);
+      const eb = extOf(b.name);
+      const ia = FMT_ORDER.indexOf(ea);
+      const ib = FMT_ORDER.indexOf(eb);
+      const sa = ia === -1 ? 99 : ia;
+      const sb = ib === -1 ? 99 : ib;
+      return sa - sb || ea.localeCompare(eb);
+    });
+  }
+
+  function groupTreeChildren(children) {
+    const dirs = [];
+    const byStem = new Map();
+    for (const child of children) {
+      if (child.type === "dir") {
+        dirs.push(child);
+        continue;
+      }
+      const stem = stemOf(child.name);
+      if (!byStem.has(stem)) byStem.set(stem, []);
+      byStem.get(stem).push(child);
+    }
+    const groups = [...byStem.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0], "es"))
+      .map(([stem, files]) => ({ type: "group", name: stem, files }));
+    return [...dirs, ...groups];
   }
 
   async function fillTree(container, repoId, path) {
@@ -1105,9 +1251,10 @@
       return;
     }
 
-    for (const child of data.children) {
+    for (const child of groupTreeChildren(data.children)) {
       const node = document.createElement("div");
       node.className = "tree-node";
+      node.dataset.path = child.path || (child.files && child.files[0] && child.files[0].path) || "";
 
       if (child.type === "dir") {
         const toggle = document.createElement("button");
@@ -1133,24 +1280,107 @@
               kids.innerHTML = `<div class="tree-file">${escapeHtml(err.message)}</div>`;
             }
           }
+          onTreeItemToggle();
         });
 
         node.appendChild(toggle);
         node.appendChild(kids);
       } else {
-        const fileBtn = document.createElement("button");
-        fileBtn.type = "button";
-        fileBtn.className = "tree-file";
-        const emoji = FILE_EMOJI[extOf(child.name)] || "📎";
-        fileBtn.textContent = `${emoji} ${child.name}`;
-        fileBtn.dataset.path = child.path;
-        fileBtn.title = child.path;
-        fileBtn.addEventListener("click", () => openFile(repoId, child.path));
-        node.appendChild(fileBtn);
+        const files = child.files || [];
+        const preferred = preferredFile(files);
+        const row = document.createElement("div");
+        row.className = "tree-group";
+
+        for (const file of sortedFormats(files)) {
+          const ext = extOf(file.name);
+          const fmt = document.createElement("button");
+          fmt.type = "button";
+          fmt.className = "tree-fmt";
+          fmt.dataset.ext = ext;
+          fmt.dataset.path = file.path;
+          fmt.title = file.name;
+          fmt.textContent = FMT_LABEL[ext] || ext.replace(".", "").toUpperCase() || "FILE";
+          fmt.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openFile(repoId, file.path);
+          });
+          row.appendChild(fmt);
+        }
+
+        const nameBtn = document.createElement("button");
+        nameBtn.type = "button";
+        nameBtn.className = "tree-file tree-group-name";
+        nameBtn.dataset.path = preferred.path;
+        nameBtn.title = preferred.path;
+        nameBtn.textContent = child.name;
+        nameBtn.addEventListener("click", () => openFile(repoId, preferred.path));
+        row.appendChild(nameBtn);
+
+        node.appendChild(row);
       }
 
       container.appendChild(node);
     }
+  }
+
+  async function loadTreeInto(el, repoId, path) {
+    el.innerHTML = '<div class="tree-file">Cargando…</div>';
+    try {
+      await fillTree(el, repoId, path);
+      el.dataset.loaded = "1";
+    } catch (err) {
+      el.innerHTML = `<div class="tree-file">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function openSectionEl(section, repoId, def) {
+    if (section.classList.contains("open")) return;
+    section.classList.add("open");
+    const treeRoot = section.querySelector(":scope > .tree");
+    if (treeRoot && treeRoot.dataset.loaded !== "1") {
+      await loadTreeInto(treeRoot, repoId, def.path);
+    }
+  }
+
+  async function openDirNode(node, repoId, dirPath) {
+    const kids = node.querySelector(":scope > .tree-children");
+    const toggle = node.querySelector(":scope > .tree-toggle");
+    if (!kids || !kids.hidden) return;
+    kids.hidden = false;
+    if (toggle) toggle.querySelector(".chev").style.transform = "rotate(90deg)";
+    if (kids.dataset.loaded !== "1") await loadTreeInto(kids, repoId, dirPath);
+  }
+
+  // Abre la sección y carpetas ancestros del archivo para que quede visible y seleccionado
+  // (p. ej. tras un refresh con deep-link #/repo/ruta/archivo).
+  async function expandSidebarTo(repoId, path) {
+    if (!path || path === "__home__" || !els.sections) return;
+    let best = null;
+    for (const def of SECTION_DEFS) {
+      if (!sectionAllowed(def, repoId)) continue;
+      if (path === def.path || path.startsWith(def.path + "/")) {
+        if (!best || def.path.length > best.path.length) best = def;
+      }
+    }
+    if (!best) return;
+    const section = els.sections.querySelector(`.section[data-section="${best.id}"]`);
+    if (!section) return;
+    await openSectionEl(section, repoId, best);
+    const parts = path.slice(best.path.length + 1).split("/");
+    let container = section.querySelector(":scope > .tree");
+    for (let i = 0; i < parts.length; i += 1) {
+      const dirPath = `${best.path}/${parts.slice(0, i + 1).join("/")}`;
+      const node = [...(container ? container.children : [])].find(
+        (n) => n.classList && n.classList.contains("tree-node") && n.dataset.path === dirPath
+      );
+      if (!node || i === parts.length - 1) {
+        markActive(path);
+        return;
+      }
+      await openDirNode(node, repoId, dirPath);
+      container = node.querySelector(":scope > .tree-children");
+    }
+    markActive(path);
   }
 
   async function onRepoChange(repoId) {
@@ -1182,6 +1412,7 @@
     if (seq !== state.bootSeq) return;
     if (path) await openFile(id, path, "replace");
     else await openHome(id, "replace");
+    if (path && seq === state.bootSeq) await expandSidebarTo(id, path);
   }
 
   function onHistoryNav() {
