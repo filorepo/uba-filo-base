@@ -57,11 +57,14 @@
           <p>Navegá el menú o abrí HOME.</p>
         </div>
       </div>
-      <button type="button" class="open-editor-btn" id="open-editor" hidden title="Abrir en Cursor" aria-label="Abrir en Cursor">
-        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-          <path fill="currentColor" d="M11.13 1.32a1.5 1.5 0 0 1 2.12 2.12L5.7 11l-3.18.88.88-3.18 7.73-7.38zM2 13.5h12v1.2H2z"/>
-        </svg>
-      </button>
+      <div class="doc-actions" id="doc-actions" hidden>
+        <button type="button" class="doc-action-btn doc-action-pdf" id="export-pdf" title="Exportar a PDF" aria-label="Exportar a PDF">PDF</button>
+        <button type="button" class="doc-action-btn" id="open-editor" title="Abrir en Cursor" aria-label="Abrir en Cursor">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path fill="currentColor" d="M11.13 1.32a1.5 1.5 0 0 1 2.12 2.12L5.7 11l-3.18.88.88-3.18 7.73-7.38zM2 13.5h12v1.2H2z"/>
+          </svg>
+        </button>
+      </div>
     </main>
   </div>
 
@@ -92,6 +95,7 @@
           <tr><td><kbd>v</kbd></td><td>Colapsar / mostrar el menú lateral</td></tr>
           <tr><td><kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
           <tr><td><kbd>n</kbd></td><td>Abrir el Markdown actual en el editor (botón ✎)</td></tr>
+          <tr><td><kbd>p</kbd></td><td>Exportar el Markdown actual a PDF</td></tr>
           <tr><td><kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Cerrar búsqueda, ayuda, menú de materia o comentario</td></tr>
           <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Abrir la búsqueda</td></tr>

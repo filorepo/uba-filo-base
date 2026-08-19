@@ -130,6 +130,8 @@
     searchHint: document.getElementById("search-hint"),
     searchResults: document.getElementById("search-results"),
     openEditor: document.getElementById("open-editor"),
+    exportPdf: document.getElementById("export-pdf"),
+    docActions: document.getElementById("doc-actions"),
     helpOverlay: document.getElementById("help-overlay"),
     helpClose: document.getElementById("help-close"),
   };
@@ -633,10 +635,44 @@
   }
 
   function hideOpenEditor() {
-    if (!els.openEditor) return;
-    els.openEditor.hidden = true;
-    els.openEditor.dataset.repo = "";
-    els.openEditor.dataset.path = "";
+    if (els.docActions) els.docActions.hidden = true;
+    if (els.openEditor) {
+      els.openEditor.hidden = true;
+      els.openEditor.dataset.repo = "";
+      els.openEditor.dataset.path = "";
+    }
+    if (els.exportPdf) {
+      els.exportPdf.hidden = true;
+      els.exportPdf.dataset.path = "";
+    }
+  }
+
+  function showOpenEditor(repoId, path) {
+    if (els.docActions) els.docActions.hidden = false;
+    if (els.openEditor) {
+      els.openEditor.dataset.repo = repoId;
+      els.openEditor.dataset.path = path;
+      els.openEditor.hidden = false;
+    }
+    if (els.exportPdf) {
+      els.exportPdf.dataset.path = path;
+      els.exportPdf.hidden = false;
+    }
+  }
+
+  function exportMdPdf() {
+    const reader = els.viewport && els.viewport.querySelector(".reader");
+    if (!reader) return;
+    const path = (els.exportPdf && els.exportPdf.dataset.path) || "documento.md";
+    const stem = path.split("/").pop().replace(/\.md$/i, "") || "documento";
+    const prevTitle = document.title;
+    document.title = stem;
+    const restore = () => {
+      document.title = prevTitle;
+      window.removeEventListener("afterprint", restore);
+    };
+    window.addEventListener("afterprint", restore);
+    window.print();
   }
 
   function notifyMdLeave() {
@@ -767,13 +803,6 @@
     };
 
     requestAnimationFrame(waitImagesThenApply);
-  }
-
-  function showOpenEditor(repoId, path) {
-    if (!els.openEditor) return;
-    els.openEditor.dataset.repo = repoId;
-    els.openEditor.dataset.path = path;
-    els.openEditor.hidden = false;
   }
 
   async function openInEditor() {
@@ -1481,6 +1510,7 @@
     els.sidebarToggle.addEventListener("click", toggleSidebar);
     bindSidebarResize();
     els.openEditor.addEventListener("click", openInEditor);
+    if (els.exportPdf) els.exportPdf.addEventListener("click", exportMdPdf);
     els.searchOpen.addEventListener("click", openSearch);
     els.searchClose.addEventListener("click", closeSearch);
     els.searchOverlay.addEventListener("click", (ev) => {
@@ -1549,6 +1579,10 @@
         ev.preventDefault();
         closeHelp();
         openInEditor();
+      } else if (key === "p") {
+        ev.preventDefault();
+        closeHelp();
+        exportMdPdf();
       }
     });
 

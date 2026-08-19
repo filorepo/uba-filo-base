@@ -532,11 +532,21 @@ body.sidebar-resizing .viewport {
   background: var(--bg);
 }
 
-.open-editor-btn {
+.doc-actions {
   position: absolute;
   top: calc(var(--topbar-h) + 0.3rem);
   right: 0.65rem;
   z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.doc-actions[hidden] {
+  display: none;
+}
+
+.doc-action-btn {
   width: 1.7rem;
   height: 1.7rem;
   display: inline-flex;
@@ -552,22 +562,32 @@ body.sidebar-resizing .viewport {
   box-shadow: 0 1px 3px rgba(26, 26, 26, 0.08);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  font: inherit;
 }
 
-.open-editor-btn:hover,
-.open-editor-btn:focus {
+.doc-action-pdf {
+  width: auto;
+  min-width: 1.7rem;
+  padding: 0 0.42rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.doc-action-btn:hover,
+.doc-action-btn:focus {
   opacity: 1;
   color: var(--primary);
   border-color: var(--celeste);
   background: #fff;
 }
 
-.open-editor-btn:focus {
+.doc-action-btn:focus {
   outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
 
-.open-editor-btn[hidden] {
+.doc-action-btn[hidden] {
   display: none;
 }
 
@@ -1536,5 +1556,77 @@ body.sidebar-collapsed .media-frame {
 
   .cal-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+.page-break {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 22mm 18mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111;
+  }
+
+  .sidebar,
+  .topbar,
+  .doc-actions,
+  .search-overlay,
+  .ann-menu,
+  .sidebar-resize {
+    display: none !important;
+  }
+
+  .shell,
+  .main,
+  .viewport {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .reader {
+    max-width: none;
+    padding: 0;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .reader a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .page-break {
+    display: block;
+    break-before: page;
+    page-break-before: always;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .reader mark.md-ann-highlight,
+  .reader mark.md-ann-comment {
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+    border: 0;
+    box-shadow: none;
   }
 }

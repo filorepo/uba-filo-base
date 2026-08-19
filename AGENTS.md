@@ -45,7 +45,7 @@ En cada repo de materia, el Markdown de raíz se reparte así:
 
 Objeto de dominio de primer orden. Índice: `tps/README.md`. Carpeta por TP: `tps/<nn>_<slug>/`.
 
-**Plantilla de entrega** (carátula, consigna, desarrollo, referencias, notas al pie):
+**Plantilla de entrega** (carátula, consigna, respuestas, referencias, notas al pie; exportable a PDF, sin links del repo):
 
 1. Override de la materia, si existe: `<repo>/templates/TEMPLATE_TP.md`
 2. Si no: canónica [`templates/TEMPLATE_TP.md`](templates/TEMPLATE_TP.md)
@@ -54,9 +54,10 @@ Objeto de dominio de primer orden. Índice: `tps/README.md`. Carpeta por TP: `tp
 
 1. Crear `tps/<nn>_<slug>/` (enunciado PDF+MD si hay).
 2. Copiar la plantilla vigente a `tps/<nn>_<slug>/entrega.md`. Si el TP tiene varias consignas/entregas: `consigna_NN.md` por cada una (no un único archivo).
-3. Completar la carátula. No redactar el desarrollo salvo pedido.
-4. Linkear esa copia en `tps/README.md` **y** en `tps/<nn>_<slug>/README.md`.
-5. Fila parseable en el índice (`Id | Enunciado | Entrega | Tema | Estado | Path`).
+3. Completar la carátula (DNI 30926897). **Sin links a archivos del repo**: el MD se exporta a PDF para entregar.
+4. No redactar el desarrollo («Respuestas») salvo pedido.
+5. Linkear esa copia en `tps/README.md` **y** en `tps/<nn>_<slug>/README.md` (los índices sí llevan links; el archivo de entrega no).
+6. Fila parseable en el índice (`Id | Enunciado | Entrega | Tema | Estado | Path`).
 
 Índice vacío: [`templates/TEMPLATE_TPS.md`](templates/TEMPLATE_TPS.md). Notas: `CALIFICACIONES.md`.
 

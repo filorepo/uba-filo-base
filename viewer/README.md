@@ -27,7 +27,7 @@ Ctrl+C para parar.
 - Sidebar: **HOME** (TODOs abiertos, trabajos prácticos, tabla de markdowns anotados, calendario semanal). En filo-base, HOME agrega todas las materias. Atajos: README, CRONOGRAMA, TPs (`tps/README.md`), CALIFICACIONES, BIBLIOGRAFIA, TODO.
 - Colapsar el menú con « (arriba a la derecha del sidebar) o la tecla `v`. Segundo click / `v` otra vez vuelve al ancho default. Arrastrar el borde derecho para ensanchar.
 - Buscar documentos (🔍, `b`, o `⌘/Ctrl+K`). Nombres largos se truncan.
-- En `.md`, botón chico arriba a la derecha (o tecla `n`) para abrir el archivo en Cursor.
+- En `.md`, botón chico arriba a la derecha (o tecla `n`) para abrir el archivo en Cursor. Junto a él, **PDF** (o tecla `p`) exporta el Markdown a PDF (diálogo de impresión → Guardar como PDF). La plantilla de TP (`TEMPLATE_TP.md`) usa saltos de página (carátula → consigna → respuestas → referencias → notas).
 - En `.md`, al seleccionar texto aparece un menú para **resaltar** (verde) o **comentar** (subrayado + popup al hover). La metadata vive en `<repo>/.meta/<ruta-del-archivo>.json` y no modifica el Markdown.
 - Al reabrir un `.md`, el viewer vuelve a la última posición de lectura (nº de página OCR si hay, si no el scroll).
 - `h` abre un popup con la lista de atajos. `Esc` cierra búsqueda, ayuda o el menú de materia.
