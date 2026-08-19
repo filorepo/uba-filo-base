@@ -55,8 +55,6 @@ Licenciatura en Filosofía
 
 -
 
-<div class="page-break" aria-hidden="true"></div>
-
 ## Notas
 
 <!-- Notas al pie. En el cuerpo: `texto.[^1]` · acá: `[^1]: …`. No usar para bibliografía (eso va en Referencias). -->

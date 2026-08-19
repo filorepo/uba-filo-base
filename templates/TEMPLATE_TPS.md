@@ -7,7 +7,7 @@
   - Canónica: `uba-filo-base/templates/TEMPLATE_TP.md`
   - Override de la materia (si existe): `templates/TEMPLATE_TP.md`
   - Nombre: `entrega.md`; si hay varias consignas, `consigna_NN.md`
-  - El archivo de entrega **no** lleva links a repos: se exporta a PDF (carátula / consigna / respuestas / referencias / notas, cada uno en página nueva).
+  - El archivo de entrega **no** lleva links a repos: se exporta a PDF (carátula / consigna / respuestas / referencias y notas).
 - Fechas en ISO `YYYY-MM-DD`. Si no está confirmada: `TBD`.
 - `estado`: `pendiente` · `entregado` · `devuelto` · `cerrado`
 - No inventar fechas de entrega: si el docente no las dijo, `TBD`.
