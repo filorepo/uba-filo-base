@@ -37,13 +37,15 @@ cursada/
 examenes/parciales/
 examenes/finales/
 resumenes/
-trabajos-practicos/
+tps/
 prompts/
 ```
 - [ ] En cada fecha de clase: `cursada/<tipo>/<YYYY-MM-DD>/` puede incluir `notas.md` (**suplemento corto**: de qué se trató + two-liners + links + espacio libre; plantilla `TEMPLATE_NOTAS_CLASE.md`) además del apunte `<tipo>_<tema>.*`
 - [ ] `AGENTS.md` (basado en una materia hermana + este contrato; debe apuntar a `TODO.md` para pendientes)
 - [ ] `TODO.md` (journal/checklist de pendientes de la materia; formato `- [ ] … · YYYY-MM-DD`)
 - [ ] `examenes/fechas.md` (tabla parseable de parciales/final; `TBD` si no hay fecha)
+- [ ] `tps/README.md` (índice parseable de TPs; plantilla [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md); carpeta `tps/<nn>_<slug>/` por TP)
+- [ ] `CALIFICACIONES.md` (tabla de notas; `TBD` hasta devolución; plantilla [`TEMPLATE_CALIFICACIONES.md`](../../templates/TEMPLATE_CALIFICACIONES.md))
 - [ ] `README.md` (datos, comisión, evaluación; **sin** embeber cronograma completo ni bibliografía completa)
 - [ ] `CRONOGRAMA.md` (horario semanal, fechas de clases/parciales, secuencia teórico/práctico; linkeado desde el README)
 - [ ] `BIBLIOGRAFIA.md` (listado del programa con links a `bibliografia/`; linkeado desde el README)
@@ -100,6 +102,8 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `CRONOGRAMA.md` | Horario semanal + fechas clave + secuencia clase a clase (teórico y/o práctico/comisión) + links a PDFs en `administracion/` |
 | `BIBLIOGRAFIA.md` | Listado del programa (fuentes / obligatoria / complementaria / general) con `(bibliografia)` / `(externo)` (este último = `bibliografia/.../externos/` o `books/` si el lote OCR no lo cubrió) |
 | `TODO.md` | Pendientes accionables (`- [ ]` / `- []` abiertos; `- [x]` hechos) |
+| `tps/README.md` | Índice de TPs (**parseable**: Id / Enunciado / Entrega / Tema / Estado / Path). Una carpeta `tps/<nn>_<slug>/` por TP (enunciado PDF+MD). Plantilla: [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md) |
+| `CALIFICACIONES.md` | Tabla de notas (TPs, parciales, recuperatorios, final). `TBD` si no hay devolución. Plantilla: [`TEMPLATE_CALIFICACIONES.md`](../../templates/TEMPLATE_CALIFICACIONES.md) |
 | `examenes/fechas.md` | Fechas de evaluación **parseables** (ISO `YYYY-MM-DD` o `TBD`) para el viewer HOME / calendario. Plantilla: [`TEMPLATE_FECHAS_EXAMEN.md`](../../templates/TEMPLATE_FECHAS_EXAMEN.md) |
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
 | `cursada/README.md` | Índice de clases: fecha, tipo, apunte, `notas.md`, lecture |
@@ -116,6 +120,8 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 | Prompt ejemplo (lógica) | `uba-12005-logica/prompts/TRANSCRIPT_PROMPT.md` |
 | Prompt ejemplo (fundamentos) | `uba-12012-fundamentos-filo/prompts/TRANSCRIPT_PROMPT.md` |
 | Prompt ejemplo (antigua) | `uba-12001-historia-filo-antigua/prompts/TRANSCRIPT_PROMPT.md` |
+| Plantilla TPs | [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md) |
+| Plantilla calificaciones | [`TEMPLATE_CALIFICACIONES.md`](../../templates/TEMPLATE_CALIFICACIONES.md) |
 | CLI / doctor | `~/Documents/personal/sk` |
 
 ## Reglas
@@ -124,6 +130,6 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 2. No mezclar apuntes de otra materia en el repo nuevo.
 3. El prompt de transcripción **no** se embebe en AGENTS: vive en `prompts/TRANSCRIPT_PROMPT.md`.
 4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
-5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas de examen en `examenes/fechas.md` (`TBD` si no están confirmadas) y el volcado humano en `CRONOGRAMA.md`.
+5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas de examen en `examenes/fechas.md` (`TBD` si no están confirmadas) y el volcado humano en `CRONOGRAMA.md`. TPs en `tps/README.md`; notas en `CALIFICACIONES.md` (`TBD` si no hay devolución).
 6. No volver a meter el listado bibliográfico completo ni el cronograma clase a clase dentro del `README.md`.
 7. `.meta/` lo crea el viewer (resaltado/comentario de `.md`: `.meta/<ruta>.json`). No scaffold; no agregarlo al `.gitignore`; no borrar sin pedido.

@@ -24,7 +24,7 @@ Ctrl+C para parar.
 
 - Lista repos existentes junto a este (`uba-filo-base`, Lógica, Fundamentos, Historia Antigua).
 - El árbol **y el calendario de HOME** no muestran carpetas vacías (solo `.gitkeep` / ocultos). Las fechas de `cursada/` se crean de antemano; aparecen cuando hay apunte, lecture o `notas.md` con contenido.
-- Sidebar: **HOME** (TODOs abiertos, tabla de markdowns anotados, calendario semanal). En filo-base, HOME agrega todas las materias.
+- Sidebar: **HOME** (TODOs abiertos, trabajos prácticos, tabla de markdowns anotados, calendario semanal). En filo-base, HOME agrega todas las materias. Atajos: README, CRONOGRAMA, TPs (`tps/README.md`), CALIFICACIONES, BIBLIOGRAFIA, TODO.
 - Colapsar el menú con « (arriba a la derecha del sidebar) o la tecla `v`. Segundo click / `v` otra vez vuelve al ancho default. Arrastrar el borde derecho para ensanchar.
 - Buscar documentos (🔍, `b`, o `⌘/Ctrl+K`). Nombres largos se truncan.
 - En `.md`, botón chico arriba a la derecha (o tecla `n`) para abrir el archivo en Cursor.

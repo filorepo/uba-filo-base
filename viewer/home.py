@@ -1,4 +1,4 @@
-"""HOME payload: open TODOs, annotated books, exam dates, cursada calendar events."""
+"""HOME payload: open TODOs, TPs, annotated books, exam dates, cursada calendar events."""
 
 from __future__ import annotations
 
@@ -150,6 +150,88 @@ def load_exams(root: Path) -> list[dict[str, Any]]:
         return []
 
 
+def _header_index(head: list[str], *names: str) -> int | None:
+    for i, cell in enumerate(head):
+        if cell in names:
+            return i
+    return None
+
+
+def parse_tps_md(text: str) -> list[dict[str, Any]]:
+    """Parse the index table in tps/README.md (Id | Enunciado | Entrega | Tema | Estado | Path)."""
+    rows: list[dict[str, Any]] = []
+    in_table = False
+    col: dict[str, int] = {}
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            in_table = False
+            continue
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+        if len(cells) < 3:
+            continue
+        head = [c.lower() for c in cells]
+        if "entrega" in head and _header_index(head, "id", "tp", "consigna") is not None:
+            in_table = True
+            col = {
+                "id": _header_index(head, "id", "tp", "consigna") or 0,
+                "enunciado": _header_index(head, "enunciado") or 1,
+                "entrega": _header_index(head, "entrega") or 2,
+                "tema": _header_index(head, "tema") or 3,
+                "estado": _header_index(head, "estado") or 4,
+                "path": _header_index(head, "path", "ruta") if _header_index(head, "path", "ruta") is not None else 5,
+            }
+            continue
+        if not in_table:
+            continue
+        if set(stripped.replace("|", "").replace("-", "").replace(" ", "")) == set():
+            continue
+
+        def cell(key: str, default: str = "") -> str:
+            idx = col.get(key)
+            if idx is None or idx >= len(cells):
+                return default
+            return cells[idx]
+
+        tid = cell("id")
+        announced = cell("enunciado")
+        due = cell("entrega")
+        tema = cell("tema")
+        estado = cell("estado") or "pendiente"
+        path = cell("path") or "tps/README.md"
+        if not tid and not tema:
+            continue
+        iso_due = due if ISO_DATE_RE.match(due) else None
+        iso_ann = announced if ISO_DATE_RE.match(announced) else None
+        item: dict[str, Any] = {
+            "id": tid,
+            "instance": tema or tid,
+            "announced": iso_ann,
+            "announced_raw": announced,
+            "date": iso_due,
+            "date_raw": due,
+            "kind": "tp",
+            "status": estado.lower(),
+            "path": path,
+        }
+        if iso_due:
+            item["days_until"] = (date.fromisoformat(iso_due) - today()).days
+        else:
+            item["days_until"] = None
+        rows.append(item)
+    return rows
+
+
+def load_tps(root: Path) -> list[dict[str, Any]]:
+    path = root / "tps" / "README.md"
+    if not path.is_file():
+        return []
+    try:
+        return parse_tps_md(path.read_text(encoding="utf-8"))
+    except OSError:
+        return []
+
+
 def load_annotated_books(root: Path, info: dict[str, Any]) -> list[dict[str, Any]]:
     """Markdown files with highlight/comment sidecars under <repo>/.meta/."""
     meta_root = root / ".meta"
@@ -276,6 +358,7 @@ def repo_home(info: dict[str, Any]) -> dict[str, Any]:
     root: Path = info["root"]
     todos = annotate_repo(load_todos(root), info)
     exams = annotate_repo(load_exams(root), info)
+    tps = annotate_repo(load_tps(root), info)
     events = annotate_repo(scan_cursada(root), info)
     for ex in exams:
         if ex.get("date"):
@@ -292,6 +375,22 @@ def repo_home(info: dict[str, Any]) -> dict[str, Any]:
                     "status": ex.get("status"),
                 }
             )
+    for tp in tps:
+        if tp.get("date"):
+            path = tp.get("path") or "tps/README.md"
+            events.append(
+                {
+                    "date": tp["date"],
+                    "kind": "tp",
+                    "tipo": "tp",
+                    "title": tp.get("instance") or tp.get("id") or "TP",
+                    "folder": path,
+                    "files": [{"name": Path(path).name, "path": path, "ext": Path(path).suffix or ".md"}],
+                    "repo": info["id"],
+                    "repo_label": info["label"],
+                    "status": tp.get("status"),
+                }
+            )
     events.sort(key=lambda e: (e["date"], e.get("kind", ""), e.get("tipo", "")))
     nxt = next_exam(exams)
     annotated = load_annotated_books(root, info)
@@ -300,6 +399,7 @@ def repo_home(info: dict[str, Any]) -> dict[str, Any]:
         "label": info["label"],
         "todos": todos,
         "exams": exams,
+        "tps": tps,
         "events": events,
         "annotated": annotated,
         "todo_open": len(todos),
@@ -311,6 +411,7 @@ def repo_home(info: dict[str, Any]) -> dict[str, Any]:
 def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
     todos: list[dict[str, Any]] = []
     exams: list[dict[str, Any]] = []
+    tps: list[dict[str, Any]] = []
     events: list[dict[str, Any]] = []
     annotated: list[dict[str, Any]] = []
     for info in repos:
@@ -319,6 +420,7 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
         payload = repo_home(info)
         todos.extend(payload["todos"])
         exams.extend(payload["exams"])
+        tps.extend(payload.get("tps") or [])
         events.extend(payload["events"])
         annotated.extend(payload.get("annotated") or [])
     events.sort(key=lambda e: (e["date"], e.get("repo", ""), e.get("tipo", "")))
@@ -336,6 +438,7 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
         "aggregate": True,
         "todos": todos,
         "exams": exams,
+        "tps": tps,
         "events": events,
         "annotated": annotated,
         "todo_open": len(todos),

@@ -19,12 +19,15 @@
     { emoji: "🏠", label: "HOME", path: "__home__" },
     { emoji: "📘", label: "README", path: "README.md" },
     { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md" },
+    { emoji: "✍️", label: "TPs", path: "tps/README.md" },
+    { emoji: "🏅", label: "CALIFICACIONES", path: "CALIFICACIONES.md" },
     { emoji: "📚", label: "BIBLIOGRAFIA", path: "BIBLIOGRAFIA.md" },
     { emoji: "✅", label: "TODO", path: "TODO.md" },
   ];
 
   const SECTION_DEFS = [
     { id: "cursada", path: "cursada", emoji: "📝", repos: "materia" },
+    { id: "tps", path: "tps", emoji: "✍️", repos: "materia" },
     { id: "bibliografia", path: "bibliografia", emoji: "📖", repos: "materia" },
     { id: "resumenes", path: "resumenes", emoji: "✨", repos: "materia" },
     { id: "examenes", path: "examenes", emoji: "📝", repos: "materia" },
@@ -829,6 +832,7 @@
       <p class="home-lead">${agg}</p>
       <div class="home-grid">
         <section class="home-card" id="home-todos"></section>
+        <section class="home-card" id="home-tps"></section>
         <section class="home-card" id="home-exams"></section>
         <section class="home-card" id="home-annotated"></section>
         <section class="home-card" id="home-cal"></section>
@@ -836,6 +840,7 @@
     els.viewport.innerHTML = "";
     els.viewport.appendChild(wrap);
     renderTodoCard(wrap.querySelector("#home-todos"), data);
+    renderTpCard(wrap.querySelector("#home-tps"), data);
     renderExamCard(wrap.querySelector("#home-exams"), data);
     renderAnnotatedCard(wrap.querySelector("#home-annotated"), data);
     renderCalendar(wrap.querySelector("#home-cal"), data);
@@ -855,6 +860,35 @@
       const repo = `<span class="todo-due">${escapeHtml(t.repo_label || "")}</span>`;
       const due = t.due ? `<span class="todo-due">vence ${escapeHtml(t.due)}</span>` : "";
       li.innerHTML = `${escapeHtml(t.text)}${repo}${due}`;
+      ul.appendChild(li);
+    });
+    el.appendChild(ul);
+  }
+
+  function renderTpCard(el, data) {
+    const tps = data.tps || [];
+    el.innerHTML = `<h2>Trabajos prácticos (${tps.length})</h2>`;
+    if (!data.aggregate) {
+      el.innerHTML += `<p class="muted"><a href="${escapeHtml(hashFor(data.repo, "tps/README.md"))}">Índice de TPs</a>
+      · <a href="${escapeHtml(hashFor(data.repo, "CALIFICACIONES.md"))}">Calificaciones</a></p>`;
+    }
+    if (!tps.length) {
+      el.innerHTML += '<p class="muted">Sin TPs cargados en <code>tps/README.md</code>.</p>';
+      return;
+    }
+    const ul = document.createElement("ul");
+    ul.className = "exam-list";
+    tps.forEach((tp) => {
+      const li = document.createElement("li");
+      const when = tp.date || tp.date_raw || "TBD";
+      const soon =
+        typeof tp.days_until === "number" && tp.days_until >= 0 && tp.days_until <= 10
+          ? " ⚠️"
+          : "";
+      const repo = data.aggregate ? ` · ${tp.repo_label || ""}` : "";
+      const href = hashFor(tp.repo || data.repo, tp.path || "tps/README.md");
+      li.innerHTML = `<a href="${escapeHtml(href)}"><strong>${escapeHtml(tp.instance || tp.id || "TP")}</strong></a>${soon}
+        <span class="exam-meta">${escapeHtml(when)} · entrega · ${escapeHtml(tp.status || "")}${escapeHtml(repo)}</span>`;
       ul.appendChild(li);
     });
     el.appendChild(ul);
@@ -972,7 +1006,7 @@
         (byDate[iso] || []).forEach((ev) => {
           const chip = document.createElement("button");
           chip.type = "button";
-          chip.className = `cal-chip${ev.kind === "examen" ? " examen" : ""}`;
+          chip.className = `cal-chip${ev.kind === "examen" ? " examen" : ev.kind === "tp" ? " tp" : ""}`;
           chip.textContent = eventLabel(ev);
           chip.title = eventLabel(ev);
           const target =

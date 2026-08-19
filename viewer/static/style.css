@@ -73,7 +73,7 @@ body.sidebar-collapsed .sidebar {
 }
 
 body.sidebar-collapsed .sidebar-body,
-body.sidebar-collapsed .brand-text,
+body.sidebar-collapsed .brand-mark,
 body.sidebar-collapsed .sidebar-resize {
   display: none;
 }
@@ -163,7 +163,7 @@ body.sidebar-resizing .viewport {
   z-index: 1;
   flex: 0 0 auto;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.4rem;
   margin-bottom: 1rem;
@@ -171,9 +171,18 @@ body.sidebar-resizing .viewport {
   border-bottom: 3px solid var(--primary);
 }
 
-.brand-text {
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   min-width: 0;
-  overflow: hidden;
+}
+
+.brand-logo {
+  width: 2.15rem;
+  height: 2.15rem;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .brand-mark {
@@ -182,15 +191,7 @@ body.sidebar-resizing .viewport {
   font-weight: 700;
   color: var(--primary);
   letter-spacing: -0.01em;
-}
-
-.brand-sub {
-  margin: 0.2rem 0 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  font-weight: 500;
+  white-space: nowrap;
 }
 
 .repo-picker {
@@ -487,16 +488,22 @@ body.sidebar-resizing .viewport {
   color: var(--primary);
 }
 
-.tree-fmt.active {
+.tree-fmt[data-ext=".pdf"] { color: #9b2c2c; }
+.tree-fmt[data-ext=".md"] { color: #0072bb; }
+.tree-fmt[data-ext=".epub"] { color: #2c6e49; }
+.tree-fmt[data-ext=".txt"] { color: #5c5c5c; }
+
+.tree-fmt.active,
+.tree-fmt.active[data-ext] {
   background: var(--primary);
   border-color: var(--primary);
   color: #fff;
 }
 
-.tree-fmt[data-ext=".pdf"] { color: #9b2c2c; }
-.tree-fmt[data-ext=".md"] { color: #0072bb; }
-.tree-fmt[data-ext=".epub"] { color: #2c6e49; }
-.tree-fmt[data-ext=".txt"] { color: #5c5c5c; }
+.tree-fmt.active:hover,
+.tree-fmt.active[data-ext]:hover {
+  color: #fff;
+}
 
 .tree-group-name {
   flex: 1 1 auto;
@@ -1279,6 +1286,11 @@ body.sidebar-collapsed .media-frame {
 .cal-chip.examen {
   background: #fde8d0;
   color: #8a4b00;
+}
+
+.cal-chip.tp {
+  background: #dceeff;
+  color: #0b4f8a;
 }
 
 .cal-chip:hover {

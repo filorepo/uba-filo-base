@@ -37,6 +37,8 @@ En cada repo de materia, el Markdown de raíz se reparte así:
 | `CRONOGRAMA.md` | Horario, fechas, secuencia de clases |
 | `BIBLIOGRAFIA.md` | Listado del programa + links a PDFs |
 | `TODO.md` | Pendientes accionables |
+| `tps/README.md` | Índice de trabajos prácticos (parseable; viewer HOME / calendario) |
+| `CALIFICACIONES.md` | Tabla de notas (TPs, parciales, final); `TBD` si no hay devolución |
 | `examenes/fechas.md` | Fechas de evaluación parseables (ISO o `TBD`; viewer HOME) |
 
 Contrato de onboarding: [`docs/agent-contratos/materia-onboarding.md`](docs/agent-contratos/materia-onboarding.md) (incluye layout target de `bibliografia/{practica,teorico,teorico-practico}/`).
