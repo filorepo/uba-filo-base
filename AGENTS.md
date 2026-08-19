@@ -41,6 +41,25 @@ En cada repo de materia, el Markdown de raíz se reparte así:
 | `CALIFICACIONES.md` | Tabla de notas (TPs, parciales, final); `TBD` si no hay devolución |
 | `examenes/fechas.md` | Fechas de evaluación parseables (ISO o `TBD`; viewer HOME) |
 
+## Trabajos prácticos (entrega)
+
+Objeto de dominio de primer orden. Índice: `tps/README.md`. Carpeta por TP: `tps/<nn>_<slug>/`.
+
+**Plantilla de entrega** (carátula, consigna, desarrollo, referencias, notas al pie):
+
+1. Override de la materia, si existe: `<repo>/templates/TEMPLATE_TP.md`
+2. Si no: canónica [`templates/TEMPLATE_TP.md`](templates/TEMPLATE_TP.md)
+
+**Al agregar un TP:**
+
+1. Crear `tps/<nn>_<slug>/` (enunciado PDF+MD si hay).
+2. Copiar la plantilla vigente a `tps/<nn>_<slug>/entrega.md`. Si el TP tiene varias consignas/entregas: `consigna_NN.md` por cada una (no un único archivo).
+3. Completar la carátula. No redactar el desarrollo salvo pedido.
+4. Linkear esa copia en `tps/README.md` **y** en `tps/<nn>_<slug>/README.md`.
+5. Fila parseable en el índice (`Id | Enunciado | Entrega | Tema | Estado | Path`).
+
+Índice vacío: [`templates/TEMPLATE_TPS.md`](templates/TEMPLATE_TPS.md). Notas: `CALIFICACIONES.md`.
+
 Contrato de onboarding: [`docs/agent-contratos/materia-onboarding.md`](docs/agent-contratos/materia-onboarding.md) (incluye layout target de `bibliografia/{practica,teorico,teorico-practico}/`).
 
 ## Layout de bibliografía en repos de materia (target)

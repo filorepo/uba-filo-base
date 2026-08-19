@@ -139,6 +139,9 @@ Para resúmenes de bibliografía en los repos de materia:
 | Contrato resúmenes-bib | [docs/agent-contratos/resumenes-bib.md](docs/agent-contratos/resumenes-bib.md) |
 | Plantilla resúmenes-bib (lógica) | [templates/TEMPLATE_RESUMEN_BIB.md](templates/TEMPLATE_RESUMEN_BIB.md) |
 | Plantilla resúmenes-bib (filosofía) | [templates/TEMPLATE_RESUMEN_BIB_FILO.md](templates/TEMPLATE_RESUMEN_BIB_FILO.md) |
+| Plantilla índice de TPs | [templates/TEMPLATE_TPS.md](templates/TEMPLATE_TPS.md) |
+| Plantilla de entrega de TP | [templates/TEMPLATE_TP.md](templates/TEMPLATE_TP.md) |
+| Plantilla calificaciones | [templates/TEMPLATE_CALIFICACIONES.md](templates/TEMPLATE_CALIFICACIONES.md) |
 | Prompt resúmenes-bib | [prompts/resumen-bib.md](prompts/resumen-bib.md) |
 | Contrato apuntes de clase | [docs/agent-contratos/apuntes-clase.md](docs/agent-contratos/apuntes-clase.md) |
 | Contrato onboarding materia | [docs/agent-contratos/materia-onboarding.md](docs/agent-contratos/materia-onboarding.md) |
