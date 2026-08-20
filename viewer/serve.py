@@ -21,6 +21,7 @@ mimetypes.add_type("application/epub+zip", ".epub")
 VIEWER_DIR = Path(__file__).resolve().parent
 if str(VIEWER_DIR) not in sys.path:
     sys.path.insert(0, str(VIEWER_DIR))
+from generate import generate_markdown, public_prompt_items
 from home import (
     TREE_IGNORE,
     aggregate_home,
@@ -284,6 +285,7 @@ def open_in_editor(repo_id: str, rel: str) -> dict[str, Any]:
 
 META_DIR = ".meta"
 ANN_MAX_BODY = 512_000
+GENERATE_MAX_BODY = 80_000
 ANN_TYPES = {"highlight", "comment"}
 
 
@@ -679,26 +681,72 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload, status)
             return
 
+        if path == "/api/generate-prompts":
+            repo = (qs.get("repo") or [""])[0]
+            repos = repo_map()
+            info = repos.get(repo)
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found", "items": []}, 404)
+                return
+            self._send_json({"repo": repo, "items": public_prompt_items(info["root"])})
+            return
+
         if path.startswith("/raw/"):
             self._serve_raw(path[len("/raw/") :], head_only=head_only)
             return
 
         self._serve_static(path)
 
-    def _read_json_body(self) -> tuple[Any | None, str | None]:
+    def _read_json_body(self, max_body: int | None = None) -> tuple[Any | None, str | None]:
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             return None, "invalid Content-Length"
         if length <= 0:
             return None, "empty body"
-        if length > ANN_MAX_BODY:
+        limit = ANN_MAX_BODY if max_body is None else max_body
+        if length > limit:
             return None, "body too large"
         raw = self.rfile.read(length)
         try:
             return json.loads(raw.decode("utf-8")), None
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             return None, f"invalid JSON: {exc}"
+
+    def do_POST(self) -> None:  # noqa: N802
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path != "/api/generate":
+            self._send_json({"error": "not found"}, 404)
+            return
+        body, err = self._read_json_body(GENERATE_MAX_BODY)
+        if err:
+            self._send_json({"error": err}, 400)
+            return
+        if not isinstance(body, dict):
+            self._send_json({"error": "body must be a JSON object"}, 400)
+            return
+        repo = str(body.get("repo") or "").strip()
+        item_id = str(body.get("id") or "").strip()
+        selection = str(body.get("selection") or "")
+        repos = repo_map()
+        info = repos.get(repo)
+        if not info or not info["exists"]:
+            self._send_json({"error": "repo not found"}, 404)
+            return
+        if not item_id:
+            self._send_json({"error": "falta id de prompt"}, 400)
+            return
+        payload = generate_markdown(info["root"], item_id, selection)
+        if "error" in payload:
+            err_text = str(payload.get("error") or "")
+            status = 400
+            if "OPENAI_API_KEY" in err_text:
+                status = 503
+            elif err_text.startswith("OpenAI") or err_text.startswith("No se pudo"):
+                status = 502
+            self._send_json(payload, status)
+            return
+        self._send_json(payload)
 
     def do_PUT(self) -> None:  # noqa: N802
         parsed = urllib.parse.urlparse(self.path)

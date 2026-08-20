@@ -24,6 +24,7 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 | Contratos para agentes | `docs/agent-contratos/` |
 | Plantillas canónicas | `templates/` |
 | Prompts pegables | `prompts/` |
+| Prompts de generación del viewer (por materia) | `prompts/viewer_generate.json` en cada repo `uba-<código>-…` · contrato [`docs/agent-contratos/viewer-generate.md`](docs/agent-contratos/viewer-generate.md) · plantilla [`templates/TEMPLATE_VIEWER_GENERATE.json`](templates/TEMPLATE_VIEWER_GENERATE.json) |
 | Artefactos intermedios `sk lecture` | `__data/<stem>/` (gitignored) |
 | Viewer local (HTML dinámico) | [`viewer/`](viewer/) — `python3 viewer/serve.py` |
 | Anotaciones del viewer (highlight / comentario en `.md`) | `.meta/<ruta-del-archivo>.json` en **cada repo** (espejo desde la raíz; no modifica el Markdown) |
@@ -40,6 +41,7 @@ En cada repo de materia, el Markdown de raíz se reparte así:
 | `tps/README.md` | Índice de trabajos prácticos (parseable; viewer HOME / calendario) |
 | `CALIFICACIONES.md` | Tabla de notas (TPs, parciales, final); `TBD` si no hay devolución |
 | `examenes/fechas.md` | Fechas de evaluación parseables (ISO o `TBD`; viewer HOME) |
+| `prompts/viewer_generate.json` | **5** prompts del menú Generar del viewer (título + prompt; vive en cada materia) |
 
 ## Trabajos prácticos (entrega)
 
@@ -109,6 +111,7 @@ El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD 
 - Preferir links relativos a `docs/` para PDFs locales.
 - No mezclar apuntes de clase de una materia dentro de este repo.
 - **Anotaciones del viewer** (resaltado / comentario al seleccionar texto en un `.md`): sidecar en `<repo>/.meta/<ruta-relativa>.json` (p. ej. `resumen.md` → `.meta/resumen.md.json`). No editar el Markdown fuente para marcar texto; no borrar `.meta/` sin pedido. El árbol del viewer oculta `.meta`. Detalle: [`viewer/README.md`](viewer/README.md).
+- **Generar (viewer):** spark de colores al seleccionar texto; 5 ítems por materia en `prompts/viewer_generate.json`. Contrato: [`docs/agent-contratos/viewer-generate.md`](docs/agent-contratos/viewer-generate.md). Atajo **RESÚMENES** → `resumenes/README.md`.
 
 ## Libros de biblioteca personal (`bibliografia/.../externos/`)
 

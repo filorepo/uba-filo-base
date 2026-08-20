@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "two_liner",
+      "title": "Explicar en dos líneas",
+      "prompt": "Explicá el pasaje en dos líneas: de qué se trata y cuál es la tesis o el movimiento argumental. Sin jerga innecesaria.\n\nPasaje:\n{{selection}}"
+    },
+    {
+      "id": "distinguir",
+      "title": "No confundir",
+      "prompt": "A partir del pasaje, armá una tabla «No confundir»: pares de nociones que el texto invita a mezclar, y en una frase por qué no son lo mismo.\n\nPasaje:\n{{selection}}"
+    },
+    {
+      "id": "recorrido",
+      "title": "Recorrido del argumento",
+      "prompt": "Reconstruí el recorrido del pasaje: problema que abre, afirmación central, objeción o tensión, y qué queda pendiente. Prosa breve; tabla solo si ordena el movimiento.\n\nPasaje:\n{{selection}}"
+    },
+    {
+      "id": "pregunta",
+      "title": "Pregunta de examen",
+      "prompt": "Escribí una pregunta de parcial o práctico anclada al pasaje (una consigna, no un cuestionario). Después, pistas de respuesta en viñetas — no redactes un ensayo.\n\nPasaje:\n{{selection}}"
+    },
+    {
+      "id": "glosa",
+      "title": "Glosa tutor",
+      "prompt": "Hacé una glosa tutor del pasaje: qué hay que ver acá para la cursada, qué trampa típica evitar, y un cruce posible con otra lectura de la materia (sin inventar citas ni páginas).\n\nPasaje:\n{{selection}}"
+    }
+  ]
+}

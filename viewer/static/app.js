@@ -20,6 +20,7 @@
     { emoji: "📘", label: "README", path: "README.md" },
     { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md" },
     { emoji: "✍️", label: "TPs", path: "tps/README.md" },
+    { emoji: "✨", label: "RESÚMENES", path: "resumenes/README.md" },
     { emoji: "🏅", label: "CALIFICACIONES", path: "CALIFICACIONES.md" },
     { emoji: "📚", label: "BIBLIOGRAFIA", path: "BIBLIOGRAFIA.md" },
     { emoji: "✅", label: "TODO", path: "TODO.md" },

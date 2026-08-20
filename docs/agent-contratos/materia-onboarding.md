@@ -52,6 +52,7 @@ prompts/
 - [ ] `.gitignore` con `.DS_Store`, etc. (`books` solo si todavía hay lote OCR pendiente)
 - [ ] Libros de biblioteca personal: `bibliografia/{practica,teorico}/externos/<autor>/` (MD vía `sk ocr`), no symlink `books/` salvo lote pendiente
 - [ ] `prompts/TRANSCRIPT_PROMPT.md` (adaptar desde hermana o pedir al usuario el prompt editorial)
+- [ ] `prompts/viewer_generate.json` (**5** ítems título+prompt para el menú Generar del viewer; copiar [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) y adaptar al perfil)
 
 ### B. Material oficial
 
@@ -107,6 +108,7 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `examenes/fechas.md` | Fechas de evaluación **parseables** (ISO `YYYY-MM-DD` o `TBD`) para el viewer HOME / calendario. Plantilla: [`TEMPLATE_FECHAS_EXAMEN.md`](../../templates/TEMPLATE_FECHAS_EXAMEN.md) |
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
 | `cursada/README.md` | Índice de clases: fecha, tipo, apunte, `notas.md`, lecture |
+| `prompts/viewer_generate.json` | 5 prompts del menú Generar del viewer. Contrato: [`viewer-generate.md`](viewer-generate.md) · plantilla: [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) |
 
 Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` + `notas.md` suplemento corto al crear el apunte (+ assets). Contrato: [`apuntes-clase.md`](apuntes-clase.md) · plantilla: [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md).
 
@@ -120,6 +122,7 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 | Prompt ejemplo (lógica) | `uba-12005-logica/prompts/TRANSCRIPT_PROMPT.md` |
 | Prompt ejemplo (fundamentos) | `uba-12012-fundamentos-filo/prompts/TRANSCRIPT_PROMPT.md` |
 | Prompt ejemplo (antigua) | `uba-12001-historia-filo-antigua/prompts/TRANSCRIPT_PROMPT.md` |
+| Prompts de generación (viewer) | [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) · contrato [`viewer-generate.md`](viewer-generate.md) |
 | Plantilla TPs (índice) | [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md) |
 | Plantilla TP (entrega) | [`TEMPLATE_TP.md`](../../templates/TEMPLATE_TP.md) |
 | Plantilla calificaciones | [`TEMPLATE_CALIFICACIONES.md`](../../templates/TEMPLATE_CALIFICACIONES.md) |
@@ -129,7 +132,7 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 
 1. No inventar fechas de parciales ni comisiones.
 2. No mezclar apuntes de otra materia en el repo nuevo.
-3. El prompt de transcripción **no** se embebe en AGENTS: vive en `prompts/TRANSCRIPT_PROMPT.md`.
+3. El prompt de transcripción **no** se embebe en AGENTS: vive en `prompts/TRANSCRIPT_PROMPT.md`. Los 5 prompts de generación del viewer viven en `prompts/viewer_generate.json` (tampoco en AGENTS).
 4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
 5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas de examen en `examenes/fechas.md` (`TBD` si no están confirmadas) y el volcado humano en `CRONOGRAMA.md`. TPs en `tps/README.md`; al agregar un TP, copiar `TEMPLATE_TP.md` (override local si existe) a la carpeta del TP y linkearlo en ambos README; notas en `CALIFICACIONES.md` (`TBD` si no hay devolución).
 6. No volver a meter el listado bibliográfico completo ni el cronograma clase a clase dentro del `README.md`.

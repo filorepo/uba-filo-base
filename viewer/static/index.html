@@ -97,7 +97,7 @@
           <tr><td><kbd>n</kbd></td><td>Abrir el Markdown actual en el editor (botón ✎)</td></tr>
           <tr><td><kbd>p</kbd></td><td>Exportar el Markdown actual a PDF</td></tr>
           <tr><td><kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Cerrar búsqueda, ayuda, menú de materia o comentario</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Cerrar búsqueda, ayuda, menú de materia, comentario o generación</td></tr>
           <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Abrir la búsqueda</td></tr>
         </tbody>
       </table>
@@ -114,7 +114,13 @@
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       <span>Comentar</span>
     </button>
+    <button type="button" id="ann-generate" hidden>
+      <img src="/ai-sparkle.svg" alt="" width="15" height="15" />
+      <span>Generar</span>
+    </button>
   </div>
+
+  <div id="ann-generate-menu" class="ann-generate-menu" hidden role="menu" aria-label="Prompts de generación"></div>
 
   <div class="search-overlay" id="ann-comment-overlay" hidden>
     <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="ann-comment-title">
@@ -128,6 +134,23 @@
         <button type="button" class="ann-btn-danger" id="ann-comment-delete" hidden>Borrar</button>
         <span class="ann-comment-spacer"></span>
         <button type="button" class="ann-btn-primary" id="ann-comment-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-overlay" id="ann-generate-overlay" hidden>
+    <div class="search-modal ann-generate-modal" role="dialog" aria-modal="true" aria-labelledby="ann-generate-title">
+      <div class="search-head">
+        <h2 id="ann-generate-title">Generar</h2>
+        <button type="button" class="icon-btn" id="ann-generate-close" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="search-hint" id="ann-generate-hint"></p>
+      <div class="ann-generate-body" id="ann-generate-body"></div>
+      <div class="ann-comment-actions">
+        <span class="ann-comment-spacer"></span>
+        <button type="button" class="ann-btn-secondary" id="ann-generate-copy" hidden>Copiar Markdown</button>
+        <button type="button" class="ann-btn-secondary" id="ann-generate-as-comment" hidden>Agregar como comentario</button>
+        <button type="button" class="ann-btn-primary" id="ann-generate-close-btn">Cerrar</button>
       </div>
     </div>
   </div>

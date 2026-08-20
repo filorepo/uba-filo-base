@@ -1374,8 +1374,13 @@ body.sidebar-collapsed .media-frame {
   gap: 0.4rem;
 }
 
-.ann-menu button svg {
+.ann-menu button svg,
+.ann-menu button img {
   flex: none;
+}
+
+.ann-menu button img {
+  display: block;
 }
 
 .ann-menu button[hidden] {
@@ -1440,6 +1445,114 @@ body.sidebar-collapsed .media-frame {
 .ann-btn-primary:hover {
   background: var(--primary-dark);
   border-color: var(--primary-dark);
+}
+
+.ann-btn-secondary {
+  background: #fff;
+  color: var(--primary-dark);
+  border: 2px solid var(--line);
+}
+
+.ann-btn-secondary:hover {
+  background: var(--hover);
+}
+
+.ann-generate-menu {
+  position: fixed;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  max-width: min(320px, 92vw);
+  padding: 0.28rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(0, 60, 110, 0.16);
+  user-select: none;
+}
+
+.ann-generate-menu[hidden] {
+  display: none;
+}
+
+.ann-generate-menu button {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.5rem 0.7rem;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.ann-generate-menu button:hover,
+.ann-generate-menu button:focus {
+  background: var(--hover);
+  outline: none;
+}
+
+.ann-generate-modal {
+  width: min(760px, 100%);
+}
+
+.ann-generate-body {
+  margin-top: 0.5rem;
+  min-height: 6rem;
+  max-height: min(62vh, 640px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  background: #fff;
+}
+
+.ann-generate-body.loading,
+.ann-generate-body.error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted, #5a6b7d);
+  font-size: 0.95rem;
+}
+
+.ann-generate-body.error {
+  color: #c62828;
+}
+
+.ann-generate-body .reader {
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  background: transparent;
+}
+
+.ann-generate-body .reader > :first-child {
+  margin-top: 0;
+}
+
+.ann-hover-body .reader {
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  background: transparent;
+}
+
+.ann-hover-body .reader > :first-child {
+  margin-top: 0;
+}
+
+.ann-generate-body .reader strong,
+.ann-hover-body .reader strong {
+  font-weight: 700;
 }
 
 .ann-btn-danger {

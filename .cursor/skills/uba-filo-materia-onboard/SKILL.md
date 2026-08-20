@@ -21,7 +21,7 @@ description: >-
 
 1. Pedir inputs mínimos del contrato (código, nombre, slug, cuatrimestre, perfil resumen-bib, tipos de clase, path).
 2. Seguir el checklist A→D del contrato; marcar cada ítem al completarlo.
-3. Scaffold: carpetas + `AGENTS.md` + `TODO.md` + `README.md` + `CRONOGRAMA.md` + `BIBLIOGRAFIA.md` + `tps/README.md` + `CALIFICACIONES.md` + `cursada/README.md` + `prompts/TRANSCRIPT_PROMPT.md`.
+3. Scaffold: carpetas + `AGENTS.md` + `TODO.md` + `README.md` + `CRONOGRAMA.md` + `BIBLIOGRAFIA.md` + `tps/README.md` + `CALIFICACIONES.md` + `cursada/README.md` + `prompts/TRANSCRIPT_PROMPT.md` + `prompts/viewer_generate.json` (5 ítems; plantilla `TEMPLATE_VIEWER_GENERATE.json`).
 4. Si el usuario aporta el prompt editorial, guardarlo en `prompts/TRANSCRIPT_PROMPT.md`; si no, copiar el de la materia hermana más cercana y dejar TODO para adaptar.
 5. Material oficial: programa → `administracion/programa/`; cronogramas PDF → `administracion/` **y** volcado en `CRONOGRAMA.md`; bibliografía → `bibliografia/{practica,teorico[,teorico-practico]}/` **y** listado en `BIBLIOGRAFIA.md` (sin inventar; ver layout target en el contrato).
 6. El `README.md` queda liviano: datos, evaluación, comisiones; solo **linkea** a `CRONOGRAMA.md`, `tps/README.md`, `CALIFICACIONES.md`, `BIBLIOGRAFIA.md` y `cursada/README.md`. Al agregar un TP: copiar `uba-filo-base/templates/TEMPLATE_TP.md` (o `templates/TEMPLATE_TP.md` si la materia tiene override) a la carpeta del TP y linkearlo en ambos README.
@@ -32,7 +32,7 @@ description: >-
 ## No hacer
 
 - No crear `TEMPLATE_CLASE.md`.
-- No embeber el prompt largo en AGENTS.
+- No embeber el prompt largo en AGENTS (tampoco los 5 de `viewer_generate.json`).
 - No inventar fechas de evaluación ni comisiones.
 - No mezclar contenidos de otra materia.
 - No meter el cronograma completo ni el listado bibliográfico largo dentro del `README.md`.

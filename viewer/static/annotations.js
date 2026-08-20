@@ -1,4 +1,4 @@
-/* global marked */
+/* global marked, renderMathInElement */
 
 (() => {
   "use strict";
@@ -15,12 +15,24 @@
     editingId: null,
     hoverTimer: null,
     hoverId: null,
+    prompts: [],
+    generatedMd: "",
   };
 
   const els = {
     menu: document.getElementById("ann-menu"),
     highlightBtn: document.getElementById("ann-highlight"),
     commentBtn: document.getElementById("ann-comment"),
+    generateBtn: document.getElementById("ann-generate"),
+    generateMenu: document.getElementById("ann-generate-menu"),
+    generateOverlay: document.getElementById("ann-generate-overlay"),
+    generateTitle: document.getElementById("ann-generate-title"),
+    generateHint: document.getElementById("ann-generate-hint"),
+    generateBody: document.getElementById("ann-generate-body"),
+    generateClose: document.getElementById("ann-generate-close"),
+    generateCloseBtn: document.getElementById("ann-generate-close-btn"),
+    generateCopy: document.getElementById("ann-generate-copy"),
+    generateAsComment: document.getElementById("ann-generate-as-comment"),
     removeBtn: document.getElementById("ann-remove"),
     overlay: document.getElementById("ann-comment-overlay"),
     input: document.getElementById("ann-comment-input"),
@@ -55,7 +67,7 @@
   function isUi(el) {
     if (!el || !el.closest) return false;
     return Boolean(
-      el.closest("#ann-menu, #ann-hover, #ann-comment-overlay")
+      el.closest("#ann-menu, #ann-hover, #ann-comment-overlay, #ann-generate-menu, #ann-generate-overlay")
     );
   }
 
@@ -250,9 +262,14 @@
     );
   }
 
+  function hideGenerateMenu() {
+    if (els.generateMenu) els.generateMenu.hidden = true;
+  }
+
   function hideMenu() {
     if (!els.menu) return;
     els.menu.hidden = true;
+    hideGenerateMenu();
   }
 
   function placeFixed(el, rangeOrMark) {
@@ -293,6 +310,7 @@
   function showMenuForSelection() {
     if (!els.menu || !state.reader) return;
     if (els.overlay && !els.overlay.hidden) return;
+    if (els.generateOverlay && !els.generateOverlay.hidden) return;
     const captured = currentSelection();
     if (!captured) {
       hideMenu();
@@ -303,6 +321,8 @@
     const existing = matchingHighlight(captured);
     if (els.removeBtn) els.removeBtn.hidden = !existing;
     if (els.highlightBtn) els.highlightBtn.hidden = Boolean(existing);
+    if (els.generateBtn) els.generateBtn.hidden = state.prompts.length === 0;
+    hideGenerateMenu();
     placeFixed(els.menu, captured.range);
   }
 
@@ -317,8 +337,17 @@
     return state.annotations.find((a) => a.id === id && a.type === "comment");
   }
 
-  function renderCommentHtml(text) {
-    const raw = String(text || "").trim();
+  function stripMdFences(text) {
+    let raw = String(text || "").trim();
+    if (!raw.startsWith("```")) return raw;
+    const lines = raw.split("\n");
+    if (lines[0].startsWith("```")) lines.shift();
+    if (lines.length && lines[lines.length - 1].trim() === "```") lines.pop();
+    return lines.join("\n").trim();
+  }
+
+  function renderMarkdownHtml(text) {
+    const raw = stripMdFences(text);
     if (!raw) return "<p class=\"muted\">(sin texto)</p>";
     if (typeof marked !== "undefined" && typeof marked.parse === "function") {
       return marked.parse(raw);
@@ -330,7 +359,10 @@
     const ann = commentById(mark.dataset.annId);
     if (!ann || !els.hover || !els.hoverBody) return;
     state.hoverId = ann.id;
-    els.hoverBody.innerHTML = renderCommentHtml(ann.comment);
+    const wrap = document.createElement("div");
+    wrap.className = "reader";
+    wrap.innerHTML = renderMarkdownHtml(ann.comment);
+    els.hoverBody.replaceChildren(wrap);
     placeFixed(els.hover, mark);
   }
 
@@ -347,6 +379,169 @@
     if (els.overlay) els.overlay.hidden = true;
     if (els.input) els.input.value = "";
     if (els.deleteBtn) els.deleteBtn.hidden = true;
+  }
+
+  function fillGenerateMenu() {
+    if (!els.generateMenu) return;
+    els.generateMenu.innerHTML = "";
+    state.prompts.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("role", "menuitem");
+      btn.textContent = item.title;
+      btn.addEventListener("click", () => runGenerate(item.id, item.title));
+      els.generateMenu.appendChild(btn);
+    });
+  }
+
+  function showGenerateMenu() {
+    if (!els.generateMenu || !els.generateBtn || state.prompts.length === 0) return;
+    fillGenerateMenu();
+    const rect = els.generateBtn.getBoundingClientRect();
+    els.generateMenu.hidden = false;
+    const pad = 8;
+    const w = els.generateMenu.offsetWidth;
+    const h = els.generateMenu.offsetHeight;
+    let top = rect.bottom + 4;
+    let left = rect.left;
+    if (left + w > window.innerWidth - pad) left = window.innerWidth - w - pad;
+    if (top + h > window.innerHeight - pad) top = rect.top - h - 4;
+    if (left < pad) left = pad;
+    if (top < pad) top = pad;
+    els.generateMenu.style.top = `${Math.round(top)}px`;
+    els.generateMenu.style.left = `${Math.round(left)}px`;
+  }
+
+  function setGenerateActions(visible) {
+    const hide = !visible;
+    if (els.generateCopy) els.generateCopy.hidden = hide;
+    if (els.generateAsComment) els.generateAsComment.hidden = hide;
+  }
+
+  function closeGenerateOverlay() {
+    state.generatedMd = "";
+    if (els.generateOverlay) els.generateOverlay.hidden = true;
+    if (els.generateBody) {
+      els.generateBody.innerHTML = "";
+      els.generateBody.className = "ann-generate-body";
+    }
+    setGenerateActions(false);
+  }
+
+  function openGenerateOverlay(title) {
+    hideMenu();
+    hideHover();
+    if (!els.generateOverlay || !els.generateBody) return;
+    if (els.generateTitle) els.generateTitle.textContent = title || "Generar";
+    if (els.generateHint) els.generateHint.textContent = "OpenAI está redactando…";
+    els.generateBody.className = "ann-generate-body loading";
+    els.generateBody.textContent = "Generando…";
+    setGenerateActions(false);
+    state.generatedMd = "";
+    els.generateOverlay.hidden = false;
+  }
+
+  async function runGenerate(itemId, title) {
+    const pending = state.pending;
+    if (!pending || !state.repoId) return;
+    openGenerateOverlay(title);
+    try {
+      const data = await api("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          repo: state.repoId,
+          id: itemId,
+          selection: pending.quote,
+        }),
+      });
+      const md = stripMdFences(data.markdown || "");
+      state.generatedMd = md;
+      if (els.generateHint) {
+        els.generateHint.textContent = "Markdown generado a partir del texto seleccionado. Copiá o agregalo como comentario.";
+      }
+      els.generateBody.className = "ann-generate-body";
+      const reader = document.createElement("article");
+      reader.className = "reader";
+      reader.innerHTML = renderMarkdownHtml(md);
+      els.generateBody.replaceChildren(reader);
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(reader, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "\\[", right: "\\]", display: true },
+          ],
+          throwOnError: false,
+        });
+      }
+      setGenerateActions(Boolean(md));
+    } catch (err) {
+      els.generateBody.className = "ann-generate-body error";
+      els.generateBody.textContent = err.message || "No se pudo generar.";
+      if (els.generateHint) els.generateHint.textContent = "";
+      setGenerateActions(false);
+    }
+  }
+
+  async function copyGenerated() {
+    const text = state.generatedMd || "";
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (els.generateHint) els.generateHint.textContent = "Markdown copiado al portapapeles.";
+    } catch {
+      window.alert("No se pudo copiar. Seleccioná el texto a mano.");
+    }
+  }
+
+  async function addGeneratedAsComment() {
+    const text = (state.generatedMd || "").trim();
+    const pending = state.pending;
+    if (!text) return;
+    if (!pending || !state.reader) {
+      window.alert("No hay una selección asociada. Volvé a generar sobre el texto.");
+      return;
+    }
+    const title = (els.generateTitle && els.generateTitle.textContent) || "";
+    const comment = title && title !== "Generar" ? `**${title}**\n\n${text}` : text;
+    const ann = {
+      id: uid(),
+      type: "comment",
+      quote: pending.quote,
+      prefix: pending.prefix,
+      suffix: pending.suffix,
+      comment,
+      created: nowIso(),
+      updated: nowIso(),
+    };
+    applyOne(state.reader, ann);
+    state.annotations.push(ann);
+    try {
+      await persist();
+      window.getSelection()?.removeAllRanges();
+      closeGenerateOverlay();
+    } catch (err) {
+      state.annotations = state.annotations.filter((a) => a.id !== ann.id);
+      unwrapId(state.reader, ann.id);
+      window.alert(err.message || "No se pudo guardar el comentario.");
+    }
+  }
+
+  async function loadPrompts(repoId) {
+    state.prompts = [];
+    if (!repoId || repoId === "base") return;
+    try {
+      const data = await api(`/api/generate-prompts?repo=${encodeURIComponent(repoId)}`);
+      const items = Array.isArray(data.items) ? data.items : [];
+      state.prompts = items
+        .filter((it) => it && it.id && it.title)
+        .slice(0, 5)
+        .map((it) => ({ id: String(it.id), title: String(it.title) }));
+    } catch {
+      state.prompts = [];
+    }
   }
 
   function openCommentDialog(existing) {
@@ -485,11 +680,13 @@
     hideMenu();
     hideHover();
     closeCommentDialog();
+    closeGenerateOverlay();
     state.repoId = null;
     state.path = null;
     state.reader = null;
     state.annotations = [];
     state.pending = null;
+    state.prompts = [];
   }
 
   async function attach({ repoId, path, reader }) {
@@ -498,6 +695,7 @@
     state.repoId = repoId;
     state.path = path;
     state.reader = reader;
+    await loadPrompts(repoId);
     try {
       const data = await api(annUrl());
       if (state.reader !== reader) return;
@@ -524,8 +722,31 @@
     if (els.menu) {
       els.menu.addEventListener("mousedown", (ev) => ev.preventDefault());
     }
+    if (els.generateMenu) {
+      els.generateMenu.addEventListener("mousedown", (ev) => ev.preventDefault());
+    }
     if (els.highlightBtn) els.highlightBtn.addEventListener("click", () => addHighlight());
     if (els.removeBtn) els.removeBtn.addEventListener("click", () => removeHighlight());
+    if (els.generateBtn) {
+      els.generateBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (!state.pending || state.prompts.length === 0) return;
+        if (els.generateMenu && !els.generateMenu.hidden) hideGenerateMenu();
+        else showGenerateMenu();
+      });
+    }
+    if (els.generateClose) els.generateClose.addEventListener("click", () => closeGenerateOverlay());
+    if (els.generateCloseBtn) els.generateCloseBtn.addEventListener("click", () => closeGenerateOverlay());
+    if (els.generateCopy) els.generateCopy.addEventListener("click", () => copyGenerated());
+    if (els.generateAsComment) {
+      els.generateAsComment.addEventListener("click", () => addGeneratedAsComment());
+    }
+    if (els.generateOverlay) {
+      els.generateOverlay.addEventListener("click", (ev) => {
+        if (ev.target === els.generateOverlay) closeGenerateOverlay();
+      });
+    }
     if (els.commentBtn) {
       els.commentBtn.addEventListener("click", () => {
         if (!state.pending) return;
@@ -578,6 +799,11 @@
       if (els.overlay && !els.overlay.hidden) {
         ev.stopPropagation();
         closeCommentDialog();
+        return;
+      }
+      if (els.generateOverlay && !els.generateOverlay.hidden) {
+        ev.stopPropagation();
+        closeGenerateOverlay();
         return;
       }
       hideMenu();
