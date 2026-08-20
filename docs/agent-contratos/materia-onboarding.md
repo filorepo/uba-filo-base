@@ -40,7 +40,7 @@ resumenes/
 tps/
 prompts/
 ```
-- [ ] En cada fecha de clase: `cursada/<tipo>/<YYYY-MM-DD>/` puede incluir `notas.md` (**suplemento corto**: de qué se trató + two-liners + links + espacio libre; plantilla `TEMPLATE_NOTAS_CLASE.md`) además del apunte `<tipo>_<tema>.*`
+- [ ] En cada fecha de clase: `cursada/<tipo>/<YYYY-MM-DD>/` incluye apunte `<tipo>_<tema>.*` y, al crear el apunte, `notas.md` (**suplemento corto**: de qué se trató + two-liners + links + espacio libre; plantilla `TEMPLATE_NOTAS_CLASE.md`) + fila en `cursada/README.md`
 - [ ] `AGENTS.md` (basado en una materia hermana + este contrato; debe apuntar a `TODO.md` para pendientes)
 - [ ] `TODO.md` (journal/checklist de pendientes de la materia; formato `- [ ] … · YYYY-MM-DD`)
 - [ ] `examenes/fechas.md` (tabla parseable de parciales/final; `TBD` si no hay fecha)
@@ -108,7 +108,7 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
 | `cursada/README.md` | Índice de clases: fecha, tipo, apunte, `notas.md`, lecture |
 
-Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` + opcional `notas.md` suplemento corto (+ assets). Contrato: [`apuntes-clase.md`](apuntes-clase.md) · plantilla: [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md).
+Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` + `notas.md` suplemento corto al crear el apunte (+ assets). Contrato: [`apuntes-clase.md`](apuntes-clase.md) · plantilla: [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md).
 
 ## Plantillas de referencia
 

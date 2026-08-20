@@ -7,7 +7,7 @@ uba-<código>-…/cursada/<teorico|practico|teorico-practico>/<YYYY-MM-DD>/
   <tipo>_<tema>.txt          # desgrabado Whisper (si aplica)
   <tipo>_<tema>.md           # apunte enriquecido
   <tipo>_<tema>.mp4          # lecture Remotion (si aplica)
-  notas.md                   # suplemento corto de la clase (opcional; ver sección abajo)
+  notas.md                   # suplemento corto: se crea junto con el apunte
   assets/                    # opcional: pocas imágenes si aportan a notas.md
 ```
 
@@ -28,14 +28,14 @@ Plantilla de notas (nueva / moving forward): [`templates/TEMPLATE_NOTAS_CLASE.md
 3. Video-clase opcional → `sk lecture` (skill `sk-lecture`).
 4. La **estructura del Markdown** la define `prompts/TRANSCRIPT_PROMPT.md` de esa materia (Lógica ≠ Fundamentos ≠ Historia Antigua).
 5. No hay `TEMPLATE_CLASE.md` en los repos de materia: quedó obsoleto frente a los prompts por materia.
-6. `notas.md` (si hace falta): **después** del apunte; usar plantilla de notas; no duplicar el apunte ni el resumen-bib. **No** crear `notas.md` vacío: si la fecha no tiene contenido, dejar la carpeta (`.gitkeep` si hace falta). El viewer no muestra carpetas que solo tienen `.gitkeep` / ocultos.
+6. **Después del apunte, sin esperar pedido:** inicializar `notas.md` corto (plantilla de notas; no duplicar el apunte ni el resumen-bib); indexar en `cursada/README.md`; si `CRONOGRAMA.md` tiene fila de esa fecha/clase, linkear el apunte. **No** crear `notas.md` vacío: si la fecha no tiene contenido, dejar la carpeta (`.gitkeep` si hace falta). El viewer no muestra carpetas que solo tienen `.gitkeep` / ocultos.
 
 ## Cuándo usar
 
 - Apunte de una clase teórica, práctica o teórico-práctica.
 - Especialmente a partir de grabación / Whisper.
 - Cuando el usuario pida “apunte de clase”, “desgrabá”, “markdown de la clase”, “lecture”.
-- `notas.md` cuando el usuario pida “notas de la clase”, suplemento, cruces rápidos o índice de links — **no** como segundo apunte largo.
+- `notas.md` **siempre** al crear un apunte de clase (suplemento corto: two-liners + links). **No** como segundo apunte largo. No esperar a que el usuario pida “actualizá refs / README / notas”.
 
 ## Principios
 
@@ -52,9 +52,9 @@ Plantilla de notas (nueva / moving forward): [`templates/TEMPLATE_NOTAS_CLASE.md
 `tema` en snake_case, corto pero informativo.  
 Carpeta contenedora: `cursada/<tipo>/<YYYY-MM-DD>/` (ahí vive la fecha).
 
-## `notas.md` (opcional por fecha) — suplemento corto
+## `notas.md` (default al crear un apunte) — suplemento corto
 
-Archivo fijo `notas.md`: **documento suplementario breve** de la clase. Evitar tensión/duplicación con el apunte (`<tipo>_<tema>.md`) y con los resumenes-bib (`resumenes/…`).
+Archivo fijo `notas.md`: **documento suplementario breve** de la clase. Se crea **junto con el apunte** (`sk transcribe` o markdown a mano). Evitar tensión/duplicación con el apunte (`<tipo>_<tema>.md`) y con los resumenes-bib (`resumenes/…`).
 
 ### Qué debe contener (moving forward)
 
@@ -73,7 +73,7 @@ Archivo fijo `notas.md`: **documento suplementario breve** de la clase. Evitar t
 | --- | --- |
 | Path | `cursada/<tipo>/<YYYY-MM-DD>/notas.md` |
 | Plantilla | [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md) |
-| Índice | Actualizar `cursada/README.md` al crear/editar |
+| Índice | **Siempre** actualizar `cursada/README.md` al crear el apunte. Si `CRONOGRAMA.md` tiene fila de esa fecha, linkear ahí también. No esperar pedido. |
 | Cabecera | Apunte · lecture · **ficha** (o `TBD`) |
 | Extensión | Preferir **corta** (orden de magnitud: ~1 pantalla; no ensayo) |
 | Imágenes | Solo si aportan de verdad; `assets/` + caption breve |

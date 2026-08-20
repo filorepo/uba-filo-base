@@ -95,7 +95,7 @@ El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD 
 - Contrato: [`docs/agent-contratos/apuntes-clase.md`](docs/agent-contratos/apuntes-clase.md)
 - Prompt por materia: `<repo>/prompts/TRANSCRIPT_PROMPT.md` + CLI `sk transcribe` / skill `sk-transcribe`
 - Los apuntes se escriben en el repo de la materia bajo `cursada/<tipo>/<YYYY-MM-DD>/<tipo>_<tema>.md`
-- Opcional: `notas.md` por fecha = **suplemento corto** (tema + two-liners + links + espacio libre); plantilla [`templates/TEMPLATE_NOTAS_CLASE.md`](templates/TEMPLATE_NOTAS_CLASE.md); índice `cursada/README.md`. No reescribir notas legacy largas salvo pedido.
+- Al crear un apunte de clase: **siempre** `notas.md` corto (tema + two-liners + links + espacio libre; plantilla [`templates/TEMPLATE_NOTAS_CLASE.md`](templates/TEMPLATE_NOTAS_CLASE.md)) **y** fila en `cursada/README.md`; si `CRONOGRAMA.md` tiene fila de esa fecha, linkear el apunte. No esperar pedido. No reescribir notas legacy largas salvo pedido.
 - Mapas/relaciones: **tablas** Markdown; evitar Mermaid (preview Cursor no lo renderiza).
 
 ## Onboarding de materia nueva
