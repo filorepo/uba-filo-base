@@ -22,7 +22,7 @@
     { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md" },
     { emoji: "✍️", label: "TPs", path: "tps/README.md" },
     { emoji: "✨", label: "RESÚMENES", path: "resumenes/README.md" },
-    { emoji: "🏅", label: "CALIFICACIONES", path: "CALIFICACIONES.md" },
+    { emoji: "🏅", label: "EXAMENES", path: "__examenes__" },
     { emoji: "📚", label: "BIBLIOGRAFIA", path: "BIBLIOGRAFIA.md" },
   ];
 
@@ -210,7 +210,13 @@
   }
 
   function isVirtualPath(path) {
-    return !path || path === "__home__" || path === "__todo__";
+    return (
+      !path ||
+      path === "__home__" ||
+      path === "__todo__" ||
+      path === "__examenes__" ||
+      (path && path.startsWith("__tag__/"))
+    );
   }
 
   function setHash(repoId, path, mode = "push") {
@@ -353,6 +359,14 @@
     }
     if (path === "__todo__") {
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · TODO`;
+      return;
+    }
+    if (path === "__examenes__") {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · EXÁMENES`;
+      return;
+    }
+    if (path && path.startsWith("__tag__/")) {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · Contenido`;
       return;
     }
     els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · <span>${escapeHtml(path)}</span>`;
@@ -577,6 +591,9 @@
   function openSearch() {
     closeHelp();
     els.searchOverlay.hidden = false;
+    if (window.ContentTags && window.ContentTags.refreshSearchFilters) {
+      window.ContentTags.refreshSearchFilters();
+    }
     els.searchInput.focus();
     els.searchInput.select();
   }
@@ -609,14 +626,22 @@
 
   async function runSearch(q) {
     const query = (q || "").trim();
-    if (query.length < 2) {
-      els.searchHint.textContent = "Escribí al menos 2 caracteres.";
+    const tags =
+      (window.ContentTags && window.ContentTags.selectedFilterTags
+        ? window.ContentTags.selectedFilterTags()
+        : []) || [];
+    if (query.length < 2 && !tags.length) {
+      els.searchHint.textContent = "Escribí al menos 2 caracteres o elegí una etiqueta.";
       els.searchResults.innerHTML = "";
       return;
     }
     els.searchHint.textContent = "Buscando…";
     try {
-      const data = await api(`/api/search?q=${encodeURIComponent(query)}`);
+      const params = new URLSearchParams();
+      if (query) params.set("q", query);
+      if (tags.length) params.set("tags", tags.join(","));
+      if (state.repoId) params.set("repo", state.repoId);
+      const data = await api(`/api/search?${params.toString()}`);
       const results = data.results || [];
       els.searchHint.textContent = results.length
         ? `${results.length} resultado${results.length === 1 ? "" : "s"}`
@@ -687,6 +712,7 @@
       els.exportDocx.dataset.path = path;
       els.exportDocx.hidden = false;
     }
+    if (window.AnnPopups) window.AnnPopups.sync();
   }
 
   function exportMdPdf() {
@@ -752,7 +778,7 @@
   function visibleOcrPage() {
     const vp = els.viewport;
     if (!vp) return null;
-    const marks = vp.querySelectorAll("p.ocr-page strong");
+    const marks = vp.querySelectorAll(".reader p.ocr-page strong");
     if (!marks.length) return null;
     const vpTop = vp.getBoundingClientRect().top;
     let page = null;
@@ -765,25 +791,79 @@
     return page;
   }
 
-  function ocrPageMarks() {
-    const reader = els.viewport && els.viewport.querySelector(".reader");
-    if (!reader) return [];
-    return [...reader.querySelectorAll("p.ocr-page strong")];
+  function ocrPageMarks(root) {
+    const scope = root || (els.viewport && els.viewport.querySelector(".reader"));
+    if (!scope) return [];
+    // If root is the viewport / pack, collect every reader mark in DOM order.
+    if (scope === els.viewport || scope.classList.contains("tag-pack")) {
+      return [...scope.querySelectorAll(".reader p.ocr-page strong")];
+    }
+    return [...scope.querySelectorAll("p.ocr-page strong")];
   }
 
-  function jumpToOcrPage(page) {
+  function ocrPageMarkList() {
+    const vp = els.viewport;
+    if (!vp) return [];
+    return [...vp.querySelectorAll(".reader p.ocr-page strong")].filter((el) => {
+      const n = parseInt(String(el.textContent || "").trim(), 10);
+      return Number.isFinite(n) && n >= 1;
+    });
+  }
+
+  /** Scroll .viewport so `el` sits just under the topbar padding (+ optional gap). */
+  function scrollViewportToEl(el, { extraPad = 0 } = {}) {
+    const vp = els.viewport;
+    if (!vp || !el) return false;
+    const pad = (parseFloat(getComputedStyle(vp).paddingTop) || 0) + extraPad;
+    const next =
+      vp.scrollTop +
+      (el.getBoundingClientRect().top - vp.getBoundingClientRect().top) -
+      pad;
+    vp.scrollTop = Math.max(0, next);
+    scheduleRememberMdPos();
+    return true;
+  }
+
+  function jumpToOcrPage(page, root) {
     const n = parseInt(String(page), 10);
     if (!Number.isFinite(n) || n < 1) return false;
-    const marks = ocrPageMarks();
+    const marks = root ? ocrPageMarks(root) : ocrPageMarkList();
     for (const el of marks) {
       if (parseInt(String(el.textContent || "").trim(), 10) === n) {
-        const target = el.closest("p.ocr-page") || el;
-        target.scrollIntoView({ block: "start" });
-        scheduleRememberMdPos();
-        return true;
+        return scrollViewportToEl(el.closest("p.ocr-page") || el);
       }
     }
     return false;
+  }
+
+  function jumpDocStart() {
+    const vp = els.viewport;
+    if (!vp || !vp.querySelector(".reader")) return false;
+    vp.scrollTop = 0;
+    scheduleRememberMdPos();
+    return true;
+  }
+
+  function jumpOcrPages(delta) {
+    const vp = els.viewport;
+    if (!vp || !vp.querySelector(".reader")) return false;
+    const marks = ocrPageMarkList();
+    if (!marks.length) {
+      vp.scrollTop = Math.min(
+        vp.scrollHeight,
+        Math.max(0, vp.scrollTop + delta * vp.clientHeight)
+      );
+      scheduleRememberMdPos();
+      return true;
+    }
+    const vpTop = vp.getBoundingClientRect().top;
+    let idx = 0;
+    for (let i = 0; i < marks.length; i++) {
+      const y = marks[i].getBoundingClientRect().top - vpTop;
+      if (y <= 96) idx = i;
+    }
+    const targetIdx = Math.max(0, Math.min(marks.length - 1, idx + delta));
+    return scrollViewportToEl(marks[targetIdx].closest("p.ocr-page") || marks[targetIdx]);
   }
 
   function closeGotoPage() {
@@ -885,8 +965,7 @@
         const marks = reader.querySelectorAll("p.ocr-page strong");
         for (const el of marks) {
           if (parseInt(String(el.textContent || "").trim(), 10) === rec.page) {
-            const target = el.closest("p.ocr-page") || el;
-            target.scrollIntoView({ block: "start" });
+            scrollViewportToEl(el.closest("p.ocr-page") || el);
             done = true;
             break;
           }
@@ -1352,6 +1431,342 @@
     }
   }
 
+  function parseCalificacionesTable(md) {
+    const rows = [];
+    let inTable = false;
+    let headers = [];
+    for (const line of String(md || "").split("\n")) {
+      const stripped = line.trim();
+      if (!stripped.startsWith("|")) {
+        inTable = false;
+        continue;
+      }
+      const cells = stripped
+        .replace(/^\|/, "")
+        .replace(/\|$/, "")
+        .split("|")
+        .map((c) => c.trim());
+      if (!inTable) {
+        const head = cells.map((c) => c.toLowerCase());
+        if (head.includes("instancia") && head.includes("nota")) {
+          inTable = true;
+          headers = head;
+          continue;
+        }
+        continue;
+      }
+      if (cells.every((c) => /^[-: ]+$/.test(c))) continue;
+      const get = (name) => {
+        const i = headers.indexOf(name);
+        return i >= 0 ? cells[i] || "" : "";
+      };
+      rows.push({
+        instancia: get("instancia") || cells[0] || "",
+        tipo: get("tipo") || "",
+        fecha: get("fecha") || "",
+        nota: get("nota") || "",
+        observaciones: get("observaciones") || "",
+      });
+    }
+    return rows;
+  }
+
+  async function openExamenes(repoId, historyMode = "push") {
+    rememberMdPos();
+    const gen = ++state.fileGen;
+    state.repoId = repoId;
+    state.path = "__examenes__";
+    setHash(repoId, "__examenes__", historyMode);
+    setCrumb(repoId, "__examenes__");
+    markActive("__examenes__");
+    resetSidebarWidth();
+    hideOpenEditor();
+    notifyMdLeave();
+    els.viewport.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "empty";
+    loading.innerHTML = "<p>Cargando EXÁMENES…</p>";
+    els.viewport.appendChild(loading);
+    try {
+      let calMd = "";
+      try {
+        const file = await api(
+          `/api/file?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent("CALIFICACIONES.md")}`
+        );
+        calMd = file.content || "";
+      } catch {
+        calMd = "";
+      }
+      let store = { tags: [] };
+      try {
+        store = await api(`/api/content-tags?repo=${encodeURIComponent(repoId)}`);
+      } catch {
+        store = { tags: [] };
+      }
+      if (gen !== state.fileGen) return;
+      const rows = parseCalificacionesTable(calMd);
+      const wrap = document.createElement("div");
+      wrap.className = "todo-page examenes-page";
+      wrap.innerHTML = `
+        <h1>EXÁMENES · ${escapeHtml((state.repos.find((r) => r.id === repoId) || {}).label || repoId)}</h1>
+        <p class="home-lead">Notas y contenido etiquetado por instancia. Las etiquetas se administran en ⚙️ · Tags.</p>`;
+      if (!rows.length) {
+        wrap.innerHTML += '<p class="muted">Sin filas en <code>CALIFICACIONES.md</code>.</p>';
+      } else {
+        const table = document.createElement("table");
+        table.className = "home-ann-table examenes-table";
+        table.innerHTML = `<thead><tr>
+          <th>Instancia</th><th>Tipo</th><th>Fecha</th><th>Nota</th><th>Observaciones</th><th>Contenido</th>
+        </tr></thead>`;
+        const tbody = document.createElement("tbody");
+        rows.forEach((row) => {
+          const tag = (store.tags || []).find(
+            (t) =>
+              (t.examen || "").trim().toLowerCase() === row.instancia.trim().toLowerCase()
+          );
+          const tr = document.createElement("tr");
+          const contenido = tag
+            ? `<a href="${escapeHtml(hashFor(repoId, `__tag__/${tag.id}`))}">${escapeHtml(
+                tag.label || tag.name
+              )}</a>`
+            : '<span class="muted">—</span>';
+          tr.innerHTML = `
+            <td>${escapeHtml(row.instancia)}</td>
+            <td>${escapeHtml(row.tipo)}</td>
+            <td>${escapeHtml(row.fecha)}</td>
+            <td>${escapeHtml(row.nota)}</td>
+            <td>${escapeHtml(row.observaciones)}</td>
+            <td>${contenido}</td>`;
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+      }
+      const other = (store.tags || []).filter((t) => !t.examen);
+      if (other.length) {
+        const box = document.createElement("section");
+        box.className = "home-card";
+        box.style.marginTop = "1.2rem";
+        box.innerHTML = `<h2>Contenido</h2>`;
+        const ul = document.createElement("ul");
+        ul.className = "exam-list";
+        other.forEach((t) => {
+          const li = document.createElement("li");
+          li.innerHTML = `<a href="${escapeHtml(hashFor(repoId, `__tag__/${t.id}`))}">${escapeHtml(
+            t.label || t.name
+          )}</a>`;
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+        wrap.appendChild(box);
+      }
+      els.viewport.replaceChildren(wrap);
+    } catch (err) {
+      if (gen !== state.fileGen) return;
+      showError(err.message || String(err));
+    }
+  }
+
+  function setCollapsibleOpen(section, open) {
+    if (!section) return;
+    const expanded = Boolean(open);
+    section.classList.toggle("is-open", expanded);
+    section.classList.toggle("is-collapsed", !expanded);
+    const toggle = section.querySelector(":scope > .tag-frag-head .tag-frag-toggle, :scope > .tag-frag-summary-head .tag-frag-toggle");
+    const panel = section.querySelector(":scope > .tag-frag-panel");
+    if (toggle) toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+    if (panel) panel.hidden = !expanded;
+  }
+
+  function scrollTagPackTarget(targetId) {
+    if (!targetId) return;
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const frag = el.classList.contains("tag-frag") ? el : el.closest(".tag-frag");
+    if (frag) setCollapsibleOpen(frag, true);
+    if (el.classList.contains("tag-frag-summary")) setCollapsibleOpen(el, true);
+    // Wait for panel layout after un-hiding before measuring scroll.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        scrollViewportToEl(el, { extraPad: 20 });
+      });
+    });
+  }
+
+  function bindTagFragToggle(section) {
+    const toggle = section.querySelector(":scope > .tag-frag-head .tag-frag-toggle, :scope > .tag-frag-summary-head .tag-frag-toggle");
+    if (!toggle) return;
+    toggle.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      const open = !section.classList.contains("is-open");
+      setCollapsibleOpen(section, open);
+    });
+  }
+
+  function buildTagPackToc(frags) {
+    if (!frags.length) {
+      return '<p class="muted">Sin fragmentos.</p>';
+    }
+    const items = frags
+      .map((f, i) => {
+        const fragId = `frag-${f.id || i}`;
+        const sums = f.summaries || [];
+        const sub =
+          sums.length === 0
+            ? ""
+            : `<ul class="tag-pack-toc-sub">${sums
+                .map(
+                  (s, j) =>
+                    `<li><a href="#" data-scroll="frag-${escapeHtml(f.id || String(i))}-sum-${j}">${escapeHtml(
+                      s.title || "Resumen"
+                    )}</a></li>`
+                )
+                .join("")}</ul>`;
+        return `<li>
+          <a href="#" data-scroll="${escapeHtml(fragId)}">${escapeHtml(f.title)}
+            <span class="tag-pack-toc-meta">${escapeHtml(f.ranges_label)}</span></a>
+          ${sub}
+        </li>`;
+      })
+      .join("");
+    return `<h2 class="tag-pack-toc-title">Índice</h2><ol class="tag-pack-toc-list">${items}</ol>`;
+  }
+
+  function tornPageSep() {
+    const sep = document.createElement("div");
+    sep.className = "tag-frag-torn";
+    sep.setAttribute("aria-hidden", "true");
+    sep.innerHTML = `
+      <div class="tag-frag-torn-edge"></div>
+      <span class="tag-frag-torn-label">fin del fragmento</span>`;
+    return sep;
+  }
+
+  async function openTagView(repoId, tagId, historyMode = "push") {
+    rememberMdPos();
+    const gen = ++state.fileGen;
+    const path = `__tag__/${tagId}`;
+    state.repoId = repoId;
+    state.path = path;
+    setHash(repoId, path, historyMode);
+    setCrumb(repoId, path);
+    markActive("__examenes__");
+    resetSidebarWidth();
+    hideOpenEditor();
+    notifyMdLeave();
+    els.viewport.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "empty";
+    loading.innerHTML = "<p>Armando contenido…</p>";
+    els.viewport.appendChild(loading);
+    try {
+      const data = await api(
+        `/api/content-tag-view?repo=${encodeURIComponent(repoId)}&tag=${encodeURIComponent(tagId)}`
+      );
+      if (gen !== state.fileGen) return;
+      const wrap = document.createElement("div");
+      wrap.className = "tag-pack";
+      const tag = data.tag || {};
+      const frags = data.fragments || [];
+      wrap.innerHTML = `
+        <header class="tag-pack-head">
+          <p class="muted"><a href="${escapeHtml(hashFor(repoId, "__examenes__"))}">← EXÁMENES</a></p>
+          <h1>${escapeHtml(tag.label || tag.name || tagId)}</h1>
+          <p class="home-lead">${frags.length} fragmento(s) Markdown. Cerrado por defecto; abrí desde el índice o el botón.</p>
+          <nav class="tag-pack-toc" aria-label="Índice">${buildTagPackToc(frags)}</nav>
+        </header>`;
+      frags.forEach((f, i) => {
+        const section = document.createElement("section");
+        section.className = "tag-frag is-collapsed";
+        section.id = `frag-${f.id || i}`;
+        const head = document.createElement("header");
+        head.className = "tag-frag-head";
+        head.innerHTML = `
+          <button type="button" class="tag-frag-toggle" aria-expanded="false" aria-controls="panel-${escapeHtml(
+            section.id
+          )}" title="Expandir / colapsar">
+            <span class="tag-frag-chevron" aria-hidden="true"></span>
+            <span class="tag-frag-title">${escapeHtml(f.title)}</span>
+          </button>
+          <p class="muted tag-frag-meta">Páginas: ${escapeHtml(f.ranges_label)} ·
+            <a href="${escapeHtml(hashFor(repoId, f.path))}">${escapeHtml(f.path)}</a></p>`;
+        section.appendChild(head);
+
+        const panel = document.createElement("div");
+        panel.className = "tag-frag-panel";
+        panel.id = `panel-${section.id}`;
+        panel.hidden = true;
+
+        const reader = document.createElement("article");
+        reader.className = "reader tag-frag-body";
+        if (f.error) {
+          reader.innerHTML = `<p class="error">${escapeHtml(f.error)}</p>`;
+        } else {
+          const html =
+            typeof marked !== "undefined"
+              ? marked.parse(f.markdown || "")
+              : `<pre>${escapeHtml(f.markdown || "")}</pre>`;
+          reader.innerHTML = rewriteMdLinks(html, repoId, f.path);
+          renderKatex(reader);
+        }
+        panel.appendChild(reader);
+
+        (f.summaries || []).forEach((s, j) => {
+          const sumSec = document.createElement("section");
+          sumSec.className = "tag-frag-summary is-collapsed";
+          sumSec.id = `frag-${f.id || i}-sum-${j}`;
+          const sumHead = document.createElement("header");
+          sumHead.className = "tag-frag-summary-head";
+          sumHead.innerHTML = `
+            <button type="button" class="tag-frag-toggle" aria-expanded="false" aria-controls="panel-${escapeHtml(
+              sumSec.id
+            )}" title="Expandir / colapsar resumen">
+              <span class="tag-frag-chevron" aria-hidden="true"></span>
+              <span class="tag-frag-toggle-text">
+                <span class="tag-frag-summary-kicker">Resumen</span>
+                <span class="tag-frag-title">${escapeHtml(s.title || "Resumen")}</span>
+              </span>
+            </button>
+            <p class="muted tag-frag-meta"><a href="${escapeHtml(hashFor(repoId, s.path))}">${escapeHtml(
+            s.path
+          )}</a></p>`;
+          sumSec.appendChild(sumHead);
+          const sumPanel = document.createElement("div");
+          sumPanel.className = "tag-frag-panel";
+          sumPanel.id = `panel-${sumSec.id}`;
+          sumPanel.hidden = true;
+          const sumBody = document.createElement("article");
+          sumBody.className = "reader tag-frag-body";
+          const sumHtml =
+            typeof marked !== "undefined"
+              ? marked.parse(s.markdown || "")
+              : `<pre>${escapeHtml(s.markdown || "")}</pre>`;
+          sumBody.innerHTML = rewriteMdLinks(sumHtml, repoId, s.path);
+          renderKatex(sumBody);
+          sumPanel.appendChild(sumBody);
+          sumSec.appendChild(sumPanel);
+          bindTagFragToggle(sumSec);
+          panel.appendChild(sumSec);
+        });
+
+        panel.appendChild(tornPageSep());
+        section.appendChild(panel);
+        bindTagFragToggle(section);
+        wrap.appendChild(section);
+      });
+      wrap.querySelectorAll("[data-scroll]").forEach((a) => {
+        a.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          scrollTagPackTarget(a.getAttribute("data-scroll"));
+        });
+      });
+      els.viewport.replaceChildren(wrap);
+    } catch (err) {
+      if (gen !== state.fileGen) return;
+      showError(err.message || String(err));
+    }
+  }
+
   function renderTpCard(el, data) {
     const tps = data.tps || [];
     el.innerHTML = `<h2>Trabajos prácticos (${tps.length})</h2>`;
@@ -1520,6 +1935,14 @@
       await openTodos(repoId, historyMode);
       return;
     }
+    if (path === "__examenes__") {
+      await openExamenes(repoId, historyMode);
+      return;
+    }
+    if (path && path.startsWith("__tag__/")) {
+      await openTagView(repoId, path.slice("__tag__/".length), historyMode);
+      return;
+    }
     rememberMdPos();
     const gen = ++state.fileGen;
     state.repoId = repoId;
@@ -1641,6 +2064,10 @@
       await openHome(repoId);
     } else if (path === "__todo__") {
       await openTodos(repoId);
+    } else if (path === "__examenes__") {
+      await openExamenes(repoId);
+    } else if (path.startsWith("__tag__/")) {
+      await openTagView(repoId, path.slice("__tag__/".length));
     } else {
       await openFile(repoId, path);
       await expandSidebarTo(repoId, path);
@@ -1653,6 +2080,7 @@
       if (
         item.path !== "__home__" &&
         item.path !== "__todo__" &&
+        item.path !== "__examenes__" &&
         repoId === "base" &&
         !["README.md"].includes(item.path)
       ) {
@@ -1666,6 +2094,7 @@
       btn.addEventListener("click", () => {
         if (item.path === "__home__") openHome(repoId);
         else if (item.path === "__todo__") openTodos(repoId);
+        else if (item.path === "__examenes__") openExamenes(repoId);
         else openFile(repoId, item.path);
       });
       els.shortcuts.appendChild(btn);
@@ -1887,7 +2316,15 @@
   // Abre la sección y carpetas ancestros del archivo para que quede visible y seleccionado
   // (p. ej. tras un refresh con deep-link #/repo/ruta/archivo).
   async function expandSidebarTo(repoId, path) {
-    if (!path || path === "__home__" || path === "__todo__" || !els.sections) return;
+    if (
+      !path ||
+      path === "__home__" ||
+      path === "__todo__" ||
+      path === "__examenes__" ||
+      path.startsWith("__tag__/") ||
+      !els.sections
+    )
+      return;
     let best = null;
     for (const def of SECTION_DEFS) {
       if (!sectionAllowed(def, repoId)) continue;
@@ -1934,7 +2371,7 @@
       "base";
     const id = repoId && state.repos.some((r) => r.id === repoId && r.exists) ? repoId : fallback;
     const sameRepo = id === state.repoId;
-    if (sameRepo && (path || null) === (state.path || null) && els.viewport.querySelector(".home, .todo-page, .reader, .pdf-frame, .media-frame, .img-wrap")) {
+    if (sameRepo && (path || null) === (state.path || null) && els.viewport.querySelector(".home, .todo-page, .tag-pack, .reader, .pdf-frame, .media-frame, .img-wrap")) {
       return;
     }
     setRepoTrigger(id);
@@ -1945,6 +2382,8 @@
     if (seq !== state.bootSeq) return;
     if (!path || path === "__home__") await openHome(id, "replace");
     else if (path === "__todo__") await openTodos(id, "replace");
+    else if (path === "__examenes__") await openExamenes(id, "replace");
+    else if (path.startsWith("__tag__/")) await openTagView(id, path.slice("__tag__/".length), "replace");
     else {
       await openFile(id, path, "replace");
       if (seq === state.bootSeq) await expandSidebarTo(id, path);
@@ -1986,6 +2425,18 @@
     if (els.exportPdf) els.exportPdf.addEventListener("click", exportMdPdf);
     if (els.exportDocx) els.exportDocx.addEventListener("click", exportMdDocx);
     els.searchOpen.addEventListener("click", openSearch);
+    const markOpen = document.getElementById("mark-open");
+    const settingsOpen = document.getElementById("settings-open");
+    if (markOpen) {
+      markOpen.addEventListener("click", () => {
+        if (window.ContentTags) window.ContentTags.openMarkPopup();
+      });
+    }
+    if (settingsOpen) {
+      settingsOpen.addEventListener("click", () => {
+        if (window.ContentTags) window.ContentTags.openSettings();
+      });
+    }
     els.searchClose.addEventListener("click", closeSearch);
     els.searchOverlay.addEventListener("click", (ev) => {
       if (ev.target === els.searchOverlay) closeSearch();
@@ -2025,6 +2476,10 @@
         closeRepoMenu();
         closeTodoMenus();
         closeGotoPage();
+        if (window.ContentTags) {
+          window.ContentTags.closeMark();
+          window.ContentTags.closeSettings();
+        }
         closeSearch();
         closeHelp();
         return;
@@ -2037,6 +2492,16 @@
       }
       if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
       if (isTypingTarget(ev.target)) return;
+      if (ev.shiftKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
+        if (!els.searchOverlay.hidden) return;
+        if (els.gotoPageOverlay && !els.gotoPageOverlay.hidden) return;
+        if (!els.viewport || !els.viewport.querySelector(".reader")) return;
+        ev.preventDefault();
+        closeHelp();
+        if (ev.key === "ArrowUp") jumpDocStart();
+        else jumpOcrPages(5);
+        return;
+      }
       const key = ev.key.toLowerCase();
       if (key === "h") {
         ev.preventDefault();
@@ -2061,6 +2526,14 @@
         ev.preventDefault();
         closeHelp();
         openGotoPage();
+      } else if (key === "m") {
+        ev.preventDefault();
+        closeHelp();
+        if (window.ContentTags) window.ContentTags.openMarkPopup();
+      } else if (key === "t") {
+        ev.preventDefault();
+        closeHelp();
+        if (window.AnnPopups) window.AnnPopups.toggle();
       } else if (key === "w") {
         ev.preventDefault();
         closeHelp();
@@ -2081,6 +2554,18 @@
     els.viewport.addEventListener("scroll", scheduleRememberMdPos, { passive: true });
     window.addEventListener("pagehide", rememberMdPos);
     window.addEventListener("beforeunload", rememberMdPos);
+
+    window.UbaViewer = {
+      getRepoId: () => state.repoId,
+      getContext: () => ({
+        repoId: state.repoId,
+        path: state.path,
+      }),
+      rerunSearch: () => runSearch(els.searchInput ? els.searchInput.value : ""),
+      navigate,
+      hashFor,
+    };
+
     await bootFromHash();
   }
 

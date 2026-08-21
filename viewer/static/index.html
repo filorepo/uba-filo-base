@@ -17,6 +17,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="/app.js"></script>
   <script defer src="/annotations.js"></script>
+  <script defer src="/content_tags.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -56,7 +57,11 @@
         <div class="crumb" id="crumb">
           <span class="crumb-muted">Elegí un archivo</span>
         </div>
-        <button type="button" class="icon-btn search-btn" id="search-open" title="Buscar documentos" aria-label="Buscar documentos">🔍</button>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn search-btn" id="search-open" title="Buscar documentos" aria-label="Buscar documentos">🔍</button>
+          <button type="button" class="icon-btn" id="mark-open" title="Marcar contenido (m)" aria-label="Marcar contenido">🏷️</button>
+          <button type="button" class="icon-btn" id="settings-open" title="Ajustes" aria-label="Ajustes">⚙️</button>
+        </div>
       </header>
       <div class="viewport" id="viewport">
         <div class="empty" id="empty">
@@ -64,6 +69,7 @@
         </div>
       </div>
       <div class="doc-actions" id="doc-actions" hidden>
+        <button type="button" class="doc-action-btn doc-action-popups-off" id="ann-popups-off" hidden title="Popups de comentarios desactivados (t para reactivar)" aria-label="Popups desactivados" aria-pressed="true">🚫</button>
         <button type="button" class="doc-action-btn doc-action-pdf" id="export-pdf" title="Exportar a PDF" aria-label="Exportar a PDF">PDF</button>
         <button type="button" class="doc-action-btn doc-action-docx" id="export-docx" title="Exportar a Word (.docx)" aria-label="Exportar a Word">DOCX</button>
         <button type="button" class="doc-action-btn" id="open-editor" title="Abrir en Cursor" aria-label="Abrir en Cursor">
@@ -83,6 +89,7 @@
       </div>
       <input type="search" id="search-input" class="search-input" placeholder="Nombre o texto en md/txt…" autocomplete="off" />
       <p class="search-hint" id="search-hint">Escribí al menos 2 caracteres. Enter o esperá un momento.</p>
+      <div id="search-tag-filters" class="search-tag-filters"></div>
       <ul class="search-results" id="search-results"></ul>
     </div>
   </div>
@@ -103,6 +110,10 @@
           <tr><td><kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
           <tr><td><kbd>n</kbd></td><td>Abrir el Markdown actual en el editor (botón ✎)</td></tr>
           <tr><td><kbd>p</kbd></td><td>Ir a una página OCR del Markdown</td></tr>
+          <tr><td><kbd>Shift</kbd>+<kbd>↑</kbd></td><td>Ir al principio del documento</td></tr>
+          <tr><td><kbd>Shift</kbd>+<kbd>↓</kbd></td><td>Saltar 5 páginas OCR hacia abajo</td></tr>
+          <tr><td><kbd>m</kbd></td><td>Marcar rangos de página con una etiqueta</td></tr>
+          <tr><td><kbd>t</kbd></td><td>Activar / desactivar popups de comentarios al pasar el mouse</td></tr>
           <tr><td><kbd>w</kbd></td><td>Exportar el Markdown actual a Word (.docx)</td></tr>
           <tr><td><kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Cerrar búsqueda, ayuda, ir a página, menú de materia, comentario o generación</td></tr>
@@ -118,6 +129,66 @@
       <input id="goto-page-input" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" />
       <p class="goto-page-hint" id="goto-page-hint" hidden></p>
     </form>
+  </div>
+
+  <div class="search-overlay" id="mark-overlay" hidden>
+    <div class="search-modal mark-modal" role="dialog" aria-modal="true" aria-labelledby="mark-title">
+      <div class="search-head">
+        <h2 id="mark-title">Marcar contenido</h2>
+        <button type="button" class="icon-btn" id="mark-cancel" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="search-hint">Solo Markdown con páginas OCR. Definí uno o más rangos y una etiqueta.</p>
+      <p class="goto-page-hint" id="mark-hint" hidden></p>
+      <div id="mark-existing" class="mark-existing" hidden></div>
+      <form id="mark-form">
+        <label class="mark-check" for="mark-full">
+          <input type="checkbox" id="mark-full" />
+          <span>Documento completo</span>
+        </label>
+        <div id="mark-ranges" class="mark-ranges"></div>
+        <button type="button" class="ann-btn-secondary" id="mark-add-range">＋ Rango</button>
+        <div class="mark-field">
+          <label class="mark-field-label" for="mark-tag-select">Etiqueta existente</label>
+          <select id="mark-tag-select" class="mark-select"></select>
+        </div>
+        <div class="mark-field">
+          <label class="mark-field-label" for="mark-tag-new">O crear etiqueta</label>
+          <input type="text" id="mark-tag-new" class="mark-input" placeholder="parcial_1_teorico_antigua" />
+        </div>
+        <div class="todo-editor-actions">
+          <button type="submit" class="ann-btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="search-overlay" id="settings-overlay" hidden>
+    <div class="search-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="search-head">
+        <h2 id="settings-title">Ajustes</h2>
+        <button type="button" class="icon-btn" id="settings-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="settings-tabs">
+        <button type="button" class="settings-tab is-active" data-tab="tags">Tags</button>
+      </div>
+      <div data-tab-panel="tags">
+        <form id="settings-tag-form" class="settings-tag-form">
+          <label class="todo-field">Nombre / id
+            <input type="text" id="settings-tag-name" placeholder="parcial_1_teorico_antigua" required />
+          </label>
+          <label class="todo-field">Etiqueta visible
+            <input type="text" id="settings-tag-label" placeholder="Parcial 1 teórico" />
+          </label>
+          <label class="todo-field">Examen (opcional, texto de Instancia)
+            <input type="text" id="settings-tag-examen" placeholder="1º parcial" />
+          </label>
+          <div class="todo-editor-actions">
+            <button type="submit" class="ann-btn-primary">Crear / actualizar</button>
+          </div>
+        </form>
+        <div id="settings-tags-list" class="settings-tags-list"></div>
+      </div>
+    </div>
   </div>
 
   <div id="ann-menu" class="ann-menu" hidden>

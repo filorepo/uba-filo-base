@@ -21,6 +21,13 @@ mimetypes.add_type("application/epub+zip", ".epub")
 VIEWER_DIR = Path(__file__).resolve().parent
 if str(VIEWER_DIR) not in sys.path:
     sys.path.insert(0, str(VIEWER_DIR))
+from content_tags import (
+    assemble_tag,
+    load_store as load_content_tags,
+    max_ocr_page,
+    paths_for_tags,
+    save_store as save_content_tags,
+)
 from generate import generate_markdown, public_prompt_items
 from export_docx import DOCX_MIME, export_markdown_file
 from home import (
@@ -454,13 +461,18 @@ def _snippet(text: str, query: str, radius: int = 70) -> str | None:
     return chunk
 
 
-def search_docs(query: str, repo_filter: str | None = None) -> dict[str, Any]:
+def search_docs(
+    query: str,
+    repo_filter: str | None = None,
+    tag_ids: list[str] | None = None,
+) -> dict[str, Any]:
     q = (query or "").strip().lower()
-    if len(q) < 2:
+    if len(q) < 2 and not tag_ids:
         return {"error": "query too short", "q": query, "results": []}
 
-    tokens = [t for t in re.split(r"\s+", q) if t]
+    tokens = [t for t in re.split(r"\s+", q) if t] if q else []
     hits: list[dict[str, Any]] = []
+    tag_filter = [t for t in (tag_ids or []) if t]
 
     for info in repo_map().values():
         if not info["exists"]:
@@ -468,6 +480,11 @@ def search_docs(query: str, repo_filter: str | None = None) -> dict[str, Any]:
         if repo_filter and info["id"] != repo_filter:
             continue
         root: Path = info["root"]
+        allowed_paths: set[str] | None = None
+        if tag_filter:
+            allowed_paths = paths_for_tags(root, tag_filter)
+            if not allowed_paths:
+                continue
         for path in root.rglob("*"):
             if not path.is_file():
                 continue
@@ -481,13 +498,18 @@ def search_docs(query: str, repo_filter: str | None = None) -> dict[str, Any]:
                 continue
 
             rel = str(path.relative_to(root)).replace("\\", "/")
+            if allowed_paths is not None and rel not in allowed_paths:
+                continue
             name_l = path.name.lower()
             rel_l = rel.lower()
             score = 0
             match = "name"
             snippet = None
 
-            if q in name_l:
+            if not tokens:
+                score = 10
+                match = "tag"
+            elif q in name_l:
                 score += 100
             elif all(t in name_l for t in tokens):
                 score += 80
@@ -528,7 +550,7 @@ def search_docs(query: str, repo_filter: str | None = None) -> dict[str, Any]:
             break
 
     hits.sort(key=lambda h: (-h["score"], h["repo"], h["path"]))
-    return {"q": query, "results": hits[:MAX_SEARCH_HITS]}
+    return {"q": query, "results": hits[:MAX_SEARCH_HITS], "tags": tag_filter}
 
 
 def parse_range(header: str | None, size: int) -> tuple[int, int] | None:
@@ -657,9 +679,68 @@ class ViewerHandler(BaseHTTPRequestHandler):
         if path == "/api/search":
             q = (qs.get("q") or [""])[0]
             repo = (qs.get("repo") or [""])[0] or None
-            payload = search_docs(q, repo)
+            tags_raw = (qs.get("tags") or [""])[0]
+            tag_ids = [t.strip() for t in tags_raw.split(",") if t.strip()]
+            payload = search_docs(q, repo, tag_ids or None)
             status = 200 if "error" not in payload else 400
             self._send_json(payload, status)
+            return
+
+        if path == "/api/content-tags":
+            repo = (qs.get("repo") or [""])[0]
+            repos = repo_map()
+            info = repos.get(repo)
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            store = load_content_tags(info["root"])
+            store["repo"] = info["id"]
+            self._send_json(store)
+            return
+
+        if path == "/api/content-tag-view":
+            repo = (qs.get("repo") or [""])[0]
+            tag_id = (qs.get("tag") or [""])[0]
+            repos = repo_map()
+            info = repos.get(repo)
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            if not tag_id:
+                self._send_json({"error": "tag required"}, 400)
+                return
+            payload = assemble_tag(
+                info["root"],
+                tag_id,
+                repo_id=info["id"],
+                repo_label=str(info.get("label") or ""),
+            )
+            status = 200 if "error" not in payload else 404
+            self._send_json(payload, status)
+            return
+
+        if path == "/api/md-pages":
+            repo = (qs.get("repo") or [""])[0]
+            rel = (qs.get("path") or [""])[0]
+            source = safe_resolve(repo, rel)
+            if source is None or not source.is_file():
+                self._send_json({"error": "file not found"}, 404)
+                return
+            if source.suffix.lower() != ".md":
+                self._send_json({"error": "solo .md"}, 400)
+                return
+            try:
+                text = source.read_text(encoding="utf-8")
+            except OSError as exc:
+                self._send_json({"error": str(exc)}, 500)
+                return
+            self._send_json(
+                {
+                    "repo": repo,
+                    "path": rel,
+                    "pages": max_ocr_page(text),
+                }
+            )
             return
 
         if path == "/api/annotations":
@@ -732,6 +813,25 @@ class ViewerHandler(BaseHTTPRequestHandler):
         # Always drain the body first so a failed route cannot corrupt the next request.
         max_body = GENERATE_MAX_BODY if path == "/api/generate" else None
         body, err = self._read_json_body(max_body)
+
+        if path == "/api/content-tags":
+            if err:
+                self._send_json({"error": err}, 400)
+                return
+            if not isinstance(body, dict):
+                self._send_json({"error": "body must be a JSON object"}, 400)
+                return
+            repo = str(body.get("repo") or "").strip()
+            repos = repo_map()
+            info = repos.get(repo)
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            saved = save_content_tags(info["root"], body)
+            saved["repo"] = info["id"]
+            saved["ok"] = True
+            self._send_json(saved)
+            return
 
         if path == "/api/todo":
             if err:

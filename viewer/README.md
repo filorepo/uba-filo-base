@@ -24,7 +24,9 @@ Ctrl+C para parar.
 
 - Lista repos existentes junto a este (`uba-filo-base`, Lógica, Fundamentos, Historia Antigua).
 - El árbol **y el calendario de HOME** no muestran carpetas vacías (solo `.gitkeep` / ocultos). Las fechas de `cursada/` se crean de antemano; aparecen cuando hay apunte, lecture o `notas.md` con contenido.
-- Sidebar: **HOME** (trabajos prácticos, tabla de markdowns anotados, calendario semanal). En filo-base, HOME agrega todas las materias. Atajos: **TODO** (página editable: título, descripción Markdown con links, estado, alta/baja), README, CRONOGRAMA, TPs (`tps/README.md`), **RESÚMENES** (`resumenes/README.md`), CALIFICACIONES, BIBLIOGRAFIA.
+- Sidebar: **HOME** (trabajos prácticos, tabla de markdowns anotados, calendario semanal). En filo-base, HOME agrega todas las materias. Atajos: **TODO**, README, CRONOGRAMA, TPs, **RESÚMENES**, **EXAMENES** (tabla de calificaciones + columna Contenido por etiqueta), BIBLIOGRAFIA.
+- Topbar: buscar (`b`), marcar contenido (`m` / 🏷️, rangos OCR → etiqueta), ajustes (⚙️ · Tags).
+- Etiquetas de contenido: `.meta/content_tags.json` por repo. Vista armada `#/<repo>/__tag__/<id>` junta fragmentos `.md` por rangos de página OCR.
 - Colapsar el menú con el icono de panel (arriba a la derecha del sidebar) o la tecla `v`. Segundo click / `v` otra vez vuelve al ancho default. Arrastrar el borde derecho para ensanchar.
 - Buscar documentos (🔍, `b`, o `⌘/Ctrl+K`). Nombres largos se truncan.
 - En `.md`, botón chico arriba a la derecha (o tecla `n`) para abrir el archivo en Cursor. Junto a él, **PDF** (botón) exporta a PDF (diálogo de impresión) y **DOCX** (tecla `w`) descarga un Word (`.docx`) que un docente puede abrir y comentar. Tecla `p`: ir a una página OCR.

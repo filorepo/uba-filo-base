@@ -5,6 +5,7 @@
 
   const CONTEXT_CHARS = 40;
   const HOVER_DELAY = 180;
+  const POPUPS_KEY = "uba-viewer-ann-popups";
 
   const state = {
     repoId: null,
@@ -17,6 +18,7 @@
     hoverId: null,
     prompts: [],
     generatedMd: "",
+    popupsEnabled: true,
   };
 
   const els = {
@@ -284,10 +286,21 @@
     const pad = 8;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
+    // Keep clear of the viewport scrollbar (it paints over fixed popups).
+    let rightBound = window.innerWidth - pad;
+    let bottomBound = window.innerHeight - pad;
+    const vp = document.getElementById("viewport");
+    if (vp) {
+      const vr = vp.getBoundingClientRect();
+      // Overlay scrollbars (macOS) still cover content; reserve a gutter when scrollable.
+      const gutter = vp.scrollHeight > vp.clientHeight + 1 ? 14 : 0;
+      rightBound = Math.min(rightBound, vr.left + vp.clientWidth - pad - gutter);
+      bottomBound = Math.min(bottomBound, vr.top + vp.clientHeight - pad);
+    }
     let top = rect.bottom + pad;
     let left = rect.left;
-    if (left + w > window.innerWidth - pad) left = window.innerWidth - w - pad;
-    if (top + h > window.innerHeight - pad) top = rect.top - h - pad;
+    if (left + w > rightBound) left = rightBound - w;
+    if (top + h > bottomBound) top = rect.top - h - pad;
     if (left < pad) left = pad;
     if (top < pad) top = pad;
     el.style.top = `${Math.round(top)}px`;
@@ -356,6 +369,7 @@
   }
 
   function showHover(mark) {
+    if (!state.popupsEnabled) return;
     const ann = commentById(mark.dataset.annId);
     if (!ann || !els.hover || !els.hoverBody) return;
     state.hoverId = ann.id;
@@ -364,6 +378,46 @@
     wrap.innerHTML = renderMarkdownHtml(ann.comment);
     els.hoverBody.replaceChildren(wrap);
     placeFixed(els.hover, mark);
+  }
+
+  function readPopupsPref() {
+    try {
+      const raw = localStorage.getItem(POPUPS_KEY);
+      if (raw === "0" || raw === "false") return false;
+      if (raw === "1" || raw === "true") return true;
+    } catch {
+      /* ignore */
+    }
+    return true;
+  }
+
+  function syncPopupsIndicator() {
+    const badge = document.getElementById("ann-popups-off");
+    if (!badge) return;
+    const off = !state.popupsEnabled;
+    badge.hidden = !off;
+    badge.setAttribute("aria-pressed", off ? "true" : "false");
+    document.body.classList.toggle("ann-popups-off", off);
+  }
+
+  function setPopupsEnabled(on) {
+    state.popupsEnabled = Boolean(on);
+    try {
+      localStorage.setItem(POPUPS_KEY, state.popupsEnabled ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+    if (!state.popupsEnabled) hideHover();
+    syncPopupsIndicator();
+    return state.popupsEnabled;
+  }
+
+  function togglePopups() {
+    return setPopupsEnabled(!state.popupsEnabled);
+  }
+
+  function arePopupsEnabled() {
+    return state.popupsEnabled;
   }
 
   function scheduleHideHover(next) {
@@ -813,6 +867,7 @@
       hideHover();
     });
     document.addEventListener("mouseover", (ev) => {
+      if (!state.popupsEnabled) return;
       if (!state.reader) return;
       const mark = ev.target.closest && ev.target.closest("mark.md-ann-comment");
       if (!mark || !state.reader.contains(mark)) return;
@@ -820,6 +875,7 @@
       showHover(mark);
     });
     document.addEventListener("mouseout", (ev) => {
+      if (!state.popupsEnabled) return;
       const mark = ev.target.closest && ev.target.closest("mark.md-ann-comment");
       if (!mark) return;
       scheduleHideHover(ev.relatedTarget);
@@ -850,7 +906,23 @@
       attach(ev.detail || {});
     });
     document.addEventListener("viewer:md-leave", () => detach());
+
+    state.popupsEnabled = readPopupsPref();
+    syncPopupsIndicator();
+    const badge = document.getElementById("ann-popups-off");
+    if (badge) {
+      badge.addEventListener("click", () => {
+        togglePopups();
+      });
+    }
   }
+
+  window.AnnPopups = {
+    toggle: togglePopups,
+    setEnabled: setPopupsEnabled,
+    isEnabled: arePopupsEnabled,
+    sync: syncPopupsIndicator,
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", bind);
