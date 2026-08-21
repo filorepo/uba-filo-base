@@ -1463,6 +1463,10 @@ body.sidebar-collapsed .media-frame {
   background: #fdecea;
 }
 
+.todo-item.todo-status-completo {
+  background: #e8edf2;
+}
+
 .todo-item.todo-status-completo .todo-title {
   color: var(--ink-muted);
   text-decoration: line-through;
