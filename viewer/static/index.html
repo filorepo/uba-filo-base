@@ -102,14 +102,22 @@
           <tr><td><kbd>v</kbd></td><td>Colapsar / mostrar el menú lateral</td></tr>
           <tr><td><kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
           <tr><td><kbd>n</kbd></td><td>Abrir el Markdown actual en el editor (botón ✎)</td></tr>
-          <tr><td><kbd>p</kbd></td><td>Exportar el Markdown actual a PDF</td></tr>
+          <tr><td><kbd>p</kbd></td><td>Ir a una página OCR del Markdown</td></tr>
           <tr><td><kbd>w</kbd></td><td>Exportar el Markdown actual a Word (.docx)</td></tr>
           <tr><td><kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Cerrar búsqueda, ayuda, menú de materia, comentario o generación</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Cerrar búsqueda, ayuda, ir a página, menú de materia, comentario o generación</td></tr>
           <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Abrir la búsqueda</td></tr>
         </tbody>
       </table>
     </div>
+  </div>
+
+  <div class="goto-page-overlay" id="goto-page-overlay" hidden>
+    <form class="goto-page-box" id="goto-page-form" role="dialog" aria-modal="true" aria-labelledby="goto-page-label">
+      <label id="goto-page-label" for="goto-page-input">Página</label>
+      <input id="goto-page-input" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" />
+      <p class="goto-page-hint" id="goto-page-hint" hidden></p>
+    </form>
   </div>
 
   <div id="ann-menu" class="ann-menu" hidden>

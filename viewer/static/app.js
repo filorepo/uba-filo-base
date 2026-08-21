@@ -142,6 +142,10 @@
     docActions: document.getElementById("doc-actions"),
     helpOverlay: document.getElementById("help-overlay"),
     helpClose: document.getElementById("help-close"),
+    gotoPageOverlay: document.getElementById("goto-page-overlay"),
+    gotoPageForm: document.getElementById("goto-page-form"),
+    gotoPageInput: document.getElementById("goto-page-input"),
+    gotoPageHint: document.getElementById("goto-page-hint"),
   };
 
   function mondayOf(d) {
@@ -759,6 +763,84 @@
       if (y <= 96) page = n;
     });
     return page;
+  }
+
+  function ocrPageMarks() {
+    const reader = els.viewport && els.viewport.querySelector(".reader");
+    if (!reader) return [];
+    return [...reader.querySelectorAll("p.ocr-page strong")];
+  }
+
+  function jumpToOcrPage(page) {
+    const n = parseInt(String(page), 10);
+    if (!Number.isFinite(n) || n < 1) return false;
+    const marks = ocrPageMarks();
+    for (const el of marks) {
+      if (parseInt(String(el.textContent || "").trim(), 10) === n) {
+        const target = el.closest("p.ocr-page") || el;
+        target.scrollIntoView({ block: "start" });
+        scheduleRememberMdPos();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function closeGotoPage() {
+    if (!els.gotoPageOverlay || els.gotoPageOverlay.hidden) return;
+    els.gotoPageOverlay.hidden = true;
+    if (els.gotoPageHint) {
+      els.gotoPageHint.hidden = true;
+      els.gotoPageHint.textContent = "";
+    }
+  }
+
+  function openGotoPage() {
+    if (!els.gotoPageOverlay || !els.gotoPageInput) return;
+    if (!state.path || extOf(state.path) !== ".md") return;
+    if (!els.viewport || !els.viewport.querySelector(".reader")) return;
+    closeHelp();
+    closeSearch();
+    const marks = ocrPageMarks();
+    if (!marks.length) {
+      els.gotoPageOverlay.hidden = false;
+      els.gotoPageInput.value = "";
+      if (els.gotoPageHint) {
+        els.gotoPageHint.hidden = false;
+        els.gotoPageHint.textContent = "Este Markdown no tiene marcas de página OCR.";
+      }
+      els.gotoPageInput.focus();
+      return;
+    }
+    const current = visibleOcrPage();
+    els.gotoPageOverlay.hidden = false;
+    if (els.gotoPageHint) {
+      els.gotoPageHint.hidden = true;
+      els.gotoPageHint.textContent = "";
+    }
+    els.gotoPageInput.value = current != null ? String(current) : "";
+    els.gotoPageInput.focus();
+    els.gotoPageInput.select();
+  }
+
+  function submitGotoPage(ev) {
+    if (ev) ev.preventDefault();
+    if (!els.gotoPageInput) return;
+    const raw = els.gotoPageInput.value.trim();
+    if (!raw) {
+      closeGotoPage();
+      return;
+    }
+    const ok = jumpToOcrPage(raw);
+    if (ok) {
+      closeGotoPage();
+      return;
+    }
+    if (els.gotoPageHint) {
+      els.gotoPageHint.hidden = false;
+      els.gotoPageHint.textContent = `No hay página ${raw}.`;
+    }
+    els.gotoPageInput.select();
   }
 
   function rememberMdPos() {
@@ -1942,6 +2024,7 @@
       if (ev.key === "Escape") {
         closeRepoMenu();
         closeTodoMenus();
+        closeGotoPage();
         closeSearch();
         closeHelp();
         return;
@@ -1961,6 +2044,7 @@
         return;
       }
       if (!els.searchOverlay.hidden) return;
+      if (els.gotoPageOverlay && !els.gotoPageOverlay.hidden) return;
       if (key === "v") {
         ev.preventDefault();
         closeHelp();
@@ -1976,7 +2060,7 @@
       } else if (key === "p") {
         ev.preventDefault();
         closeHelp();
-        exportMdPdf();
+        openGotoPage();
       } else if (key === "w") {
         ev.preventDefault();
         closeHelp();
@@ -1984,6 +2068,14 @@
       }
     });
 
+    if (els.gotoPageForm) {
+      els.gotoPageForm.addEventListener("submit", submitGotoPage);
+    }
+    if (els.gotoPageOverlay) {
+      els.gotoPageOverlay.addEventListener("click", (ev) => {
+        if (ev.target === els.gotoPageOverlay) closeGotoPage();
+      });
+    }
     window.addEventListener("hashchange", onHistoryNav);
     window.addEventListener("popstate", onHistoryNav);
     els.viewport.addEventListener("scroll", scheduleRememberMdPos, { passive: true });

@@ -766,6 +766,65 @@ body.sidebar-resizing .viewport {
   display: none;
 }
 
+.goto-page-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18vh 1rem 2rem;
+  background: rgba(15, 35, 55, 0.28);
+}
+
+.goto-page-overlay[hidden] {
+  display: none;
+}
+
+.goto-page-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 11rem;
+  padding: 0.75rem 0.85rem 0.85rem;
+  background: #fff;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 60, 110, 0.18);
+}
+
+.goto-page-box label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.goto-page-box input {
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.5rem;
+  width: 7.5rem;
+}
+
+.goto-page-box input:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.goto-page-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #b71c1c;
+  max-width: 14rem;
+}
+
 .help-modal {
   width: min(520px, 100%);
 }

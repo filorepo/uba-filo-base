@@ -27,10 +27,10 @@ Ctrl+C para parar.
 - Sidebar: **HOME** (trabajos prácticos, tabla de markdowns anotados, calendario semanal). En filo-base, HOME agrega todas las materias. Atajos: **TODO** (página editable: título, descripción Markdown con links, estado, alta/baja), README, CRONOGRAMA, TPs (`tps/README.md`), **RESÚMENES** (`resumenes/README.md`), CALIFICACIONES, BIBLIOGRAFIA.
 - Colapsar el menú con el icono de panel (arriba a la derecha del sidebar) o la tecla `v`. Segundo click / `v` otra vez vuelve al ancho default. Arrastrar el borde derecho para ensanchar.
 - Buscar documentos (🔍, `b`, o `⌘/Ctrl+K`). Nombres largos se truncan.
-- En `.md`, botón chico arriba a la derecha (o tecla `n`) para abrir el archivo en Cursor. Junto a él, **PDF** (tecla `p`) exporta a PDF (diálogo de impresión) y **DOCX** (tecla `w`) descarga un Word (`.docx`) que un docente puede abrir y comentar.
+- En `.md`, botón chico arriba a la derecha (o tecla `n`) para abrir el archivo en Cursor. Junto a él, **PDF** (botón) exporta a PDF (diálogo de impresión) y **DOCX** (tecla `w`) descarga un Word (`.docx`) que un docente puede abrir y comentar. Tecla `p`: ir a una página OCR.
 - En `.md`, al seleccionar texto aparece un menú para **resaltar** (verde), **comentar** (subrayado + popup al hover) o **generar** (spark de colores → 5 prompts de la materia en `prompts/viewer_generate.json` → OpenAI → nota **sin encabezados**, con contexto del archivo abierto: autor/obra/sección; se puede copiar o **agregar como comentario** sobre el pasaje). La metadata de resaltado/comentario vive en `<repo>/.meta/<ruta-del-archivo>.json` y no modifica el Markdown. Contrato de generación: [`docs/agent-contratos/viewer-generate.md`](../docs/agent-contratos/viewer-generate.md).
 - Al reabrir un `.md`, el viewer vuelve a la última posición de lectura (nº de página OCR si hay, si no el scroll).
-- `h` abre un popup con la lista de atajos. `Esc` cierra búsqueda, ayuda o el menú de materia.
+- `h` abre un popup con la lista de atajos. `Esc` cierra búsqueda, ayuda, ir a página o el menú de materia.
 - Dropdown de materia: badge rojo solo con TODOs **en progreso** (`[/]` en `TODO.md`); ⚠️ si hay examen en ≤10 días (`examenes/fechas.md`).
 - Atajo **TODO** (`#/<repo>/__todo__`): lista detallada (título + descripción Markdown con links), dropdown de estado (Por hacer / En progreso / Completo), editar, agregar y borrar. Persiste en `TODO.md` (`POST /api/todo`).
 - Renderiza Markdown (marked + KaTeX) y abre PDFs en iframe; videos con HTTP Range (seek).
