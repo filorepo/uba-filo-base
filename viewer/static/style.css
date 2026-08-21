@@ -9,7 +9,6 @@
   --bg: #f5f7fa;
   --bg-sidebar: #ffffff;
   --bg-main: #ffffff;
-  --md-bg: #f5f2e8;
   --md-ink: #202020;
   --line: #dde3ea;
   --line-soft: #eef2f6;
@@ -1561,10 +1560,6 @@ body.sidebar-resizing .viewport {
   transition: padding-left 0.22s ease;
 }
 
-.viewport:has(.reader) {
-  background: var(--md-bg);
-}
-
 .empty {
   max-width: var(--read-max);
   margin: 4rem auto;
@@ -1585,7 +1580,7 @@ body.sidebar-resizing .viewport {
   font-weight: 400;
   line-height: 1.75;
   color: var(--md-ink);
-  background: var(--md-bg);
+  background: var(--bg-main);
 }
 
 .reader h1,
@@ -1704,7 +1699,7 @@ body.sidebar-resizing .viewport {
 }
 
 .reader th {
-  background: #ede8d8;
+  background: var(--hover);
   font-weight: 500;
   color: var(--md-ink);
 }
@@ -2714,7 +2709,7 @@ body.sidebar-collapsed .media-frame {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 0.85rem 1rem;
-  background: var(--md-bg);
+  background: #fff;
   color: var(--md-ink);
 }
 
@@ -2900,7 +2895,7 @@ body.sidebar-collapsed .media-frame {
 
   html,
   body {
-    background: var(--md-bg) !important;
+    background: #fff !important;
     color: var(--md-ink);
   }
 
@@ -2924,7 +2919,7 @@ body.sidebar-collapsed .media-frame {
     overflow: visible !important;
     padding: 0 !important;
     margin: 0 !important;
-    background: var(--md-bg) !important;
+    background: #fff !important;
     box-shadow: none !important;
   }
 
@@ -2934,7 +2929,7 @@ body.sidebar-collapsed .media-frame {
     font-size: 11pt;
     line-height: 1.45;
     color: var(--md-ink);
-    background: var(--md-bg);
+    background: #fff;
   }
 
   .reader a {
