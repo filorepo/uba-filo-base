@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import ssl
 from pathlib import Path
 from typing import Any
@@ -12,8 +13,10 @@ from urllib.request import Request, urlopen
 
 PROMPTS_REL = "prompts/viewer_generate.json"
 SELECTION_PLACEHOLDER = "{{selection}}"
+SOURCE_PLACEHOLDER = "{{source}}"
 MAX_ITEMS = 5
 MAX_SELECTION = 24_000
+MAX_SOURCE_BYTES = 2_500_000
 OPENAI_URL = "https://api.openai.com/v1/responses"
 DEFAULT_MODEL = os.environ.get("SK_LLM_MODEL") or os.environ.get(
     "VIEWER_LLM_MODEL", "gpt-5-mini"
@@ -21,11 +24,36 @@ DEFAULT_MODEL = os.environ.get("SK_LLM_MODEL") or os.environ.get(
 
 SYSTEM = (
     "Sos tutor de una materia de Filosofía (FI UBA). "
-    "Respondé SIEMPRE en Markdown rico, listo para leer en pantalla: "
-    "títulos `##` / `###`, **negrita** en términos clave, listas, y tablas cuando hay una distinción. "
-    "Fórmulas en KaTeX ($...$ / $$...$$). "
-    "Sin preámbulo ('acá va el resumen'), sin fences ``` alrededor de todo el texto, sin mermaid."
+    "Respondé SIEMPRE en Markdown de nota: cuerpo continuo, **negrita** en términos clave, "
+    "cursiva, listas, tablas si hay una distinción, flechas ASCII (→) si ordenan un movimiento, "
+    "KaTeX ($...$ / $$...$$) para fórmulas. "
+    "PROHIBIDO: encabezados Markdown (# ## ###), títulos genéricos "
+    "('Explicar el pasaje', 'Observación sobre el pasaje', 'Nota', 'Respuesta', 'Comentario'), "
+    "preámbulo ('acá va el resumen'), fences ``` alrededor de todo el texto, mermaid. "
+    "Empezá directo por el contenido: el título de la acción ya está en la interfaz. "
+    "Si el mensaje trae 'Documento abierto', usá autor/obra/sección de ahí; "
+    "no inventes edición, páginas ni Stephanus si no aparecen en el pasaje o en ese bloque."
 )
+
+ATX_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+BOLD_ONLY_RE = re.compile(r"^\*\*(.+?)\*\*\s*$")
+RESUMEN_TITLE_RE = re.compile(r"^##\s+Resumen\s+[—–\-]\s+(.+)$", re.M)
+CHROME_HEADINGS = {
+    "el pasaje",
+    "pasaje",
+    "nota",
+    "comentario",
+    "respuesta",
+    "análisis",
+    "analisis",
+    "observación",
+    "observacion",
+    "observación sobre el pasaje",
+    "observacion sobre el pasaje",
+    "explicar el pasaje",
+    "explicación",
+    "explicacion",
+}
 
 
 def _slug(value: str) -> str:
@@ -76,16 +104,290 @@ def public_prompt_items(repo_root: Path) -> list[dict[str, str]]:
     return [{"id": it["id"], "title": it["title"]} for it in load_prompt_items(repo_root)]
 
 
-def compose_user_prompt(template: str, selection: str) -> str:
+def _humanize_slug(slug: str) -> str:
+    return re.sub(r"[_-]+", " ", slug or "").strip().title()
+
+
+def _is_chrome_heading(text: str, menu_title: str = "") -> bool:
+    t = re.sub(r"\s+", " ", (text or "").strip().rstrip(".:")).lower()
+    if not t:
+        return True
+    if menu_title and t == menu_title.strip().rstrip(".:").lower():
+        return True
+    if t in CHROME_HEADINGS:
+        return True
+    if t.startswith("observaci") and "pasaje" in t:
+        return True
+    return False
+
+
+def demote_headings(text: str, menu_title: str = "") -> str:
+    """Drop chrome titles; turn remaining ATX headings into bold (no H1–H6)."""
+    lines = (text or "").splitlines()
+    out: list[str] = []
+    leading = True
+    for line in lines:
+        stripped = line.strip()
+        atx = ATX_RE.match(stripped)
+        bold = BOLD_ONLY_RE.match(stripped)
+        title = atx.group(2).strip() if atx else (bold.group(1).strip() if bold else None)
+        if leading:
+            if not stripped:
+                continue
+            if title and _is_chrome_heading(title, menu_title):
+                continue
+            leading = False
+        if atx:
+            heading = atx.group(2).strip()
+            if _is_chrome_heading(heading, menu_title):
+                continue
+            out.append(f"**{heading}**")
+            continue
+        out.append(line)
+    return "\n".join(out).strip()
+
+
+def compose_user_prompt(
+    template: str, selection: str, source_block: str = ""
+) -> str:
     selection = selection.strip()
     if SELECTION_PLACEHOLDER in template:
-        return template.replace(SELECTION_PLACEHOLDER, selection)
-    return (
-        f"{template.rstrip()}\n\n"
-        "---\n"
-        "Texto seleccionado:\n\n"
-        f"{selection}"
-    )
+        user = template.replace(SELECTION_PLACEHOLDER, selection)
+    else:
+        user = (
+            f"{template.rstrip()}\n\n"
+            "---\n"
+            "Texto seleccionado:\n\n"
+            f"{selection}"
+        )
+    block = (source_block or "").strip()
+    if SOURCE_PLACEHOLDER in user:
+        user = user.replace(SOURCE_PLACEHOLDER, block or "(sin datos de documento)")
+    elif block:
+        user = f"{user.rstrip()}\n\n---\n{block}"
+    return user
+
+
+def _safe_repo_file(repo_root: Path, rel: str) -> Path | None:
+    rel = (rel or "").replace("\\", "/").lstrip("/")
+    if not rel or rel.startswith("~") or Path(rel).is_absolute():
+        return None
+    parts: list[str] = []
+    for part in Path(rel).parts:
+        if part in ("", "."):
+            continue
+        if part == "..":
+            return None
+        parts.append(part)
+    if not parts:
+        return None
+    root = repo_root.resolve()
+    candidate = (root.joinpath(*parts)).resolve()
+    try:
+        candidate.relative_to(root)
+    except ValueError:
+        return None
+    if not candidate.is_file():
+        return None
+    return candidate
+
+
+def path_meta(rel: str) -> dict[str, str]:
+    rel_norm = (rel or "").replace("\\", "/").strip("/")
+    meta: dict[str, str] = {"path": rel_norm}
+    stem = Path(rel_norm).stem
+    if stem:
+        meta["work"] = _humanize_slug(stem)
+    parts = [p for p in rel_norm.split("/") if p]
+    if "externos" in parts:
+        i = parts.index("externos")
+        if i + 1 < len(parts):
+            meta["author"] = _humanize_slug(parts[i + 1])
+    if parts[:1] == ["resumenes"] and len(parts) >= 2:
+        meta["kind"] = "resumen"
+        meta["work"] = _humanize_slug(parts[1])
+    elif parts[:1] == ["cursada"] and len(parts) >= 3:
+        meta["kind"] = "apunte"
+        meta["class_kind"] = parts[1].replace("-", " ")
+        meta["date"] = parts[2]
+    for part in parts:
+        m = re.match(r"^unidad_(\d+)$", part)
+        if m:
+            meta["unit"] = f"Unidad {m.group(1)}"
+    return meta
+
+
+def _plain(line: str) -> str:
+    s = re.sub(r"<[^>]+>", "", line)
+    s = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", s)
+    s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"\[([^\]]+)\]\[[^\]]*\]", r"\1", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _title_from_text(text: str) -> tuple[str | None, str | None]:
+    head = text[:12_000]
+    resumen = RESUMEN_TITLE_RE.search(head)
+    title = resumen.group(1).strip() if resumen else None
+    fuente = None
+    for raw in head.splitlines()[:50]:
+        line = _plain(raw)
+        if line.lower().startswith("fuente:"):
+            fuente = line
+            break
+    if not title:
+        for raw in head.splitlines()[:90]:
+            m = ATX_RE.match(raw.strip())
+            if not m:
+                continue
+            cand = _plain(m.group(2))
+            if len(cand) > 3 and not cand.isdigit():
+                title = cand
+                break
+    return title, fuente
+
+
+SKIP_NEAR_HEADINGS = {
+    "autotest",
+    "comentario / dudas",
+    "contenido",
+    "frase-síntesis (examen)",
+    "frase-sintesis (examen)",
+    "índice",
+    "indice",
+    "índice general",
+    "indice general",
+    "objetivo",
+    "prioridad para aprobar",
+    "recorrido",
+    "sumario",
+    "una página para el examen",
+}
+
+
+def _norm_heading(text: str) -> str:
+    t = re.sub(r"[\u2010-\u2015\u2212]", "-", (text or ""))
+    return re.sub(r"\s+", " ", t).strip().rstrip(".:").lower()
+
+
+def _is_skip_heading(text: str) -> bool:
+    t = _norm_heading(text)
+    if t in SKIP_NEAR_HEADINGS:
+        return True
+    if t.startswith("indice") or t.startswith("índice"):
+        return True
+    return False
+
+
+def _find_selection_idx(text: str, selection: str) -> int:
+    snippet = re.sub(r"\s+", " ", selection).strip()
+    if len(snippet) < 12:
+        return -1
+    n_chars = len(text)
+    for n in (96, 64, 40, 24):
+        needle = snippet[:n].rstrip()
+        if len(needle) < 12:
+            continue
+        hits: list[int] = []
+        start = 0
+        while True:
+            i = text.find(needle, start)
+            if i < 0:
+                break
+            hits.append(i)
+            start = i + max(1, len(needle) // 2)
+        if not hits:
+            i = text.find(selection[:n])
+            if i >= 0:
+                hits = [i]
+        if not hits:
+            continue
+        if len(hits) == 1:
+            return hits[0]
+        body = [i for i in hits if 0.08 * n_chars <= i <= 0.92 * n_chars]
+        return (body or hits)[0]
+    return -1
+
+
+def _heading_before(text: str, selection: str) -> str | None:
+    idx = _find_selection_idx(text, selection)
+    if idx < 0:
+        return None
+    last = None
+    for raw in text[:idx].splitlines():
+        m = ATX_RE.match(raw.strip())
+        if not m:
+            continue
+        cand = _plain(m.group(2))
+        if len(cand) <= 2 or cand.isdigit() or _is_skip_heading(cand):
+            continue
+        last = cand
+    return last
+
+
+def build_source(
+    repo_root: Path,
+    rel_path: str,
+    selection: str,
+    course_label: str = "",
+) -> dict[str, str]:
+    rel = (rel_path or "").replace("\\", "/").strip("/")
+    meta = path_meta(rel) if rel else {}
+    title = None
+    fuente = None
+    section = None
+    path = _safe_repo_file(repo_root, rel) if rel else None
+    if path and path.suffix.lower() == ".md":
+        try:
+            size = path.stat().st_size
+            if 0 < size <= MAX_SOURCE_BYTES:
+                text = path.read_text(encoding="utf-8", errors="replace")
+                title, fuente = _title_from_text(text)
+                section = _heading_before(text, selection)
+                if section and title:
+                    sec_n = _norm_heading(section)
+                    tit_n = _norm_heading(title)
+                    if sec_n == tit_n or tit_n in sec_n:
+                        section = None
+        except OSError:
+            pass
+
+    lines = ["Documento abierto (datos del archivo; no inventes edición ni páginas si no figuran acá ni en el pasaje):"]
+    if course_label:
+        lines.append(f"- Materia: {course_label}")
+    if rel:
+        lines.append(f"- Ruta: {rel}")
+    if meta.get("kind") == "apunte":
+        kind = meta.get("class_kind") or ""
+        date = meta.get("date") or ""
+        bits = " · ".join(p for p in (kind, date) if p)
+        if bits:
+            lines.append(f"- Clase: {bits}")
+    if meta.get("unit"):
+        lines.append(f"- {meta['unit']}")
+    if meta.get("author"):
+        lines.append(f"- Autor: {meta['author']}")
+    if title:
+        lines.append(f"- Título: {title}")
+    elif meta.get("work"):
+        lines.append(f"- Obra (archivo): {meta['work']}")
+    if fuente:
+        lines.append(f"- {fuente}")
+    if section:
+        lines.append(f"- Sección cercana al pasaje: {section}")
+
+    label_parts = [
+        p
+        for p in (
+            meta.get("author"),
+            title or meta.get("work"),
+            section,
+        )
+        if p
+    ]
+    label = " · ".join(label_parts)
+    block = "\n".join(lines) if rel or course_label else ""
+    return {"block": block, "label": label}
 
 
 def _strip_fences(text: str) -> str:
@@ -157,7 +459,13 @@ def _call_openai(system: str, user: str, timeout: int = 180) -> str:
     return text
 
 
-def generate_markdown(repo_root: Path, item_id: str, selection: str) -> dict[str, Any]:
+def generate_markdown(
+    repo_root: Path,
+    item_id: str,
+    selection: str,
+    rel_path: str = "",
+    course_label: str = "",
+) -> dict[str, Any]:
     selection = (selection or "").strip()
     if not selection:
         return {"error": "no hay texto seleccionado"}
@@ -169,13 +477,17 @@ def generate_markdown(repo_root: Path, item_id: str, selection: str) -> dict[str
     chosen = next((it for it in items if it["id"] == item_id), None)
     if chosen is None:
         return {"error": "prompt no encontrado"}
-    user = compose_user_prompt(chosen["prompt"], selection)
+    source = build_source(repo_root, rel_path, selection, course_label)
+    user = compose_user_prompt(chosen["prompt"], selection, source.get("block") or "")
     try:
-        markdown = _call_openai(SYSTEM, user)
+        markdown = demote_headings(_call_openai(SYSTEM, user), chosen["title"])
     except RuntimeError as exc:
         return {"error": str(exc)}
-    return {
+    out: dict[str, Any] = {
         "id": chosen["id"],
         "title": chosen["title"],
         "markdown": markdown,
     }
+    if source.get("label"):
+        out["source_label"] = source["label"]
+    return out

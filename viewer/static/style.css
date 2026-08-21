@@ -1,4 +1,4 @@
-/* Poncho-inspired (argentina.gob.ar): Roboto en chrome, Literata en Markdown, celeste institucional */
+/* Poncho-inspired (argentina.gob.ar): Encode Sans en UI, Literata en Markdown, celeste institucional */
 
 :root {
   --primary: #0072bb;
@@ -16,7 +16,7 @@
   --active-ink: #ffffff;
   --focus: #f9a822;
   --code-bg: #eef6fb;
-  --sans: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Encode Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --serif: "Literata", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --mono: "Roboto Mono", "SF Mono", Menlo, Consolas, monospace;
   --sidebar-w: 300px;
@@ -51,8 +51,9 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
+  font-optical-sizing: auto;
   font-weight: 400;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 body {
@@ -68,22 +69,69 @@ body {
 
 body.sidebar-collapsed .sidebar {
   width: var(--sidebar-collapsed-w);
-  overflow: visible;
-  padding: 0.45rem 0.45rem;
+  overflow: hidden;
+  padding: 0.45rem 0.35rem 0.65rem;
 }
 
 body.sidebar-collapsed .sidebar-body,
-body.sidebar-collapsed .brand-mark,
 body.sidebar-collapsed .sidebar-resize {
   display: none;
 }
 
 body.sidebar-collapsed .brand {
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   margin: 0;
   padding: 0;
   border-bottom: 0;
-  justify-content: center;
+}
+
+body.sidebar-collapsed .brand .icon-btn {
+  flex: 0 0 auto;
+  order: -1;
+  align-self: center;
+}
+
+body.sidebar-collapsed .brand-lockup {
+  order: 1;
+  flex: 1 1 auto;
+  flex-direction: column-reverse;
   align-items: center;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 0;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+body.sidebar-collapsed .brand-logo {
+  width: 1.85rem;
+  height: 1.85rem;
+  flex: 0 0 auto;
+}
+
+body.sidebar-collapsed .brand-mark {
+  display: block;
+  margin: 0;
+  flex: 0 0 auto;
+  max-height: calc(100vh - 7.5rem);
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  color: var(--primary);
+  white-space: nowrap;
 }
 
 body.sidebar-collapsed .topbar {
@@ -565,13 +613,18 @@ body.sidebar-resizing .viewport {
   font: inherit;
 }
 
-.doc-action-pdf {
+.doc-action-pdf,
+.doc-action-docx {
   width: auto;
   min-width: 1.7rem;
   padding: 0 0.42rem;
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+.doc-action-docx {
+  color: #2b579a;
 }
 
 .doc-action-btn:hover,
@@ -658,9 +711,24 @@ body.sidebar-resizing .viewport {
   color: var(--primary);
   font: inherit;
   font-size: 1.05rem;
+  line-height: 0;
+  padding: 0;
   cursor: pointer;
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+.icon-btn svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.sidebar-toggle .sidebar-toggle-icon {
+  transition: transform 0.2s ease;
+}
+
+.sidebar-toggle[aria-pressed="true"] .sidebar-toggle-icon {
+  transform: rotate(180deg);
 }
 
 .icon-btn:hover {
@@ -1157,12 +1225,426 @@ body.sidebar-collapsed .media-frame {
   border-top: 0;
 }
 
+.todo-page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 3rem;
+  overflow-x: hidden;
+}
+
+.todo-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.todo-page-head h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.65rem;
+}
+
+.todo-page-head .ann-btn-primary {
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: var(--radius);
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
+.todo-page-error {
+  margin: 0 0 0.85rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius);
+  background: #fdecea;
+  color: #b71c1c;
+  border: 1px solid #f5c6c2;
+  font-size: 0.92rem;
+}
+
+.todo-list-page {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  overflow: visible;
+}
+
+.todo-list-page > .todo-item,
+.todo-list-page > .todo-empty {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.todo-list-page > .todo-item:first-child,
+.todo-list-page > .todo-empty:first-child {
+  border-top: 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.todo-dd {
+  position: relative;
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+}
+
+.todo-dd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  min-width: 8.5rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  background: #fff;
+  padding: 0.4rem 0.65rem;
+  cursor: pointer;
+}
+
+.todo-dd-btn:hover {
+  background: var(--hover);
+}
+
+.todo-dd-btn:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.todo-dd-chev {
+  color: var(--primary);
+  font-size: 0.8rem;
+}
+
+.todo-dd-menu {
+  display: none;
+  position: absolute;
+  z-index: 40;
+  top: calc(100% - 2px);
+  left: 0;
+  min-width: 11rem;
+  padding: 0.35rem 0;
+  background: #fff;
+  border: 2px solid var(--primary);
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: 0 10px 28px rgba(0, 60, 110, 0.12);
+}
+
+.todo-dd.open .todo-dd-btn {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.todo-dd.open .todo-dd-menu {
+  display: block;
+}
+
+.todo-dd-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.92rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+}
+
+.todo-dd-item:hover,
+.todo-dd-item:focus {
+  background: var(--hover);
+  outline: none;
+}
+
+.todo-dd-item.is-active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 500;
+}
+
+.todo-dd-en_progreso .todo-dd-btn {
+  border-color: #c62828;
+  color: #b71c1c;
+}
+
+.todo-dd-en_progreso .todo-dd-chev {
+  color: #c62828;
+}
+
+.todo-dd-completo .todo-dd-btn {
+  border-color: #9aa5b1;
+  color: var(--ink-muted);
+}
+
+.todo-dd-completo .todo-dd-chev {
+  color: var(--ink-muted);
+}
+
+.todo-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.todo-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.todo-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.todo-title a {
+  color: var(--primary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.todo-inline-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.05rem;
+}
+
+.todo-inline-btn {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--primary-dark);
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.22rem 0.55rem;
+  cursor: pointer;
+}
+
+.todo-inline-btn:hover {
+  background: var(--hover);
+  border-color: var(--primary);
+}
+
+.todo-inline-btn:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.todo-inline-btn.todo-inline-danger {
+  color: #b71c1c;
+}
+
+.todo-inline-btn.todo-inline-danger:hover {
+  border-color: #c62828;
+  background: #fdecea;
+}
+
+.todo-item.todo-status-completo .todo-title {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+.todo-details {
+  margin-top: 0.45rem;
+  min-width: 0;
+}
+
+.todo-details > summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--primary-dark);
+  list-style: none;
+  user-select: none;
+}
+
+.todo-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.todo-details > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 0.9rem;
+  color: var(--primary);
+}
+
+.todo-details[open] > summary::before {
+  content: "▾";
+}
+
+.todo-details > summary:hover {
+  color: var(--primary);
+}
+
+.todo-desc {
+  margin-top: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.todo-desc > :first-child {
+  margin-top: 0;
+}
+
+.todo-desc > :last-child {
+  margin-bottom: 0;
+}
+
+.todo-desc ul,
+.todo-desc ol {
+  margin: 0.25rem 0 0.35rem;
+  padding-left: 1.2rem;
+}
+
+.todo-desc p {
+  margin: 0.25rem 0;
+}
+
+.todo-desc a {
+  color: var(--primary);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.todo-desc img {
+  vertical-align: text-bottom;
+  max-width: 100%;
+}
+
 .todo-due,
 .exam-meta {
   display: block;
   font-size: 0.8rem;
   color: var(--ink-muted);
   margin-top: 0.15rem;
+}
+
+.todo-editor {
+  margin: 0 0 1rem;
+  padding: 1rem 1.05rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #f7fafc;
+}
+
+.todo-editor h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  color: var(--primary-dark);
+}
+
+.todo-editor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem 0.85rem;
+}
+
+.todo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.todo-field-grow {
+  grid-column: 1 / -1;
+}
+
+.todo-field-full {
+  grid-column: 1 / -1;
+}
+
+.todo-field input,
+.todo-field select,
+.todo-field textarea {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  padding: 0.45rem 0.55rem;
+}
+
+.todo-field input:focus,
+.todo-field select:focus,
+.todo-field textarea:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.todo-field textarea {
+  resize: vertical;
+  min-height: 8rem;
+  line-height: 1.45;
+}
+
+.todo-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.todo-editor-actions .ann-btn-primary,
+.todo-editor-actions .ann-btn-secondary {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: var(--radius);
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .todo-editor-grid {
+    grid-template-columns: 1fr;
+  }
+  .todo-page-head {
+    flex-direction: column;
+  }
+  .todo-head {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
 }
 
 .muted {
@@ -1553,6 +2035,15 @@ body.sidebar-collapsed .media-frame {
 .ann-generate-body .reader strong,
 .ann-hover-body .reader strong {
   font-weight: 700;
+}
+
+.ann-generate-body .reader :is(h1, h2, h3, h4, h5, h6),
+.ann-hover-body .reader :is(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: 700;
+  letter-spacing: inherit;
+  margin: 0.35em 0 0.2em;
+  line-height: inherit;
 }
 
 .ann-btn-danger {

@@ -17,13 +17,19 @@
 
   const SHORTCUTS = [
     { emoji: "🏠", label: "HOME", path: "__home__" },
+    { emoji: "✅", label: "TODO", path: "__todo__" },
     { emoji: "📘", label: "README", path: "README.md" },
     { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md" },
     { emoji: "✍️", label: "TPs", path: "tps/README.md" },
     { emoji: "✨", label: "RESÚMENES", path: "resumenes/README.md" },
     { emoji: "🏅", label: "CALIFICACIONES", path: "CALIFICACIONES.md" },
     { emoji: "📚", label: "BIBLIOGRAFIA", path: "BIBLIOGRAFIA.md" },
-    { emoji: "✅", label: "TODO", path: "TODO.md" },
+  ];
+
+  const TODO_STATUS_OPTS = [
+    { value: "por_hacer", label: "Por hacer" },
+    { value: "en_progreso", label: "En progreso" },
+    { value: "completo", label: "Completo" },
   ];
 
   const SECTION_DEFS = [
@@ -132,6 +138,7 @@
     searchResults: document.getElementById("search-results"),
     openEditor: document.getElementById("open-editor"),
     exportPdf: document.getElementById("export-pdf"),
+    exportDocx: document.getElementById("export-docx"),
     docActions: document.getElementById("doc-actions"),
     helpOverlay: document.getElementById("help-overlay"),
     helpClose: document.getElementById("help-close"),
@@ -196,6 +203,10 @@
 
   function hashFor(repoId, path) {
     return path && path !== "__home__" ? `#/${repoId}/${path}` : `#/${repoId}`;
+  }
+
+  function isVirtualPath(path) {
+    return !path || path === "__home__" || path === "__todo__";
   }
 
   function setHash(repoId, path, mode = "push") {
@@ -336,6 +347,10 @@
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · HOME`;
       return;
     }
+    if (path === "__todo__") {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · TODO`;
+      return;
+    }
     els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · <span>${escapeHtml(path)}</span>`;
   }
 
@@ -362,7 +377,6 @@
   function setSidebarCollapsed(collapsed) {
     document.body.classList.toggle("sidebar-collapsed", collapsed);
     els.sidebarToggle.setAttribute("aria-pressed", collapsed ? "true" : "false");
-    els.sidebarToggle.textContent = collapsed ? "»" : "«";
     els.sidebarToggle.title = collapsed ? "Mostrar menú" : "Colapsar menú";
     els.sidebarToggle.setAttribute("aria-label", els.sidebarToggle.title);
     sidebarFitGen += 1;
@@ -532,13 +546,13 @@
       btn.className = "repo-option";
       btn.dataset.repoId = r.id;
       btn.setAttribute("role", "option");
-      const count = r.todo_open || 0;
+      const count = r.todo_in_progress || r.todo_open || 0;
       const warn = r.exam_soon
         ? `<span class="exam-warn" title="Examen en ≤10 días">⚠️</span>`
         : "";
       const badge =
         count > 0
-          ? `<span class="todo-badge" title="${count} TODO${count === 1 ? "" : "s"} pendientes">${count}</span>`
+          ? `<span class="todo-badge" title="${count} en progreso">${count}</span>`
           : "";
       btn.innerHTML = `
         <span class="repo-option-emoji" aria-hidden="true">${meta.emoji}</span>
@@ -646,6 +660,11 @@
       els.exportPdf.hidden = true;
       els.exportPdf.dataset.path = "";
     }
+    if (els.exportDocx) {
+      els.exportDocx.hidden = true;
+      els.exportDocx.dataset.path = "";
+      els.exportDocx.dataset.repo = "";
+    }
   }
 
   function showOpenEditor(repoId, path) {
@@ -658,6 +677,11 @@
     if (els.exportPdf) {
       els.exportPdf.dataset.path = path;
       els.exportPdf.hidden = false;
+    }
+    if (els.exportDocx) {
+      els.exportDocx.dataset.repo = repoId;
+      els.exportDocx.dataset.path = path;
+      els.exportDocx.hidden = false;
     }
   }
 
@@ -674,6 +698,36 @@
     };
     window.addEventListener("afterprint", restore);
     window.print();
+  }
+
+  async function exportMdDocx() {
+    const repo = (els.exportDocx && els.exportDocx.dataset.repo) || state.repoId;
+    const path = (els.exportDocx && els.exportDocx.dataset.path) || "";
+    if (!repo || !path || !els.viewport || !els.viewport.querySelector(".reader")) return;
+    if (els.exportDocx) els.exportDocx.disabled = true;
+    try {
+      const url =
+        `/api/export-docx?repo=${encodeURIComponent(repo)}&path=${encodeURIComponent(path)}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || res.statusText || "No se pudo exportar.");
+      }
+      const blob = await res.blob();
+      const stem = path.split("/").pop().replace(/\.md$/i, "") || "documento";
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = `${stem}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(href);
+    } catch (err) {
+      window.alert(err.message || "No se pudo exportar a Word.");
+    } finally {
+      if (els.exportDocx) els.exportDocx.disabled = false;
+    }
   }
 
   function notifyMdLeave() {
@@ -855,13 +909,12 @@
     const wrap = document.createElement("div");
     wrap.className = "home";
     const agg = data.aggregate
-      ? "TODOs y calendario de todas las materias."
-      : "Pendientes abiertos y calendario de cursada / exámenes (5 ago – 23 dic 2026).";
+      ? "Calendario y pendientes de todas las materias."
+      : "Calendario de cursada / exámenes (5 ago – 23 dic 2026). Los TODOs están en el atajo TODO.";
     wrap.innerHTML = `
       <h1>HOME · ${escapeHtml(data.label || "")}</h1>
       <p class="home-lead">${agg}</p>
       <div class="home-grid">
-        <section class="home-card" id="home-todos"></section>
         <section class="home-card" id="home-tps"></section>
         <section class="home-card" id="home-exams"></section>
         <section class="home-card" id="home-annotated"></section>
@@ -869,30 +922,352 @@
       </div>`;
     els.viewport.innerHTML = "";
     els.viewport.appendChild(wrap);
-    renderTodoCard(wrap.querySelector("#home-todos"), data);
     renderTpCard(wrap.querySelector("#home-tps"), data);
     renderExamCard(wrap.querySelector("#home-exams"), data);
     renderAnnotatedCard(wrap.querySelector("#home-annotated"), data);
     renderCalendar(wrap.querySelector("#home-cal"), data);
   }
 
-  function renderTodoCard(el, data) {
-    const todos = data.todos || [];
-    el.innerHTML = `<h2>TODOs abiertos (${todos.length})</h2>`;
+  async function openTodos(repoId, historyMode = "push") {
+    rememberMdPos();
+    const gen = ++state.fileGen;
+    state.repoId = repoId;
+    state.path = "__todo__";
+    setHash(repoId, "__todo__", historyMode);
+    setCrumb(repoId, "__todo__");
+    markActive("__todo__");
+    resetSidebarWidth();
+    hideOpenEditor();
+    notifyMdLeave();
+    els.viewport.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "empty";
+    loading.innerHTML = "<p>Cargando TODO…</p>";
+    els.viewport.appendChild(loading);
+    try {
+      const data = await api(`/api/home?repo=${encodeURIComponent(repoId)}`);
+      if (gen !== state.fileGen) return;
+      state.homeData = data;
+      renderTodosPage(data);
+      showOpenEditor(repoId, "TODO.md");
+    } catch (err) {
+      if (gen !== state.fileGen) return;
+      showError(err.message || String(err));
+    }
+  }
+
+  function closeTodoMenus(except) {
+    document.querySelectorAll(".todo-dd.open").forEach((dd) => {
+      if (except && dd === except) return;
+      dd.classList.remove("open");
+      const btn = dd.querySelector(".todo-dd-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function renderMarkdownInline(md, repoId) {
+    if (!md) return "";
+    let html = "";
+    try {
+      if (typeof marked !== "undefined" && typeof marked.parseInline === "function") {
+        html = marked.parseInline(md);
+      } else if (typeof marked !== "undefined") {
+        html = String(marked.parse(md)).replace(/^<p>|<\/p>\n?$/g, "");
+      } else {
+        html = escapeHtml(md);
+      }
+    } catch {
+      html = escapeHtml(md);
+    }
+    return rewriteMdLinks(html, repoId, "TODO.md");
+  }
+
+  function renderMarkdownBlock(md, repoId) {
+    if (!md) return "";
+    let html = "";
+    try {
+      html = typeof marked !== "undefined" ? marked.parse(md) : `<p>${escapeHtml(md)}</p>`;
+    } catch {
+      html = `<p>${escapeHtml(md)}</p>`;
+    }
+    return rewriteMdLinks(html, repoId, "TODO.md");
+  }
+
+  function renderTodosPage(data) {
+    const wrap = document.createElement("div");
+    wrap.className = "todo-page";
+    const todos = [...(data.todos || [])];
+    const order = { en_progreso: 0, por_hacer: 1, completo: 2 };
+    todos.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+    const inProg = todos.filter((t) => t.status === "en_progreso").length;
+
+    wrap.innerHTML = `
+      <header class="todo-page-head">
+        <div>
+          <h1>TODO · ${escapeHtml(data.label || "")}</h1>
+          <p class="home-lead">${todos.length} ítems · ${inProg} en progreso. Se guardan en <code>TODO.md</code>.</p>
+        </div>
+        <button type="button" class="ann-btn-primary" id="todo-add">Agregar</button>
+      </header>
+      <div class="todo-page-error" id="todo-error" hidden></div>
+      <div class="todo-editor" id="todo-editor" hidden></div>
+      <ul class="todo-list todo-list-page" id="todo-list"></ul>`;
+    els.viewport.replaceChildren(wrap);
+
+    const list = wrap.querySelector("#todo-list");
+    const editor = wrap.querySelector("#todo-editor");
+    const errBox = wrap.querySelector("#todo-error");
+
+    const showTodoError = (msg) => {
+      errBox.hidden = !msg;
+      errBox.textContent = msg || "";
+    };
+
+    wrap.querySelector("#todo-add").addEventListener("click", () => {
+      closeTodoMenus();
+      openTodoEditor(editor, data, null, showTodoError);
+    });
+
     if (!todos.length) {
-      el.innerHTML += '<p class="muted">Nada pendiente.</p>';
+      list.innerHTML = '<li class="todo-empty muted">Nada en <code>TODO.md</code>. Usá Agregar.</li>';
       return;
     }
-    const ul = document.createElement("ul");
-    ul.className = "todo-list";
+
     todos.forEach((t) => {
-      const li = document.createElement("li");
-      const repo = `<span class="todo-due">${escapeHtml(t.repo_label || "")}</span>`;
-      const due = t.due ? `<span class="todo-due">vence ${escapeHtml(t.due)}</span>` : "";
-      li.innerHTML = `${escapeHtml(t.text)}${repo}${due}`;
-      ul.appendChild(li);
+      list.appendChild(buildTodoItem(t, data, editor, showTodoError));
     });
-    el.appendChild(ul);
+  }
+
+  function buildTodoItem(t, data, editor, showTodoError) {
+    const status = t.status || "por_hacer";
+    const repoId = t.repo || data.repo;
+    const li = document.createElement("li");
+    li.className = `todo-item todo-card todo-status-${status}`;
+    li.dataset.line = String(t.line);
+
+    const dd = document.createElement("div");
+    dd.className = `todo-dd todo-dd-${status}`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "todo-dd-btn";
+    btn.setAttribute("aria-haspopup", "menu");
+    btn.setAttribute("aria-expanded", "false");
+    const statusLabel =
+      TODO_STATUS_OPTS.find((o) => o.value === status)?.label || status;
+    btn.innerHTML = `<span class="todo-dd-label">${escapeHtml(statusLabel)}</span><span class="todo-dd-chev" aria-hidden="true">▾</span>`;
+
+    const menu = document.createElement("div");
+    menu.className = "todo-dd-menu";
+    menu.setAttribute("role", "menu");
+    TODO_STATUS_OPTS.forEach((opt) => {
+      const optBtn = document.createElement("button");
+      optBtn.type = "button";
+      optBtn.role = "menuitem";
+      optBtn.className = "todo-dd-item" + (opt.value === status ? " is-active" : "");
+      optBtn.textContent = opt.label;
+      optBtn.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
+        closeTodoMenus();
+        if (opt.value === status) return;
+        await todoMutate(
+          { action: "status", repo: repoId, line: t.line, status: opt.value },
+          showTodoError
+        );
+      });
+      menu.appendChild(optBtn);
+    });
+
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const opening = !dd.classList.contains("open");
+      closeTodoMenus(opening ? dd : null);
+      dd.classList.toggle("open", opening);
+      btn.setAttribute("aria-expanded", opening ? "true" : "false");
+    });
+
+    dd.appendChild(btn);
+    dd.appendChild(menu);
+
+    const body = document.createElement("div");
+    body.className = "todo-body";
+    const titleHtml = renderMarkdownInline(t.title || t.text || "", repoId);
+    const metaBits = [];
+    if (data.aggregate && t.repo_label) metaBits.push(escapeHtml(t.repo_label));
+    if (t.due) metaBits.push(`vence ${escapeHtml(t.due)}`);
+
+    const head = document.createElement("div");
+    head.className = "todo-head";
+    const titleEl = document.createElement("div");
+    titleEl.className = "todo-title";
+    titleEl.innerHTML = titleHtml;
+    const actions = document.createElement("div");
+    actions.className = "todo-inline-actions";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "todo-inline-btn";
+    editBtn.textContent = "Editar";
+    editBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      closeTodoMenus();
+      openTodoEditor(editor, data, t, showTodoError);
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "todo-inline-btn todo-inline-danger";
+    delBtn.textContent = "Borrar";
+    delBtn.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
+      closeTodoMenus();
+      if (!confirm(`¿Borrar este TODO?\n\n${t.title || t.text || ""}`)) return;
+      await todoMutate(
+        { action: "delete", repo: repoId, line: t.line },
+        showTodoError
+      );
+    });
+
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+    head.appendChild(titleEl);
+    head.appendChild(actions);
+    body.appendChild(head);
+
+    if (metaBits.length) {
+      const meta = document.createElement("div");
+      meta.className = "todo-due";
+      meta.innerHTML = metaBits.join(" · ");
+      body.appendChild(meta);
+    }
+
+    if (t.description) {
+      const details = document.createElement("details");
+      details.className = "todo-details";
+      const summary = document.createElement("summary");
+      summary.textContent = "Detalle";
+      const desc = document.createElement("div");
+      desc.className = "todo-desc reader";
+      desc.innerHTML = renderMarkdownBlock(t.description, repoId);
+      details.appendChild(summary);
+      details.appendChild(desc);
+      body.appendChild(details);
+    }
+
+    li.appendChild(dd);
+    li.appendChild(body);
+    return li;
+  }
+
+  function openTodoEditor(editor, data, todo, showTodoError) {
+    const isNew = !todo;
+    editor.hidden = false;
+    showTodoError("");
+    const repos = (state.repos || []).filter((r) => r.exists);
+    const defaultRepo = todo?.repo || (data.aggregate ? "" : data.repo);
+    const repoSelect = data.aggregate
+      ? `<label class="todo-field">Materia
+            <select id="todo-ed-repo">
+              ${repos
+                .map(
+                  (r) =>
+                    `<option value="${escapeHtml(r.id)}" ${
+                      r.id === defaultRepo ? "selected" : ""
+                    }>${escapeHtml(r.label)}</option>`
+                )
+                .join("")}
+            </select>
+          </label>`
+      : "";
+    editor.innerHTML = `
+      <h2>${isNew ? "Nuevo TODO" : "Editar TODO"}</h2>
+      <div class="todo-editor-grid">
+        ${repoSelect}
+        <label class="todo-field todo-field-grow">Título
+          <input type="text" id="todo-ed-title" value="${escapeHtml(todo?.title || todo?.text || "")}" placeholder="Qué hay que hacer" />
+        </label>
+        <label class="todo-field">Vence
+          <input type="date" id="todo-ed-due" value="${escapeHtml(todo?.due || "")}" />
+        </label>
+        <label class="todo-field">Estado
+          <select id="todo-ed-status">
+            ${TODO_STATUS_OPTS.map(
+              (o) =>
+                `<option value="${o.value}" ${
+                  o.value === (todo?.status || "por_hacer") ? "selected" : ""
+                }>${o.label}</option>`
+            ).join("")}
+          </select>
+        </label>
+        <label class="todo-field todo-field-full">Descripción (Markdown: links, listas…)
+          <textarea id="todo-ed-desc" rows="8" placeholder="- PDF: [archivo](ruta/al/archivo.pdf)">${escapeHtml(
+            todo?.description || ""
+          )}</textarea>
+        </label>
+      </div>
+      <div class="todo-editor-actions">
+        <button type="button" class="ann-btn-secondary" id="todo-ed-cancel">Cancelar</button>
+        <button type="button" class="ann-btn-primary" id="todo-ed-save">Guardar en TODO.md</button>
+      </div>`;
+    editor.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    editor.querySelector("#todo-ed-cancel").addEventListener("click", () => {
+      editor.hidden = true;
+      editor.innerHTML = "";
+    });
+    editor.querySelector("#todo-ed-save").addEventListener("click", async () => {
+      const title = editor.querySelector("#todo-ed-title").value.trim();
+      if (!title) {
+        showTodoError("El título es obligatorio.");
+        return;
+      }
+      const repoEl = editor.querySelector("#todo-ed-repo");
+      const repo = (repoEl && repoEl.value) || todo?.repo || data.repo;
+      const payload = {
+        repo,
+        title,
+        due: editor.querySelector("#todo-ed-due").value || "",
+        description: editor.querySelector("#todo-ed-desc").value,
+        status: editor.querySelector("#todo-ed-status").value,
+      };
+      if (isNew) {
+        payload.action = "add";
+      } else {
+        payload.action = "update";
+        payload.line = todo.line;
+        // If editing from aggregate and repo changed, delete+add is too risky; keep original repo.
+        payload.repo = todo.repo || repo;
+      }
+      const ok = await todoMutate(payload, showTodoError);
+      if (ok) {
+        editor.hidden = true;
+        editor.innerHTML = "";
+      }
+    });
+    editor.querySelector("#todo-ed-title").focus();
+  }
+
+  async function todoMutate(payload, showTodoError) {
+    showTodoError("");
+    try {
+      const res = await fetch("/api/todo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) {
+        throw new Error(data.error || res.statusText || "No se pudo guardar");
+      }
+      const reposData = await api("/api/repos");
+      state.repos = (reposData.repos || []).filter((r) => r.exists);
+      buildRepoMenu();
+      if (state.path === "__todo__") {
+        await openTodos(state.repoId, "replace");
+      }
+      return true;
+    } catch (err) {
+      showTodoError(err.message || String(err));
+      return false;
+    }
   }
 
   function renderTpCard(el, data) {
@@ -1059,6 +1434,10 @@
       await openHome(repoId, historyMode);
       return;
     }
+    if (path === "__todo__") {
+      await openTodos(repoId, historyMode);
+      return;
+    }
     rememberMdPos();
     const gen = ++state.fileGen;
     state.repoId = repoId;
@@ -1176,18 +1555,25 @@
       setRepoTrigger(repoId);
       await renderSidebar(repoId);
     }
-    if (path) {
+    if (!path || path === "__home__") {
+      await openHome(repoId);
+    } else if (path === "__todo__") {
+      await openTodos(repoId);
+    } else {
       await openFile(repoId, path);
       await expandSidebarTo(repoId, path);
-    } else {
-      await openHome(repoId);
     }
   }
 
   function renderShortcuts(repoId) {
     els.shortcuts.innerHTML = "";
     SHORTCUTS.forEach((item) => {
-      if (item.path !== "__home__" && repoId === "base" && !["README.md", "TODO.md"].includes(item.path)) {
+      if (
+        item.path !== "__home__" &&
+        item.path !== "__todo__" &&
+        repoId === "base" &&
+        !["README.md"].includes(item.path)
+      ) {
         return;
       }
       const btn = document.createElement("button");
@@ -1197,6 +1583,7 @@
       btn.title = item.label;
       btn.addEventListener("click", () => {
         if (item.path === "__home__") openHome(repoId);
+        else if (item.path === "__todo__") openTodos(repoId);
         else openFile(repoId, item.path);
       });
       els.shortcuts.appendChild(btn);
@@ -1418,7 +1805,7 @@
   // Abre la sección y carpetas ancestros del archivo para que quede visible y seleccionado
   // (p. ej. tras un refresh con deep-link #/repo/ruta/archivo).
   async function expandSidebarTo(repoId, path) {
-    if (!path || path === "__home__" || !els.sections) return;
+    if (!path || path === "__home__" || path === "__todo__" || !els.sections) return;
     let best = null;
     for (const def of SECTION_DEFS) {
       if (!sectionAllowed(def, repoId)) continue;
@@ -1465,7 +1852,7 @@
       "base";
     const id = repoId && state.repos.some((r) => r.id === repoId && r.exists) ? repoId : fallback;
     const sameRepo = id === state.repoId;
-    if (sameRepo && (path || null) === (state.path || null) && els.viewport.querySelector(".home, .reader, .pdf-frame, .media-frame, .img-wrap")) {
+    if (sameRepo && (path || null) === (state.path || null) && els.viewport.querySelector(".home, .todo-page, .reader, .pdf-frame, .media-frame, .img-wrap")) {
       return;
     }
     setRepoTrigger(id);
@@ -1474,9 +1861,12 @@
       await renderSidebar(id);
     }
     if (seq !== state.bootSeq) return;
-    if (path) await openFile(id, path, "replace");
-    else await openHome(id, "replace");
-    if (path && seq === state.bootSeq) await expandSidebarTo(id, path);
+    if (!path || path === "__home__") await openHome(id, "replace");
+    else if (path === "__todo__") await openTodos(id, "replace");
+    else {
+      await openFile(id, path, "replace");
+      if (seq === state.bootSeq) await expandSidebarTo(id, path);
+    }
   }
 
   function onHistoryNav() {
@@ -1512,6 +1902,7 @@
     bindSidebarResize();
     els.openEditor.addEventListener("click", openInEditor);
     if (els.exportPdf) els.exportPdf.addEventListener("click", exportMdPdf);
+    if (els.exportDocx) els.exportDocx.addEventListener("click", exportMdDocx);
     els.searchOpen.addEventListener("click", openSearch);
     els.searchClose.addEventListener("click", closeSearch);
     els.searchOverlay.addEventListener("click", (ev) => {
@@ -1545,10 +1936,12 @@
 
     document.addEventListener("click", (ev) => {
       if (!els.repoPicker.contains(ev.target)) closeRepoMenu();
+      if (!ev.target.closest(".todo-dd")) closeTodoMenus();
     });
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape") {
         closeRepoMenu();
+        closeTodoMenus();
         closeSearch();
         closeHelp();
         return;
@@ -1584,6 +1977,10 @@
         ev.preventDefault();
         closeHelp();
         exportMdPdf();
+      } else if (key === "w") {
+        ev.preventDefault();
+        closeHelp();
+        exportMdDocx();
       }
     });
 

@@ -22,13 +22,16 @@ VIEWER_DIR = Path(__file__).resolve().parent
 if str(VIEWER_DIR) not in sys.path:
     sys.path.insert(0, str(VIEWER_DIR))
 from generate import generate_markdown, public_prompt_items
+from export_docx import DOCX_MIME, export_markdown_file
 from home import (
     TREE_IGNORE,
     aggregate_home,
+    count_in_progress,
     exam_soon,
     is_tree_empty,
     load_exams,
     load_todos,
+    mutate_todo,
     next_exam,
     repo_home,
 )
@@ -140,21 +143,6 @@ def safe_resolve(repo_id: str, rel: str) -> Path | None:
     rel_norm = _normalize_rel(rel)
     if rel_norm is None:
         return None
-
-    # `books/` is a gitignored symlink to My Drive. Resolve() would leave the
-    # repo, so allow it explicitly while staying under the symlink target.
-    books_link = root / "books"
-    if rel_norm == "books" or rel_norm.startswith("books/"):
-        if not (books_link.is_symlink() or books_link.is_dir()):
-            return None
-        books_root = books_link.resolve()
-        rest = rel_norm[len("books") :].lstrip("/")
-        candidate = (books_root / rest).resolve() if rest else books_root
-        try:
-            candidate.relative_to(books_root)
-        except ValueError:
-            return None
-        return candidate
 
     candidate = (root / rel_norm).resolve()
     try:
@@ -619,7 +607,8 @@ class ViewerHandler(BaseHTTPRequestHandler):
                         "label": r["label"],
                         "dirname": r["dirname"],
                         "exists": r["exists"],
-                        "todo_open": len(todos),
+                        "todo_open": count_in_progress(todos),
+                        "todo_in_progress": count_in_progress(todos),
                         "exam_soon": exam_soon(exams) if exams else False,
                         "next_exam": nxt,
                     }
@@ -691,6 +680,30 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json({"repo": repo, "items": public_prompt_items(info["root"])})
             return
 
+        if path == "/api/export-docx":
+            repo = (qs.get("repo") or [""])[0]
+            rel = (qs.get("path") or [""])[0]
+            source = safe_resolve(repo, rel)
+            if source is None or not source.is_file():
+                self._send_json({"error": "file not found"}, 404)
+                return
+            payload = export_markdown_file(source)
+            if "error" in payload:
+                status = 501 if "dependencia" in str(payload.get("error") or "") else 400
+                self._send_json(payload, status)
+                return
+            filename = str(payload.get("filename") or "documento.docx")
+            data = payload["bytes"]
+            ascii_name = filename.encode("ascii", "replace").decode("ascii").replace("?", "_")
+            quoted = urllib.parse.quote(filename)
+            extra = {
+                "Content-Disposition": (
+                    f'attachment; filename="{ascii_name}"; filename*=UTF-8\'\'{quoted}'
+                )
+            }
+            self._send(200, data, DOCX_MIME, extra)
+            return
+
         if path.startswith("/raw/"):
             self._serve_raw(path[len("/raw/") :], head_only=head_only)
             return
@@ -715,10 +728,50 @@ class ViewerHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path != "/api/generate":
+        path = parsed.path
+        # Always drain the body first so a failed route cannot corrupt the next request.
+        max_body = GENERATE_MAX_BODY if path == "/api/generate" else None
+        body, err = self._read_json_body(max_body)
+
+        if path == "/api/todo":
+            if err:
+                self._send_json({"error": err}, 400)
+                return
+            if not isinstance(body, dict):
+                self._send_json({"error": "body must be a JSON object"}, 400)
+                return
+            repo = str(body.get("repo") or "").strip()
+            repos = repo_map()
+            info = repos.get(repo)
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            payload = mutate_todo(
+                info["root"],
+                body,
+                label=str(info.get("label") or ""),
+            )
+            if "error" in payload:
+                err_text = str(payload.get("error") or "")
+                code = 400
+                if err_text in {"TODO.md not found", "repo not found"}:
+                    code = 404
+                self._send_json(payload, code)
+                return
+            todos = payload.get("todos") or []
+            for t in todos:
+                t["repo"] = info["id"]
+                t["repo_label"] = info["label"]
+            if payload.get("todo"):
+                payload["todo"]["repo"] = info["id"]
+                payload["todo"]["repo_label"] = info["label"]
+            payload["repo"] = info["id"]
+            self._send_json(payload)
+            return
+
+        if path != "/api/generate":
             self._send_json({"error": "not found"}, 404)
             return
-        body, err = self._read_json_body(GENERATE_MAX_BODY)
         if err:
             self._send_json({"error": err}, 400)
             return
@@ -728,6 +781,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
         repo = str(body.get("repo") or "").strip()
         item_id = str(body.get("id") or "").strip()
         selection = str(body.get("selection") or "")
+        rel_path = str(body.get("path") or "").strip()
         repos = repo_map()
         info = repos.get(repo)
         if not info or not info["exists"]:
@@ -736,7 +790,13 @@ class ViewerHandler(BaseHTTPRequestHandler):
         if not item_id:
             self._send_json({"error": "falta id de prompt"}, 400)
             return
-        payload = generate_markdown(info["root"], item_id, selection)
+        payload = generate_markdown(
+            info["root"],
+            item_id,
+            selection,
+            rel_path=rel_path,
+            course_label=str(info.get("label") or ""),
+        )
         if "error" in payload:
             err_text = str(payload.get("error") or "")
             status = 400

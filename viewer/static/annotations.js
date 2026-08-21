@@ -453,12 +453,16 @@
           repo: state.repoId,
           id: itemId,
           selection: pending.quote,
+          path: state.path || "",
         }),
       });
       const md = stripMdFences(data.markdown || "");
       state.generatedMd = md;
       if (els.generateHint) {
-        els.generateHint.textContent = "Markdown generado a partir del texto seleccionado. Copiá o agregalo como comentario.";
+        const src = String(data.source_label || "").trim();
+        els.generateHint.textContent = src
+          ? `Nota sobre ${src}. Copiá o agregalo como comentario.`
+          : "Markdown generado a partir del texto seleccionado. Copiá o agregalo como comentario.";
       }
       els.generateBody.className = "ann-generate-body";
       const reader = document.createElement("article");
@@ -504,8 +508,7 @@
       window.alert("No hay una selección asociada. Volvé a generar sobre el texto.");
       return;
     }
-    const title = (els.generateTitle && els.generateTitle.textContent) || "";
-    const comment = title && title !== "Generar" ? `**${title}**\n\n${text}` : text;
+    const comment = text;
     const ann = {
       id: uid(),
       type: "comment",

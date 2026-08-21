@@ -9,7 +9,7 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 ## Antes de editar
 
 1. Leer `README.md`.
-2. Si el usuario pregunta **qué hay que hacer**, **qué está pendiente** o el estado de tareas troncales/carrera: leer y actualizar [`TODO.md`](TODO.md). Pendientes de una materia puntual viven en el `TODO.md` del repo de esa materia.
+2. Si el usuario pregunta **qué hay que hacer**, **qué está pendiente** o el estado de tareas troncales/carrera: leer y actualizar [`TODO.md`](TODO.md) (marcadores `[ ]` / `[/]` / `[x]`). Pendientes de una materia puntual viven en el `TODO.md` del repo de esa materia.
 3. No inventar estados de aprobación, notas ni correlatividades sin fuente en el repo o indicación del usuario.
 4. El plan tentativo está en `docs/plan/PLAN_CARRERA.pdf` (volcado en `docs/plan/README.md`). Resumen de planes: `docs/ingreso/planes-de-estudios-resumen.md`.
 
@@ -37,7 +37,7 @@ En cada repo de materia, el Markdown de raíz se reparte así:
 | `README.md` | Datos, evaluación, comisiones (liviano) |
 | `CRONOGRAMA.md` | Horario, fechas, secuencia de clases |
 | `BIBLIOGRAFIA.md` | Listado del programa + links a PDFs |
-| `TODO.md` | Pendientes accionables |
+| `TODO.md` | Pendientes accionables. Estados: `[ ]` por hacer · `[/]` en progreso · `[x]` completo. Nested markdown = descripción (links, listas). Badge rojo del viewer = solo **en progreso**. Editable en el atajo **TODO** del viewer (`#/<repo>/__todo__`). |
 | `tps/README.md` | Índice de trabajos prácticos (parseable; viewer HOME / calendario) |
 | `CALIFICACIONES.md` | Tabla de notas (TPs, parciales, final); `TBD` si no hay devolución |
 | `examenes/fechas.md` | Fechas de evaluación parseables (ISO o `TBD`; viewer HOME) |
@@ -111,13 +111,11 @@ El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD 
 - Preferir links relativos a `docs/` para PDFs locales.
 - No mezclar apuntes de clase de una materia dentro de este repo.
 - **Anotaciones del viewer** (resaltado / comentario al seleccionar texto en un `.md`): sidecar en `<repo>/.meta/<ruta-relativa>.json` (p. ej. `resumen.md` → `.meta/resumen.md.json`). No editar el Markdown fuente para marcar texto; no borrar `.meta/` sin pedido. El árbol del viewer oculta `.meta`. Detalle: [`viewer/README.md`](viewer/README.md).
-- **Generar (viewer):** spark de colores al seleccionar texto; 5 ítems por materia en `prompts/viewer_generate.json`. Contrato: [`docs/agent-contratos/viewer-generate.md`](docs/agent-contratos/viewer-generate.md). Atajo **RESÚMENES** → `resumenes/README.md`.
+- **Generar (viewer):** spark de colores al seleccionar texto; 5 ítems por materia en `prompts/viewer_generate.json`. El server manda también el `.md` abierto (autor/obra/sección). La nota sale sin encabezados. Contrato: [`docs/agent-contratos/viewer-generate.md`](docs/agent-contratos/viewer-generate.md). Atajo **RESÚMENES** → `resumenes/README.md`.
 
 ## Libros de biblioteca personal (`bibliografia/.../externos/`)
 
-Los libros que antes se leían vía symlink `books/` (My Drive) van a `bibliografia/{practica,teorico,teorico-practico}/externos/<autor>/<stem>.md` (OCR `sk ocr`; imágenes en `.assets/<stem>/` junto al MD). El lote OCR 2026-08 todavía no cubre todos: los pendientes siguen en `books/…` (symlink gitignored; el viewer los sirve; el árbol no lista `books/`). Lista: [`docs/ocr-externos-remaining.md`](docs/ocr-externos-remaining.md).
+Los libros de biblioteca personal van a `bibliografia/{practica,teorico,teorico-practico}/externos/<autor>/<stem>.md` (OCR `sk ocr`; imágenes en `.assets/<stem>/` junto al MD). El lote OCR 2026-08 está completo (68/68). Volcado: [`docs/ocr-externos-remaining.md`](docs/ocr-externos-remaining.md).
 
 No usar paths absolutos tipo `/Users/jcancela/My%20Drive/books/…`: en el preview de Markdown de Cursor/VS Code, un link que empieza con `/` se resuelve **relativo al workspace**, no al filesystem.
-
-Cuando el lote termine, borrar el symlink `books` de cada repo y esta excepción del viewer.
 

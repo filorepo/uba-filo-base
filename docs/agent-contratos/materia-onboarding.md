@@ -42,15 +42,15 @@ prompts/
 ```
 - [ ] En cada fecha de clase: `cursada/<tipo>/<YYYY-MM-DD>/` incluye apunte `<tipo>_<tema>.*` y, al crear el apunte, `notas.md` (**suplemento corto**: de qué se trató + two-liners + links + espacio libre; plantilla `TEMPLATE_NOTAS_CLASE.md`) + fila en `cursada/README.md`
 - [ ] `AGENTS.md` (basado en una materia hermana + este contrato; debe apuntar a `TODO.md` para pendientes)
-- [ ] `TODO.md` (journal/checklist de pendientes de la materia; formato `- [ ] … · YYYY-MM-DD`)
+- [ ] `TODO.md` (journal de pendientes; `- [ ]` por hacer · `- [/]` en progreso · `- [x]` completo · opcional `· YYYY-MM-DD`)
 - [ ] `examenes/fechas.md` (tabla parseable de parciales/final; `TBD` si no hay fecha)
 - [ ] `tps/README.md` (índice parseable de TPs; plantilla [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md); carpeta `tps/<nn>_<slug>/` por TP)
 - [ ] `CALIFICACIONES.md` (tabla de notas; `TBD` hasta devolución; plantilla [`TEMPLATE_CALIFICACIONES.md`](../../templates/TEMPLATE_CALIFICACIONES.md))
 - [ ] `README.md` (datos, comisión, evaluación; **sin** embeber cronograma completo ni bibliografía completa)
 - [ ] `CRONOGRAMA.md` (horario semanal, fechas de clases/parciales, secuencia teórico/práctico; linkeado desde el README)
 - [ ] `BIBLIOGRAFIA.md` (listado del programa con links a `bibliografia/`; linkeado desde el README)
-- [ ] `.gitignore` con `.DS_Store`, etc. (`books` solo si todavía hay lote OCR pendiente)
-- [ ] Libros de biblioteca personal: `bibliografia/{practica,teorico}/externos/<autor>/` (MD vía `sk ocr`), no symlink `books/` salvo lote pendiente
+- [ ] `.gitignore` con `.DS_Store`, etc.
+- [ ] Libros de biblioteca personal: `bibliografia/{practica,teorico}/externos/<autor>/` (MD vía `sk ocr`)
 - [ ] `prompts/TRANSCRIPT_PROMPT.md` (adaptar desde hermana o pedir al usuario el prompt editorial)
 - [ ] `prompts/viewer_generate.json` (**5** ítems título+prompt para el menú Generar del viewer; copiar [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) y adaptar al perfil)
 
@@ -101,8 +101,8 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | --- | --- |
 | `README.md` | Datos generales, evaluación, docentes/comisiones, links cortos a cronograma/biblio, resúmenes/apuntes si aplica |
 | `CRONOGRAMA.md` | Horario semanal + fechas clave + secuencia clase a clase (teórico y/o práctico/comisión) + links a PDFs en `administracion/` |
-| `BIBLIOGRAFIA.md` | Listado del programa (fuentes / obligatoria / complementaria / general) con `(bibliografia)` / `(externo)` (este último = `bibliografia/.../externos/` o `books/` si el lote OCR no lo cubrió) |
-| `TODO.md` | Pendientes accionables (`- [ ]` / `- []` abiertos; `- [x]` hechos) |
+| `BIBLIOGRAFIA.md` | Listado del programa (fuentes / obligatoria / complementaria / general) con `(bibliografia)` / `(externo)` (este último = `bibliografia/.../externos/`) |
+| `TODO.md` | Pendientes accionables (`- [ ]` por hacer; `- [/]` en progreso; `- [x]` completo). El badge del viewer solo cuenta **en progreso**. |
 | `tps/README.md` | Índice de TPs (**parseable**: Id / Enunciado / Entrega / Tema / Estado / Path). Una carpeta `tps/<nn>_<slug>/` por TP (enunciado PDF+MD). Al crear el TP: copiar la plantilla de entrega y linkearla en este índice y en el README de la carpeta. Índice: [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md) · entrega: [`TEMPLATE_TP.md`](../../templates/TEMPLATE_TP.md) (override: `<repo>/templates/TEMPLATE_TP.md`) |
 | `CALIFICACIONES.md` | Tabla de notas (TPs, parciales, recuperatorios, final). `TBD` si no hay devolución. Plantilla: [`TEMPLATE_CALIFICACIONES.md`](../../templates/TEMPLATE_CALIFICACIONES.md) |
 | `examenes/fechas.md` | Fechas de evaluación **parseables** (ISO `YYYY-MM-DD` o `TBD`) para el viewer HOME / calendario. Plantilla: [`TEMPLATE_FECHAS_EXAMEN.md`](../../templates/TEMPLATE_FECHAS_EXAMEN.md) |
