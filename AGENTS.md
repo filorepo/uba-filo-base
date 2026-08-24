@@ -39,6 +39,7 @@ En cada repo de materia, el Markdown de raíz se reparte así:
 | `BIBLIOGRAFIA.md` | Listado del programa + links a PDFs |
 | `TODO.md` | Pendientes accionables. Estados: `[ ]` por hacer · `[/]` en progreso · `[x]` completo. Nested markdown = descripción (links, listas). Badge rojo del viewer = solo **en progreso**. Editable en el atajo **TODO** del viewer (`#/<repo>/__todo__`). |
 | `tps/README.md` | Índice de trabajos prácticos (parseable; viewer HOME / calendario) |
+| `ejercicios/README.md` | Solo materias en `EJERCICIOS_REPOS` (`viewer/static/app.js`; hoy Lógica 12005). Como `resumenes/`: `ejercicios/<stem_guia>/resolucion.md` + índice. Guía en `bibliografia/` |
 | `CALIFICACIONES.md` | Tabla de notas (TPs, parciales, final); `TBD` si no hay devolución |
 | `examenes/fechas.md` | Fechas de evaluación parseables (ISO o `TBD`; viewer HOME) |
 | `prompts/viewer_generate.json` | **5** prompts del menú Generar del viewer (título + prompt; vive en cada materia) |
@@ -114,6 +115,7 @@ El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD 
 - **Generar (viewer):** spark de colores al seleccionar texto; 5 ítems por materia en `prompts/viewer_generate.json`. El server manda también el `.md` abierto (autor/obra/sección). La nota sale sin encabezados. Contrato: [`docs/agent-contratos/viewer-generate.md`](docs/agent-contratos/viewer-generate.md). Atajo **RESÚMENES** → `resumenes/README.md`.
 - **Packs de examen (viewer):** `<repo>/.meta/content_tags.json`. Kind tags default `primaria` / `secundaria` / `optativa`; exam tags con campo `examen` = prefijo de `CALIFICACIONES.md`. Contrato: [`docs/agent-contratos/content-tags.md`](docs/agent-contratos/content-tags.md).
 - **Fichas de clase (viewer HOME):** viven en `bibliografia/` con stem `ficha_de_clase_*` (PDF + OCR MD al lado). También se listan ítems `- Ficha de clase: …` de `BIBLIOGRAFIA.md` (p. ej. periodización) y la ficha de presentación en `administracion/`. El HOME de la materia (después de Exámenes) las lista si hay alguna; si no, la sección no aparece. Al agregar una ficha: nombrarla `ficha_de_clase_<slug>`, copiar a `bibliografia/`, OCR, linkear en `BIBLIOGRAFIA.md` como **Ficha de clase**, y en `notas.md` / cronograma. Contrato: [`docs/agent-contratos/materia-onboarding.md`](docs/agent-contratos/materia-onboarding.md).
+- **Ejercicios (viewer):** atajo + sección de menú **solo** en materias de `EJERCICIOS_REPOS` (`viewer/static/app.js`; hoy: **Lógica 12005**). Como `resumenes/`: `ejercicios/<stem_guia>/resolucion.md` (un MD editable por guía, cabecera Fuente → PDF+MD de `bibliografia/`). Índice [`templates/TEMPLATE_EJERCICIOS.md`](templates/TEMPLATE_EJERCICIOS.md) · resolución [`templates/TEMPLATE_EJERCICIO_RESOLUCION.md`](templates/TEMPLATE_EJERCICIO_RESOLUCION.md). Para habilitar otra materia: agregar el id a `EJERCICIOS_REPOS`, crear `ejercicios/` y anotar AGENTS.
 
 ## Libros de biblioteca personal (`bibliografia/.../externos/`)
 

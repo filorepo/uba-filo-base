@@ -104,6 +104,7 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `BIBLIOGRAFIA.md` | Listado del programa (fuentes / obligatoria / complementaria / general) con `(bibliografia)` / `(externo)` (este último = `bibliografia/.../externos/`) |
 | `TODO.md` | Pendientes accionables (`- [ ]` por hacer; `- [/]` en progreso; `- [x]` completo). El badge del viewer solo cuenta **en progreso**. |
 | `tps/README.md` | Índice de TPs (**parseable**: Id / Enunciado / Entrega / Tema / Estado / Path). Una carpeta `tps/<nn>_<slug>/` por TP (enunciado PDF+MD). Al crear el TP: copiar la plantilla de entrega y linkearla en este índice y en el README de la carpeta. Índice: [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md) · entrega: [`TEMPLATE_TP.md`](../../templates/TEMPLATE_TP.md) (override: `<repo>/templates/TEMPLATE_TP.md`) |
+| `ejercicios/README.md` | **Solo** si la materia está en `EJERCICIOS_REPOS` (`viewer/static/app.js`; hoy Lógica 12005). Como `resumenes/`: `ejercicios/<stem_guia>/resolucion.md`. Índice: [`TEMPLATE_EJERCICIOS.md`](../../templates/TEMPLATE_EJERCICIOS.md) · resolución: [`TEMPLATE_EJERCICIO_RESOLUCION.md`](../../templates/TEMPLATE_EJERCICIO_RESOLUCION.md). Guía oficial en `bibliografia/` (PDF + OCR MD). |
 | `CALIFICACIONES.md` | Tabla de notas (TPs, parciales, recuperatorios, final). `TBD` si no hay devolución. Plantilla: [`TEMPLATE_CALIFICACIONES.md`](../../templates/TEMPLATE_CALIFICACIONES.md) |
 | `examenes/fechas.md` | Fechas de evaluación **parseables** (ISO `YYYY-MM-DD` o `TBD`) para el viewer HOME / calendario. Plantilla: [`TEMPLATE_FECHAS_EXAMEN.md`](../../templates/TEMPLATE_FECHAS_EXAMEN.md) |
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
@@ -112,6 +113,8 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `.meta/content_tags.json` | Packs de examen (kind + exam). Lo crea el viewer al marcar; al armar un parcial, seguir [`content-tags.md`](content-tags.md) |
 
 **Fichas de clase.** En `bibliografia/` con stem `ficha_de_clase_<slug>` (PDF + OCR MD). Listarlas en `BIBLIOGRAFIA.md` como `- Ficha de clase: …`. El viewer HOME (después de Exámenes) las lista automático; si no hay, la sección no aparece. Ficha de presentación (organizacional) va en `administracion/`, no en `bibliografia/`. Al agregar una ficha: copiar a `bibliografia/`, OCR, linkear en `BIBLIOGRAFIA.md` + `bibliografia/README.md` + `notas.md` / cronograma de la clase.
+
+**Ejercicios.** Sección de menú opt-in. Allowlist: `EJERCICIOS_REPOS` en `viewer/static/app.js` (hoy: Lógica 12005). Si aplica: `ejercicios/<stem_guia>/resolucion.md` (como `resumenes/`; un MD editable por guía, cabecera con Fuente → PDF+MD) + índice [`TEMPLATE_EJERCICIOS.md`](../../templates/TEMPLATE_EJERCICIOS.md). Guía oficial en `bibliografia/`. No crear la carpeta ni el atajo si la materia no está en la lista.
 
 Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` + `notas.md` suplemento corto al crear el apunte (+ assets). Contrato: [`apuntes-clase.md`](apuntes-clase.md) · plantilla: [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md).
 
@@ -129,6 +132,8 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 | Prompts de generación (viewer) | [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) · contrato [`viewer-generate.md`](viewer-generate.md) |
 | Plantilla TPs (índice) | [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md) |
 | Plantilla TP (entrega) | [`TEMPLATE_TP.md`](../../templates/TEMPLATE_TP.md) |
+| Plantilla ejercicios (índice) | [`TEMPLATE_EJERCICIOS.md`](../../templates/TEMPLATE_EJERCICIOS.md) |
+| Plantilla ejercicios (resolución) | [`TEMPLATE_EJERCICIO_RESOLUCION.md`](../../templates/TEMPLATE_EJERCICIO_RESOLUCION.md) |
 | Plantilla calificaciones | [`TEMPLATE_CALIFICACIONES.md`](../../templates/TEMPLATE_CALIFICACIONES.md) |
 | CLI / doctor | `~/Documents/personal/sk` |
 
@@ -142,3 +147,4 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 6. No volver a meter el listado bibliográfico completo ni el cronograma clase a clase dentro del `README.md`.
 7. `.meta/` lo crea el viewer (resaltado/comentario de `.md`: `.meta/<ruta>.json`; packs de examen: `.meta/content_tags.json`). No scaffold vacío; no agregarlo al `.gitignore`; no borrar sin pedido. Packs: [`content-tags.md`](content-tags.md).
 8. Fichas de clase: `bibliografia/ficha_de_clase_*` (o el path de unidad/TP) + ítem `- Ficha de clase:` en `BIBLIOGRAFIA.md`. El HOME de la materia las lista solo si hay.
+9. Ejercicios: solo si el código de la materia está en `EJERCICIOS_REPOS` (`viewer/static/app.js`; hoy Lógica). Layout: `ejercicios/<stem_guia>/resolucion.md` + README índice. Guía en `bibliografia/`. No scaffold en materias sin guía.

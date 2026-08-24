@@ -36,6 +36,7 @@ description: >-
 - No inventar fechas de evaluación ni comisiones.
 - No mezclar contenidos de otra materia.
 - No meter el cronograma completo ni el listado bibliográfico largo dentro del `README.md`.
+- No crear `ejercicios/` ni agregar el id a `EJERCICIOS_REPOS` si la materia no tiene guía de ejercicios.
 
 ## Salida al usuario
 

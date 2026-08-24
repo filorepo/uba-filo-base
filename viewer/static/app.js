@@ -15,12 +15,16 @@
     "12012": { emoji: "💭", meta: "Fundamentos · 12012" },
   };
 
+  /** Materias con atajo/sección Ejercicios. Fuente de verdad de la allowlist. Hoy: Lógica. */
+  const EJERCICIOS_REPOS = ["12005"];
+
   const SHORTCUTS = [
     { emoji: "🏠", label: "HOME", path: "__home__" },
     { emoji: "✅", label: "TODO", path: "__todo__" },
     { emoji: "📘", label: "README", path: "README.md" },
     { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md" },
     { emoji: "✍️", label: "TPs", path: "tps/README.md" },
+    { emoji: "🔢", label: "Ejercicios", path: "ejercicios/README.md", repos: EJERCICIOS_REPOS },
     { emoji: "✨", label: "RESÚMENES", path: "resumenes/README.md" },
     { emoji: "🏅", label: "EXAMENES", path: "__examenes__" },
     { emoji: "📚", label: "BIBLIOGRAFIA", path: "BIBLIOGRAFIA.md" },
@@ -35,6 +39,7 @@
   const SECTION_DEFS = [
     { id: "cursada", path: "cursada", emoji: "📝", repos: "materia" },
     { id: "tps", path: "tps", emoji: "✍️", repos: "materia" },
+    { id: "ejercicios", path: "ejercicios", label: "Ejercicios", emoji: "🔢", repos: EJERCICIOS_REPOS },
     { id: "bibliografia", path: "bibliografia", emoji: "📖", repos: "materia" },
     { id: "resumenes", path: "resumenes", emoji: "✨", repos: "materia" },
     { id: "examenes", path: "examenes", emoji: "📝", repos: "materia" },
@@ -2138,6 +2143,7 @@
   function renderShortcuts(repoId) {
     els.shortcuts.innerHTML = "";
     SHORTCUTS.forEach((item) => {
+      if (Array.isArray(item.repos) && !item.repos.includes(repoId)) return;
       if (
         item.path !== "__home__" &&
         item.path !== "__todo__" &&
@@ -2163,6 +2169,7 @@
   }
 
   function sectionAllowed(def, repoId) {
+    if (Array.isArray(def.repos)) return def.repos.includes(repoId);
     if (def.repos === "all") return true;
     if (def.repos === "base") return repoId === "base";
     if (def.repos === "materia") return repoId !== "base";
@@ -2196,7 +2203,8 @@
       head.type = "button";
       head.className = "section-head";
       head.title = def.path;
-      head.innerHTML = `<span class="chev">▸</span><span>${def.emoji}  ${escapeHtml(def.path)}</span>`;
+      const sectionTitle = def.label || def.path;
+      head.innerHTML = `<span class="chev">▸</span><span>${def.emoji}  ${escapeHtml(sectionTitle)}</span>`;
 
       const treeRoot = document.createElement("div");
       treeRoot.className = "tree";
