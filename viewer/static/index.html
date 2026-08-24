@@ -112,7 +112,7 @@
           <tr><td><kbd>p</kbd></td><td>Ir a una página OCR del Markdown</td></tr>
           <tr><td><kbd>Shift</kbd>+<kbd>↑</kbd></td><td>Ir al principio del documento</td></tr>
           <tr><td><kbd>Shift</kbd>+<kbd>↓</kbd></td><td>Saltar 5 páginas OCR hacia abajo</td></tr>
-          <tr><td><kbd>m</kbd></td><td>Marcar rangos de página con una etiqueta</td></tr>
+          <tr><td><kbd>m</kbd></td><td>Marcar rangos de página con una o más etiquetas</td></tr>
           <tr><td><kbd>t</kbd></td><td>Activar / desactivar popups de comentarios al pasar el mouse</td></tr>
           <tr><td><kbd>w</kbd></td><td>Exportar el Markdown actual a Word (.docx)</td></tr>
           <tr><td><kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
@@ -137,24 +137,24 @@
         <h2 id="mark-title">Marcar contenido</h2>
         <button type="button" class="icon-btn" id="mark-cancel" aria-label="Cerrar">✕</button>
       </div>
-      <p class="search-hint">Solo Markdown con páginas OCR. Definí uno o más rangos y una etiqueta.</p>
-      <p class="goto-page-hint" id="mark-hint" hidden></p>
-      <div id="mark-existing" class="mark-existing" hidden></div>
-      <form id="mark-form">
-        <label class="mark-check" for="mark-full">
-          <input type="checkbox" id="mark-full" />
-          <span>Documento completo</span>
-        </label>
-        <div id="mark-ranges" class="mark-ranges"></div>
-        <button type="button" class="ann-btn-secondary" id="mark-add-range">＋ Rango</button>
-        <div class="mark-field">
-          <label class="mark-field-label" for="mark-tag-select">Etiqueta existente</label>
-          <select id="mark-tag-select" class="mark-select"></select>
-        </div>
-        <div class="mark-field">
-          <label class="mark-field-label" for="mark-tag-new">O crear etiqueta</label>
-          <input type="text" id="mark-tag-new" class="mark-input" placeholder="parcial_1_teorico_antigua" />
-        </div>
+          <p class="search-hint">Solo Markdown con páginas OCR. Definí uno o más rangos y una o varias etiquetas (primaria / secundaria / optativa + examen).</p>
+          <p class="goto-page-hint" id="mark-hint" hidden></p>
+          <div id="mark-existing" class="mark-existing" hidden></div>
+          <form id="mark-form">
+            <label class="mark-check" for="mark-full">
+              <input type="checkbox" id="mark-full" />
+              <span>Documento completo</span>
+            </label>
+            <div id="mark-ranges" class="mark-ranges"></div>
+            <button type="button" class="ann-btn-secondary" id="mark-add-range">＋ Rango</button>
+            <div class="mark-field">
+              <span class="mark-field-label" id="mark-tag-checks-label">Etiquetas</span>
+              <div id="mark-tag-checks" class="mark-tag-checks" role="group" aria-labelledby="mark-tag-checks-label"></div>
+            </div>
+            <div class="mark-field">
+              <label class="mark-field-label" for="mark-tag-new">O crear etiqueta</label>
+              <input type="text" id="mark-tag-new" class="mark-input" placeholder="primer_parcial" />
+            </div>
         <div class="todo-editor-actions">
           <button type="submit" class="ann-btn-primary">Guardar</button>
         </div>

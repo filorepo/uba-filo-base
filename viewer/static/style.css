@@ -2191,6 +2191,28 @@ body.sidebar-collapsed .media-frame {
   margin-top: 0.15rem;
 }
 
+.ficha-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.55rem;
+  row-gap: 0.15rem;
+}
+
+.ficha-fmts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+}
+
+.ficha-list a.tree-fmt {
+  text-decoration: none;
+}
+
+.ficha-list .exam-meta {
+  flex: 1 1 100%;
+}
+
 .todo-editor {
   margin: 0 0 1rem;
   padding: 1rem 1.05rem 1.1rem;
@@ -2334,6 +2356,31 @@ body.sidebar-collapsed .media-frame {
   outline: 3px solid var(--focus);
   outline-offset: 1px;
   border-color: var(--primary);
+}
+
+.mark-tag-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0.45rem 0.55rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.mark-tag-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.mark-tag-check input {
+  margin-top: 0.2rem;
 }
 
 .todo-editor-actions {

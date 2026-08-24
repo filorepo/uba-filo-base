@@ -1078,6 +1078,7 @@
       <div class="home-grid">
         <section class="home-card" id="home-tps"></section>
         <section class="home-card" id="home-exams"></section>
+        <section class="home-card" id="home-fichas"></section>
         <section class="home-card" id="home-annotated"></section>
         <section class="home-card" id="home-cal"></section>
       </div>`;
@@ -1085,6 +1086,7 @@
     els.viewport.appendChild(wrap);
     renderTpCard(wrap.querySelector("#home-tps"), data);
     renderExamCard(wrap.querySelector("#home-exams"), data);
+    renderFichasCard(wrap.querySelector("#home-fichas"), data);
     renderAnnotatedCard(wrap.querySelector("#home-annotated"), data);
     renderCalendar(wrap.querySelector("#home-cal"), data);
   }
@@ -1431,6 +1433,17 @@
     }
   }
 
+  function examTagMatches(tag, instancia) {
+    const ex = String((tag && tag.examen) || "")
+      .trim()
+      .toLowerCase();
+    const inst = String(instancia || "")
+      .trim()
+      .toLowerCase();
+    if (!ex || !inst) return false;
+    return ex === inst || inst.startsWith(ex) || inst.includes(ex) || ex.includes(inst.split("(")[0].trim());
+  }
+
   function parseCalificacionesTable(md) {
     const rows = [];
     let inTable = false;
@@ -1520,10 +1533,7 @@
         </tr></thead>`;
         const tbody = document.createElement("tbody");
         rows.forEach((row) => {
-          const tag = (store.tags || []).find(
-            (t) =>
-              (t.examen || "").trim().toLowerCase() === row.instancia.trim().toLowerCase()
-          );
+          const tag = (store.tags || []).find((t) => examTagMatches(t, row.instancia));
           const tr = document.createElement("tr");
           const contenido = tag
             ? `<a href="${escapeHtml(hashFor(repoId, `__tag__/${tag.id}`))}">${escapeHtml(
@@ -1542,19 +1552,22 @@
         table.appendChild(tbody);
         wrap.appendChild(table);
       }
-      const other = (store.tags || []).filter((t) => !t.examen);
-      if (other.length) {
+      const other = (store.tags || []).filter((t) => !t.examen && t.role !== "kind");
+      const kinds = (store.tags || []).filter((t) => t.role === "kind");
+      const listed = [...kinds, ...other];
+      if (listed.length) {
         const box = document.createElement("section");
         box.className = "home-card";
         box.style.marginTop = "1.2rem";
         box.innerHTML = `<h2>Contenido</h2>`;
         const ul = document.createElement("ul");
         ul.className = "exam-list";
-        other.forEach((t) => {
+        listed.forEach((t) => {
           const li = document.createElement("li");
+          const kind = t.role === "kind" ? " <span class=\"muted\">(tipo)</span>" : "";
           li.innerHTML = `<a href="${escapeHtml(hashFor(repoId, `__tag__/${t.id}`))}">${escapeHtml(
             t.label || t.name
-          )}</a>`;
+          )}</a>${kind}`;
           ul.appendChild(li);
         });
         box.appendChild(ul);
@@ -1615,12 +1628,13 @@
           sums.length === 0
             ? ""
             : `<ul class="tag-pack-toc-sub">${sums
-                .map(
-                  (s, j) =>
-                    `<li><a href="#" data-scroll="frag-${escapeHtml(f.id || String(i))}-sum-${j}">${escapeHtml(
-                      s.title || "Resumen"
-                    )}</a></li>`
-                )
+                .map((s, j) => {
+                  const raw = s.title || "";
+                  const tocTitle = /^resumen\b/i.test(raw.trim()) ? raw.trim() : `Resumen — ${raw || "sin título"}`;
+                  return `<li><a href="#" data-scroll="frag-${escapeHtml(f.id || String(i))}-sum-${j}">${escapeHtml(
+                    tocTitle
+                  )}</a></li>`;
+                })
                 .join("")}</ul>`;
         return `<li>
           <a href="#" data-scroll="${escapeHtml(fragId)}">${escapeHtml(f.title)}
@@ -1724,7 +1738,9 @@
               <span class="tag-frag-chevron" aria-hidden="true"></span>
               <span class="tag-frag-toggle-text">
                 <span class="tag-frag-summary-kicker">Resumen</span>
-                <span class="tag-frag-title">${escapeHtml(s.title || "Resumen")}</span>
+                <span class="tag-frag-title">${escapeHtml(
+                  (s.title || "").replace(/^resumen\s*[—\-–:]\s*/i, "").trim() || "sin título"
+                )}</span>
               </span>
             </button>
             <p class="muted tag-frag-meta"><a href="${escapeHtml(hashFor(repoId, s.path))}">${escapeHtml(
@@ -1815,6 +1831,51 @@
       const repo = ` · ${ex.repo_label || ""}`;
       li.innerHTML = `<strong>${escapeHtml(ex.instance)}</strong>${soon}
         <span class="exam-meta">${escapeHtml(when)} · ${escapeHtml(ex.kind || "")} · ${escapeHtml(ex.status || "")}${escapeHtml(repo)}</span>`;
+      ul.appendChild(li);
+    });
+    el.appendChild(ul);
+  }
+
+  function renderFichasCard(el, data) {
+    const fichas = data.fichas || [];
+    if (!fichas.length) {
+      el.remove();
+      return;
+    }
+    el.innerHTML = `<h2>Fichas de clase (${fichas.length})</h2>`;
+    const ul = document.createElement("ul");
+    ul.className = "exam-list ficha-list";
+    fichas.forEach((ficha) => {
+      const li = document.createElement("li");
+      const repoId = ficha.repo || data.repo;
+      const files = sortedFormats(ficha.files || []);
+      const preferred = preferredFile(files);
+      const href = hashFor(repoId, (preferred && preferred.path) || ficha.path);
+      const fmts = document.createElement("span");
+      fmts.className = "ficha-fmts";
+      files.forEach((file) => {
+        const ext = extOf(file.name);
+        const a = document.createElement("a");
+        a.className = "tree-fmt";
+        a.dataset.ext = ext;
+        a.href = hashFor(repoId, file.path);
+        a.title = file.name;
+        a.textContent = FMT_LABEL[ext] || ext.replace(".", "").toUpperCase() || "FILE";
+        fmts.appendChild(a);
+      });
+      const title = document.createElement("a");
+      title.href = href;
+      title.innerHTML = `<strong>${escapeHtml(ficha.title || ficha.stem || "Ficha")}</strong>`;
+      const meta = document.createElement("span");
+      meta.className = "exam-meta";
+      const folder = String(ficha.folder || "").replace(/^bibliografia\//, "");
+      const bits = [];
+      if (folder) bits.push(folder);
+      if (data.aggregate && ficha.repo_label) bits.push(ficha.repo_label);
+      meta.textContent = bits.join(" · ");
+      li.appendChild(fmts);
+      li.appendChild(title);
+      li.appendChild(meta);
       ul.appendChild(li);
     });
     el.appendChild(ul);

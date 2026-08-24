@@ -60,7 +60,7 @@ Archivo fijo `notas.md`: **documento suplementario breve** de la clase. Se crea 
 
 1. **De qué se trató** — 2–4 oraciones.
 2. **Ideas en two-liners** — tabla o bullets: idea → una o dos líneas.
-3. **Links** — apunte/lecture, `bibliografia/`, `resumenes/` relevantes, ficha.
+3. **Links** — apunte/lecture, `bibliografia/`, `resumenes/` relevantes, **ficha de clase** (si hay).
 4. **Notas adicionales** — espacio libre corto (dudas, cruces, recordatorios de valor).
 
 ### Qué no debe ser
@@ -75,6 +75,7 @@ Archivo fijo `notas.md`: **documento suplementario breve** de la clase. Se crea 
 | Plantilla | [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md) |
 | Índice | **Siempre** actualizar `cursada/README.md` al crear el apunte. Si `CRONOGRAMA.md` tiene fila de esa fecha, linkear ahí también. No esperar pedido. |
 | Cabecera | Apunte · lecture · **ficha** (o `TBD`) |
+| Ficha de clase | PDF/MD en `bibliografia/` stem `ficha_de_clase_*`; ítem `- Ficha de clase:` en `BIBLIOGRAFIA.md`. El viewer HOME las lista después de Exámenes. |
 | Extensión | Preferir **corta** (orden de magnitud: ~1 pantalla; no ensayo) |
 | Imágenes | Solo si aportan de verdad; `assets/` + caption breve |
 | Legacy | Notas ya existentes (más largas) **no** reescribir salvo pedido explícito |

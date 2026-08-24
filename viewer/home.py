@@ -1,4 +1,4 @@
-"""HOME payload: open TODOs, TPs, annotated books, exam dates, cursada calendar events."""
+"""HOME payload: open TODOs, TPs, annotated books, exam dates, class fichas, cursada calendar events."""
 
 from __future__ import annotations
 
@@ -545,6 +545,192 @@ def load_exams(root: Path) -> list[dict[str, Any]]:
         return []
 
 
+FICHA_EXTS = {".pdf", ".md", ".epub", ".txt"}
+FICHA_STEM_RE = re.compile(r"^ficha_de_clase", re.I)
+FICHA_PRESENTACION_RE = re.compile(r"^ficha_presentacion", re.I)
+FICHA_HEAD_RE = re.compile(r"^-\s+Ficha de clase:\s+(.+?)\s*$", re.I)
+MD_HREF_RE = re.compile(
+    r'(?:\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)|href="([^"]+)")',
+    re.I,
+)
+FICHA_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")
+
+
+def _rel_posix(path: Path, root: Path) -> str:
+    return str(path.resolve().relative_to(root.resolve())).replace("\\", "/")
+
+
+def _humanize_ficha_stem(stem: str) -> str:
+    s = re.sub(r"^ficha_de_clase_?", "", stem, flags=re.I)
+    s = re.sub(r"_2o?c_?\d{4}$", "", s, flags=re.I)
+    s = re.sub(r"_+", " ", s).strip()
+    return s[:1].upper() + s[1:] if s else stem
+
+
+def _ficha_sort_date(title: str) -> tuple[int, int, int]:
+    matches = list(FICHA_DATE_RE.finditer(title or ""))
+    if not matches:
+        return (9999, 12, 31)
+    day_s, month_s, year_s = matches[-1].groups()
+    year = int(year_s) if year_s else today().year
+    if year < 100:
+        year += 2000
+    return (year, int(month_s), int(day_s))
+
+
+def _collect_ficha_files(root: Path, rel: str) -> list[dict[str, str]]:
+    path = (root / rel).resolve()
+    try:
+        path.relative_to(root.resolve())
+    except ValueError:
+        return []
+    if not path.is_file():
+        return []
+    parent = path.parent
+    stem = path.stem
+    files: list[dict[str, str]] = []
+    try:
+        siblings = sorted(parent.iterdir(), key=lambda p: p.name.lower())
+    except OSError:
+        siblings = [path]
+    for child in siblings:
+        if not child.is_file() or child.stem != stem:
+            continue
+        ext = child.suffix.lower()
+        if ext not in FICHA_EXTS:
+            continue
+        files.append(
+            {
+                "name": child.name,
+                "path": _rel_posix(child, root),
+                "ext": ext,
+            }
+        )
+    return files
+
+
+def _scan_ficha_named_files(root: Path) -> list[tuple[str, str]]:
+    """Return (rel_path, stem) for class-ficha files on disk."""
+    found: list[tuple[str, str]] = []
+    for base_name, matcher in (
+        ("bibliografia", FICHA_STEM_RE),
+        ("administracion", FICHA_PRESENTACION_RE),
+    ):
+        base = root / base_name
+        if not base.is_dir():
+            continue
+        for path in base.rglob("*"):
+            if not path.is_file():
+                continue
+            if any(part in TREE_IGNORE or part.startswith(".") for part in path.parts):
+                continue
+            if path.suffix.lower() not in FICHA_EXTS:
+                continue
+            if not matcher.match(path.stem):
+                continue
+            found.append((_rel_posix(path, root), path.stem))
+    return found
+
+
+def _parse_biblio_fichas(root: Path) -> list[dict[str, str]]:
+    path = root / "BIBLIOGRAFIA.md"
+    if not path.is_file():
+        return []
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    items: list[dict[str, str]] = []
+    i = 0
+    while i < len(lines):
+        m = FICHA_HEAD_RE.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        title = m.group(1).strip().rstrip(".")
+        i += 1
+        hrefs: list[str] = []
+        while i < len(lines):
+            nxt = lines[i]
+            if FICHA_HEAD_RE.match(nxt) or (
+                nxt.startswith("- ") and not nxt.startswith("  ")
+            ):
+                break
+            if nxt.startswith(" ") or nxt.startswith("\t"):
+                for mm in MD_HREF_RE.finditer(nxt):
+                    href = (mm.group(1) or mm.group(2) or "").strip()
+                    if (
+                        href
+                        and not href.startswith(("http://", "https://", "mailto:", "#"))
+                        and "ai-sparkle" not in href
+                        and (
+                            href.startswith("bibliografia/")
+                            or href.startswith("administracion/")
+                        )
+                    ):
+                        hrefs.append(href.split("#", 1)[0])
+                i += 1
+                continue
+            break
+        items.append({"title": title, "hrefs": hrefs})
+    return items
+
+
+def load_fichas(root: Path) -> list[dict[str, Any]]:
+    """Class handouts: `ficha_de_clase*` in bibliografia/ + 'Ficha de clase' in BIBLIOGRAFIA.md."""
+    by_stem: dict[str, dict[str, Any]] = {}
+
+    def ensure(stem: str, title: str | None, rel: str) -> dict[str, Any]:
+        row = by_stem.get(stem)
+        if row is None:
+            files = _collect_ficha_files(root, rel)
+            preferred = None
+            for ext in (".md", ".pdf", ".epub", ".txt"):
+                for f in files:
+                    if f["ext"] == ext:
+                        preferred = f["path"]
+                        break
+                if preferred:
+                    break
+            if not files:
+                return {}
+            folder = str(Path(preferred or files[0]["path"]).parent).replace("\\", "/")
+            row = {
+                "stem": stem,
+                "title": title or _humanize_ficha_stem(stem),
+                "path": preferred or files[0]["path"],
+                "folder": folder,
+                "files": files,
+            }
+            by_stem[stem] = row
+        elif title:
+            row["title"] = title
+        return row
+
+    for rel, stem in _scan_ficha_named_files(root):
+        ensure(stem, None, rel)
+
+    for idx, item in enumerate(_parse_biblio_fichas(root)):
+        for href in item.get("hrefs") or []:
+            candidate = (root / href).resolve()
+            if not candidate.is_file():
+                continue
+            ensure(candidate.stem, item["title"], href)
+            row = by_stem.get(candidate.stem)
+            if row is not None and "seq" not in row:
+                row["seq"] = idx
+
+    fichas = list(by_stem.values())
+    fichas.sort(
+        key=lambda f: (
+            _ficha_sort_date(f.get("title") or ""),
+            f.get("seq", 999),
+            f.get("title") or "",
+        )
+    )
+    return fichas
+
+
 def _header_index(head: list[str], *names: str) -> int | None:
     for i, cell in enumerate(head):
         if cell in names:
@@ -754,6 +940,7 @@ def repo_home(info: dict[str, Any]) -> dict[str, Any]:
     todos = annotate_repo(load_todos(root), info)
     exams = annotate_repo(load_exams(root), info)
     tps = annotate_repo(load_tps(root), info)
+    fichas = annotate_repo(load_fichas(root), info)
     events = annotate_repo(scan_cursada(root), info)
     for ex in exams:
         if ex.get("date"):
@@ -795,6 +982,7 @@ def repo_home(info: dict[str, Any]) -> dict[str, Any]:
         "todos": todos,
         "exams": exams,
         "tps": tps,
+        "fichas": fichas,
         "events": events,
         "annotated": annotated,
         "todo_open": count_in_progress(todos),
@@ -808,6 +996,7 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
     todos: list[dict[str, Any]] = []
     exams: list[dict[str, Any]] = []
     tps: list[dict[str, Any]] = []
+    fichas: list[dict[str, Any]] = []
     events: list[dict[str, Any]] = []
     annotated: list[dict[str, Any]] = []
     for info in repos:
@@ -817,8 +1006,17 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
         todos.extend(payload["todos"])
         exams.extend(payload["exams"])
         tps.extend(payload.get("tps") or [])
+        fichas.extend(payload.get("fichas") or [])
         events.extend(payload["events"])
         annotated.extend(payload.get("annotated") or [])
+    fichas.sort(
+        key=lambda f: (
+            f.get("repo_label") or "",
+            _ficha_sort_date(f.get("title") or ""),
+            f.get("seq", 999),
+            f.get("title") or "",
+        )
+    )
     events.sort(key=lambda e: (e["date"], e.get("repo", ""), e.get("tipo", "")))
     annotated.sort(
         key=lambda b: (
@@ -835,6 +1033,7 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
         "todos": todos,
         "exams": exams,
         "tps": tps,
+        "fichas": fichas,
         "events": events,
         "annotated": annotated,
         "todo_open": count_in_progress(todos),

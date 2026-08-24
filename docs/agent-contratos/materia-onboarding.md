@@ -109,6 +109,9 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
 | `cursada/README.md` | Índice de clases: fecha, tipo, apunte, `notas.md`, lecture |
 | `prompts/viewer_generate.json` | 5 prompts del menú Generar del viewer. Contrato: [`viewer-generate.md`](viewer-generate.md) · plantilla: [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) |
+| `.meta/content_tags.json` | Packs de examen (kind + exam). Lo crea el viewer al marcar; al armar un parcial, seguir [`content-tags.md`](content-tags.md) |
+
+**Fichas de clase.** En `bibliografia/` con stem `ficha_de_clase_<slug>` (PDF + OCR MD). Listarlas en `BIBLIOGRAFIA.md` como `- Ficha de clase: …`. El viewer HOME (después de Exámenes) las lista automático; si no hay, la sección no aparece. Ficha de presentación (organizacional) va en `administracion/`, no en `bibliografia/`. Al agregar una ficha: copiar a `bibliografia/`, OCR, linkear en `BIBLIOGRAFIA.md` + `bibliografia/README.md` + `notas.md` / cronograma de la clase.
 
 Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` + `notas.md` suplemento corto al crear el apunte (+ assets). Contrato: [`apuntes-clase.md`](apuntes-clase.md) · plantilla: [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md).
 
@@ -119,6 +122,7 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 | Contrato apuntes | [`apuntes-clase.md`](apuntes-clase.md) |
 | Plantilla notas de clase | [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md) |
 | Contrato resumen-bib | [`resumenes-bib.md`](resumenes-bib.md) |
+| Contrato packs de examen | [`content-tags.md`](content-tags.md) |
 | Prompt ejemplo (lógica) | `uba-12005-logica/prompts/TRANSCRIPT_PROMPT.md` |
 | Prompt ejemplo (fundamentos) | `uba-12012-fundamentos-filo/prompts/TRANSCRIPT_PROMPT.md` |
 | Prompt ejemplo (antigua) | `uba-12001-historia-filo-antigua/prompts/TRANSCRIPT_PROMPT.md` |
@@ -136,4 +140,5 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
 5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas de examen en `examenes/fechas.md` (`TBD` si no están confirmadas) y el volcado humano en `CRONOGRAMA.md`. TPs en `tps/README.md`; al agregar un TP, copiar `TEMPLATE_TP.md` (override local si existe) a la carpeta del TP y linkearlo en ambos README; notas en `CALIFICACIONES.md` (`TBD` si no hay devolución).
 6. No volver a meter el listado bibliográfico completo ni el cronograma clase a clase dentro del `README.md`.
-7. `.meta/` lo crea el viewer (resaltado/comentario de `.md`: `.meta/<ruta>.json`). No scaffold; no agregarlo al `.gitignore`; no borrar sin pedido.
+7. `.meta/` lo crea el viewer (resaltado/comentario de `.md`: `.meta/<ruta>.json`; packs de examen: `.meta/content_tags.json`). No scaffold vacío; no agregarlo al `.gitignore`; no borrar sin pedido. Packs: [`content-tags.md`](content-tags.md).
+8. Fichas de clase: `bibliografia/ficha_de_clase_*` (o el path de unidad/TP) + ítem `- Ficha de clase:` en `BIBLIOGRAFIA.md`. El HOME de la materia las lista solo si hay.

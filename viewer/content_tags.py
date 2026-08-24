@@ -17,13 +17,52 @@ OCR_PAGE_NUM_RE = re.compile(
 META_DIR = ".meta"
 TAGS_FILENAME = "content_tags.json"
 
+# Kind tags every course store gets. Exam tags (primer_parcial, …) are per-course.
+DEFAULT_KIND_TAGS: list[dict[str, Any]] = [
+    {
+        "id": "primaria",
+        "name": "primaria",
+        "label": "Primaria",
+        "role": "kind",
+        "examen": None,
+    },
+    {
+        "id": "secundaria",
+        "name": "secundaria",
+        "label": "Secundaria",
+        "role": "kind",
+        "examen": None,
+    },
+    {
+        "id": "optativa",
+        "name": "optativa",
+        "label": "Optativa",
+        "role": "kind",
+        "examen": None,
+    },
+]
+
 
 def tags_path(root: Path) -> Path:
     return root / META_DIR / TAGS_FILENAME
 
 
+def ensure_default_tags(store: dict[str, Any]) -> dict[str, Any]:
+    """Insert kind tags if missing. Does not overwrite labels/examen of existing ids."""
+    tags = [t for t in (store.get("tags") or []) if t]
+    have = {t["id"] for t in tags}
+    for spec in DEFAULT_KIND_TAGS:
+        if spec["id"] not in have:
+            tags.append(dict(spec))
+            have.add(spec["id"])
+    store["tags"] = tags
+    store.setdefault("assignments", [])
+    store.setdefault("version", 1)
+    return store
+
+
 def empty_store() -> dict[str, Any]:
-    return {"version": 1, "tags": [], "assignments": []}
+    return ensure_default_tags({"version": 1, "tags": [], "assignments": []})
 
 
 def load_store(root: Path) -> dict[str, Any]:
@@ -40,29 +79,33 @@ def load_store(root: Path) -> dict[str, Any]:
     assignments = (
         data.get("assignments") if isinstance(data.get("assignments"), list) else []
     )
-    return {
-        "version": int(data.get("version") or 1),
-        "tags": [_clean_tag(t) for t in tags if isinstance(t, dict) and _clean_tag(t)],
-        "assignments": [
-            a
-            for a in (_clean_assignment(x) for x in assignments)
-            if a is not None
-        ],
-    }
+    return ensure_default_tags(
+        {
+            "version": int(data.get("version") or 1),
+            "tags": [_clean_tag(t) for t in tags if isinstance(t, dict) and _clean_tag(t)],
+            "assignments": [
+                a
+                for a in (_clean_assignment(x) for x in assignments)
+                if a is not None
+            ],
+        }
+    )
 
 
 def save_store(root: Path, store: dict[str, Any]) -> dict[str, Any]:
     path = tags_path(root)
     path.parent.mkdir(parents=True, exist_ok=True)
-    cleaned = {
-        "version": 1,
-        "tags": [_clean_tag(t) for t in (store.get("tags") or []) if _clean_tag(t)],
-        "assignments": [
-            a
-            for a in (_clean_assignment(x) for x in (store.get("assignments") or []))
-            if a is not None
-        ],
-    }
+    cleaned = ensure_default_tags(
+        {
+            "version": 1,
+            "tags": [_clean_tag(t) for t in (store.get("tags") or []) if _clean_tag(t)],
+            "assignments": [
+                a
+                for a in (_clean_assignment(x) for x in (store.get("assignments") or []))
+                if a is not None
+            ],
+        }
+    )
     path.write_text(
         json.dumps(cleaned, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -84,11 +127,13 @@ def _clean_tag(raw: dict[str, Any]) -> dict[str, Any] | None:
     tid = str(raw.get("id") or _slugify(name)).strip() or _slugify(name)
     label = str(raw.get("label") or name).strip() or name
     examen = str(raw.get("examen") or "").strip() or None
+    role = str(raw.get("role") or "").strip() or ("kind" if tid in {"primaria", "secundaria", "optativa"} else "custom")
     return {
         "id": tid,
         "name": name,
         "label": label,
         "examen": examen,
+        "role": role,
     }
 
 
@@ -189,13 +234,17 @@ def format_ranges_label(ranges: list[list[int]], *, full: bool) -> str:
 _SUMMARY_TITLE_RE = re.compile(r"^##\s+(.+)$", re.MULTILINE)
 
 
+def _as_summary_title(title: str) -> str:
+    t = (title or "").strip() or "sin título"
+    if re.match(r"^resumen\b", t, flags=re.IGNORECASE):
+        return t
+    return f"Resumen — {t}"
+
+
 def _summary_title(text: str, fallback: str) -> str:
     m = _SUMMARY_TITLE_RE.search(text or "")
-    if not m:
-        return fallback
-    title = m.group(1).strip()
-    title = re.sub(r"^Resumen\s*[—\-–:]\s*", "", title, flags=re.IGNORECASE)
-    return title or fallback
+    raw = m.group(1).strip() if m else fallback
+    return _as_summary_title(raw or fallback)
 
 
 def find_summaries(root: Path, source_rel: str) -> list[dict[str, Any]]:

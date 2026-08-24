@@ -51,7 +51,7 @@
       markOverlay: document.getElementById("mark-overlay"),
       markForm: document.getElementById("mark-form"),
       markRanges: document.getElementById("mark-ranges"),
-      markTagSelect: document.getElementById("mark-tag-select"),
+      markTagChecks: document.getElementById("mark-tag-checks"),
       markTagNew: document.getElementById("mark-tag-new"),
       markHint: document.getElementById("mark-hint"),
       markFull: document.getElementById("mark-full"),
@@ -115,7 +115,7 @@
       els.markHint.hidden = true;
     }
 
-    fillTagSelect(els.markTagSelect);
+    fillTagChecks(els.markTagChecks, selectedTagIdsForPath(ctx.path));
     const forPath = ((state.store && state.store.assignments) || []).filter(
       (a) => a.path === ctx.path
     );
@@ -125,23 +125,10 @@
     } else {
       state.markRanges = [[1, state.maxPages]];
       if (els.markFull) els.markFull.checked = false;
-      if (els.markTagSelect) els.markTagSelect.value = "";
       if (els.markTagNew) els.markTagNew.value = "";
     }
     renderMarkRanges();
     renderExistingForPath(ctx.path);
-    if (els.markTagSelect) {
-      els.markTagSelect.onchange = () => {
-        const tagId = els.markTagSelect.value;
-        const match = ((state.store && state.store.assignments) || [])
-          .filter((a) => a.path === ctx.path && a.tag_id === tagId)
-          .pop();
-        if (match) {
-          applyAssignmentToForm(match);
-          renderMarkRanges();
-        }
-      };
-    }
     els.markOverlay.hidden = false;
   }
 
@@ -158,8 +145,26 @@
     } else {
       state.markRanges = [[1, state.maxPages]];
     }
-    if (els.markTagSelect) els.markTagSelect.value = asn.tag_id || "";
     if (els.markTagNew) els.markTagNew.value = "";
+  }
+
+  function selectedTagIdsForPath(path) {
+    return [
+      ...new Set(
+        ((state.store && state.store.assignments) || [])
+          .filter((a) => a.path === path)
+          .map((a) => a.tag_id)
+          .filter(Boolean)
+      ),
+    ];
+  }
+
+  function checkedTagIds() {
+    const els = ensureEls();
+    if (!els.markTagChecks) return [];
+    return [...els.markTagChecks.querySelectorAll('input[type="checkbox"]:checked')].map(
+      (el) => el.value
+    );
   }
 
   function renderExistingForPath(path) {
@@ -189,19 +194,24 @@
       `</ul>`;
   }
 
-  function fillTagSelect(sel) {
-    if (!sel) return;
+  function fillTagChecks(box, selectedIds) {
+    if (!box) return;
     const tags = (state.store && state.store.tags) || [];
-    const prev = sel.value;
-    sel.innerHTML =
-      '<option value="">— elegir etiqueta —</option>' +
-      tags
-        .map(
-          (t) =>
-            `<option value="${escapeHtml(t.id)}">${escapeHtml(t.label || t.name)}</option>`
-        )
-        .join("");
-    if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+    const selected = new Set(selectedIds || []);
+    if (!tags.length) {
+      box.innerHTML = '<p class="muted">No hay etiquetas todavía. Creá una abajo o en ⚙️.</p>';
+      return;
+    }
+    box.innerHTML = tags
+      .map((t) => {
+        const id = escapeHtml(t.id);
+        const on = selected.has(t.id) ? " checked" : "";
+        const extra = t.role === "kind" ? " · tipo" : t.examen ? ` · examen: ${escapeHtml(t.examen)}` : "";
+        return `<label class="mark-tag-check"><input type="checkbox" value="${id}"${on} /><span>${escapeHtml(
+          t.label || t.name
+        )}${extra}</span></label>`;
+      })
+      .join("");
   }
 
   function onRangeFieldInput(input, { commit = false } = {}) {
@@ -290,7 +300,7 @@
     }
     await loadStore(ctx.repoId);
     const full = Boolean(els.markFull && els.markFull.checked);
-    let tagId = (els.markTagSelect && els.markTagSelect.value) || "";
+    const tagIds = checkedTagIds();
     const newName = (els.markTagNew && els.markTagNew.value.trim()) || "";
     if (newName) {
       const id = newName
@@ -300,37 +310,40 @@
         .replace(/^_|_$/g, "");
       const existing = (state.store.tags || []).find((t) => t.id === id || t.name === newName);
       if (!existing) {
-        state.store.tags.push({ id, name: newName, label: newName, examen: null });
+        state.store.tags.push({ id, name: newName, label: newName, examen: null, role: "custom" });
       }
-      tagId = existing ? existing.id : id;
+      const nid = existing ? existing.id : id;
+      if (!tagIds.includes(nid)) tagIds.push(nid);
     }
-    if (!tagId) {
+    if (!tagIds.length) {
       if (els.markHint) {
         els.markHint.hidden = false;
-        els.markHint.textContent = "Elegí o creá una etiqueta.";
+        els.markHint.textContent = "Elegí una o más etiquetas, o creá una.";
       }
       return;
     }
     const ranges = full
       ? []
       : state.markRanges.map(([a, b]) => [Math.min(a, b), Math.max(a, b)]);
-    // Upsert: same path + tag replaces previous assignment.
-    const next = {
-      id: crypto.randomUUID ? crypto.randomUUID() : `a-${Date.now()}`,
-      tag_id: tagId,
-      path: ctx.path,
-      full,
-      ranges,
-    };
-    const idx = (state.store.assignments || []).findIndex(
-      (a) => a.path === ctx.path && a.tag_id === tagId
-    );
-    if (idx >= 0) {
-      next.id = state.store.assignments[idx].id || next.id;
-      state.store.assignments[idx] = next;
-    } else {
-      state.store.assignments.push(next);
-    }
+    if (!state.store.assignments) state.store.assignments = [];
+    tagIds.forEach((tagId) => {
+      const next = {
+        id: crypto.randomUUID ? crypto.randomUUID() : `a-${Date.now()}-${tagId}`,
+        tag_id: tagId,
+        path: ctx.path,
+        full,
+        ranges,
+      };
+      const idx = state.store.assignments.findIndex(
+        (a) => a.path === ctx.path && a.tag_id === tagId
+      );
+      if (idx >= 0) {
+        next.id = state.store.assignments[idx].id || next.id;
+        state.store.assignments[idx] = next;
+      } else {
+        state.store.assignments.push(next);
+      }
+    });
     await saveStore(ctx.repoId, state.store);
     closeMark();
   }
