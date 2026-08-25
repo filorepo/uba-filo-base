@@ -15,38 +15,29 @@
     "12012": { emoji: "💭", meta: "Fundamentos · 12012" },
   };
 
-  /** Materias con atajo/sección Ejercicios. Fuente de verdad de la allowlist. Hoy: Lógica. */
+  /** Materias con atajo/sección EJERCICIOS. Fuente de verdad de la allowlist. Hoy: Lógica. */
   const EJERCICIOS_REPOS = ["12005"];
 
   const SHORTCUTS = [
     { emoji: "🏠", label: "HOME", path: "__home__" },
     { emoji: "✅", label: "TODO", path: "__todo__" },
     { emoji: "📘", label: "README", path: "README.md" },
-    { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md" },
-    { emoji: "✍️", label: "TPs", path: "tps/README.md" },
-    { emoji: "🔢", label: "Ejercicios", path: "ejercicios/README.md", repos: EJERCICIOS_REPOS },
-    { emoji: "✨", label: "RESÚMENES", path: "resumenes/README.md" },
+    { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md", repos: "materia" },
+    { emoji: "📝", label: "CURSADA", path: "__cursada__", repos: "materia" },
+    { emoji: "✍️", label: "TPs", path: "tps/README.md", repos: "materia" },
+    { emoji: "🔢", label: "EJERCICIOS", path: "ejercicios/README.md", repos: EJERCICIOS_REPOS },
+    { emoji: "✨", label: "RESÚMENES", path: "resumenes/README.md", repos: "materia" },
     { emoji: "🏅", label: "EXAMENES", path: "__examenes__" },
-    { emoji: "📚", label: "BIBLIOGRAFIA", path: "BIBLIOGRAFIA.md" },
+    { emoji: "📚", label: "BIBLIOGRAFIA", path: "BIBLIOGRAFIA.md", repos: "materia" },
+    { emoji: "🗂️", label: "ADMINISTRACION", path: "administracion", repos: "materia" },
+    { emoji: "💬", label: "PROMPTS", path: "prompts" },
+    { emoji: "📁", label: "ARCHIVOS", path: "__archivos__" },
   ];
 
   const TODO_STATUS_OPTS = [
     { value: "por_hacer", label: "Por hacer" },
     { value: "en_progreso", label: "En progreso" },
     { value: "completo", label: "Completo" },
-  ];
-
-  const SECTION_DEFS = [
-    { id: "cursada", path: "cursada", emoji: "📝", repos: "materia" },
-    { id: "tps", path: "tps", emoji: "✍️", repos: "materia" },
-    { id: "ejercicios", path: "ejercicios", label: "Ejercicios", emoji: "🔢", repos: EJERCICIOS_REPOS },
-    { id: "bibliografia", path: "bibliografia", emoji: "📖", repos: "materia" },
-    { id: "resumenes", path: "resumenes", emoji: "✨", repos: "materia" },
-    { id: "examenes", path: "examenes", emoji: "📝", repos: "materia" },
-    { id: "administracion", path: "administracion", emoji: "🗂️", repos: "materia" },
-    { id: "docs", path: "docs", emoji: "📄", repos: "base" },
-    { id: "templates", path: "templates", emoji: "🧩", repos: "base" },
-    { id: "prompts", path: "prompts", emoji: "💬", repos: "all" },
   ];
 
   const DOW = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
@@ -112,6 +103,8 @@
     repos: [],
     repoId: null,
     path: null,
+    shownRepoId: null,
+    shownPath: null,
     treeCache: new Map(),
     searchTimer: null,
     homeData: null,
@@ -122,6 +115,7 @@
     fileGen: 0,
     posTimer: null,
     restoringPos: false,
+    archivosOpen: false,
   };
 
   const els = {
@@ -152,6 +146,11 @@
     gotoPageInput: document.getElementById("goto-page-input"),
     gotoPageHint: document.getElementById("goto-page-hint"),
   };
+
+  function markShown(repoId, path) {
+    state.shownRepoId = repoId;
+    state.shownPath = path || null;
+  }
 
   function mondayOf(d) {
     const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -220,6 +219,8 @@
       path === "__home__" ||
       path === "__todo__" ||
       path === "__examenes__" ||
+      path === "__cursada__" ||
+      path === "__archivos__" ||
       (path && path.startsWith("__tag__/"))
     );
   }
@@ -370,6 +371,18 @@
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · EXÁMENES`;
       return;
     }
+    if (path === "__cursada__") {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · CURSADA`;
+      return;
+    }
+    if (path === "administracion") {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · ADMINISTRACION`;
+      return;
+    }
+    if (path === "prompts") {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · PROMPTS`;
+      return;
+    }
     if (path && path.startsWith("__tag__/")) {
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · Contenido`;
       return;
@@ -449,8 +462,12 @@
     if (!el.getClientRects().length) return false;
     if (el.closest(".tree-children[hidden]")) return false;
     const tree = el.closest(".tree");
-    if (tree && !tree.closest(".section.open")) return false;
-    return true;
+    if (!tree) return true;
+    const section = tree.closest(".section");
+    if (section) return section.classList.contains("open");
+    const panel = tree.closest("#archivos-panel");
+    if (panel) return !panel.hidden;
+    return false;
   }
 
   // Ensancha el sidebar hasta que los nombres visibles no se corten con "…",
@@ -1094,6 +1111,7 @@
     renderFichasCard(wrap.querySelector("#home-fichas"), data);
     renderAnnotatedCard(wrap.querySelector("#home-annotated"), data);
     renderCalendar(wrap.querySelector("#home-cal"), data);
+    markShown(state.repoId, null);
   }
 
   async function openTodos(repoId, historyMode = "push") {
@@ -1181,6 +1199,7 @@
       <div class="todo-editor" id="todo-editor" hidden></div>
       <ul class="todo-list todo-list-page" id="todo-list"></ul>`;
     els.viewport.replaceChildren(wrap);
+    markShown(state.repoId, "__todo__");
 
     const list = wrap.querySelector("#todo-list");
     const editor = wrap.querySelector("#todo-editor");
@@ -1579,6 +1598,7 @@
         wrap.appendChild(box);
       }
       els.viewport.replaceChildren(wrap);
+      markShown(repoId, "__examenes__");
     } catch (err) {
       if (gen !== state.fileGen) return;
       showError(err.message || String(err));
@@ -1782,6 +1802,7 @@
         });
       });
       els.viewport.replaceChildren(wrap);
+      markShown(repoId, path);
     } catch (err) {
       if (gen !== state.fileGen) return;
       showError(err.message || String(err));
@@ -1992,6 +2013,156 @@
     el.appendChild(weeksWrap);
   }
 
+  async function openCursada(repoId, historyMode = "push") {
+    if (repoId === "base") {
+      await openHome(repoId, historyMode);
+      return;
+    }
+    rememberMdPos();
+    const gen = ++state.fileGen;
+    state.repoId = repoId;
+    state.path = "__cursada__";
+    setHash(repoId, "__cursada__", historyMode);
+    setCrumb(repoId, "__cursada__");
+    markActive("__cursada__");
+    resetSidebarWidth();
+    hideOpenEditor();
+    notifyMdLeave();
+    els.viewport.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "empty";
+    loading.innerHTML = "<p>Cargando CURSADA…</p>";
+    els.viewport.appendChild(loading);
+    const mdPath = "cursada/README.md";
+    try {
+      const [file, home] = await Promise.all([
+        api(`/api/file?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent(mdPath)}`),
+        api(`/api/home?repo=${encodeURIComponent(repoId)}`),
+      ]);
+      if (gen !== state.fileGen) return;
+      state.homeData = home;
+      const wrap = document.createElement("div");
+      wrap.className = "cursada-page";
+      const reader = document.createElement("article");
+      reader.className = "reader";
+      const html = marked.parse(stripYamlFrontmatter(file.content || ""));
+      reader.innerHTML = rewriteMdLinks(html, repoId, mdPath);
+      const cal = document.createElement("section");
+      cal.className = "home-card";
+      cal.id = "cursada-cal";
+      wrap.appendChild(reader);
+      wrap.appendChild(cal);
+      els.viewport.replaceChildren(wrap);
+      renderKatex(reader);
+      renderCalendar(cal, home);
+      showOpenEditor(repoId, mdPath);
+      notifyMdReady(repoId, mdPath, reader);
+      markActive("__cursada__");
+      markShown(repoId, "__cursada__");
+    } catch (err) {
+      if (gen !== state.fileGen) return;
+      showError(err.message || String(err));
+    }
+  }
+
+  function folderTitle(dirPath) {
+    if (dirPath === "administracion") return "ADMINISTRACION";
+    if (dirPath === "prompts") return "PROMPTS";
+    return dirPath || "ARCHIVOS";
+  }
+
+  async function openFolder(repoId, dirPath, historyMode = "push") {
+    rememberMdPos();
+    const gen = ++state.fileGen;
+    state.repoId = repoId;
+    state.path = dirPath;
+    setHash(repoId, dirPath, historyMode);
+    setCrumb(repoId, dirPath);
+    markActive(dirPath);
+    resetSidebarWidth();
+    hideOpenEditor();
+    notifyMdLeave();
+    els.viewport.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "empty";
+    loading.innerHTML = "<p>Cargando…</p>";
+    els.viewport.appendChild(loading);
+    try {
+      const data = await fetchTree(repoId, dirPath);
+      if (gen !== state.fileGen) return;
+      if (data.error) {
+        showError(data.error);
+        return;
+      }
+      renderFolderPage(repoId, dirPath, data);
+      markShown(repoId, dirPath);
+    } catch (err) {
+      if (gen !== state.fileGen) return;
+      showError(err.message || String(err));
+    }
+  }
+
+  function renderFolderPage(repoId, dirPath, data) {
+    const wrap = document.createElement("div");
+    wrap.className = "folder-page";
+    const h1 = document.createElement("h1");
+    h1.textContent = folderTitle(dirPath);
+    wrap.appendChild(h1);
+    const grouped = groupTreeChildren(data.children || []);
+    if (!grouped.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "(vacío)";
+      wrap.appendChild(empty);
+      els.viewport.replaceChildren(wrap);
+      return;
+    }
+    const ul = document.createElement("ul");
+    ul.className = "folder-list";
+    grouped.forEach((child) => {
+      const li = document.createElement("li");
+      if (child.type === "dir") {
+        const a = document.createElement("a");
+        a.href = hashFor(repoId, child.path);
+        a.textContent = `📁  ${child.name}`;
+        a.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          openFolder(repoId, child.path);
+        });
+        li.appendChild(a);
+      } else {
+        const files = child.files || [];
+        const preferred = preferredFile(files);
+        const fmts = document.createElement("span");
+        fmts.className = "folder-fmts";
+        sortedFormats(files).forEach((file) => {
+          const ext = extOf(file.name);
+          const btn = document.createElement("a");
+          btn.className = "folder-fmt";
+          btn.href = hashFor(repoId, file.path);
+          btn.textContent = FMT_LABEL[ext] || ext.replace(".", "").toUpperCase() || "FILE";
+          btn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            openFile(repoId, file.path);
+          });
+          fmts.appendChild(btn);
+        });
+        const name = document.createElement("a");
+        name.href = hashFor(repoId, preferred.path);
+        name.textContent = child.name;
+        name.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          openFile(repoId, preferred.path);
+        });
+        li.appendChild(fmts);
+        li.appendChild(name);
+      }
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+    els.viewport.replaceChildren(wrap);
+  }
+
   async function openFile(repoId, path, historyMode = "push") {
     if (!path || path === "__home__") {
       await openHome(repoId, historyMode);
@@ -2005,9 +2176,28 @@
       await openExamenes(repoId, historyMode);
       return;
     }
+    if (path === "__cursada__" || path === "cursada/README.md") {
+      await openCursada(repoId, historyMode);
+      return;
+    }
+    if (path === "__archivos__") {
+      await toggleArchivos(repoId);
+      return;
+    }
     if (path && path.startsWith("__tag__/")) {
       await openTagView(repoId, path.slice("__tag__/".length), historyMode);
       return;
+    }
+    if (!extOf(path)) {
+      try {
+        const tree = await fetchTree(repoId, path);
+        if (!tree.error) {
+          await openFolder(repoId, path, historyMode);
+          return;
+        }
+      } catch {
+        /* not a directory */
+      }
     }
     rememberMdPos();
     const gen = ++state.fileGen;
@@ -2031,6 +2221,7 @@
       iframe.src = rawUrl(repoId, path);
       if (gen !== state.fileGen) return;
       els.viewport.replaceChildren(iframe);
+      markShown(repoId, path);
       return;
     }
 
@@ -2043,6 +2234,7 @@
       wrap.appendChild(img);
       if (gen !== state.fileGen) return;
       els.viewport.replaceChildren(wrap);
+      markShown(repoId, path);
       return;
     }
 
@@ -2055,6 +2247,7 @@
       video.addEventListener("play", () => setSidebarCollapsed(true), { once: false });
       if (gen !== state.fileGen) return;
       els.viewport.replaceChildren(video);
+      markShown(repoId, path);
       return;
     }
 
@@ -2068,6 +2261,7 @@
       wrap.appendChild(audio);
       if (gen !== state.fileGen) return;
       els.viewport.replaceChildren(wrap);
+      markShown(repoId, path);
       return;
     }
 
@@ -2086,6 +2280,7 @@
           renderKatex(reader);
           showOpenEditor(repoId, path);
           notifyMdReady(repoId, path, reader);
+          markShown(repoId, path);
         } else {
           const reader = document.createElement("article");
           reader.className = "reader";
@@ -2095,6 +2290,7 @@
           pre.appendChild(code);
           reader.appendChild(pre);
           els.viewport.replaceChildren(reader);
+          markShown(repoId, path);
         }
       } catch (err) {
         if (gen !== state.fileGen) return;
@@ -2109,6 +2305,7 @@
       <p><a href="${rawUrl(repoId, path)}" target="_blank" rel="noopener">Abrir / descargar</a></p>`;
     if (gen !== state.fileGen) return;
     els.viewport.replaceChildren(fallback);
+    markShown(repoId, path);
   }
 
   function showError(msg) {
@@ -2132,103 +2329,90 @@
       await openTodos(repoId);
     } else if (path === "__examenes__") {
       await openExamenes(repoId);
+    } else if (path === "__cursada__" || path === "cursada/README.md") {
+      await openCursada(repoId);
     } else if (path.startsWith("__tag__/")) {
       await openTagView(repoId, path.slice("__tag__/".length));
     } else {
       await openFile(repoId, path);
-      await expandSidebarTo(repoId, path);
+      if (!els.viewport.querySelector(".folder-page")) await expandSidebarTo(repoId, path);
     }
+  }
+
+  function shortcutAllowed(item, repoId) {
+    if (Array.isArray(item.repos)) return item.repos.includes(repoId);
+    if (item.repos === "materia") return repoId !== "base";
+    if (item.repos === "base") return repoId === "base";
+    return true;
   }
 
   function renderShortcuts(repoId) {
     els.shortcuts.innerHTML = "";
     SHORTCUTS.forEach((item) => {
-      if (Array.isArray(item.repos) && !item.repos.includes(repoId)) return;
-      if (
-        item.path !== "__home__" &&
-        item.path !== "__todo__" &&
-        item.path !== "__examenes__" &&
-        repoId === "base" &&
-        !["README.md"].includes(item.path)
-      ) {
-        return;
-      }
+      if (!shortcutAllowed(item, repoId)) return;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.textContent = `${item.emoji}  ${item.label}`;
       btn.dataset.path = item.path;
       btn.title = item.label;
+      if (item.path === "__archivos__") {
+        btn.className = "shortcut-archivos";
+        btn.setAttribute("aria-expanded", state.archivosOpen ? "true" : "false");
+        btn.classList.toggle("is-open", state.archivosOpen);
+        btn.innerHTML = `<span class="chev">▸</span><span>${item.emoji}  ${escapeHtml(item.label)}</span>`;
+      } else {
+        btn.textContent = `${item.emoji}  ${item.label}`;
+      }
       btn.addEventListener("click", () => {
         if (item.path === "__home__") openHome(repoId);
         else if (item.path === "__todo__") openTodos(repoId);
         else if (item.path === "__examenes__") openExamenes(repoId);
+        else if (item.path === "__cursada__") openCursada(repoId);
+        else if (item.path === "__archivos__") toggleArchivos(repoId);
+        else if (item.path === "administracion" || item.path === "prompts") openFolder(repoId, item.path);
         else openFile(repoId, item.path);
       });
       els.shortcuts.appendChild(btn);
     });
   }
 
-  function sectionAllowed(def, repoId) {
-    if (Array.isArray(def.repos)) return def.repos.includes(repoId);
-    if (def.repos === "all") return true;
-    if (def.repos === "base") return repoId === "base";
-    if (def.repos === "materia") return repoId !== "base";
-    return true;
-  }
-
   async function renderSidebar(repoId) {
     const gen = ++state.sidebarGen;
     state.repoId = repoId;
     renderShortcuts(repoId);
-    els.sections.innerHTML = "";
+    if (els.sections) els.sections.innerHTML = "";
 
-    for (const def of SECTION_DEFS) {
-      if (!sectionAllowed(def, repoId)) continue;
+    const panel = document.createElement("div");
+    panel.id = "archivos-panel";
+    panel.className = "archivos-panel";
+    panel.hidden = !state.archivosOpen;
+    const tree = document.createElement("div");
+    tree.className = "tree";
+    tree.dataset.loaded = "0";
+    panel.appendChild(tree);
+    els.shortcuts.appendChild(panel);
+    if (gen !== state.sidebarGen) return;
+    if (state.archivosOpen) await loadTreeInto(tree, repoId, "");
+  }
 
-      let exists = false;
-      try {
-        const tree = await fetchTree(repoId, def.path);
-        exists = !tree.error;
-      } catch {
-        exists = false;
-      }
-      if (gen !== state.sidebarGen) return;
-      if (!exists) continue;
-
-      const section = document.createElement("div");
-      section.className = "section";
-      section.dataset.section = def.id;
-
-      const head = document.createElement("button");
-      head.type = "button";
-      head.className = "section-head";
-      head.title = def.path;
-      const sectionTitle = def.label || def.path;
-      head.innerHTML = `<span class="chev">▸</span><span>${def.emoji}  ${escapeHtml(sectionTitle)}</span>`;
-
-      const treeRoot = document.createElement("div");
-      treeRoot.className = "tree";
-      treeRoot.dataset.loaded = "0";
-
-      head.addEventListener("click", async () => {
-        const opening = !section.classList.contains("open");
-        section.classList.toggle("open", opening);
-        if (opening && treeRoot.dataset.loaded !== "1") {
-          treeRoot.innerHTML = '<div class="tree-file">Cargando…</div>';
-          try {
-            await fillTree(treeRoot, repoId, def.path);
-            treeRoot.dataset.loaded = "1";
-          } catch (err) {
-            treeRoot.innerHTML = `<div class="tree-file">${escapeHtml(err.message)}</div>`;
-          }
-        }
-        onTreeItemToggle();
-      });
-
-      section.appendChild(head);
-      section.appendChild(treeRoot);
-      els.sections.appendChild(section);
+  async function toggleArchivos(repoId, force) {
+    const next = force === true ? true : force === false ? false : !state.archivosOpen;
+    state.archivosOpen = next;
+    const btn = els.shortcuts.querySelector('[data-path="__archivos__"]');
+    if (btn) {
+      btn.classList.toggle("is-open", next);
+      btn.setAttribute("aria-expanded", next ? "true" : "false");
     }
+    const panel = document.getElementById("archivos-panel");
+    if (!panel) return;
+    panel.hidden = !next;
+    if (next) {
+      const tree = panel.querySelector(".tree");
+      if (tree && tree.dataset.loaded !== "1") await loadTreeInto(tree, repoId, "");
+      if (force !== true && state.path && !isVirtualPath(state.path) && extOf(state.path)) {
+        await expandArchivosTo(repoId, state.path);
+      }
+    }
+    onTreeItemToggle();
   }
 
   function stemOf(name) {
@@ -2364,15 +2548,6 @@
     }
   }
 
-  async function openSectionEl(section, repoId, def) {
-    if (section.classList.contains("open")) return;
-    section.classList.add("open");
-    const treeRoot = section.querySelector(":scope > .tree");
-    if (treeRoot && treeRoot.dataset.loaded !== "1") {
-      await loadTreeInto(treeRoot, repoId, def.path);
-    }
-  }
-
   async function openDirNode(node, repoId, dirPath) {
     const kids = node.querySelector(":scope > .tree-children");
     const toggle = node.querySelector(":scope > .tree-toggle");
@@ -2382,49 +2557,33 @@
     if (kids.dataset.loaded !== "1") await loadTreeInto(kids, repoId, dirPath);
   }
 
-  // Abre la sección y carpetas ancestros del archivo para que quede visible y seleccionado
-  // (p. ej. tras un refresh con deep-link #/repo/ruta/archivo).
-  async function expandSidebarTo(repoId, path) {
-    if (
-      !path ||
-      path === "__home__" ||
-      path === "__todo__" ||
-      path === "__examenes__" ||
-      path.startsWith("__tag__/") ||
-      !els.sections
-    )
-      return;
-    let best = null;
-    for (const def of SECTION_DEFS) {
-      if (!sectionAllowed(def, repoId)) continue;
-      if (path === def.path || path.startsWith(def.path + "/")) {
-        if (!best || def.path.length > best.path.length) best = def;
-      }
-    }
-    if (!best) return;
-    const section = els.sections.querySelector(`.section[data-section="${best.id}"]`);
-    if (!section) return;
-    await openSectionEl(section, repoId, best);
-    const parts = path.slice(best.path.length + 1).split("/");
-    let container = section.querySelector(":scope > .tree");
-    for (let i = 0; i < parts.length; i += 1) {
-      const dirPath = `${best.path}/${parts.slice(0, i + 1).join("/")}`;
+  async function expandArchivosTo(repoId, path) {
+    const tree = document.querySelector("#archivos-panel > .tree");
+    if (!tree || !path) return;
+    const parts = path.split("/");
+    let container = tree;
+    for (let i = 0; i < parts.length - 1; i += 1) {
+      const dirPath = parts.slice(0, i + 1).join("/");
       const node = [...(container ? container.children : [])].find(
         (n) => n.classList && n.classList.contains("tree-node") && n.dataset.path === dirPath
       );
-      if (!node || i === parts.length - 1) {
-        markActive(path);
-        return;
-      }
+      if (!node) break;
       await openDirNode(node, repoId, dirPath);
       container = node.querySelector(":scope > .tree-children");
     }
     markActive(path);
   }
 
+  async function expandSidebarTo(repoId, path) {
+    if (!path || isVirtualPath(path) || !extOf(path)) return;
+    await toggleArchivos(repoId, true);
+    await expandArchivosTo(repoId, path);
+  }
+
   async function onRepoChange(repoId) {
     state.repoId = repoId;
     state.path = null;
+    state.archivosOpen = false;
     state.treeCache.clear();
     setRepoTrigger(repoId);
     await renderSidebar(repoId);
@@ -2440,7 +2599,11 @@
       "base";
     const id = repoId && state.repos.some((r) => r.id === repoId && r.exists) ? repoId : fallback;
     const sameRepo = id === state.repoId;
-    if (sameRepo && (path || null) === (state.path || null) && els.viewport.querySelector(".home, .todo-page, .tag-pack, .reader, .pdf-frame, .media-frame, .img-wrap")) {
+    if (
+      id === state.shownRepoId &&
+      (path || null) === (state.shownPath || null) &&
+      els.viewport.querySelector(".home, .todo-page, .tag-pack, .reader, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
+    ) {
       return;
     }
     setRepoTrigger(id);
@@ -2452,10 +2615,13 @@
     if (!path || path === "__home__") await openHome(id, "replace");
     else if (path === "__todo__") await openTodos(id, "replace");
     else if (path === "__examenes__") await openExamenes(id, "replace");
+    else if (path === "__cursada__" || path === "cursada/README.md") await openCursada(id, "replace");
     else if (path.startsWith("__tag__/")) await openTagView(id, path.slice("__tag__/".length), "replace");
     else {
       await openFile(id, path, "replace");
-      if (seq === state.bootSeq) await expandSidebarTo(id, path);
+      if (seq === state.bootSeq && !els.viewport.querySelector(".folder-page")) {
+        await expandSidebarTo(id, path);
+      }
     }
   }
 

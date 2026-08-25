@@ -38,8 +38,9 @@ En cada repo de materia, el Markdown de raíz se reparte así:
 | `CRONOGRAMA.md` | Horario, fechas, secuencia de clases |
 | `BIBLIOGRAFIA.md` | Listado del programa + links a PDFs |
 | `TODO.md` | Pendientes accionables. Estados: `[ ]` por hacer · `[/]` en progreso · `[x]` completo. Nested markdown = descripción (links, listas). Badge rojo del viewer = solo **en progreso**. Editable en el atajo **TODO** del viewer (`#/<repo>/__todo__`). |
+| `cursada/README.md` | **Solo tablas** Por fecha / Por tipo (sin prosa de scaffold). Convención de paths/`notas.md`/`.gitkeep`: AGENTS de la materia + [`docs/agent-contratos/apuntes-clase.md`](docs/agent-contratos/apuntes-clase.md). Atajo **CURSADA** (`#/<repo>/__cursada__`): este MD + calendario HOME. No aplica en filo-base. Plantilla: [`templates/TEMPLATE_CURSADA.md`](templates/TEMPLATE_CURSADA.md) |
 | `tps/README.md` | Índice de trabajos prácticos (parseable; viewer HOME / calendario) |
-| `ejercicios/README.md` | Solo materias en `EJERCICIOS_REPOS` (`viewer/static/app.js`; hoy Lógica 12005). Como `resumenes/`: `ejercicios/<stem_guia>/resolucion.md` + índice. Guía en `bibliografia/` |
+| `ejercicios/README.md` | Solo materias en `EJERCICIOS_REPOS` (`viewer/static/app.js`; hoy Lógica 12005). Como `resumenes/`: `ejercicios/<stem_guia>/resolucion.md` + índice. Guía en `bibliografia/`. Atajo **EJERCICIOS**. |
 | `CALIFICACIONES.md` | Tabla de notas (TPs, parciales, final); `TBD` si no hay devolución |
 | `examenes/fechas.md` | Fechas de evaluación parseables (ISO o `TBD`; viewer HOME) |
 | `prompts/viewer_generate.json` | **5** prompts del menú Generar del viewer (título + prompt; vive en cada materia) |
@@ -98,7 +99,17 @@ El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD 
 - Contrato: [`docs/agent-contratos/apuntes-clase.md`](docs/agent-contratos/apuntes-clase.md)
 - Prompt por materia: `<repo>/prompts/TRANSCRIPT_PROMPT.md` + CLI `sk transcribe` / skill `sk-transcribe`
 - Los apuntes se escriben en el repo de la materia bajo `cursada/<tipo>/<YYYY-MM-DD>/<tipo>_<tema>.md`
-- Al crear un apunte de clase: **siempre** `notas.md` corto (tema + two-liners + links + espacio libre; plantilla [`templates/TEMPLATE_NOTAS_CLASE.md`](templates/TEMPLATE_NOTAS_CLASE.md)) **y** fila en `cursada/README.md`; si `CRONOGRAMA.md` tiene fila de esa fecha, linkear el apunte. No esperar pedido. No reescribir notas legacy largas salvo pedido.
+- `cursada/README.md` es **solo el índice** (tablas). Convención:
+
+```text
+cursada/<tipo>/<YYYY-MM-DD>/
+  <tipo>_<tema>.{txt,md,mp4}
+  notas.md          # suplemento corto: se crea junto con el apunte
+  .gitkeep          # si la fecha todavía no tiene material
+```
+
+`notas.md` no se crea vacío. Plantilla: [`templates/TEMPLATE_NOTAS_CLASE.md`](templates/TEMPLATE_NOTAS_CLASE.md). Al agregar una clase: fila en Por fecha y en la tabla del tipo. Carpetas de fecha para todo el cuatrimestre; índice y viewer solo listan las que tienen contenido.
+- Al crear un apunte de clase: **siempre** `notas.md` corto (tema + two-liners + links + espacio libre) **y** fila en `cursada/README.md` (**Por fecha** y **Por tipo**); si `CRONOGRAMA.md` tiene fila de esa fecha, linkear el apunte. No esperar pedido. No reescribir notas legacy largas salvo pedido.
 - Mapas/relaciones: **tablas** Markdown; evitar Mermaid (preview Cursor no lo renderiza).
 
 ## Onboarding de materia nueva
@@ -112,10 +123,11 @@ El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD 
 - Preferir links relativos a `docs/` para PDFs locales.
 - No mezclar apuntes de clase de una materia dentro de este repo.
 - **Anotaciones del viewer** (resaltado / comentario al seleccionar texto en un `.md`): sidecar en `<repo>/.meta/<ruta-relativa>.json` (p. ej. `resumen.md` → `.meta/resumen.md.json`). No editar el Markdown fuente para marcar texto; no borrar `.meta/` sin pedido. El árbol del viewer oculta `.meta`. Detalle: [`viewer/README.md`](viewer/README.md).
-- **Generar (viewer):** spark de colores al seleccionar texto; 5 ítems por materia en `prompts/viewer_generate.json`. El server manda también el `.md` abierto (autor/obra/sección). La nota sale sin encabezados. Contrato: [`docs/agent-contratos/viewer-generate.md`](docs/agent-contratos/viewer-generate.md). Atajo **RESÚMENES** → `resumenes/README.md`.
+- **Menú del viewer:** una sola lista de atajos (sin bloque de carpetas aparte). Materias: HOME, TODO, README, CRONOGRAMA, CURSADA, TPs, EJERCICIOS (allowlist), RESÚMENES, EXAMENES, BIBLIOGRAFIA, ADMINISTRACION (`administracion/`), PROMPTS (`prompts/`), ARCHIVOS (árbol de directorios; colapsado por default). filo-base: HOME, TODO, README, EXAMENES, PROMPTS, ARCHIVOS. Detalle: [`viewer/README.md`](viewer/README.md).
+- **Generar (viewer):** spark de colores al seleccionar texto; 5 ítems por materia en `prompts/viewer_generate.json`. El server manda también el `.md` abierto (autor/obra/sección). La nota sale sin encabezados. Contrato: [`docs/agent-contratos/viewer-generate.md`](docs/agent-contratos/viewer-generate.md). Atajo **RESÚMENES** → `resumenes/README.md`. Atajo **CURSADA** → `#/<repo>/__cursada__` (`cursada/README.md` + calendario HOME; no aplica en filo-base).
 - **Packs de examen (viewer):** `<repo>/.meta/content_tags.json`. Kind tags default `primaria` / `secundaria` / `optativa`; exam tags con campo `examen` = prefijo de `CALIFICACIONES.md`. Contrato: [`docs/agent-contratos/content-tags.md`](docs/agent-contratos/content-tags.md).
 - **Fichas de clase (viewer HOME):** viven en `bibliografia/` con stem `ficha_de_clase_*` (PDF + OCR MD al lado). También se listan ítems `- Ficha de clase: …` de `BIBLIOGRAFIA.md` (p. ej. periodización) y la ficha de presentación en `administracion/`. El HOME de la materia (después de Exámenes) las lista si hay alguna; si no, la sección no aparece. Al agregar una ficha: nombrarla `ficha_de_clase_<slug>`, copiar a `bibliografia/`, OCR, linkear en `BIBLIOGRAFIA.md` como **Ficha de clase**, y en `notas.md` / cronograma. Contrato: [`docs/agent-contratos/materia-onboarding.md`](docs/agent-contratos/materia-onboarding.md).
-- **Ejercicios (viewer):** atajo + sección de menú **solo** en materias de `EJERCICIOS_REPOS` (`viewer/static/app.js`; hoy: **Lógica 12005**). Como `resumenes/`: `ejercicios/<stem_guia>/resolucion.md` (un MD editable por guía, cabecera Fuente → PDF+MD de `bibliografia/`). Índice [`templates/TEMPLATE_EJERCICIOS.md`](templates/TEMPLATE_EJERCICIOS.md) · resolución [`templates/TEMPLATE_EJERCICIO_RESOLUCION.md`](templates/TEMPLATE_EJERCICIO_RESOLUCION.md). Para habilitar otra materia: agregar el id a `EJERCICIOS_REPOS`, crear `ejercicios/` y anotar AGENTS.
+- **EJERCICIOS (viewer):** atajo **solo** en materias de `EJERCICIOS_REPOS` (`viewer/static/app.js`; hoy: **Lógica 12005**). Como `resumenes/`: `ejercicios/<stem_guia>/resolucion.md` (un MD editable por guía, cabecera Fuente → PDF+MD de `bibliografia/`). Índice [`templates/TEMPLATE_EJERCICIOS.md`](templates/TEMPLATE_EJERCICIOS.md) · resolución [`templates/TEMPLATE_EJERCICIO_RESOLUCION.md`](templates/TEMPLATE_EJERCICIO_RESOLUCION.md). Para habilitar otra materia: agregar el id a `EJERCICIOS_REPOS`, crear `ejercicios/` y anotar AGENTS.
 
 ## Libros de biblioteca personal (`bibliografia/.../externos/`)
 

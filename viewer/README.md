@@ -24,7 +24,7 @@ Ctrl+C para parar.
 
 - Lista repos existentes junto a este (`uba-filo-base`, Lógica, Fundamentos, Historia Antigua).
 - El árbol **y el calendario de HOME** no muestran carpetas vacías (solo `.gitkeep` / ocultos). Las fechas de `cursada/` se crean de antemano; aparecen cuando hay apunte, lecture o `notas.md` con contenido.
-- Sidebar: **HOME** (trabajos prácticos, **fichas de clase** si hay, tabla de markdowns anotados, calendario semanal). En filo-base, HOME agrega todas las materias. Atajos: **TODO**, README, CRONOGRAMA, TPs, **Ejercicios** (solo materias en `EJERCICIOS_REPOS` en `app.js`; hoy Lógica), **RESÚMENES**, **EXAMENES** (tabla de calificaciones + columna Contenido por etiqueta), BIBLIOGRAFIA.
+- Sidebar: **una sola lista de atajos** (no hay bloque de carpetas aparte). Materias: **HOME**, **TODO**, README, CRONOGRAMA, **CURSADA** (`cursada/README.md` por fecha/tipo + calendario HOME), TPs, **EJERCICIOS** (solo `EJERCICIOS_REPOS`; hoy Lógica), **RESÚMENES**, **EXAMENES**, BIBLIOGRAFIA, **ADMINISTRACION** (listado de `administracion/`), **PROMPTS** (listado de `prompts/`), **ARCHIVOS** (árbol de directorios; colapsado por default; al cliquear se despliega debajo del atajo). filo-base: HOME, TODO, README, EXAMENES, PROMPTS, ARCHIVOS. HOME también lista TPs, fichas de clase si hay, markdowns anotados y calendario.
 - Topbar: buscar (`b`), marcar contenido (`m` / 🏷️, rangos OCR → etiqueta), ajustes (⚙️ · Tags).
 - Etiquetas de contenido: `.meta/content_tags.json` por repo. Tags de tipo siempre disponibles (`primaria` / `secundaria` / `optativa`); tags de examen con campo `examen` (matchean `CALIFICACIONES.md`). Un archivo puede tener varios tags (un assignment por tag, mismos rangos). Vista armada `#/<repo>/__tag__/<id>` junta fragmentos `.md` por rangos OCR; los resúmenes se titulan `Resumen — …`. Contrato: [`docs/agent-contratos/content-tags.md`](../docs/agent-contratos/content-tags.md).
 - Colapsar el menú con el icono de panel (arriba a la derecha del sidebar) o la tecla `v`. Segundo click / `v` otra vez vuelve al ancho default. Arrastrar el borde derecho para ensanchar.
@@ -35,6 +35,8 @@ Ctrl+C para parar.
 - `h` abre un popup con la lista de atajos. `Esc` cierra búsqueda, ayuda, ir a página o el menú de materia.
 - Dropdown de materia: badge rojo solo con TODOs **en progreso** (`[/]` en `TODO.md`); ⚠️ si hay examen en ≤10 días (`examenes/fechas.md`).
 - Atajo **TODO** (`#/<repo>/__todo__`): lista detallada (título + descripción Markdown con links), dropdown de estado (Por hacer / En progreso / Completo), editar, agregar y borrar. Persiste en `TODO.md` (`POST /api/todo`).
+- Atajo **CURSADA** (`#/<repo>/__cursada__`): índice de clases (`cursada/README.md`, por fecha y por tipo) + calendario de HOME. No aparece en filo-base.
+- Atajos **ADMINISTRACION** / **PROMPTS**: listado de esa carpeta (`#/<repo>/administracion`, `#/<repo>/prompts`). **ARCHIVOS** no cambia el hash: abre o cierra el árbol. Un deep-link a un archivo sí abre ARCHIVOS y expande hasta ese path.
 - Renderiza Markdown (marked + KaTeX) y abre PDFs en iframe; videos con HTTP Range (seek).
 - En el árbol, archivos con el mismo stem y distinta extensión (`.pdf` / `.md` / `.epub` / `.txt` / …) son **una sola fila**; a la izquierda, un icono por formato disponible. Click en el icono abre ese archivo.
 - Deep-links por hash: `#/12005/cursada/teorico/2026-08-10/notas.md`.

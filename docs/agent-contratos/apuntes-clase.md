@@ -11,7 +11,7 @@ uba-<código>-…/cursada/<teorico|practico|teorico-practico>/<YYYY-MM-DD>/
   assets/                    # opcional: pocas imágenes si aportan a notas.md
 ```
 
-Índice de la materia: `cursada/README.md` (lista clases + links a apunte / notas / lecture).
+Índice de la materia: `cursada/README.md` — **solo tablas** Por fecha / Por tipo (sin prosa de scaffold). Convención de paths, `notas.md`, `.gitkeep` y plantillas: AGENTS de la materia y este contrato. El atajo **CURSADA** del viewer (`#/<repo>/__cursada__`) muestra ese índice y el mismo calendario que HOME. No aplica en `uba-filo-base`. Plantilla: [`templates/TEMPLATE_CURSADA.md`](../../templates/TEMPLATE_CURSADA.md).
 
 Prompt editorial por materia:
 
@@ -28,7 +28,7 @@ Plantilla de notas (nueva / moving forward): [`templates/TEMPLATE_NOTAS_CLASE.md
 3. Video-clase opcional → `sk lecture` (skill `sk-lecture`).
 4. La **estructura del Markdown** la define `prompts/TRANSCRIPT_PROMPT.md` de esa materia (Lógica ≠ Fundamentos ≠ Historia Antigua).
 5. No hay `TEMPLATE_CLASE.md` en los repos de materia: quedó obsoleto frente a los prompts por materia.
-6. **Después del apunte, sin esperar pedido:** inicializar `notas.md` corto (plantilla de notas; no duplicar el apunte ni el resumen-bib); indexar en `cursada/README.md`; si `CRONOGRAMA.md` tiene fila de esa fecha/clase, linkear el apunte. **No** crear `notas.md` vacío: si la fecha no tiene contenido, dejar la carpeta (`.gitkeep` si hace falta). El viewer no muestra carpetas que solo tienen `.gitkeep` / ocultos.
+6. **Después del apunte, sin esperar pedido:** inicializar `notas.md` corto (plantilla de notas; no duplicar el apunte ni el resumen-bib); indexar en `cursada/README.md` (**Por fecha** y **Por tipo**); si `CRONOGRAMA.md` tiene fila de esa fecha/clase, linkear el apunte. **No** crear `notas.md` vacío: si la fecha no tiene contenido, dejar la carpeta (`.gitkeep` si hace falta). El viewer no muestra carpetas que solo tienen `.gitkeep` / ocultos.
 
 ## Cuándo usar
 
@@ -73,7 +73,7 @@ Archivo fijo `notas.md`: **documento suplementario breve** de la clase. Se crea 
 | --- | --- |
 | Path | `cursada/<tipo>/<YYYY-MM-DD>/notas.md` |
 | Plantilla | [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md) |
-| Índice | **Siempre** actualizar `cursada/README.md` al crear el apunte. Si `CRONOGRAMA.md` tiene fila de esa fecha, linkear ahí también. No esperar pedido. |
+| Índice | **Siempre** actualizar `cursada/README.md` al crear el apunte (fila en **Por fecha** y en la tabla del tipo). Si `CRONOGRAMA.md` tiene fila de esa fecha, linkear ahí también. No esperar pedido. |
 | Cabecera | Apunte · lecture · **ficha** (o `TBD`) |
 | Ficha de clase | PDF/MD en `bibliografia/` stem `ficha_de_clase_*`; ítem `- Ficha de clase:` en `BIBLIOGRAFIA.md`. El viewer HOME las lista después de Exámenes. |
 | Extensión | Preferir **corta** (orden de magnitud: ~1 pantalla; no ensayo) |

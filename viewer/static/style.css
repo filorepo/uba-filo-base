@@ -193,7 +193,7 @@ body.sidebar-collapsed .viewport {
   width: 6px;
   height: 100%;
   cursor: col-resize;
-  z-index: 5;
+  z-index: 50;
 }
 
 .sidebar-resize:hover,
@@ -380,21 +380,91 @@ body.sidebar-resizing .viewport {
   opacity: 0.75;
 }
 
-.shortcuts,
-.sections {
+.shortcuts {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
 }
 
+.sections {
+  display: none;
+}
+
 .shortcuts {
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.85rem;
+  margin-bottom: 0;
+  padding-bottom: 0.4rem;
+  border-bottom: 0;
+}
+
+.shortcuts button.shortcut-archivos {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.shortcuts button.shortcut-archivos.is-open .chev {
+  transform: rotate(90deg);
+}
+
+.archivos-panel {
+  margin: 0.15rem 0 0.4rem;
+  padding-left: 0.15rem;
+}
+
+.folder-page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 3rem;
+}
+
+.folder-page h1 {
+  margin: 0 0 1rem;
+  font-size: 1.65rem;
+  color: var(--primary);
+}
+
+.folder-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.folder-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.2rem;
   border-bottom: 1px solid var(--line);
 }
 
-.shortcuts button,
+.folder-list a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.folder-list a:hover {
+  color: var(--primary);
+}
+
+.folder-fmts {
+  display: inline-flex;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+
+.folder-fmt {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.12rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink-muted);
+}
+
+.shortcuts > button,
 .tree-toggle,
 .tree-file {
   display: block;
@@ -415,14 +485,14 @@ body.sidebar-resizing .viewport {
   white-space: nowrap;
 }
 
-.shortcuts button:hover,
+.shortcuts > button:hover,
 .tree-toggle:hover,
 .tree-file:hover,
 .section-head:hover {
   background: var(--hover);
 }
 
-.shortcuts button.active,
+.shortcuts > button.active,
 .tree-file.active {
   background: var(--primary);
   color: var(--active-ink);
@@ -477,6 +547,7 @@ body.sidebar-resizing .viewport {
   display: none;
 }
 
+.archivos-panel .tree,
 .section.open > .tree {
   display: block;
 }
@@ -1864,6 +1935,22 @@ body.sidebar-collapsed .media-frame {
   margin: 0 auto;
   padding: 1.25rem 1.5rem 3rem;
   overflow-x: hidden;
+}
+
+.cursada-page {
+  max-width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: 1.6rem 1.5rem 3.5rem;
+}
+
+.cursada-page > .reader {
+  max-width: none;
+  padding: 0 0 2rem;
+  background: transparent;
+}
+
+.cursada-page > .home-card {
+  margin-top: 0.25rem;
 }
 
 .todo-page-head {
