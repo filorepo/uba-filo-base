@@ -2335,7 +2335,6 @@
       await openTagView(repoId, path.slice("__tag__/".length));
     } else {
       await openFile(repoId, path);
-      if (!els.viewport.querySelector(".folder-page")) await expandSidebarTo(repoId, path);
     }
   }
 
@@ -2574,12 +2573,6 @@
     markActive(path);
   }
 
-  async function expandSidebarTo(repoId, path) {
-    if (!path || isVirtualPath(path) || !extOf(path)) return;
-    await toggleArchivos(repoId, true);
-    await expandArchivosTo(repoId, path);
-  }
-
   async function onRepoChange(repoId) {
     state.repoId = repoId;
     state.path = null;
@@ -2619,9 +2612,6 @@
     else if (path.startsWith("__tag__/")) await openTagView(id, path.slice("__tag__/".length), "replace");
     else {
       await openFile(id, path, "replace");
-      if (seq === state.bootSeq && !els.viewport.querySelector(".folder-page")) {
-        await expandSidebarTo(id, path);
-      }
     }
   }
 

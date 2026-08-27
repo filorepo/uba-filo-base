@@ -25,6 +25,11 @@
     menu: document.getElementById("ann-menu"),
     highlightBtn: document.getElementById("ann-highlight"),
     commentBtn: document.getElementById("ann-comment"),
+    editBtn: document.getElementById("ann-edit"),
+    editOverlay: document.getElementById("ann-edit-overlay"),
+    editInput: document.getElementById("ann-edit-input"),
+    editSave: document.getElementById("ann-edit-save"),
+    editCancel: document.getElementById("ann-edit-cancel"),
     generateBtn: document.getElementById("ann-generate"),
     generateMenu: document.getElementById("ann-generate-menu"),
     generateOverlay: document.getElementById("ann-generate-overlay"),
@@ -69,7 +74,7 @@
   function isUi(el) {
     if (!el || !el.closest) return false;
     return Boolean(
-      el.closest("#ann-menu, #ann-hover, #ann-comment-overlay, #ann-generate-menu, #ann-generate-overlay")
+      el.closest("#ann-menu, #ann-hover, #ann-comment-overlay, #ann-edit-overlay, #ann-generate-menu, #ann-generate-overlay")
     );
   }
 
@@ -435,6 +440,52 @@
     if (els.deleteBtn) els.deleteBtn.hidden = true;
   }
 
+  function closeEditDialog() {
+    if (els.editOverlay) els.editOverlay.hidden = true;
+    if (els.editInput) els.editInput.value = "";
+  }
+
+  function openEditDialog() {
+    const pending = state.pending;
+    if (!pending || !els.editOverlay || !els.editInput) return;
+    hideMenu();
+    hideHover();
+    els.editInput.value = pending.quote;
+    els.editOverlay.hidden = false;
+    els.editInput.focus();
+    els.editInput.select();
+  }
+
+  async function saveSelectedText() {
+    const pending = state.pending;
+    if (!pending || !state.repoId || !state.path || !els.editInput) return;
+    const replacement = els.editInput.value;
+    if (els.editSave) els.editSave.disabled = true;
+    try {
+      await api("/api/edit-md", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          repo: state.repoId,
+          path: state.path,
+          quote: pending.quote,
+          prefix: pending.prefix,
+          suffix: pending.suffix,
+          replacement,
+        }),
+      });
+      window.getSelection()?.removeAllRanges();
+      closeEditDialog();
+      if (window.UbaViewer && typeof window.UbaViewer.navigate === "function") {
+        await window.UbaViewer.navigate(state.repoId, state.path);
+      }
+    } catch (err) {
+      window.alert(err.message || "No se pudo guardar el cambio.");
+    } finally {
+      if (els.editSave) els.editSave.disabled = false;
+    }
+  }
+
   function fillGenerateMenu() {
     if (!els.generateMenu) return;
     els.generateMenu.innerHTML = "";
@@ -487,9 +538,9 @@
     hideHover();
     if (!els.generateOverlay || !els.generateBody) return;
     if (els.generateTitle) els.generateTitle.textContent = title || "Generar";
-    if (els.generateHint) els.generateHint.textContent = "OpenAI está redactando…";
+    if (els.generateHint) els.generateHint.textContent = "Preparando una nota a partir de la selección…";
     els.generateBody.className = "ann-generate-body loading";
-    els.generateBody.textContent = "Generando…";
+    els.generateBody.innerHTML = '<span class="ann-loading" aria-hidden="true"></span><span>Generando nota…</span>';
     setGenerateActions(false);
     state.generatedMd = "";
     els.generateOverlay.hidden = false;
@@ -519,21 +570,15 @@
           : "Markdown generado a partir del texto seleccionado. Copiá o agregalo como comentario.";
       }
       els.generateBody.className = "ann-generate-body";
-      const reader = document.createElement("article");
-      reader.className = "reader";
-      reader.innerHTML = renderMarkdownHtml(md);
-      els.generateBody.replaceChildren(reader);
-      if (typeof renderMathInElement === "function") {
-        renderMathInElement(reader, {
-          delimiters: [
-            { left: "$$", right: "$$", display: true },
-            { left: "$", right: "$", display: false },
-            { left: "\\(", right: "\\)", display: false },
-            { left: "\\[", right: "\\]", display: true },
-          ],
-          throwOnError: false,
-        });
-      }
+      const input = document.createElement("textarea");
+      input.className = "ann-generate-input";
+      input.rows = 16;
+      input.value = md;
+      input.setAttribute("aria-label", "Markdown generado, editable");
+      input.addEventListener("input", () => {
+        state.generatedMd = input.value;
+      });
+      els.generateBody.replaceChildren(input);
       setGenerateActions(Boolean(md));
     } catch (err) {
       els.generateBody.className = "ann-generate-body error";
@@ -544,7 +589,8 @@
   }
 
   async function copyGenerated() {
-    const text = state.generatedMd || "";
+    const input = els.generateBody && els.generateBody.querySelector(".ann-generate-input");
+    const text = input ? input.value : state.generatedMd || "";
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
@@ -555,7 +601,8 @@
   }
 
   async function addGeneratedAsComment() {
-    const text = (state.generatedMd || "").trim();
+    const input = els.generateBody && els.generateBody.querySelector(".ann-generate-input");
+    const text = (input ? input.value : state.generatedMd || "").trim();
     const pending = state.pending;
     if (!text) return;
     if (!pending || !state.reader) {
@@ -810,6 +857,22 @@
         openCommentDialog(null);
       });
     }
+    if (els.editBtn) els.editBtn.addEventListener("click", () => openEditDialog());
+    if (els.editSave) els.editSave.addEventListener("click", () => saveSelectedText());
+    if (els.editCancel) els.editCancel.addEventListener("click", () => closeEditDialog());
+    if (els.editOverlay) {
+      els.editOverlay.addEventListener("click", (ev) => {
+        if (ev.target === els.editOverlay) closeEditDialog();
+      });
+    }
+    if (els.editInput) {
+      els.editInput.addEventListener("keydown", (ev) => {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
+          ev.preventDefault();
+          saveSelectedText();
+        }
+      });
+    }
     if (els.saveBtn) els.saveBtn.addEventListener("click", () => saveComment());
     if (els.cancelBtn) els.cancelBtn.addEventListener("click", () => closeCommentDialog());
     if (els.deleteBtn) {
@@ -856,6 +919,11 @@
       if (els.overlay && !els.overlay.hidden) {
         ev.stopPropagation();
         closeCommentDialog();
+        return;
+      }
+      if (els.editOverlay && !els.editOverlay.hidden) {
+        ev.stopPropagation();
+        closeEditDialog();
         return;
       }
       if (els.generateOverlay && !els.generateOverlay.hidden) {

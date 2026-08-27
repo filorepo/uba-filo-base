@@ -7,6 +7,11 @@
       "prompt": "Explicá el pasaje en dos líneas: de qué se trata y cuál es la tesis o el movimiento argumental. Sin jerga innecesaria.\n\nPasaje:\n{{selection}}"
     },
     {
+      "id": "explicacion_extendida",
+      "title": "Explicación extendida",
+      "prompt": "Elaborá una explicación extensa, académica y didáctica del pasaje. Reconstruí su tesis, conceptos técnicos, razones y consecuencias; definí los términos en contexto y usá un ejemplo solo si está autorizado por el pasaje o el documento abierto. Escribí varios párrafos articulados y, si aclara una relación, una tabla o secuencia breve. No inventes citas, páginas ni datos externos.\n\nPasaje:\n{{selection}}"
+    },
+    {
       "id": "distinguir",
       "title": "No confundir",
       "prompt": "A partir del pasaje, armá una tabla «No confundir»: pares de nociones que el texto invita a mezclar, y en una frase por qué no son lo mismo.\n\nPasaje:\n{{selection}}"

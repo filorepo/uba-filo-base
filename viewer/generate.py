@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 PROMPTS_REL = "prompts/viewer_generate.json"
 SELECTION_PLACEHOLDER = "{{selection}}"
 SOURCE_PLACEHOLDER = "{{source}}"
-MAX_ITEMS = 5
+MAX_ITEMS = 6
 MAX_SELECTION = 24_000
 MAX_SOURCE_BYTES = 2_500_000
 OPENAI_URL = "https://api.openai.com/v1/responses"

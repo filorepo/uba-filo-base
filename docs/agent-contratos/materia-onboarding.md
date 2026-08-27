@@ -52,7 +52,7 @@ prompts/
 - [ ] `.gitignore` con `.DS_Store`, etc.
 - [ ] Libros de biblioteca personal: `bibliografia/{practica,teorico}/externos/<autor>/` (MD vía `sk ocr`)
 - [ ] `prompts/TRANSCRIPT_PROMPT.md` (adaptar desde hermana o pedir al usuario el prompt editorial)
-- [ ] `prompts/viewer_generate.json` (**5** ítems título+prompt para el menú Generar del viewer; copiar [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) y adaptar al perfil)
+- [ ] `prompts/viewer_generate.json` (**6** ítems título+prompt para el menú Generar del viewer, incluido «Explicación extendida»; copiar [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) y adaptar al perfil)
 
 ### B. Material oficial
 
@@ -109,7 +109,7 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `examenes/fechas.md` | Fechas de evaluación **parseables** (ISO `YYYY-MM-DD` o `TBD`) para el viewer HOME / calendario. Plantilla: [`TEMPLATE_FECHAS_EXAMEN.md`](../../templates/TEMPLATE_FECHAS_EXAMEN.md) |
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
 | `cursada/README.md` | **Solo tablas** Por fecha / Por tipo (fecha, apunte, `notas.md`, lecture). Sin prosa de scaffold. Atajo **CURSADA** (`#/<repo>/__cursada__`): este MD + calendario HOME. Plantilla: [`TEMPLATE_CURSADA.md`](../../templates/TEMPLATE_CURSADA.md) |
-| `prompts/viewer_generate.json` | 5 prompts del menú Generar del viewer. Contrato: [`viewer-generate.md`](viewer-generate.md) · plantilla: [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) |
+| `prompts/viewer_generate.json` | 6 prompts del menú Generar del viewer, incluido «Explicación extendida». Contrato: [`viewer-generate.md`](viewer-generate.md) · plantilla: [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) |
 | `.meta/content_tags.json` | Packs de examen (kind + exam). Lo crea el viewer al marcar; al armar un parcial, seguir [`content-tags.md`](content-tags.md) |
 
 **Fichas de clase.** En `bibliografia/` con stem `ficha_de_clase_<slug>` (PDF + OCR MD). Listarlas en `BIBLIOGRAFIA.md` como `- Ficha de clase: …`. El viewer HOME (después de Exámenes) las lista automático; si no hay, la sección no aparece. Ficha de presentación (organizacional) va en `administracion/`, no en `bibliografia/`. Al agregar una ficha: copiar a `bibliografia/`, OCR, linkear en `BIBLIOGRAFIA.md` + `bibliografia/README.md` + `notas.md` / cronograma de la clase.
@@ -142,7 +142,7 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 
 1. No inventar fechas de parciales ni comisiones.
 2. No mezclar apuntes de otra materia en el repo nuevo.
-3. El prompt de transcripción **no** se embebe en AGENTS: vive en `prompts/TRANSCRIPT_PROMPT.md`. Los 5 prompts de generación del viewer viven en `prompts/viewer_generate.json` (tampoco en AGENTS).
+3. El prompt de transcripción **no** se embebe en AGENTS: vive en `prompts/TRANSCRIPT_PROMPT.md`. Los 6 prompts de generación del viewer viven en `prompts/viewer_generate.json` (tampoco en AGENTS).
 4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
 5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas de examen en `examenes/fechas.md` (`TBD` si no están confirmadas) y el volcado humano en `CRONOGRAMA.md`. TPs en `tps/README.md`; al agregar un TP, copiar `TEMPLATE_TP.md` (override local si existe) a la carpeta del TP y linkearlo en ambos README; notas en `CALIFICACIONES.md` (`TBD` si no hay devolución).
 6. No volver a meter el listado bibliográfico completo ni el cronograma clase a clase dentro del `README.md`.

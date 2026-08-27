@@ -2873,6 +2873,33 @@ body.sidebar-collapsed .media-frame {
   margin-top: 0;
 }
 
+.ann-generate-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 20rem;
+  resize: vertical;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--md-ink);
+  font: 0.95rem/1.55 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+}
+
+.ann-loading {
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.6rem;
+  border: 2px solid #b8c9d8;
+  border-top-color: var(--active);
+  border-radius: 50%;
+  animation: ann-spin 0.8s linear infinite;
+}
+
+@keyframes ann-spin {
+  to { transform: rotate(360deg); }
+}
+
 .ann-hover-body .reader {
   max-width: none;
   padding: 0;

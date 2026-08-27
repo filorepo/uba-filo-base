@@ -281,6 +281,7 @@ def open_in_editor(repo_id: str, rel: str) -> dict[str, Any]:
 META_DIR = ".meta"
 ANN_MAX_BODY = 512_000
 GENERATE_MAX_BODY = 80_000
+EDIT_MD_MAX_BODY = 160_000
 ANN_TYPES = {"highlight", "comment"}
 
 
@@ -444,6 +445,69 @@ def save_annotations(repo_id: str, rel: str, body: Any) -> dict[str, Any]:
         "meta": meta_rel,
         "annotations": cleaned,
     }
+
+
+def edit_markdown_selection(repo_id: str, rel: str, body: Any) -> dict[str, Any]:
+    """Replace one selected literal fragment, using nearby text to disambiguate repeats."""
+    source, _meta, err = annotations_paths(repo_id, rel)
+    if err or source is None:
+        return {"error": err or "not found", "repo": repo_id, "path": rel}
+    if not isinstance(body, dict):
+        return {"error": "body must be a JSON object", "repo": repo_id, "path": rel}
+    quote = body.get("quote")
+    replacement = body.get("replacement")
+    if not isinstance(quote, str) or not quote:
+        return {"error": "selection required", "repo": repo_id, "path": rel}
+    if not isinstance(replacement, str):
+        return {"error": "replacement must be text", "repo": repo_id, "path": rel}
+    prefix = str(body.get("prefix") or "")
+    suffix = str(body.get("suffix") or "")
+    try:
+        text = source.read_text(encoding="utf-8")
+    except OSError as exc:
+        return {"error": str(exc), "repo": repo_id, "path": rel}
+
+    hits: list[int] = []
+    start = 0
+    while True:
+        idx = text.find(quote, start)
+        if idx < 0:
+            break
+        hits.append(idx)
+        start = idx + 1
+    if not hits:
+        return {"error": "la selección ya no coincide con el Markdown", "repo": repo_id, "path": rel}
+
+    selected: int | None = None
+    if len(hits) == 1:
+        selected = hits[0]
+    else:
+        scored: list[tuple[int, int]] = []
+        for idx in hits:
+            before = text[max(0, idx - len(prefix)) : idx]
+            after = text[idx + len(quote) : idx + len(quote) + len(suffix)]
+            score = (len(prefix) if prefix and before == prefix else 0) + (
+                len(suffix) if suffix and after == suffix else 0
+            )
+            scored.append((score, idx))
+        best_score = max(score for score, _idx in scored)
+        best = [idx for score, idx in scored if score == best_score]
+        if best_score <= 0 or len(best) != 1:
+            return {
+                "error": "la selección aparece varias veces y no pudo identificarse de forma segura; abrila en el editor",
+                "repo": repo_id,
+                "path": rel,
+            }
+        selected = best[0]
+
+    updated = text[:selected] + replacement + text[selected + len(quote) :]
+    try:
+        tmp = source.with_name(source.name + ".tmp")
+        tmp.write_text(updated, encoding="utf-8")
+        tmp.replace(source)
+    except OSError as exc:
+        return {"error": str(exc), "repo": repo_id, "path": rel}
+    return {"ok": True, "repo": repo_id, "path": rel, "replacement": replacement}
 
 
 def _snippet(text: str, query: str, radius: int = 70) -> str | None:
@@ -811,7 +875,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         # Always drain the body first so a failed route cannot corrupt the next request.
-        max_body = GENERATE_MAX_BODY if path == "/api/generate" else None
+        max_body = GENERATE_MAX_BODY if path == "/api/generate" else EDIT_MD_MAX_BODY if path == "/api/edit-md" else None
         body, err = self._read_json_body(max_body)
 
         if path == "/api/content-tags":
@@ -867,6 +931,24 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 payload["todo"]["repo_label"] = info["label"]
             payload["repo"] = info["id"]
             self._send_json(payload)
+            return
+
+        if path == "/api/edit-md":
+            if err:
+                self._send_json({"error": err}, 400)
+                return
+            if not isinstance(body, dict):
+                self._send_json({"error": "body must be a JSON object"}, 400)
+                return
+            repo = str(body.get("repo") or "").strip()
+            rel = str(body.get("path") or "").strip()
+            payload = edit_markdown_selection(repo, rel, body)
+            status = 200 if "error" not in payload else 400
+            if payload.get("error") in {"repo or path not found", "file not found", "not found"}:
+                status = 404
+            if payload.get("error") == "forbidden":
+                status = 403
+            self._send_json(payload, status)
             return
 
         if path != "/api/generate":
