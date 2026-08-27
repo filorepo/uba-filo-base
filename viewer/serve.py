@@ -475,6 +475,16 @@ def edit_markdown_selection(repo_id: str, rel: str, body: Any) -> dict[str, Any]
             break
         hits.append(idx)
         start = idx + 1
+    # Browser rendering may collapse Markdown line breaks and repeated spaces
+    # when producing `window.getSelection().toString()`.  Accept that harmless
+    # normalization while still selecting a unique occurrence below.
+    match_lengths: dict[int, int] = {idx: len(quote) for idx in hits}
+    if not hits:
+        flexible_quote = re.sub(r"\s+", r"\\s+", re.escape(quote.strip()))
+        if flexible_quote:
+            for match in re.finditer(flexible_quote, text):
+                hits.append(match.start())
+                match_lengths[match.start()] = match.end() - match.start()
     if not hits:
         return {"error": "la selección ya no coincide con el Markdown", "repo": repo_id, "path": rel}
 
@@ -500,7 +510,8 @@ def edit_markdown_selection(repo_id: str, rel: str, body: Any) -> dict[str, Any]
             }
         selected = best[0]
 
-    updated = text[:selected] + replacement + text[selected + len(quote) :]
+    selected_length = match_lengths.get(selected, len(quote))
+    updated = text[:selected] + replacement + text[selected + selected_length :]
     try:
         tmp = source.with_name(source.name + ".tmp")
         tmp.write_text(updated, encoding="utf-8")
