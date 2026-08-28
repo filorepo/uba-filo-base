@@ -209,6 +209,24 @@
     return `/raw/${encodeURIComponent(repoId)}/${encodePath(path)}`;
   }
 
+  async function addVideoSubtitles(video, repoId, videoPath, gen) {
+    const subtitlePath = videoPath.replace(/\.[^/.]+$/, ".vtt");
+    if (subtitlePath === videoPath) return;
+    try {
+      const response = await fetch(rawUrl(repoId, subtitlePath), { method: "HEAD" });
+      if (!response.ok || gen !== state.fileGen || state.path !== videoPath) return;
+      const track = document.createElement("track");
+      track.setAttribute("kind", "subtitles");
+      track.setAttribute("label", "Español");
+      track.setAttribute("srclang", "es");
+      track.setAttribute("src", rawUrl(repoId, subtitlePath));
+      track.setAttribute("default", "");
+      video.appendChild(track);
+    } catch {
+      // A video without a homonymous WebVTT sidecar behaves as it did before.
+    }
+  }
+
   function hashFor(repoId, path) {
     return path && path !== "__home__" ? `#/${repoId}/${path}` : `#/${repoId}`;
   }
@@ -2247,6 +2265,7 @@
       video.addEventListener("play", () => setSidebarCollapsed(true), { once: false });
       if (gen !== state.fileGen) return;
       els.viewport.replaceChildren(video);
+      void addVideoSubtitles(video, repoId, path, gen);
       markShown(repoId, path);
       return;
     }
