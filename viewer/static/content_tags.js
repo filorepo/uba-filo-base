@@ -9,6 +9,25 @@
     maxPages: 1,
     filterTags: new Set(),
   };
+  const THEME_KEY = "uba-viewer-theme";
+
+  function isDarkTheme() {
+    try {
+      return localStorage.getItem(THEME_KEY) === "dark";
+    } catch {
+      return false;
+    }
+  }
+
+  function setDarkTheme(enabled) {
+    const dark = Boolean(enabled);
+    document.body.dataset.theme = dark ? "dark" : "light";
+    try {
+      localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+    } catch {
+      /* Keep the selected theme for this session if storage is unavailable. */
+    }
+  }
 
   function api(url, opts) {
     return fetch(url, opts).then(async (res) => {
@@ -56,6 +75,7 @@
       markHint: document.getElementById("mark-hint"),
       markFull: document.getElementById("mark-full"),
       settingsOverlay: document.getElementById("settings-overlay"),
+      settingsDarkTheme: document.getElementById("settings-dark-theme"),
       settingsTagsList: document.getElementById("settings-tags-list"),
       settingsTagName: document.getElementById("settings-tag-name"),
       settingsTagLabel: document.getElementById("settings-tag-label"),
@@ -72,6 +92,19 @@
   function closeSettings() {
     const els = ensureEls();
     if (els.settingsOverlay) els.settingsOverlay.hidden = true;
+  }
+
+  function setSettingsTab(tab) {
+    const els = ensureEls();
+    if (!els.settingsOverlay) return;
+    els.settingsOverlay.querySelectorAll("[data-tab]").forEach((btn) => {
+      const active = btn.dataset.tab === tab;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    els.settingsOverlay.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.tabPanel !== tab;
+    });
   }
 
   function currentMdContext() {
@@ -353,11 +386,11 @@
     const repoId = (ctx && ctx.repoId) || (window.UbaViewer && window.UbaViewer.getRepoId && window.UbaViewer.getRepoId());
     const els = ensureEls();
     if (!els.settingsOverlay || !repoId) return;
+    if (els.settingsDarkTheme) els.settingsDarkTheme.checked = isDarkTheme();
     await loadStore(repoId);
     renderSettingsTags();
     els.settingsOverlay.hidden = false;
-    const tabBtn = els.settingsOverlay.querySelector('[data-tab="tags"]');
-    if (tabBtn) tabBtn.click();
+    setSettingsTab("general");
   }
 
   function renderSettingsTags() {
@@ -472,6 +505,12 @@
 
   function bindUi() {
     const els = ensureEls();
+    setDarkTheme(isDarkTheme());
+    if (els.settingsDarkTheme) {
+      els.settingsDarkTheme.addEventListener("change", () => {
+        setDarkTheme(els.settingsDarkTheme.checked);
+      });
+    }
     if (els.markForm) els.markForm.addEventListener("submit", submitMark);
     const addBtn = document.getElementById("mark-add-range");
     if (addBtn) {
@@ -500,13 +539,7 @@
       });
       els.settingsOverlay.querySelectorAll("[data-tab]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const tab = btn.dataset.tab;
-          els.settingsOverlay.querySelectorAll("[data-tab]").forEach((b) => {
-            b.classList.toggle("is-active", b.dataset.tab === tab);
-          });
-          els.settingsOverlay.querySelectorAll("[data-tab-panel]").forEach((p) => {
-            p.hidden = p.dataset.tabPanel !== tab;
-          });
+          setSettingsTab(btn.dataset.tab);
         });
       });
     }

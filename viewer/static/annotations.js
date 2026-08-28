@@ -381,6 +381,20 @@
     const wrap = document.createElement("div");
     wrap.className = "reader";
     wrap.innerHTML = renderMarkdownHtml(ann.comment);
+    // Comments are rendered after the main reader, so they need their own
+    // KaTeX pass. Otherwise valid inline math such as $\\Rightarrow$ remains
+    // visible as its TeX source in the annotation popup.
+    if (typeof renderMathInElement === "function") {
+      renderMathInElement(wrap, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "\\[", right: "\\]", display: true },
+        ],
+        throwOnError: false,
+      });
+    }
     els.hoverBody.replaceChildren(wrap);
     placeFixed(els.hover, mark);
   }

@@ -49,6 +49,8 @@ No hace falta un formulario extra: la referencia sale del archivo. El modelo no 
 2. Generar abre los 6 títulos, incluido «Explicación extendida» (desarrollo académico y didáctico del pasaje).
 3. El server arma `prompt + selección + documento abierto`, llama a OpenAI (`OPENAI_API_KEY` en el entorno del viewer) y muestra **solo el cuerpo** (sin encabezados `#` / títulos genéricos). Se puede **copiar** o **agregar como comentario** sobre el pasaje (sidecar `.meta/`), sin repetir el título del menú.
 
+Si se usan fórmulas, deben ser KaTeX delimitado: `$...$` en línea o `$$...$$` en bloque. Nunca dejar comandos TeX (`\Rightarrow`, `\text`, etc.) fuera de esos delimitadores.
+
 Modelo: `SK_LLM_MODEL` o `VIEWER_LLM_MODEL`, default `gpt-5-mini`.
 
 ## Al onboardar

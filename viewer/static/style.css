@@ -1190,6 +1190,85 @@ body.sidebar-resizing .viewport {
   border-bottom-color: var(--primary);
 }
 
+.settings-general {
+  padding: 0.15rem 0 0.35rem;
+}
+
+.settings-general h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--primary-dark);
+}
+
+.settings-general > p {
+  margin: 0.25rem 0 0.85rem;
+}
+
+.settings-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-main);
+  cursor: pointer;
+}
+
+.settings-switch span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.settings-switch small {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.settings-switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 2.7rem;
+  height: 1.5rem;
+  margin: 0;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--line-soft);
+  cursor: pointer;
+  position: relative;
+  flex: 0 0 auto;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.settings-switch input::after {
+  content: "";
+  position: absolute;
+  top: 0.18rem;
+  left: 0.18rem;
+  width: 0.78rem;
+  height: 0.78rem;
+  border-radius: 50%;
+  background: var(--bg-main);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+.settings-switch input:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.settings-switch input:checked::after {
+  transform: translateX(1.17rem);
+}
+
+.settings-switch input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .settings-tag-form {
   display: flex;
   flex-direction: column;
@@ -3046,6 +3125,105 @@ body.sidebar-collapsed .media-frame {
 
 .page-break {
   display: none;
+}
+
+/* The reader intentionally uses a small neutral palette in dark mode: the
+   institutional blue remains the accent, while long-form text stays warm and
+   high-contrast. */
+body[data-theme="dark"] {
+  --primary: #58b9ee;
+  --primary-dark: #9bd8f7;
+  --celeste: #75c9f1;
+  --ink: #e5e9ee;
+  --ink-muted: #aeb8c3;
+  --bg: #151a20;
+  --bg-sidebar: #1c232b;
+  --bg-main: #1d242c;
+  --md-ink: #edf1f5;
+  --line: #3a4653;
+  --line-soft: #2b3540;
+  --hover: #263846;
+  --active: #277eae;
+  --active-ink: #ffffff;
+  --focus: #ffd166;
+  --code-bg: #27333e;
+  --glass-fill: rgba(28, 35, 43, 0.72);
+  --glass-fill-strong: rgba(31, 40, 49, 0.84);
+  --glass-stroke: rgba(163, 192, 212, 0.18);
+  --glass-edge: rgba(163, 192, 212, 0.24);
+  --glass-sheen: linear-gradient(180deg, rgba(150, 190, 215, 0.08), rgba(0, 0, 0, 0.02));
+  color-scheme: dark;
+}
+
+body[data-theme="dark"] .repo-trigger,
+body[data-theme="dark"] .repo-menu,
+body[data-theme="dark"] .tree-fmt,
+body[data-theme="dark"] .home-card,
+body[data-theme="dark"] .search-modal,
+body[data-theme="dark"] .goto-page-box,
+body[data-theme="dark"] .settings-tag-row,
+body[data-theme="dark"] .todo-list-page,
+body[data-theme="dark"] .todo-dd-btn,
+body[data-theme="dark"] .todo-dd-menu,
+body[data-theme="dark"] .todo-inline-btn,
+body[data-theme="dark"] .mark-check,
+body[data-theme="dark"] .mark-check input[type="checkbox"],
+body[data-theme="dark"] .mark-bound-num,
+body[data-theme="dark"] .mark-input,
+body[data-theme="dark"] .mark-select,
+body[data-theme="dark"] .mark-tag-checks,
+body[data-theme="dark"] .todo-field input,
+body[data-theme="dark"] .todo-field select,
+body[data-theme="dark"] .todo-field textarea,
+body[data-theme="dark"] .settings-modal select,
+body[data-theme="dark"] .reader,
+body[data-theme="dark"] .ann-hover,
+body[data-theme="dark"] .ann-dialog,
+body[data-theme="dark"] .ann-generate-overlay,
+body[data-theme="dark"] .ann-edit-overlay {
+  background-color: var(--bg-main);
+  color: var(--ink);
+}
+
+body[data-theme="dark"] .tree-file,
+body[data-theme="dark"] .tree-toggle,
+body[data-theme="dark"] .search-hit-snippet {
+  color: var(--ink);
+}
+
+body[data-theme="dark"] .mark-range-row,
+body[data-theme="dark"] .mark-existing,
+body[data-theme="dark"] .todo-editor,
+body[data-theme="dark"] .todo-item.todo-status-completo,
+body[data-theme="dark"] .tag-frag.is-collapsed,
+body[data-theme="dark"] .tag-frag-summary.is-collapsed {
+  background: #242e38;
+}
+
+body[data-theme="dark"] .doc-action-btn:hover,
+body[data-theme="dark"] .doc-action-btn:focus {
+  background: var(--bg-main);
+}
+
+body[data-theme="dark"] .reader blockquote {
+  background: #202b35;
+}
+
+body[data-theme="dark"] .reader table tr:nth-child(even),
+body[data-theme="dark"] .reader thead tr {
+  background: #222c36;
+}
+
+body[data-theme="dark"] .reader th,
+body[data-theme="dark"] .reader td,
+body[data-theme="dark"] .reader hr {
+  border-color: var(--line);
+}
+
+body[data-theme="dark"] .reader code,
+body[data-theme="dark"] .reader pre {
+  background: var(--code-bg);
+  color: var(--md-ink);
 }
 
 @media print {

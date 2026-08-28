@@ -169,9 +169,23 @@
         <button type="button" class="icon-btn" id="settings-close" aria-label="Cerrar">✕</button>
       </div>
       <div class="settings-tabs">
-        <button type="button" class="settings-tab is-active" data-tab="tags">Tags</button>
+        <button type="button" class="settings-tab is-active" data-tab="general">General</button>
+        <button type="button" class="settings-tab" data-tab="tags">Tags</button>
       </div>
-      <div data-tab-panel="tags">
+      <div data-tab-panel="general">
+        <section class="settings-general" aria-labelledby="settings-appearance-title">
+          <h3 id="settings-appearance-title">Apariencia</h3>
+          <p class="muted">Elegí cómo se ve el viewer en este dispositivo.</p>
+          <label class="settings-switch" for="settings-dark-theme">
+            <span>
+              <strong>Modo oscuro</strong>
+              <small>Usar una paleta oscura para leer con menos brillo.</small>
+            </span>
+            <input type="checkbox" id="settings-dark-theme" role="switch" aria-label="Activar modo oscuro" />
+          </label>
+        </section>
+      </div>
+      <div data-tab-panel="tags" hidden>
         <form id="settings-tag-form" class="settings-tag-form">
           <label class="todo-field">Nombre / id
             <input type="text" id="settings-tag-name" placeholder="parcial_1_teorico_antigua" required />
