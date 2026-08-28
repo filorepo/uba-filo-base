@@ -3211,6 +3211,18 @@ body[data-theme="dark"] .ann-generate-body.loading {
   color: var(--ink-muted);
 }
 
+body[data-theme="dark"] .ann-btn-secondary {
+  background: var(--bg-main);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+body[data-theme="dark"] .ann-btn-secondary:hover,
+body[data-theme="dark"] .ann-btn-secondary:focus {
+  background: var(--hover);
+  border-color: var(--primary);
+}
+
 body[data-theme="dark"] .brand-logo {
   /* The source artwork is black; convert its strokes to white on the dark sidebar. */
   filter: brightness(0) invert(1);
