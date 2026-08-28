@@ -3223,6 +3223,13 @@ body[data-theme="dark"] .ann-btn-secondary:focus {
   border-color: var(--primary);
 }
 
+body[data-theme="dark"] .reader mark.md-ann-highlight,
+body[data-theme="dark"] .reader mark.md-ann-highlight mark.md-ann-comment,
+body[data-theme="dark"] .reader mark.md-ann-comment mark.md-ann-highlight {
+  background: #196c45;
+  color: #ffffff;
+}
+
 body[data-theme="dark"] .brand-logo {
   /* The source artwork is black; convert its strokes to white on the dark sidebar. */
   filter: brightness(0) invert(1);
