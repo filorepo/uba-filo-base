@@ -3196,6 +3196,21 @@ body[data-theme="dark"] .ann-generate-menu button {
   color: var(--ink);
 }
 
+body[data-theme="dark"] .ann-generate-body {
+  background: var(--bg-main);
+  color: var(--md-ink);
+}
+
+body[data-theme="dark"] .ann-generate-input {
+  background: var(--bg-main);
+  color: var(--md-ink);
+  caret-color: var(--md-ink);
+}
+
+body[data-theme="dark"] .ann-generate-body.loading {
+  color: var(--ink-muted);
+}
+
 body[data-theme="dark"] .brand-logo {
   /* The source artwork is black; convert its strokes to white on the dark sidebar. */
   filter: brightness(0) invert(1);
