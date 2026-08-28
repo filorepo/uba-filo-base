@@ -3185,6 +3185,22 @@ body[data-theme="dark"] .ann-edit-overlay {
   color: var(--ink);
 }
 
+body[data-theme="dark"] .ann-menu,
+body[data-theme="dark"] .ann-generate-menu {
+  background: var(--bg-main);
+  border-color: var(--line);
+}
+
+body[data-theme="dark"] .ann-menu button,
+body[data-theme="dark"] .ann-generate-menu button {
+  color: var(--ink);
+}
+
+body[data-theme="dark"] .brand-logo {
+  /* The source artwork is black; convert its strokes to white on the dark sidebar. */
+  filter: brightness(0) invert(1);
+}
+
 body[data-theme="dark"] .tree-file,
 body[data-theme="dark"] .tree-toggle,
 body[data-theme="dark"] .search-hit-snippet {
