@@ -146,6 +146,7 @@ Para resúmenes de bibliografía en los repos de materia:
 | Contrato apuntes de clase | [docs/agent-contratos/apuntes-clase.md](docs/agent-contratos/apuntes-clase.md) |
 | Contrato onboarding materia | [docs/agent-contratos/materia-onboarding.md](docs/agent-contratos/materia-onboarding.md) |
 | Contrato generación viewer | [docs/agent-contratos/viewer-generate.md](docs/agent-contratos/viewer-generate.md) |
+| Contrato práctica / PROGRESO / bookmarks | [docs/agent-contratos/study-progress.md](docs/agent-contratos/study-progress.md) |
 
 Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`; los apuntes de clase en `cursada/…/` del repo de materia (prompt: `prompts/TRANSCRIPT_PROMPT.md`). No en este repo.
 
@@ -164,6 +165,12 @@ uba
 ```
 
 (arranca el server si no está y abre Chrome). Detalle: [`viewer/README.md`](viewer/README.md).
+
+### Práctica tipo examen y PROGRESO
+
+El botón 🧠 —o el atajo `\`— abre una práctica configurable: materia, archivo/libro, enfoque y complejidad. El programa vigente de la materia siempre se incorpora al contexto. Después de responder, OpenAI aplica la rúbrica estricta de la materia, asigna una nota entera de 1 a 10 y guarda la devolución en `.meta/study_progress.json`. **PROGRESO** muestra el historial y los gráficos por fecha, complejidad y materia.
+
+La configuración académica vive en `prompts/study_questions.json` de cada repo de materia. Arquitectura, placeholders y reglas de evolución: [contrato de práctica](docs/agent-contratos/study-progress.md); base para materias nuevas: [plantilla](templates/TEMPLATE_STUDY_QUESTIONS.json).
 
 ## Estructura de este repo
 

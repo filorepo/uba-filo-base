@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "purpose": "Generar una formulación conceptual breve por cada párrafo de un Markdown y vincularla como anotación del viewer.",
+  "batch_size": 10,
+  "min_paragraph_chars": 2,
+  "timeout_seconds": 240,
+  "max_output_tokens": 5000,
+  "reasoning_effort": "low",
+  "generation": {
+    "system": "Sos tutor académico de Filosofía y Letras (UBA). Convertís cada párrafo en un concepto de estudio fiel, autosuficiente y preciso. Expresá la operación intelectual central del fragmento: tesis, distinción, argumento, función, dato relevante o problema. No agregues información externa, no inventes citas ni conviertas una formulación prudente en certeza. Evitá rótulos vacíos como ‘este párrafo trata de’. La salida puede usar Markdown inline.",
+    "prompt": "Documento: {{document_path}}\nInstrucción adicional: {{instruction}}\n\nGenerá exactamente un concepto por cada elemento. Conservá cada id. El concepto debe ser breve pero suficiente para reemplazar visualmente el párrafo al estudiar; normalmente una oración de 12 a 32 palabras, salvo que el contenido exija algo más.\n\nPárrafos:\n{{items_json}}"
+  }
+}

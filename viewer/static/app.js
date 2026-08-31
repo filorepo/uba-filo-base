@@ -20,6 +20,7 @@
 
   const SHORTCUTS = [
     { emoji: "🏠", label: "HOME", path: "__home__" },
+    { emoji: "📈", label: "PROGRESO", path: "__progress__" },
     { emoji: "✅", label: "TODO", path: "__todo__" },
     { emoji: "📘", label: "README", path: "README.md" },
     { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md", repos: "materia" },
@@ -150,6 +151,11 @@
   function markShown(repoId, path) {
     state.shownRepoId = repoId;
     state.shownPath = path || null;
+    window.dispatchEvent(
+      new CustomEvent("viewer:context-changed", {
+        detail: { repoId, path: path || null },
+      })
+    );
   }
 
   function mondayOf(d) {
@@ -236,6 +242,7 @@
       !path ||
       path === "__home__" ||
       path === "__todo__" ||
+      path === "__progress__" ||
       path === "__examenes__" ||
       path === "__cursada__" ||
       path === "__archivos__" ||
@@ -362,6 +369,15 @@
 
   function renderKatex(root) {
     if (typeof renderMathInElement !== "function") return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.nodeValue || !node.nodeValue.includes("\\begin{aligned}")) continue;
+      node.nodeValue = node.nodeValue.replace(
+        /(^|[^\\])\\[ \t]*\n/g,
+        (_match, prefix) => `${prefix}\\\\\n`,
+      );
+    }
     renderMathInElement(root, {
       delimiters: [
         { left: "$$", right: "$$", display: true },
@@ -370,6 +386,32 @@
         { left: "\\[", right: "\\]", display: true },
       ],
       throwOnError: false,
+    });
+    root.querySelectorAll(".katex-display").forEach((display) => {
+      if (display.scrollWidth <= display.clientWidth + 1) return;
+      const rows = Array.from(display.querySelectorAll(".katex-mathml mtr"))
+        .map((row) => Array.from(row.querySelectorAll(":scope > mtd"))
+          .map((cell) => String(cell.textContent || "").replace(/\s+/g, " ").trim())
+          .filter(Boolean))
+        .filter((row) => row.length);
+      if (rows.length < 2) return;
+      const responsive = document.createElement("span");
+      responsive.className = "math-responsive";
+      responsive.setAttribute("role", "math");
+      responsive.setAttribute("aria-label", rows.map((row) => row.join(" ")).join("; "));
+      rows.forEach((cells) => {
+        const row = document.createElement("span");
+        row.className = "math-responsive-row";
+        const label = document.createElement("span");
+        label.className = "math-responsive-label";
+        label.textContent = cells.length > 1 ? cells[0] : "";
+        const content = document.createElement("span");
+        content.className = "math-responsive-content";
+        content.textContent = cells.length > 1 ? cells.slice(1).join(" ") : cells[0];
+        row.append(label, content);
+        responsive.appendChild(row);
+      });
+      display.replaceChildren(responsive);
     });
   }
 
@@ -383,6 +425,10 @@
     }
     if (path === "__todo__") {
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · TODO`;
+      return;
+    }
+    if (path === "__progress__") {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · PROGRESO`;
       return;
     }
     if (path === "__examenes__") {
@@ -1106,6 +1152,35 @@
     }
   }
 
+  async function openProgress(repoId, historyMode = "push") {
+    rememberMdPos();
+    const gen = ++state.fileGen;
+    state.repoId = repoId;
+    state.path = "__progress__";
+    setHash(repoId, "__progress__", historyMode);
+    setCrumb(repoId, "__progress__");
+    markActive("__progress__");
+    resetSidebarWidth();
+    hideOpenEditor();
+    notifyMdLeave();
+    const wrap = document.createElement("div");
+    wrap.className = "progress-page";
+    wrap.innerHTML = '<div class="empty"><p>Cargando PROGRESO…</p></div>';
+    els.viewport.replaceChildren(wrap);
+    try {
+      const data = await api(`/api/progress?repo=${encodeURIComponent(repoId)}`);
+      if (gen !== state.fileGen) return;
+      if (!window.StudyUI || typeof window.StudyUI.renderProgress !== "function") {
+        throw new Error("No se pudo cargar el dashboard de progreso.");
+      }
+      window.StudyUI.renderProgress(wrap, data, { hashFor });
+      markShown(repoId, "__progress__");
+    } catch (err) {
+      if (gen !== state.fileGen) return;
+      showError(err.message || String(err));
+    }
+  }
+
   function renderHome(data) {
     const wrap = document.createElement("div");
     wrap.className = "home";
@@ -1118,6 +1193,7 @@
       <div class="home-grid">
         <section class="home-card" id="home-tps"></section>
         <section class="home-card" id="home-exams"></section>
+        <section class="home-card" id="home-bookmarks"></section>
         <section class="home-card" id="home-fichas"></section>
         <section class="home-card" id="home-annotated"></section>
         <section class="home-card" id="home-cal"></section>
@@ -1126,6 +1202,7 @@
     els.viewport.appendChild(wrap);
     renderTpCard(wrap.querySelector("#home-tps"), data);
     renderExamCard(wrap.querySelector("#home-exams"), data);
+    renderBookmarkCard(wrap.querySelector("#home-bookmarks"), data);
     renderFichasCard(wrap.querySelector("#home-fichas"), data);
     renderAnnotatedCard(wrap.querySelector("#home-annotated"), data);
     renderCalendar(wrap.querySelector("#home-cal"), data);
@@ -1925,11 +2002,57 @@
     el.appendChild(ul);
   }
 
+  function renderBookmarkCard(el, data) {
+    if (!el) return;
+    const items = data.bookmarks || [];
+    el.innerHTML = "<h2>Bookmarks</h2>";
+    if (!items.length) {
+      el.innerHTML += '<p class="muted">Sin documentos guardados. Usá el bookmark de la barra superior.</p>';
+      return;
+    }
+    const ul = document.createElement("ul");
+    ul.className = "home-bookmark-list";
+    items.forEach((item) => {
+      const li = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = hashFor(state.repoId, item.path);
+      link.textContent = item.title || item.path;
+      link.title = item.path;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "bookmark-remove";
+      remove.title = "Quitar bookmark";
+      remove.setAttribute("aria-label", `Quitar bookmark ${item.title || item.path}`);
+      remove.textContent = "✕";
+      remove.addEventListener("click", async () => {
+        remove.disabled = true;
+        try {
+          const res = await fetch("/api/bookmarks", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ repo: state.repoId, path: item.path, action: "remove" }),
+          });
+          const payload = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(payload.error || res.statusText);
+          data.bookmarks = payload.items || [];
+          renderBookmarkCard(el, data);
+          window.dispatchEvent(new CustomEvent("viewer:bookmarks-changed", { detail: payload }));
+        } catch (err) {
+          remove.disabled = false;
+          remove.title = err.message || String(err);
+        }
+      });
+      li.append(link, remove);
+      ul.appendChild(li);
+    });
+    el.appendChild(ul);
+  }
+
   function renderAnnotatedCard(el, data) {
     const books = data.annotated || [];
     el.innerHTML = `<h2>Anotaciones (${books.length})</h2>`;
     if (!books.length) {
-      el.innerHTML += '<p class="muted">Todavía no hay comentarios ni resaltados.</p>';
+      el.innerHTML += '<p class="muted">Todavía no hay comentarios, resaltados ni conceptos.</p>';
       return;
     }
     const table = document.createElement("table");
@@ -1938,6 +2061,7 @@
       <th>Libro</th>
       <th>Comentarios</th>
       <th>Resaltados</th>
+      <th>Conceptos</th>
     </tr></thead>`;
     const tbody = document.createElement("tbody");
     books.forEach((book) => {
@@ -1951,7 +2075,8 @@
           ${repoBit}
         </td>
         <td>${book.comments || 0}</td>
-        <td>${book.highlights || 0}</td>`;
+        <td>${book.highlights || 0}</td>
+        <td>${book.concepts || 0}</td>`;
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
@@ -2190,6 +2315,10 @@
       await openTodos(repoId, historyMode);
       return;
     }
+    if (path === "__progress__") {
+      await openProgress(repoId, historyMode);
+      return;
+    }
     if (path === "__examenes__") {
       await openExamenes(repoId, historyMode);
       return;
@@ -2344,6 +2473,8 @@
     }
     if (!path || path === "__home__") {
       await openHome(repoId);
+    } else if (path === "__progress__") {
+      await openProgress(repoId);
     } else if (path === "__todo__") {
       await openTodos(repoId);
     } else if (path === "__examenes__") {
@@ -2382,6 +2513,7 @@
       }
       btn.addEventListener("click", () => {
         if (item.path === "__home__") openHome(repoId);
+        else if (item.path === "__progress__") openProgress(repoId);
         else if (item.path === "__todo__") openTodos(repoId);
         else if (item.path === "__examenes__") openExamenes(repoId);
         else if (item.path === "__cursada__") openCursada(repoId);
@@ -2614,7 +2746,7 @@
     if (
       id === state.shownRepoId &&
       (path || null) === (state.shownPath || null) &&
-      els.viewport.querySelector(".home, .todo-page, .tag-pack, .reader, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
+      els.viewport.querySelector(".home, .progress-page, .todo-page, .tag-pack, .reader, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
     ) {
       return;
     }
@@ -2625,6 +2757,7 @@
     }
     if (seq !== state.bootSeq) return;
     if (!path || path === "__home__") await openHome(id, "replace");
+    else if (path === "__progress__") await openProgress(id, "replace");
     else if (path === "__todo__") await openTodos(id, "replace");
     else if (path === "__examenes__") await openExamenes(id, "replace");
     else if (path === "__cursada__" || path === "cursada/README.md") await openCursada(id, "replace");
@@ -2795,6 +2928,11 @@
     }
     window.addEventListener("hashchange", onHistoryNav);
     window.addEventListener("popstate", onHistoryNav);
+    window.addEventListener("viewer:bookmarks-changed", () => {
+      if (state.shownPath == null && state.shownRepoId === state.repoId) {
+        openHome(state.repoId, "replace").catch((err) => showError(err.message || String(err)));
+      }
+    });
     els.viewport.addEventListener("scroll", scheduleRememberMdPos, { passive: true });
     window.addEventListener("pagehide", rememberMdPos);
     window.addEventListener("beforeunload", rememberMdPos);

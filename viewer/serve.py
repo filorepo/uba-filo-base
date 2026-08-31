@@ -42,6 +42,16 @@ from home import (
     next_exam,
     repo_home,
 )
+from study import (
+    create_question,
+    evaluate_answer,
+    load_bookmarks,
+    public_config as public_study_config,
+    public_progress,
+    remove_bookmark,
+    source_catalog,
+    toggle_bookmark,
+)
 
 STATIC_DIR = VIEWER_DIR / "static"
 BASE_REPO = VIEWER_DIR.parent
@@ -281,8 +291,9 @@ def open_in_editor(repo_id: str, rel: str) -> dict[str, Any]:
 META_DIR = ".meta"
 ANN_MAX_BODY = 512_000
 GENERATE_MAX_BODY = 80_000
+STUDY_MAX_BODY = 100_000
 EDIT_MD_MAX_BODY = 160_000
-ANN_TYPES = {"highlight", "comment"}
+ANN_TYPES = {"highlight", "comment", "concept"}
 
 
 def annotations_paths(repo_id: str, rel: str) -> tuple[Path | None, Path | None, str | None]:
@@ -384,6 +395,11 @@ def _clean_annotation(item: dict[str, Any]) -> dict[str, Any] | None:
     }
     if typ == "comment":
         rec["comment"] = str(item.get("comment") or "")
+    elif typ == "concept":
+        concept = str(item.get("concept") or "").strip()
+        if not concept:
+            return None
+        rec["concept"] = concept
     return rec
 
 
@@ -718,13 +734,16 @@ class ViewerHandler(BaseHTTPRequestHandler):
             repos = repo_map()
             if repo == "base":
                 payload = aggregate_home(list(repos.values()))
+                payload["bookmarks"] = []
                 self._send_json(payload)
                 return
             info = repos.get(repo)
             if not info or not info["exists"]:
                 self._send_json({"error": "repo not found"}, 404)
                 return
-            self._send_json(repo_home(info))
+            payload = repo_home(info)
+            payload["bookmarks"] = load_bookmarks(info["root"]).get("items", [])
+            self._send_json(payload)
             return
 
         if path == "/api/tree":
@@ -836,6 +855,62 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json({"repo": repo, "items": public_prompt_items(info["root"])})
             return
 
+        if path == "/api/study-config":
+            repo = (qs.get("repo") or [""])[0]
+            info = repo_map().get(repo)
+            if not info or not info["exists"] or repo == "base":
+                self._send_json({"error": "materia no encontrada"}, 404)
+                return
+            payload = public_study_config(info["root"])
+            if "error" in payload:
+                self._send_json(payload, 404)
+                return
+            payload.update(
+                {
+                    "repo": info["id"],
+                    "label": info["label"],
+                    "sources": source_catalog(info["root"]),
+                }
+            )
+            self._send_json(payload)
+            return
+
+        if path == "/api/progress":
+            repo = (qs.get("repo") or [""])[0]
+            repos = repo_map()
+            if repo == "base":
+                attempts: list[dict[str, Any]] = []
+                for info in repos.values():
+                    if info["id"] == "base" or not info["exists"]:
+                        continue
+                    payload = public_progress(info["root"])
+                    for item in payload.get("attempts", []):
+                        item.setdefault("repo", info["id"])
+                        item.setdefault("course", info["label"])
+                        attempts.append(item)
+                attempts.sort(key=lambda item: str(item.get("created_at") or ""))
+                self._send_json({"version": 1, "repo": "base", "attempts": attempts})
+                return
+            info = repos.get(repo)
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            payload = public_progress(info["root"])
+            payload.update({"repo": info["id"], "label": info["label"]})
+            self._send_json(payload)
+            return
+
+        if path == "/api/bookmarks":
+            repo = (qs.get("repo") or [""])[0]
+            info = repo_map().get(repo)
+            if not info or not info["exists"] or repo == "base":
+                self._send_json({"repo": repo, "items": []})
+                return
+            payload = load_bookmarks(info["root"])
+            payload.update({"repo": info["id"], "label": info["label"]})
+            self._send_json(payload)
+            return
+
         if path == "/api/export-docx":
             repo = (qs.get("repo") or [""])[0]
             rel = (qs.get("path") or [""])[0]
@@ -886,8 +961,70 @@ class ViewerHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         # Always drain the body first so a failed route cannot corrupt the next request.
-        max_body = GENERATE_MAX_BODY if path == "/api/generate" else EDIT_MD_MAX_BODY if path == "/api/edit-md" else None
+        max_body = (
+            GENERATE_MAX_BODY
+            if path == "/api/generate"
+            else STUDY_MAX_BODY
+            if path in {"/api/study-question", "/api/study-evaluate", "/api/bookmarks"}
+            else EDIT_MD_MAX_BODY
+            if path == "/api/edit-md"
+            else None
+        )
         body, err = self._read_json_body(max_body)
+
+        if path in {"/api/study-question", "/api/study-evaluate", "/api/bookmarks"}:
+            if err:
+                self._send_json({"error": err}, 400)
+                return
+            if not isinstance(body, dict):
+                self._send_json({"error": "body must be a JSON object"}, 400)
+                return
+            repo = str(body.get("repo") or "").strip()
+            info = repo_map().get(repo)
+            if not info or not info["exists"] or repo == "base":
+                self._send_json({"error": "materia no encontrada"}, 404)
+                return
+            if path == "/api/study-question":
+                try:
+                    complexity = int(body.get("complexity"))
+                except (TypeError, ValueError):
+                    self._send_json({"error": "complejidad inválida"}, 400)
+                    return
+                payload = create_question(
+                    info["root"],
+                    repo_id=info["id"],
+                    course_label=str(info.get("label") or ""),
+                    complexity=complexity,
+                    source_path=str(body.get("source_path") or "").strip(),
+                    focus=str(body.get("focus") or "").strip(),
+                )
+            elif path == "/api/study-evaluate":
+                payload = evaluate_answer(
+                    info["root"],
+                    attempt_id=str(body.get("attempt_id") or "").strip(),
+                    answer=str(body.get("answer") or ""),
+                )
+            else:
+                action = str(body.get("action") or "toggle").strip().lower()
+                if action == "remove":
+                    payload = remove_bookmark(info["root"], path=str(body.get("path") or ""))
+                else:
+                    payload = toggle_bookmark(
+                        info["root"],
+                        path=str(body.get("path") or ""),
+                        title=str(body.get("title") or ""),
+                    )
+            if "error" in payload:
+                err_text = str(payload.get("error") or "")
+                status = 400
+                if "OPENAI_API_KEY" in err_text:
+                    status = 503
+                elif err_text.startswith("OpenAI") or err_text.startswith("No se pudo"):
+                    status = 502
+                self._send_json(payload, status)
+                return
+            self._send_json(payload)
+            return
 
         if path == "/api/content-tags":
             if err:

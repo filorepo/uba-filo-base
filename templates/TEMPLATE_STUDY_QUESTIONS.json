@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "purpose": "Configura el simulador de examen del viewer: generación de una pregunta y evaluación estricta de 1 a 10.",
+  "context_policy": "El programa vigente siempre es contexto. La fuente específica y el enfoque del estudiante lo complementan, nunca lo reemplazan.",
+  "maintenance": "Editar niveles, generation y evaluation sin renombrar placeholders. Ver docs/agent-contratos/study-progress.md.",
+  "complexity_levels": [
+    {
+      "value": 1,
+      "label": "Simple",
+      "description": "Reconocimiento y definición precisa.",
+      "instruction": "Pedí identificar, definir o explicar un concepto central de manera directa. La respuesta correcta debe poder darse en un párrafo breve."
+    },
+    {
+      "value": 2,
+      "label": "Básica",
+      "description": "Comprensión y distinciones elementales.",
+      "instruction": "Pedí explicar una relación o distinción importante y justificarla con el material de la materia."
+    },
+    {
+      "value": 3,
+      "label": "Intermedia",
+      "description": "Reconstrucción conceptual o argumental.",
+      "instruction": "Exigí reconstruir un razonamiento, aplicar una noción o conectar dos elementos del programa."
+    },
+    {
+      "value": 4,
+      "label": "Avanzada",
+      "description": "Comparación, objeciones y aplicación rigurosa.",
+      "instruction": "Exigí comparar posiciones, formular una objeción fundada o resolver un problema nuevo usando criterios explícitos."
+    },
+    {
+      "value": 5,
+      "label": "Muy alta",
+      "description": "Síntesis crítica de nivel de examen exigente.",
+      "instruction": "Planteá una consigna compleja que requiera tesis propia, reconstrucción fiel, articulación de varios elementos, objeción y defensa. No debe resolverse con memoria superficial."
+    }
+  ],
+  "generation": {
+    "system": "Sos docente universitario de Filosofía y Letras (UBA). Generás una única pregunta de examen, clara, académicamente rigurosa y respondible solo con el contexto provisto. No inventes autores, tesis, unidades, citas ni bibliografía. La dificultad debe corresponder exactamente al nivel solicitado. Conservá internamente una respuesta ideal y puntos esperados concretos para evaluar después.",
+    "prompt": "Materia: {course}\nNivel: {complexity} — {complexity_description}\nCriterio del nivel: {complexity_instruction}\nEnfoque solicitado por el estudiante: {focus}\n\nEl programa más reciente es la fuente de verdad para decidir qué temas pertenecen a la materia. Respetá el enfoque si pertenece al programa; si hay una fuente específica, la pregunta debe anclarse en ella. Evitá repetir las preguntas recientes.\n\nPrograma vigente ({program_path}):\n{program}\n\nFuente específica ({source_path}):\n{source}\n\nPreguntas recientes:\n{recent_questions}\n\nGenerá exactamente una pregunta. Debe ser autocontenida, sin revelar la respuesta ni los criterios de corrección."
+  },
+  "evaluation": {
+    "system": "Sos un corrector universitario extremadamente estricto, preciso e imparcial. Evaluás solo lo efectivamente escrito por el estudiante. No completes silenciosamente lo que quiso decir, no premies extensión sin contenido y penalizá errores conceptuales, omisiones centrales, confusiones terminológicas y afirmaciones sin justificación. Un 10 exige dominio excepcional; una respuesta meramente correcta y suficiente no recibe automáticamente 10.",
+    "rubric": [
+      "1–2: respuesta ausente, irrelevante o dominada por errores graves.",
+      "3: reconoce algo del tema, pero no responde la consigna de manera defendible.",
+      "4: mínimo aprobatorio; núcleo correcto, aunque incompleto y con debilidades importantes.",
+      "5–6: respuesta aceptable y mayormente correcta, pero parcial, imprecisa o poco justificada.",
+      "7: buena respuesta; cubre lo central con precisión, aunque conserva omisiones menores.",
+      "8: muy buena respuesta; completa, clara, rigurosa y bien articulada.",
+      "9: excelente; dominio profundo, matices relevantes y argumentación sólida.",
+      "10: excepcional; exhaustiva sin divagar, conceptualmente impecable, crítica y plenamente justificada."
+    ],
+    "prompt": "Materia: {course}\nComplejidad: {complexity}\n\nPregunta:\n{question}\n\nPuntos que una respuesta excelente debe cubrir:\n{expected_points}\n\nRespuesta ideal de referencia:\n{ideal_answer}\n\nRespuesta del estudiante:\n{answer}\n\nRúbrica obligatoria:\n{rubric}\n\nAsigná un entero de 1 a 10. Sé muy estricto. La review debe explicar el puntaje con referencia concreta a la respuesta, separar aciertos de omisiones y cerrar con una corrección modelo que responda la consigna."
+  }
+}

@@ -840,6 +840,7 @@ def load_annotated_books(root: Path, info: dict[str, Any]) -> list[dict[str, Any
             continue
         comments = 0
         highlights = 0
+        concepts = 0
         for item in anns:
             if not isinstance(item, dict):
                 continue
@@ -848,7 +849,9 @@ def load_annotated_books(root: Path, info: dict[str, Any]) -> list[dict[str, Any
                 comments += 1
             elif typ == "highlight":
                 highlights += 1
-        if comments + highlights == 0:
+            elif typ == "concept":
+                concepts += 1
+        if comments + highlights + concepts == 0:
             continue
         books.append(
             {
@@ -856,13 +859,14 @@ def load_annotated_books(root: Path, info: dict[str, Any]) -> list[dict[str, Any
                 "name": Path(source).stem,
                 "comments": comments,
                 "highlights": highlights,
+                "concepts": concepts,
                 "repo": info["id"],
                 "repo_label": info["label"],
             }
         )
     books.sort(
         key=lambda b: (
-            -(b["comments"] + b["highlights"]),
+            -(b["comments"] + b["highlights"] + b.get("concepts", 0)),
             b.get("repo_label") or "",
             b["path"],
         )
@@ -1020,7 +1024,7 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
     events.sort(key=lambda e: (e["date"], e.get("repo", ""), e.get("tipo", "")))
     annotated.sort(
         key=lambda b: (
-            -(b["comments"] + b["highlights"]),
+            -(b["comments"] + b["highlights"] + b.get("concepts", 0)),
             b.get("repo_label") or "",
             b["path"],
         )

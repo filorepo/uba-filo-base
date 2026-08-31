@@ -43,6 +43,7 @@ prompts/
 - [ ] En cada fecha de clase: `cursada/<tipo>/<YYYY-MM-DD>/` incluye apunte `<tipo>_<tema>.*` y, al crear el apunte, `notas.md` (**suplemento corto**: de qué se trató + two-liners + links + espacio libre; plantilla `TEMPLATE_NOTAS_CLASE.md`) + fila en `cursada/README.md` (**Por fecha** y **Por tipo**)
 - [ ] `AGENTS.md` (basado en una materia hermana + este contrato; debe apuntar a `TODO.md` para pendientes)
 - [ ] `TODO.md` (journal de pendientes; `- [ ]` por hacer · `- [/]` en progreso · `- [x]` completo · opcional `· YYYY-MM-DD`)
+- [ ] `prompts/study_questions.json` (simulador de examen: propósito, política de contexto, niveles, generación de preguntas y rúbrica estricta; plantilla `templates/TEMPLATE_STUDY_QUESTIONS.json`; contrato `study-progress.md`)
 - [ ] `examenes/fechas.md` (tabla parseable de parciales/final; `TBD` si no hay fecha)
 - [ ] `tps/README.md` (índice parseable de TPs; plantilla [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md); carpeta `tps/<nn>_<slug>/` por TP)
 - [ ] `CALIFICACIONES.md` (tabla de notas; `TBD` hasta devolución; plantilla [`TEMPLATE_CALIFICACIONES.md`](../../templates/TEMPLATE_CALIFICACIONES.md))
@@ -53,6 +54,7 @@ prompts/
 - [ ] Libros de biblioteca personal: `bibliografia/{practica,teorico}/externos/<autor>/` (MD vía `sk ocr`)
 - [ ] `prompts/TRANSCRIPT_PROMPT.md` (adaptar desde hermana o pedir al usuario el prompt editorial)
 - [ ] `prompts/viewer_generate.json` (**6** ítems título+prompt para el menú Generar del viewer, incluido «Explicación extendida»; copiar [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) y adaptar al perfil)
+- [ ] `prompts/viewer_concepts.json` (criterio para conceptualizar todos los párrafos de cualquier `.md`; copiar [`TEMPLATE_VIEWER_CONCEPTS.json`](../../templates/TEMPLATE_VIEWER_CONCEPTS.json) y adaptar al perfil; contrato [`viewer-concepts.md`](viewer-concepts.md))
 
 ### B. Material oficial
 
@@ -130,6 +132,7 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 | Prompt ejemplo (fundamentos) | `uba-12012-fundamentos-filo/prompts/TRANSCRIPT_PROMPT.md` |
 | Prompt ejemplo (antigua) | `uba-12001-historia-filo-antigua/prompts/TRANSCRIPT_PROMPT.md` |
 | Prompts de generación (viewer) | [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) · contrato [`viewer-generate.md`](viewer-generate.md) |
+| Conceptos masivos (viewer) | [`TEMPLATE_VIEWER_CONCEPTS.json`](../../templates/TEMPLATE_VIEWER_CONCEPTS.json) · contrato [`viewer-concepts.md`](viewer-concepts.md) · CLI `viewer/concepts.py` |
 | Plantilla índice de cursada | [`TEMPLATE_CURSADA.md`](../../templates/TEMPLATE_CURSADA.md) |
 | Plantilla TPs (índice) | [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md) |
 | Plantilla TP (entrega) | [`TEMPLATE_TP.md`](../../templates/TEMPLATE_TP.md) |
@@ -142,7 +145,7 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 
 1. No inventar fechas de parciales ni comisiones.
 2. No mezclar apuntes de otra materia en el repo nuevo.
-3. El prompt de transcripción **no** se embebe en AGENTS: vive en `prompts/TRANSCRIPT_PROMPT.md`. Los 6 prompts de generación del viewer viven en `prompts/viewer_generate.json` (tampoco en AGENTS).
+3. Los prompts configurables **no** se embeben en AGENTS: transcripción vive en `prompts/TRANSCRIPT_PROMPT.md`; los 6 prompts de generación en `prompts/viewer_generate.json`; conceptualización masiva en `prompts/viewer_concepts.json`. AGENTS solo enlaza sus contratos.
 4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
 5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas de examen en `examenes/fechas.md` (`TBD` si no están confirmadas) y el volcado humano en `CRONOGRAMA.md`. TPs en `tps/README.md`; al agregar un TP, copiar `TEMPLATE_TP.md` (override local si existe) a la carpeta del TP y linkearlo en ambos README; notas en `CALIFICACIONES.md` (`TBD` si no hay devolución).
 6. No volver a meter el listado bibliográfico completo ni el cronograma clase a clase dentro del `README.md`.

@@ -461,6 +461,77 @@ def _call_openai(system: str, user: str, timeout: int = 180) -> str:
     return text
 
 
+def call_openai_json(
+    system: str,
+    user: str,
+    *,
+    schema_name: str,
+    schema: dict[str, Any],
+    timeout: int = 180,
+    max_output_tokens: int | None = None,
+    reasoning_effort: str | None = None,
+) -> dict[str, Any]:
+    """Call Responses API with strict Structured Outputs and return the JSON object."""
+    key = (os.environ.get("OPENAI_API_KEY") or "").strip()
+    if not key:
+        raise RuntimeError(
+            "Falta OPENAI_API_KEY en el entorno del viewer (no la pegues en el chat)."
+        )
+    payload = {
+        "model": DEFAULT_MODEL,
+        "input": [
+            {"role": "system", "content": [{"type": "input_text", "text": system}]},
+            {"role": "user", "content": [{"type": "input_text", "text": user}]},
+        ],
+        "text": {
+            "format": {
+                "type": "json_schema",
+                "name": _slug(schema_name) or "viewer_output",
+                "strict": True,
+                "schema": schema,
+            }
+        },
+    }
+    if max_output_tokens is not None:
+        payload["max_output_tokens"] = max_output_tokens
+    if reasoning_effort:
+        payload["reasoning"] = {"effort": reasoning_effort}
+    body = json.dumps(payload).encode("utf-8")
+    req = Request(
+        OPENAI_URL,
+        data=body,
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        ctx = ssl.create_default_context()
+        with urlopen(req, timeout=timeout, context=ctx) as resp:
+            data = json.load(resp)
+    except HTTPError as exc:
+        detail = exc.read().decode("utf-8", "ignore")[:800]
+        raise RuntimeError(f"OpenAI API error {exc.code}: {detail}") from exc
+    except URLError as exc:
+        raise RuntimeError(f"No se pudo llamar a OpenAI: {exc}") from exc
+    except TimeoutError as exc:
+        raise RuntimeError("OpenAI tardó demasiado.") from exc
+
+    if not isinstance(data, dict):
+        raise RuntimeError("OpenAI devolvió un payload inesperado.")
+    raw = _strip_fences(_output_text(data))
+    if not raw:
+        raise RuntimeError("OpenAI no devolvió JSON.")
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("OpenAI devolvió JSON inválido.") from exc
+    if not isinstance(parsed, dict):
+        raise RuntimeError("OpenAI devolvió una estructura inesperada.")
+    return parsed
+
+
 def generate_markdown(
     repo_root: Path,
     item_id: str,
