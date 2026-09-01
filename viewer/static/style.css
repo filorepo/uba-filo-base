@@ -1567,6 +1567,14 @@ body.sidebar-resizing .viewport {
   width: min(520px, 100%);
 }
 
+.search-modal.help-modal,
+.search-modal.mark-modal {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
 .help-table {
   width: 100%;
   border-collapse: collapse;
@@ -4360,5 +4368,58 @@ body[data-theme="dark"] .study-score.is-high {
   .study-score {
     width: 88px;
     height: 88px;
+  }
+}
+
+@media screen {
+  body.zen-mode {
+    color-scheme: light;
+    color: #202020;
+    background: #fff1e5 !important;
+  }
+
+  body.zen-mode:fullscreen,
+  body.zen-mode:-webkit-full-screen,
+  html:fullscreen,
+  html:-webkit-full-screen {
+    background: #fff1e5 !important;
+  }
+
+  body.zen-mode:fullscreen::backdrop,
+  body.zen-mode:-webkit-full-screen::backdrop,
+  html:fullscreen::backdrop,
+  html:-webkit-full-screen::backdrop {
+    background: #fff1e5;
+  }
+
+  body.zen-mode .sidebar,
+  body.zen-mode .topbar,
+  body.zen-mode .doc-actions {
+    display: none !important;
+  }
+
+  body.zen-mode .shell,
+  body.zen-mode .main,
+  body.zen-mode .viewport {
+    background: #fff1e5 !important;
+  }
+
+  body.zen-mode .viewport {
+    padding: 0 !important;
+  }
+
+  body.zen-mode #viewport > .reader {
+    width: 100%;
+    min-height: 100%;
+    max-width: 78ch;
+    margin: 0 auto;
+    padding: clamp(2.75rem, 7vh, 5.5rem) clamp(1.4rem, 5vw, 4rem) 6rem;
+    color: #202020 !important;
+    background: #fff1e5 !important;
+    font-size: 1.3rem;
+  }
+
+  body.zen-mode #viewport > .reader :is(h1, h2, h3, h4, h5, h6) {
+    color: #202020;
   }
 }

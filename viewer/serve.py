@@ -289,7 +289,10 @@ def open_in_editor(repo_id: str, rel: str) -> dict[str, Any]:
 
 
 META_DIR = ".meta"
-ANN_MAX_BODY = 512_000
+# Concept annotations can make a document sidecar substantially larger than a
+# typical highlight-only payload. Keep a bounded limit, but leave enough room
+# for the client to round-trip a concept-rich document when adding highlights.
+ANN_MAX_BODY = 2_000_000
 GENERATE_MAX_BODY = 80_000
 STUDY_MAX_BODY = 100_000
 EDIT_MD_MAX_BODY = 160_000

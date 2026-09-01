@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import io
 import sys
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 
@@ -17,6 +19,18 @@ import home
 
 
 class AnnotationTests(unittest.TestCase):
+    def test_annotation_request_accepts_concept_rich_payload(self) -> None:
+        body = json.dumps({"annotations": [{"concept": "x" * 700_000}]}).encode()
+        handler = SimpleNamespace(
+            headers={"Content-Length": str(len(body))},
+            rfile=io.BytesIO(body),
+        )
+
+        payload, error = serve.ViewerHandler._read_json_body(handler)
+
+        self.assertIsNone(error)
+        self.assertEqual(len(payload["annotations"][0]["concept"]), 700_000)
+
     def test_concept_annotation_is_preserved(self) -> None:
         cleaned = serve._clean_annotation(
             {

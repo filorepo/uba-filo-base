@@ -718,33 +718,25 @@
 
   function reserveConceptPanelSpacing() {
     if (!state.reader) return false;
-    const panels = Array.from(state.reader.querySelectorAll('[data-concept-ui="panel"]'))
-      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-    if (panels.length < 2) return false;
+    const panels = Array.from(state.reader.querySelectorAll('[data-concept-ui="panel"]'));
+    if (!panels.length) return false;
     const gap = 8;
-    let active = panels[0];
-    let occupiedBottom = active.getBoundingClientRect().bottom;
-    let virtualShift = 0;
-    let changed = false;
-    for (let i = 1; i < panels.length; i += 1) {
-      const panel = panels[i];
-      const rect = panel.getBoundingClientRect();
-      const top = rect.top + virtualShift;
-      const bottom = rect.bottom + virtualShift;
-      let adjustedBottom = bottom;
-      if (top < occupiedBottom + gap) {
-        const extra = Math.ceil(occupiedBottom + gap - top);
-        addConceptSpacing(conceptAnchorBlock(active), extra);
-        virtualShift += extra;
-        adjustedBottom += extra;
-        changed = true;
-      }
-      if (adjustedBottom > occupiedBottom) {
-        occupiedBottom = adjustedBottom;
-        active = panel;
-      }
+    const spacingByBlock = new Map();
+    panels.forEach((panel) => {
+      const block = conceptAnchorBlock(panel);
+      if (!block) return;
+      const panelBottom = panel.getBoundingClientRect().bottom;
+      const blockBottom = block.getBoundingClientRect().bottom;
+      const extra = Math.max(0, Math.ceil(panelBottom + gap - blockBottom));
+      if (extra > (spacingByBlock.get(block) || 0)) spacingByBlock.set(block, extra);
+    });
+    spacingByBlock.forEach((extra, block) => {
+      addConceptSpacing(block, extra);
+    });
+    if (spacingByBlock.size) {
+      return true;
     }
-    return changed;
+    return false;
   }
 
   function renderConceptPanelsOnce() {

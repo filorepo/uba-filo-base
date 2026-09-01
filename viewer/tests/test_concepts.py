@@ -73,7 +73,7 @@ Primer **concepto** con  doble espacio.
                             {
                                 "id": "c1",
                                 "type": "concept",
-                                "quote": "Párrafo uno",
+                                "quote": "Párrafo reanclado parcialmente",
                                 "source_quote": "Párrafo uno.",
                                 "concept": "Ya existe.",
                             },
@@ -85,12 +85,9 @@ Primer **concepto** con  doble espacio.
 
             def fake_call(_system: str, _user: str, **kwargs: object) -> dict[str, object]:
                 schema = kwargs["schema"]
-                ids = schema["properties"]["concepts"]["items"]["properties"]["id"]["enum"]
+                ids = schema["properties"]["concepts"]["required"]
                 return {
-                    "concepts": [
-                        {"id": ident, "concept": "Concepto generado."}
-                        for ident in ids
-                    ]
+                    "concepts": {ident: "Concepto generado." for ident in ids}
                 }
 
             with patch.object(concepts, "call_openai_json", side_effect=fake_call):
@@ -104,6 +101,43 @@ Primer **concepto** con  doble espacio.
             self.assertEqual(saved["annotations"][2]["quote"], "Párrafo dos.")
             self.assertEqual(saved["annotations"][2]["source_quote"], "Párrafo dos.")
             self.assertFalse((root / ".meta/.concept-generation").exists())
+
+    def test_replace_uses_source_quote_for_reanchored_concepts(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "texto.md").write_text("Párrafo completo.", encoding="utf-8")
+            sidecar = root / ".meta/texto.md.json"
+            sidecar.parent.mkdir()
+            sidecar.write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "source": "texto.md",
+                        "annotations": [
+                            {
+                                "id": "old",
+                                "type": "concept",
+                                "quote": "Párrafo",
+                                "source_quote": "Párrafo completo.",
+                                "concept": "Concepto anterior.",
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            def fake_call(_system: str, _user: str, **kwargs: object) -> dict[str, object]:
+                ids = kwargs["schema"]["properties"]["concepts"]["required"]
+                return {"concepts": {ident: "Concepto nuevo." for ident in ids}}
+
+            with patch.object(concepts, "call_openai_json", side_effect=fake_call):
+                concepts.generate_concepts(root, "texto.md", CONFIG, replace=True)
+
+            saved = json.loads(sidecar.read_text(encoding="utf-8"))
+            generated = [item for item in saved["annotations"] if item["type"] == "concept"]
+            self.assertEqual(len(generated), 1)
+            self.assertEqual(generated[0]["concept"], "Concepto nuevo.")
 
 
 if __name__ == "__main__":

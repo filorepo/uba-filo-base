@@ -117,6 +117,7 @@
     posTimer: null,
     restoringPos: false,
     archivosOpen: false,
+    zenMode: false,
   };
 
   const els = {
@@ -140,6 +141,7 @@
     exportPdf: document.getElementById("export-pdf"),
     exportDocx: document.getElementById("export-docx"),
     docActions: document.getElementById("doc-actions"),
+    zenToggle: document.getElementById("zen-mode-toggle"),
     helpOverlay: document.getElementById("help-overlay"),
     helpClose: document.getElementById("help-close"),
     gotoPageOverlay: document.getElementById("goto-page-overlay"),
@@ -847,6 +849,8 @@
   }
 
   function notifyMdLeave() {
+    setZenMode(false, false);
+    syncZenToggle(false);
     document.dispatchEvent(new CustomEvent("viewer:md-leave"));
   }
 
@@ -854,7 +858,99 @@
     document.dispatchEvent(
       new CustomEvent("viewer:md-ready", { detail: { repoId, path, reader } })
     );
+    syncZenToggle(true);
     restoreMdPos(repoId, path, reader);
+  }
+
+  function syncZenToggle(available = Boolean(els.viewport && els.viewport.querySelector(".reader"))) {
+    if (!els.zenToggle) return;
+    els.zenToggle.disabled = !available;
+    els.zenToggle.classList.toggle("active", state.zenMode);
+    els.zenToggle.setAttribute("aria-pressed", state.zenMode ? "true" : "false");
+    els.zenToggle.setAttribute("aria-label", state.zenMode ? "Salir del modo zen" : "Activar modo zen");
+    els.zenToggle.title = state.zenMode ? "Salir del modo zen (z o Esc)" : "Modo zen (z)";
+  }
+
+  function captureZenAnchor() {
+    if (!els.viewport) return null;
+    const reader = els.viewport.querySelector(".reader");
+    if (!reader) return null;
+    const viewportTop = els.viewport.getBoundingClientRect().top;
+    const blocks = reader.querySelectorAll("h1, h2, h3, h4, h5, h6, p, pre, table, blockquote, li");
+    for (const block of blocks) {
+      if (block.closest("[data-concept-ui]")) continue;
+      const rect = block.getBoundingClientRect();
+      if (rect.bottom > viewportTop + 8) return { block, offset: rect.top - viewportTop };
+    }
+    return null;
+  }
+
+  function syncZenFullscreen(enabled) {
+    const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+    if (enabled) {
+      const target = document.body;
+      const requestFullscreen = target.requestFullscreen || target.webkitRequestFullscreen;
+      if (fullscreenElement || !requestFullscreen) return;
+      try {
+        Promise.resolve(requestFullscreen.call(target)).then(() => {
+          const activeFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+          const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+          if (!state.zenMode && activeFullscreen && exitFullscreen) {
+            Promise.resolve(exitFullscreen.call(document)).catch(() => {});
+          }
+        }).catch(() => {});
+      } catch {
+        /* El modo de lectura sigue disponible si el navegador bloquea fullscreen. */
+      }
+      return;
+    }
+    const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+    if (fullscreenElement && exitFullscreen) {
+      try {
+        Promise.resolve(exitFullscreen.call(document)).catch(() => {});
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  function setZenMode(enabled, preservePosition = true, syncFullscreen = true) {
+    const available = Boolean(els.viewport && els.viewport.querySelector(".reader"));
+    const next = Boolean(enabled && available);
+    if (next === state.zenMode) {
+      if (syncFullscreen) syncZenFullscreen(next);
+      syncZenToggle(available);
+      return false;
+    }
+    const anchor = preservePosition ? captureZenAnchor() : null;
+    state.zenMode = next;
+    document.body.classList.toggle("zen-mode", next);
+    if (syncFullscreen) syncZenFullscreen(next);
+    syncZenToggle(available);
+    if (next) {
+      closeRepoMenu();
+      closeTodoMenus();
+      closeGotoPage();
+      if (window.ContentTags) {
+        window.ContentTags.closeMark();
+        window.ContentTags.closeSettings();
+      }
+      closeSearch();
+      closeHelp();
+    }
+    requestAnimationFrame(() => {
+      if (anchor && anchor.block.isConnected && els.viewport) {
+        const viewportTop = els.viewport.getBoundingClientRect().top;
+        const delta = anchor.block.getBoundingClientRect().top - viewportTop - anchor.offset;
+        els.viewport.scrollTop += delta;
+      }
+      window.dispatchEvent(new Event("resize"));
+    });
+    return true;
+  }
+
+  function toggleZenMode() {
+    setZenMode(!state.zenMode);
   }
 
   function posStorageKey(repoId, path) {
@@ -2801,6 +2897,7 @@
     els.openEditor.addEventListener("click", openInEditor);
     if (els.exportPdf) els.exportPdf.addEventListener("click", exportMdPdf);
     if (els.exportDocx) els.exportDocx.addEventListener("click", exportMdDocx);
+    if (els.zenToggle) els.zenToggle.addEventListener("click", toggleZenMode);
     els.searchOpen.addEventListener("click", openSearch);
     const markOpen = document.getElementById("mark-open");
     const settingsOpen = document.getElementById("settings-open");
@@ -2850,6 +2947,10 @@
     });
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape") {
+        if (state.zenMode) {
+          ev.preventDefault();
+          setZenMode(false);
+        }
         closeRepoMenu();
         closeTodoMenus();
         closeGotoPage();
@@ -2880,6 +2981,13 @@
         return;
       }
       const key = ev.key.toLowerCase();
+      if (key === "z") {
+        if (!els.viewport || !els.viewport.querySelector(".reader")) return;
+        ev.preventDefault();
+        closeHelp();
+        toggleZenMode();
+        return;
+      }
       if (key === "h") {
         ev.preventDefault();
         toggleHelp();
@@ -2917,6 +3025,13 @@
         exportMdDocx();
       }
     });
+    const handleFullscreenChange = () => {
+      if (!(document.fullscreenElement || document.webkitFullscreenElement) && state.zenMode) {
+        setZenMode(false, true, false);
+      }
+    };
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
 
     if (els.gotoPageForm) {
       els.gotoPageForm.addEventListener("submit", submitGotoPage);

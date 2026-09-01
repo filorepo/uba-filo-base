@@ -128,16 +128,10 @@ def schema_for(ids: list[str]) -> dict[str, Any]:
         "type": "object",
         "properties": {
             "concepts": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "id": {"type": "string", "enum": ids},
-                        "concept": {"type": "string"},
-                    },
-                    "required": ["id", "concept"],
-                    "additionalProperties": False,
-                },
+                "type": "object",
+                "properties": {ident: {"type": "string"} for ident in ids},
+                "required": ids,
+                "additionalProperties": False,
             }
         },
         "required": ["concepts"],
@@ -239,12 +233,12 @@ def generate_concepts(
             reasoning_effort=str(config.get("reasoning_effort") or "low"),
         )
         rows = result.get("concepts")
-        if not isinstance(rows, list):
+        if not isinstance(rows, dict):
             raise RuntimeError(f"El lote {batch_number} no devolvió concepts.")
         batch_result = {
-            str(row.get("id")): clean_text(str(row.get("concept") or ""))
-            for row in rows
-            if isinstance(row, dict) and str(row.get("id")) in ids
+            str(ident): clean_text(str(concept or ""))
+            for ident, concept in rows.items()
+            if str(ident) in ids
         }
         missing = [ident for ident in ids if not batch_result.get(ident)]
         if missing:
@@ -257,7 +251,11 @@ def generate_concepts(
     target_quotes = {item["quote"] for item in pending}
     preserved = [
         item for item in existing
-        if not (replace and item.get("type") == "concept" and item.get("quote") in target_quotes)
+        if not (
+            replace
+            and item.get("type") == "concept"
+            and str(item.get("source_quote") or item.get("quote") or "") in target_quotes
+        )
     ]
     generated = []
     for item in pending:
