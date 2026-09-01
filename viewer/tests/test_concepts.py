@@ -73,7 +73,8 @@ Primer **concepto** con  doble espacio.
                             {
                                 "id": "c1",
                                 "type": "concept",
-                                "quote": "Párrafo uno.",
+                                "quote": "Párrafo uno",
+                                "source_quote": "Párrafo uno.",
                                 "concept": "Ya existe.",
                             },
                         ],
@@ -101,6 +102,7 @@ Primer **concepto** con  doble espacio.
             self.assertEqual(saved["annotations"][0]["type"], "highlight")
             self.assertEqual(saved["annotations"][1]["concept"], "Ya existe.")
             self.assertEqual(saved["annotations"][2]["quote"], "Párrafo dos.")
+            self.assertEqual(saved["annotations"][2]["source_quote"], "Párrafo dos.")
             self.assertFalse((root / ".meta/.concept-generation").exists())
 
 

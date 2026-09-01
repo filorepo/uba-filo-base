@@ -23,6 +23,7 @@ class AnnotationTests(unittest.TestCase):
                 "id": "concept-1",
                 "type": "concept",
                 "quote": "La sustancia es sujeto.",
+                "source_quote": "La **sustancia** es sujeto.",
                 "prefix": "Aristóteles: ",
                 "suffix": " Por eso...",
                 "concept": "**Sustancia**: aquello que no se predica de otra cosa.",
@@ -33,6 +34,7 @@ class AnnotationTests(unittest.TestCase):
 
         self.assertIsNotNone(cleaned)
         self.assertEqual(cleaned["type"], "concept")
+        self.assertEqual(cleaned["source_quote"], "La **sustancia** es sujeto.")
         self.assertEqual(
             cleaned["concept"],
             "**Sustancia**: aquello que no se predica de otra cosa.",

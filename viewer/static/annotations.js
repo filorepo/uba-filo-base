@@ -14,6 +14,7 @@
     reader: null,
     annotations: [],
     pending: null,
+    editSelection: null,
     editingId: null,
     hoverTimer: null,
     hoverId: null,
@@ -804,10 +805,38 @@
     els.conceptToggle.setAttribute("aria-label", state.conceptMode ? "Desactivar modo conceptos" : "Activar modo conceptos");
   }
 
+  function captureConceptScrollAnchor() {
+    const viewport = document.getElementById("viewport");
+    if (!viewport || !state.reader) return null;
+    const viewportTop = viewport.getBoundingClientRect().top;
+    const blocks = state.reader.querySelectorAll(
+      "h1, h2, h3, h4, h5, h6, p, li, blockquote, pre, table, figure, dd, dt",
+    );
+    const element = Array.from(blocks).find((block) => (
+      !block.closest('[data-concept-ui="panel"]') &&
+      block.getBoundingClientRect().bottom > viewportTop + 1
+    ));
+    if (!element) return null;
+    return {
+      viewport,
+      element,
+      top: element.getBoundingClientRect().top,
+    };
+  }
+
+  function restoreConceptScrollAnchor(anchor) {
+    if (!anchor || !anchor.element.isConnected) return;
+    const delta = anchor.element.getBoundingClientRect().top - anchor.top;
+    if (Math.abs(delta) < 0.5) return;
+    anchor.viewport.scrollTop += delta;
+  }
+
   function setConceptMode(on) {
+    const scrollAnchor = captureConceptScrollAnchor();
     state.conceptMode = Boolean(on && state.reader);
     if (state.reader) state.reader.classList.toggle("concept-mode", state.conceptMode);
     refreshConceptPanels();
+    restoreConceptScrollAnchor(scrollAnchor);
     syncConceptToggle();
     return state.conceptMode;
   }
@@ -976,6 +1005,7 @@
   }
 
   function closeEditDialog() {
+    state.editSelection = null;
     if (els.editOverlay) els.editOverlay.hidden = true;
     if (els.editInput) els.editInput.value = "";
   }
@@ -983,6 +1013,11 @@
   function openEditDialog() {
     const pending = state.pending;
     if (!pending || !els.editOverlay || !els.editInput) return;
+    state.editSelection = {
+      quote: pending.quote,
+      prefix: pending.prefix,
+      suffix: pending.suffix,
+    };
     hideMenu();
     hideHover();
     els.editInput.value = pending.quote;
@@ -991,11 +1026,26 @@
     els.editInput.select();
   }
 
+  function openEditForCurrentSelection() {
+    const pending = state.pending || currentSelection();
+    if (!pending) return false;
+    state.pending = pending;
+    openEditDialog();
+    return true;
+  }
+
   async function saveSelectedText() {
-    const pending = state.pending;
-    if (!pending || !state.repoId || !state.path || !els.editInput) return;
+    const pending = state.editSelection;
+    if (!pending || !state.repoId || !state.path || !els.editInput) {
+      window.alert("La selección original se perdió. Volvé a seleccionar el texto e intentá nuevamente.");
+      return;
+    }
     const replacement = els.editInput.value;
-    if (els.editSave) els.editSave.disabled = true;
+    const saveLabel = els.editSave?.textContent || "Guardar cambio";
+    if (els.editSave) {
+      els.editSave.disabled = true;
+      els.editSave.textContent = "Guardando…";
+    }
     try {
       await api("/api/edit-md", {
         method: "POST",
@@ -1017,7 +1067,10 @@
     } catch (err) {
       window.alert(err.message || "No se pudo guardar el cambio.");
     } finally {
-      if (els.editSave) els.editSave.disabled = false;
+      if (els.editSave) {
+        els.editSave.disabled = false;
+        els.editSave.textContent = saveLabel;
+      }
     }
   }
 
@@ -1526,7 +1579,20 @@
         if (ev.target === els.conceptListOverlay) closeConceptList();
       });
     }
-    if (els.editBtn) els.editBtn.addEventListener("click", () => openEditDialog());
+    if (els.editBtn) {
+      // Open before the browser can collapse the Markdown selection. Keep the
+      // click path for keyboard activation, where no mousedown is dispatched.
+      els.editBtn.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openEditForCurrentSelection();
+      });
+      els.editBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (els.editOverlay?.hidden) openEditForCurrentSelection();
+      });
+    }
     if (els.editSave) els.editSave.addEventListener("click", () => saveSelectedText());
     if (els.editCancel) els.editCancel.addEventListener("click", () => closeEditDialog());
     if (els.editOverlay) {

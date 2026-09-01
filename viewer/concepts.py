@@ -192,7 +192,7 @@ def generate_concepts(
     sidecar = load_sidecar(sidecar_path, rel)
     existing = [item for item in sidecar["annotations"] if isinstance(item, dict)]
     existing_quotes = {
-        str(item.get("quote") or "")
+        str(item.get("source_quote") or item.get("quote") or "")
         for item in existing
         if item.get("type") == "concept"
     }
@@ -266,6 +266,7 @@ def generate_concepts(
                 "id": str(uuid.uuid4()),
                 "type": "concept",
                 "quote": item["quote"],
+                "source_quote": item["quote"],
                 "prefix": item["prefix"],
                 "suffix": item["suffix"],
                 "created": timestamp,

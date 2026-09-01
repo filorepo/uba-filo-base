@@ -400,6 +400,9 @@ def _clean_annotation(item: dict[str, Any]) -> dict[str, Any] | None:
         if not concept:
             return None
         rec["concept"] = concept
+        source_quote = str(item.get("source_quote") or "").strip()
+        if source_quote:
+            rec["source_quote"] = source_quote
     return rec
 
 
