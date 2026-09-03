@@ -147,6 +147,8 @@ Para resúmenes de bibliografía en los repos de materia:
 | Contrato onboarding materia | [docs/agent-contratos/materia-onboarding.md](docs/agent-contratos/materia-onboarding.md) |
 | Contrato generación viewer | [docs/agent-contratos/viewer-generate.md](docs/agent-contratos/viewer-generate.md) |
 | Contrato práctica / PROGRESO / bookmarks | [docs/agent-contratos/study-progress.md](docs/agent-contratos/study-progress.md) |
+| Contrato Super Guía | [docs/agent-contratos/super-guia.md](docs/agent-contratos/super-guia.md) |
+| Plantilla de prompts Super Guía | [templates/TEMPLATE_SUPER_GUIA.json](templates/TEMPLATE_SUPER_GUIA.json) |
 
 Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`; los apuntes de clase en `cursada/…/` del repo de materia (prompt: `prompts/TRANSCRIPT_PROMPT.md`). No en este repo.
 
@@ -168,9 +170,13 @@ uba
 
 ### Práctica tipo examen y PROGRESO
 
-El botón 🧠 —o el atajo `\`— abre una práctica configurable: materia, archivo/libro, enfoque y complejidad. El programa vigente de la materia siempre se incorpora al contexto. Después de responder, OpenAI aplica la rúbrica estricta de la materia, asigna una nota entera de 1 a 10 y guarda la devolución en `.meta/study_progress.json`. **PROGRESO** muestra el historial y los gráficos por fecha, complejidad y materia.
+El botón 🧠 —o el atajo `\`— abre una práctica configurable: materia, archivo/libro, enfoque y complejidad. El programa vigente de la materia siempre se incorpora al contexto. Después de responder, OpenAI aplica una rúbrica rigurosa pero calibrada a un parcial presencial de tiempo limitado, asigna una nota entera de 1 a 10 y guarda la devolución en `.meta/study_progress.json`. **PROGRESO** muestra el historial y los gráficos por fecha, complejidad y materia.
 
 La configuración académica vive en `prompts/study_questions.json` de cada repo de materia. Arquitectura, placeholders y reglas de evolución: [contrato de práctica](docs/agent-contratos/study-progress.md); base para materias nuevas: [plantilla](templates/TEMPLATE_STUDY_QUESTIONS.json).
+
+### Super Guía
+
+Historia Antigua y Fundamentos ofrecen el atajo **SUPER GUÍA**: toma todos los núcleos del programa oficial, usa los exámenes reales para calibrar consignas y construye al menos diez preguntas por tema con respuestas fundadas únicamente en el material local. Cada pregunta admite respuesta oral con micrófono; el viewer la transcribe, la evalúa con la rúbrica de práctica y registra el resultado en PROGRESO como Nivel parcial. La guía queda persistida como Markdown anotable en `super_guia/README.md`, con links a fuentes y citas textuales verificadas. Preguntas y respuestas tienen prompts separados y versionados en `prompts/super_guia.json`; Lógica está excluida. Flujo de generación, regeneración y onboarding: [contrato de Super Guía](docs/agent-contratos/super-guia.md).
 
 ## Estructura de este repo
 

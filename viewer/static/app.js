@@ -17,10 +17,13 @@
 
   /** Materias con atajo/sección EJERCICIOS. Fuente de verdad de la allowlist. Hoy: Lógica. */
   const EJERCICIOS_REPOS = ["12005"];
+  /** La Super Guía se habilita sólo donde existe programa y configuración curada. */
+  const SUPER_GUIA_REPOS = ["12001", "12012"];
 
   const SHORTCUTS = [
     { emoji: "🏠", label: "HOME", path: "__home__" },
     { emoji: "📈", label: "PROGRESO", path: "__progress__" },
+    { emoji: "🧭", label: "SUPER GUÍA", path: "__super_guia__", repos: SUPER_GUIA_REPOS },
     { emoji: "✅", label: "TODO", path: "__todo__" },
     { emoji: "📘", label: "README", path: "README.md" },
     { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md", repos: "materia" },
@@ -118,6 +121,7 @@
     restoringPos: false,
     archivosOpen: false,
     zenMode: false,
+    oralRecording: null,
   };
 
   const els = {
@@ -140,6 +144,7 @@
     openEditor: document.getElementById("open-editor"),
     exportPdf: document.getElementById("export-pdf"),
     exportDocx: document.getElementById("export-docx"),
+    superGuideRegenerate: document.getElementById("super-guide-regenerate"),
     docActions: document.getElementById("doc-actions"),
     zenToggle: document.getElementById("zen-mode-toggle"),
     helpOverlay: document.getElementById("help-overlay"),
@@ -245,6 +250,7 @@
       path === "__home__" ||
       path === "__todo__" ||
       path === "__progress__" ||
+      path === "__super_guia__" ||
       path === "__examenes__" ||
       path === "__cursada__" ||
       path === "__archivos__" ||
@@ -433,6 +439,10 @@
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · PROGRESO`;
       return;
     }
+    if (path === "__super_guia__") {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · SUPER GUÍA`;
+      return;
+    }
     if (path === "__examenes__") {
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · EXÁMENES`;
       return;
@@ -462,6 +472,174 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function cancelOralRecording() {
+    const session = state.oralRecording;
+    if (!session) return;
+    session.cancelled = true;
+    if (session.timer) window.clearInterval(session.timer);
+    if (session.limitTimer) window.clearTimeout(session.limitTimer);
+    if (session.controller) session.controller.abort();
+    session.stream?.getTracks().forEach((track) => track.stop());
+    if (session.recorder?.state && session.recorder.state !== "inactive") {
+      try { session.recorder.stop(); } catch { /* already stopping */ }
+    }
+    state.oralRecording = null;
+  }
+
+  function blobAsBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("No se pudo preparar la grabación."));
+      reader.onload = () => resolve(String(reader.result || "").split(",", 2)[1] || "");
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function renderOralEvaluation(panel, attempt) {
+    const score = Number(attempt.score || 0);
+    const cls = score >= 8 ? "is-high" : score >= 4 ? "is-mid" : "is-low";
+    const list = (title, values) => {
+      if (!Array.isArray(values) || !values.length) return "";
+      return `<section><h5>${escapeHtml(title)}</h5><ul>${values
+        .map((value) => `<li>${escapeHtml(value)}</li>`).join("")}</ul></section>`;
+    };
+    panel.innerHTML = `
+      <div class="super-guide-oral-score study-score ${cls}"><strong>${score}</strong><span>/ 10</span></div>
+      <div class="super-guide-oral-feedback">
+        <p class="study-verdict">${escapeHtml(attempt.verdict || "")}</p>
+        <details><summary>Ver transcripción de mi respuesta</summary><p>${escapeHtml(attempt.transcript || attempt.answer || "")}</p></details>
+        <div class="study-review">${marked.parse(attempt.review || "")}</div>
+        <div class="study-feedback-grid">
+          ${list("Aciertos", attempt.strengths)}
+          ${list("Omisiones y errores", attempt.omissions)}
+        </div>
+        <details class="study-correction"><summary>Ver respuesta corregida</summary>${marked.parse(attempt.correction || "")}</details>
+        <p class="muted">Respuesta oral y evaluación guardadas en PROGRESO como Nivel parcial.</p>
+      </div>`;
+    panel.hidden = false;
+  }
+
+  async function startSuperGuideOral(repoId, question, button, panel) {
+    const active = state.oralRecording;
+    if (active) {
+      if (active.button === button && active.phase === "recording") {
+        active.recorder.stop();
+        return;
+      }
+      panel.hidden = false;
+      panel.innerHTML = '<p class="error">Terminá la respuesta oral que ya está en curso.</p>';
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      panel.hidden = false;
+      panel.innerHTML = '<p class="error">Este navegador no permite grabar audio desde esta página.</p>';
+      return;
+    }
+    panel.hidden = false;
+    panel.innerHTML = '<p class="muted">Solicitando acceso al micrófono…</p>';
+    const session = {
+      button,
+      panel,
+      recorder: null,
+      stream: null,
+      chunks: [],
+      startedAt: 0,
+      phase: "requesting",
+      cancelled: false,
+      timer: null,
+      limitTimer: null,
+      controller: null,
+    };
+    state.oralRecording = session;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      if (!session.cancelled) {
+        panel.innerHTML = `<p class="error">${escapeHtml(
+          err?.name === "NotAllowedError"
+            ? "No se habilitó el micrófono. Permití el acceso en el navegador e intentá nuevamente."
+            : err?.message || "No se pudo abrir el micrófono."
+        )}</p>`;
+      }
+      if (state.oralRecording === session) state.oralRecording = null;
+      return;
+    }
+    if (session.cancelled || state.oralRecording !== session) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    const preferredTypes = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"];
+    const mimeType = preferredTypes.find((value) => MediaRecorder.isTypeSupported(value)) || "";
+    let recorder;
+    try {
+      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    } catch (err) {
+      stream.getTracks().forEach((track) => track.stop());
+      panel.innerHTML = `<p class="error">${escapeHtml(err?.message || "No se pudo iniciar la grabación.")}</p>`;
+      if (state.oralRecording === session) state.oralRecording = null;
+      return;
+    }
+    session.recorder = recorder;
+    session.stream = stream;
+    session.startedAt = Date.now();
+    session.phase = "recording";
+    const paintElapsed = () => {
+      const seconds = Math.floor((Date.now() - session.startedAt) / 1000);
+      const minutes = Math.floor(seconds / 60);
+      button.textContent = `⏹ Detener y evaluar · ${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+    };
+    recorder.addEventListener("dataavailable", (event) => {
+      if (event.data?.size) session.chunks.push(event.data);
+    });
+    recorder.addEventListener("stop", async () => {
+      if (session.timer) window.clearInterval(session.timer);
+      if (session.limitTimer) window.clearTimeout(session.limitTimer);
+      stream.getTracks().forEach((track) => track.stop());
+      button.classList.remove("is-recording");
+      if (session.cancelled) return;
+      session.phase = "evaluating";
+      button.disabled = true;
+      button.innerHTML = '<span class="study-spinner study-action-spinner" aria-hidden="true"></span> Transcribiendo y evaluando…';
+      panel.innerHTML = '<p class="muted">Transcribiendo la respuesta y aplicando la rúbrica estricta…</p>';
+      try {
+        const blob = new Blob(session.chunks, { type: recorder.mimeType || mimeType || "audio/webm" });
+        const audioBase64 = await blobAsBase64(blob);
+        session.controller = new AbortController();
+        const response = await fetch("/api/super-guide-oral", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: session.controller.signal,
+          body: JSON.stringify({
+            repo: repoId,
+            question,
+            mime_type: blob.type,
+            audio_base64: audioBase64,
+          }),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || payload.error) throw new Error(payload.error || response.statusText);
+        if (!session.cancelled) renderOralEvaluation(panel, payload);
+      } catch (err) {
+        if (!session.cancelled && err?.name !== "AbortError") {
+          panel.innerHTML = `<p class="error">${escapeHtml(err?.message || "No se pudo evaluar la respuesta oral.")}</p>`;
+        }
+      } finally {
+        if (state.oralRecording === session) state.oralRecording = null;
+        button.disabled = false;
+        button.textContent = "🎙️ Responder nuevamente";
+      }
+    });
+    recorder.start(1_000);
+    button.classList.add("is-recording");
+    paintElapsed();
+    session.timer = window.setInterval(paintElapsed, 1_000);
+    session.limitTimer = window.setTimeout(() => {
+      if (recorder.state === "recording") recorder.stop();
+    }, 10 * 60 * 1_000);
+    panel.innerHTML = '<p class="super-guide-oral-live"><span aria-hidden="true"></span> Grabando. Desarrollá la respuesta y luego presioná “Detener y evaluar”.</p>';
   }
 
   function stripYamlFrontmatter(md) {
@@ -768,6 +946,10 @@
 
   function hideOpenEditor() {
     if (els.docActions) els.docActions.hidden = true;
+    if (els.superGuideRegenerate) {
+      els.superGuideRegenerate.hidden = true;
+      els.superGuideRegenerate.onclick = null;
+    }
     if (els.openEditor) {
       els.openEditor.hidden = true;
       els.openEditor.dataset.repo = "";
@@ -849,6 +1031,7 @@
   }
 
   function notifyMdLeave() {
+    cancelOralRecording();
     setZenMode(false, false);
     syncZenToggle(false);
     document.dispatchEvent(new CustomEvent("viewer:md-leave"));
@@ -1277,6 +1460,207 @@
     }
   }
 
+  async function openSuperGuide(repoId, historyMode = "push") {
+    rememberMdPos();
+    const gen = ++state.fileGen;
+    const mdPath = "super_guia/README.md";
+    state.repoId = repoId;
+    state.path = "__super_guia__";
+    setHash(repoId, "__super_guia__", historyMode);
+    setCrumb(repoId, "__super_guia__");
+    markActive("__super_guia__");
+    resetSidebarWidth();
+    hideOpenEditor();
+    notifyMdLeave();
+    const wrap = document.createElement("div");
+    wrap.className = "super-guide-page";
+    wrap.innerHTML = '<div class="empty"><p>Cargando SUPER GUÍA…</p></div>';
+    els.viewport.replaceChildren(wrap);
+
+    const renderStatus = (status) => {
+      const job = status.job || {};
+      const running = job.status === "running";
+      const completed = Number(job.completed || 0);
+      const total = Number(job.total || 0);
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const generatedDate = status.generated_at ? new Date(status.generated_at) : null;
+      const generatedLabel = generatedDate && !Number.isNaN(generatedDate.getTime())
+        ? generatedDate.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })
+        : status.generated_at || "sin fecha";
+      const head = document.createElement("header");
+      head.className = "super-guide-head";
+      head.innerHTML = `
+        <div>
+          <p class="study-kicker">Programa + fuentes + exámenes reales</p>
+          <h1>SUPER GUÍA</h1>
+          <p class="home-lead">Mapa exhaustivo de temas, preguntas posibles y respuestas fundamentadas.</p>
+        </div>
+        <button type="button" class="ann-btn-primary super-guide-generate" ${running ? "disabled" : ""}>
+          ${running ? '<span class="study-spinner study-action-spinner" aria-hidden="true"></span> Generando…' : status.exists ? "Regenerar guía" : "Generar guía"}
+        </button>`;
+      const statusBox = document.createElement("div");
+      statusBox.className = `super-guide-status ${job.status ? `is-${job.status}` : ""}`;
+      if (running) {
+        statusBox.innerHTML = `
+          <div class="super-guide-progress"><span style="width:${percent}%"></span></div>
+          <p><strong>${completed}/${total || "…"}</strong> · ${escapeHtml(job.message || "Generando…")}</p>`;
+      } else if (job.status === "error") {
+        statusBox.innerHTML = `<p class="error">${escapeHtml(job.error || job.message || "No se pudo generar la guía.")}</p>`;
+      } else if (status.exists) {
+        statusBox.innerHTML = `<p class="muted">Última generación: ${escapeHtml(generatedLabel)} · prompt v${escapeHtml(status.prompt_version || 1)}</p>`;
+      } else {
+        statusBox.innerHTML = `<p class="muted">Todavía no existe el Markdown. La primera generación puede tardar varios minutos y se guarda por núcleo.</p>`;
+      }
+      return { head, statusBox };
+    };
+
+    const buildReader = (content) => {
+      const reader = document.createElement("article");
+      reader.className = "reader super-guide-reader";
+      const html = marked.parse(stripYamlFrontmatter(content || ""));
+      reader.innerHTML = rewriteMdLinks(html, repoId, mdPath);
+      const headingSlug = (value) =>
+        String(value || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+      reader.querySelectorAll("h2, h3, h4").forEach((heading) => {
+        if (!heading.id) heading.id = headingSlug(heading.textContent);
+      });
+      reader.querySelectorAll('a[href^="#"]:not([href^="#/"])').forEach((link) => {
+        link.addEventListener("click", (event) => {
+          const id = decodeURIComponent(link.getAttribute("href").slice(1));
+          const target = [...reader.querySelectorAll("h2, h3, h4")].find(
+            (heading) => heading.id === id
+          );
+          if (!target) return;
+          event.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      reader.querySelectorAll("h4").forEach((heading) => {
+        const question = String(heading.textContent || "").replace(/^\d+\.\s*/, "").trim();
+        if (!question) return;
+        const controls = document.createElement("div");
+        controls.className = "super-guide-oral-controls";
+        controls.dataset.readerUi = "oral-answer";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "super-guide-oral-button";
+        button.textContent = "🎙️ Responder oralmente";
+        button.setAttribute("aria-label", "Responder oralmente esta pregunta");
+        const panel = document.createElement("section");
+        panel.className = "super-guide-oral-result";
+        panel.dataset.readerUi = "oral-answer";
+        panel.hidden = true;
+        controls.appendChild(button);
+        heading.insertAdjacentElement("afterend", controls);
+        controls.insertAdjacentElement("afterend", panel);
+        button.addEventListener("click", () => startSuperGuideOral(repoId, question, button, panel));
+      });
+      enhanceResourceSeparators(reader);
+      return reader;
+    };
+
+    const startRegeneration = async (button, statusBox = null) => {
+      if (!window.confirm("¿Regenerar toda la Super Guía con los prompts y fuentes actuales?")) return;
+      button.disabled = true;
+      button.innerHTML = '<span class="study-spinner study-action-spinner" aria-hidden="true"></span>';
+      try {
+        const response = await fetch("/api/super-guide-generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ repo: repoId, replace: true }),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || payload.error) throw new Error(payload.error || response.statusText);
+        await openSuperGuide(repoId, "replace");
+      } catch (err) {
+        button.disabled = false;
+        button.textContent = "↻";
+        button.title = err.message || "No se pudo regenerar la guía";
+        if (statusBox) statusBox.innerHTML = `<p class="error">${escapeHtml(err.message || String(err))}</p>`;
+      }
+    };
+
+    try {
+      const status = await api(`/api/super-guide?repo=${encodeURIComponent(repoId)}`);
+      if (gen !== state.fileGen) return;
+      if (status.exists && status.job?.status !== "running") {
+        const file = await api(
+          `/api/file?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent(mdPath)}`
+        );
+        if (gen !== state.fileGen) return;
+        const reader = buildReader(file.content);
+        els.viewport.replaceChildren(reader);
+        renderKatex(reader);
+        showOpenEditor(repoId, mdPath);
+        if (els.superGuideRegenerate) {
+          els.superGuideRegenerate.hidden = false;
+          els.superGuideRegenerate.disabled = false;
+          els.superGuideRegenerate.textContent = "↻";
+          els.superGuideRegenerate.onclick = () => startRegeneration(els.superGuideRegenerate);
+        }
+        // Desde aquí se comporta como el Markdown real (posición, bookmarks y anotaciones),
+        // aunque la URL conserve el atajo virtual de SUPER GUÍA.
+        state.path = mdPath;
+        notifyMdReady(repoId, mdPath, reader);
+        markShown(repoId, "__super_guia__");
+        return;
+      }
+      wrap.replaceChildren();
+      const { head, statusBox } = renderStatus(status);
+      wrap.append(head, statusBox);
+      if (status.exists) {
+        const file = await api(
+          `/api/file?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent(mdPath)}`
+        );
+        if (gen !== state.fileGen) return;
+        const reader = buildReader(file.content);
+        wrap.appendChild(reader);
+        renderKatex(reader);
+        showOpenEditor(repoId, mdPath);
+        notifyMdReady(repoId, mdPath, reader);
+      }
+      const button = head.querySelector(".super-guide-generate");
+      button?.addEventListener("click", async () => {
+        if (status.exists) {
+          await startRegeneration(button, statusBox);
+          return;
+        }
+        button.disabled = true;
+        button.innerHTML = '<span class="study-spinner study-action-spinner" aria-hidden="true"></span> Preparando…';
+        try {
+          const response = await fetch("/api/super-guide-generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ repo: repoId, replace: Boolean(status.exists) }),
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || payload.error) throw new Error(payload.error || response.statusText);
+          await openSuperGuide(repoId, "replace");
+        } catch (err) {
+          button.disabled = false;
+          button.textContent = status.exists ? "Regenerar guía" : "Generar guía";
+          statusBox.innerHTML = `<p class="error">${escapeHtml(err.message || String(err))}</p>`;
+        }
+      });
+      markShown(repoId, "__super_guia__");
+
+      if (status.job?.status === "running") {
+        await new Promise((resolve) => setTimeout(resolve, 1800));
+        if (gen === state.fileGen && state.path === "__super_guia__") {
+          await openSuperGuide(repoId, "replace");
+        }
+      }
+    } catch (err) {
+      if (gen !== state.fileGen) return;
+      showError(err.message || String(err));
+    }
+  }
+
   function renderHome(data) {
     const wrap = document.createElement("div");
     wrap.className = "home";
@@ -1526,6 +1910,7 @@
       const desc = document.createElement("div");
       desc.className = "todo-desc reader";
       desc.innerHTML = renderMarkdownBlock(t.description, repoId);
+      enhanceResourceSeparators(desc);
       details.appendChild(summary);
       details.appendChild(desc);
       body.appendChild(details);
@@ -1699,6 +2084,63 @@
     return rows;
   }
 
+  function examCategoryLabel(category) {
+    const key = String(category || "").trim().toLowerCase();
+    const labels = {
+      primer: "Primer parcial",
+      primer_parcial: "Primer parcial",
+      segundo: "Segundo parcial",
+      segundo_parcial: "Segundo parcial",
+      recuperatorio: "Recuperatorio",
+      final: "Final",
+      finales: "Final",
+      parciales: "Parcial",
+      otros: "Otros",
+    };
+    return labels[key] || key.replace(/[_-]+/g, " ").replace(/^./, (char) => char.toUpperCase());
+  }
+
+  function renderExampleExams(exams) {
+    const section = document.createElement("section");
+    section.className = "home-card exam-examples";
+    section.innerHTML = `
+      <h2>Exámenes de ejemplo (${exams.length})</h2>
+      <p class="muted">Consignas históricas para practicar y responder con comentarios sobre la versión Markdown.</p>`;
+    if (!exams.length) {
+      section.innerHTML += '<p class="muted">Todavía no hay exámenes en <code>examenes/&lt;instancia&gt;/</code>.</p>';
+      return section;
+    }
+    const ul = document.createElement("ul");
+    ul.className = "exam-list exam-example-list";
+    exams.forEach((exam) => {
+      const files = Array.isArray(exam.files) ? exam.files : [];
+      const md = files.find((file) => file.ext === ".md");
+      const preferred = md || files[0];
+      if (!preferred) return;
+      const li = document.createElement("li");
+      const title = document.createElement("a");
+      title.href = hashFor(state.repoId, preferred.path);
+      title.innerHTML = `<strong>${escapeHtml(exam.title || exam.stem || "Examen")}</strong>`;
+      const formats = document.createElement("span");
+      formats.className = "folder-fmts exam-example-formats";
+      sortedFormats(files).forEach((file) => {
+        const link = document.createElement("a");
+        link.className = "folder-fmt";
+        link.href = hashFor(state.repoId, file.path);
+        link.textContent = (file.ext || "").replace(".", "").toUpperCase() || "FILE";
+        link.title = `Abrir ${file.path}`;
+        formats.appendChild(link);
+      });
+      const meta = document.createElement("span");
+      meta.className = "exam-meta";
+      meta.textContent = examCategoryLabel(exam.category);
+      li.append(title, formats, meta);
+      ul.appendChild(li);
+    });
+    section.appendChild(ul);
+    return section;
+  }
+
   async function openExamenes(repoId, historyMode = "push") {
     rememberMdPos();
     const gen = ++state.fileGen;
@@ -1731,6 +2173,13 @@
       } catch {
         store = { tags: [] };
       }
+      let exampleExams = [];
+      try {
+        const catalog = await api(`/api/example-exams?repo=${encodeURIComponent(repoId)}`);
+        exampleExams = catalog.exams || [];
+      } catch {
+        exampleExams = [];
+      }
       if (gen !== state.fileGen) return;
       const rows = parseCalificacionesTable(calMd);
       const wrap = document.createElement("div");
@@ -1738,6 +2187,7 @@
       wrap.innerHTML = `
         <h1>EXÁMENES · ${escapeHtml((state.repos.find((r) => r.id === repoId) || {}).label || repoId)}</h1>
         <p class="home-lead">Notas y contenido etiquetado por instancia. Las etiquetas se administran en ⚙️ · Tags.</p>`;
+      wrap.appendChild(renderExampleExams(exampleExams));
       if (!rows.length) {
         wrap.innerHTML += '<p class="muted">Sin filas en <code>CALIFICACIONES.md</code>.</p>';
       } else {
@@ -1937,6 +2387,7 @@
               ? marked.parse(f.markdown || "")
               : `<pre>${escapeHtml(f.markdown || "")}</pre>`;
           reader.innerHTML = rewriteMdLinks(html, repoId, f.path);
+          enhanceResourceSeparators(reader);
           renderKatex(reader);
         }
         panel.appendChild(reader);
@@ -1974,6 +2425,7 @@
               ? marked.parse(s.markdown || "")
               : `<pre>${escapeHtml(s.markdown || "")}</pre>`;
           sumBody.innerHTML = rewriteMdLinks(sumHtml, repoId, s.path);
+          enhanceResourceSeparators(sumBody);
           renderKatex(sumBody);
           sumPanel.appendChild(sumBody);
           sumSec.appendChild(sumPanel);
@@ -2152,7 +2604,7 @@
       return;
     }
     const table = document.createElement("table");
-    table.className = "home-ann-table";
+    table.className = "home-ann-table home-annotations-table";
     table.innerHTML = `<thead><tr>
       <th>Libro</th>
       <th>Comentarios</th>
@@ -2286,6 +2738,8 @@
       reader.className = "reader";
       const html = marked.parse(stripYamlFrontmatter(file.content || ""));
       reader.innerHTML = rewriteMdLinks(html, repoId, mdPath);
+      enhanceCursadaIndex(reader);
+      enhanceResourceSeparators(reader);
       const cal = document.createElement("section");
       cal.className = "home-card";
       cal.id = "cursada-cal";
@@ -2302,6 +2756,267 @@
       if (gen !== state.fileGen) return;
       showError(err.message || String(err));
     }
+  }
+
+  function enhanceCursadaIndex(reader) {
+    const byDateHeading = Array.from(reader.querySelectorAll("h2")).find(
+      (heading) => heading.textContent.trim().toLocaleLowerCase("es") === "por fecha"
+    );
+    if (!byDateHeading) return;
+
+    let table = byDateHeading.nextElementSibling;
+    while (table && table.tagName !== "TABLE" && table.tagName !== "H2") {
+      table = table.nextElementSibling;
+    }
+    if (!table || table.tagName !== "TABLE") return;
+
+    table.classList.add("cursada-by-date");
+    const headerRow = table.tHead?.rows[0];
+    if (headerRow?.cells[2]) headerRow.cells[2].textContent = "Contenido";
+    const body = table.tBodies[0];
+    if (!body) return;
+
+    const rows = Array.from(body.rows);
+    rows.forEach((row) => {
+      if (row.cells[0]) row.cells[0].dataset.isoDate = row.cells[0].textContent.trim();
+    });
+    rows.sort((left, right) => {
+      const leftDate = left.cells[0]?.dataset.isoDate || "";
+      const rightDate = right.cells[0]?.dataset.isoDate || "";
+      return rightDate.localeCompare(leftDate);
+    });
+    rows.forEach((row) => body.appendChild(row));
+
+    rows.forEach((row) => {
+      const dateCell = row.cells[0];
+      if (dateCell) dateCell.textContent = formatCursadaDate(dateCell.dataset.isoDate || "");
+      const resources = row.cells[2];
+      if (!resources) return;
+      renderCursadaResources(resources);
+    });
+
+    Array.from(reader.querySelectorAll("table")).forEach((otherTable) => {
+      if (otherTable === table) return;
+      const otherHeader = otherTable.tHead?.rows[0];
+      const headers = Array.from(otherHeader?.cells || []);
+      const dateIndex = headers.findIndex(
+        (cell) => cell.textContent.trim().toLocaleLowerCase("es") === "fecha"
+      );
+      const contentIndex = headers.findIndex((cell) =>
+        ["apunte / lecture", "contenido"].includes(
+          cell.textContent.trim().toLocaleLowerCase("es")
+        )
+      );
+      if (contentIndex < 0) return;
+      headers[contentIndex].textContent = "Contenido";
+      Array.from(otherTable.tBodies[0]?.rows || []).forEach((row) => {
+        if (dateIndex >= 0 && row.cells[dateIndex]) {
+          row.cells[dateIndex].textContent = formatCursadaDate(
+            row.cells[dateIndex].textContent.trim()
+          );
+        }
+        const resources = row.cells[contentIndex];
+        if (resources) renderCursadaResources(resources);
+      });
+    });
+  }
+
+  function formatCursadaDate(value) {
+    const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return value;
+    return `${match[3]}/${match[2]}/${match[1].slice(-2)}`;
+  }
+
+  function enhanceResourceSeparators(root) {
+    if (!root) return;
+    const selector = "p, td, th, li";
+    root.querySelectorAll(selector).forEach((container) => {
+      if (container.closest(".cursada-content-list")) return;
+      const ownAnchors = Array.from(container.querySelectorAll("a")).filter(
+        (anchor) => anchor.closest(selector) === container
+      );
+      if (ownAnchors.length < 2) return;
+
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+      const separators = [];
+      let textNode = walker.nextNode();
+      while (textNode) {
+        const owner = textNode.parentElement;
+        if (
+          textNode.nodeValue.includes("·") &&
+          owner?.closest(selector) === container &&
+          !owner.closest("a, code, pre, kbd, math, .katex")
+        ) {
+          separators.push(textNode);
+        }
+        textNode = walker.nextNode();
+      }
+      if (!separators.length) return;
+
+      separators.forEach((node) => {
+        const parts = node.nodeValue.split(/\s*·\s*/);
+        const fragment = document.createDocumentFragment();
+        parts.forEach((part, index) => {
+          if (index > 0) {
+            const lineBreak = document.createElement("br");
+            lineBreak.className = "resource-line-break";
+            fragment.appendChild(lineBreak);
+          }
+          if (part) fragment.appendChild(document.createTextNode(part));
+        });
+        node.replaceWith(fragment);
+      });
+      container.classList.add("resource-lines");
+    });
+  }
+
+  function splitCursadaResourceLines(cell) {
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    const separatorNodes = [];
+    let node = walker.nextNode();
+    while (node) {
+      if (node.nodeValue.includes("·")) separatorNodes.push(node);
+      node = walker.nextNode();
+    }
+    separatorNodes.forEach((textNode) => {
+      const parts = textNode.nodeValue.split(/\s*·\s*/);
+      const fragment = document.createDocumentFragment();
+      parts.forEach((part, index) => {
+        if (index > 0) fragment.appendChild(document.createElement("br"));
+        if (part) fragment.appendChild(document.createTextNode(part));
+      });
+      textNode.replaceWith(fragment);
+    });
+
+    const lines = [];
+    let current = [];
+    Array.from(cell.childNodes).forEach((child) => {
+      if (child.nodeName === "BR") {
+        if (current.some((item) => item.textContent?.trim() || item.nodeType === Node.ELEMENT_NODE)) {
+          lines.push(current);
+        }
+        current = [];
+        return;
+      }
+      current.push(child);
+    });
+    if (current.some((item) => item.textContent?.trim() || item.nodeType === Node.ELEMENT_NODE)) {
+      lines.push(current);
+    }
+    return lines;
+  }
+
+  function cursadaLineAnchor(nodes) {
+    for (const node of nodes) {
+      if (node.nodeType !== Node.ELEMENT_NODE) continue;
+      if (node.matches("a")) return node;
+      const anchor = node.querySelector("a");
+      if (anchor) return anchor;
+    }
+    return null;
+  }
+
+  function cursadaResourceMeta(text, anchor) {
+    const normalized = String(text || "").trim().toLocaleLowerCase("es");
+    const href = String(anchor?.getAttribute("href") || "").toLocaleLowerCase("es");
+    if (/\b(audio|p\d+|parte\s*\d+)\b/.test(normalized) || /\.(m4a|mp3|wav|aac)(?:$|[?#])/.test(href)) {
+      return { kind: "audio", icon: "🔊", label: "Audio" };
+    }
+    if (/[_-]fuente\.mp4(?:$|[?#])/.test(href) || normalized.includes("video fuente")) {
+      return { kind: "source-video", icon: "🎞️", label: "Video fuente" };
+    }
+    if (normalized.includes("lecture") || /\.mp4(?:$|[?#])/.test(href)) {
+      return { kind: "lecture", icon: "🎬", label: "Lecture" };
+    }
+    if (normalized.includes("desgrabado") || /\.txt(?:$|[?#])/.test(href)) {
+      return { kind: "transcript", icon: "📄", label: "Desgrabado" };
+    }
+    if (/\bficha\b/.test(normalized)) {
+      return { kind: "class-sheet", icon: "📑", label: "Ficha de clase" };
+    }
+    if (/\b(obligatoria|bibliograf|krs)\b/.test(normalized)) {
+      return { kind: "bibliography", icon: "📚", label: "Bibliografía" };
+    }
+    if (normalized.includes("apunte")) {
+      return { kind: "notes", icon: "📝", label: "Apunte" };
+    }
+    if (/\.pptx?(?:$|[?#])/.test(href)) {
+      return { kind: "slides", icon: "📊", label: "Presentación" };
+    }
+    if (/\.pdf(?:$|[?#])/.test(href)) {
+      return { kind: "pdf", icon: "📕", label: "PDF" };
+    }
+    if (anchor?.classList.contains("ocr-md")) {
+      return { kind: "ocr", icon: "✨", label: "Texto OCR" };
+    }
+    if (/\.md(?:$|[?#])/.test(href)) {
+      return { kind: "notes", icon: "📝", label: "Apunte" };
+    }
+    return { kind: "link", icon: "🔗", label: "Enlace" };
+  }
+
+  function cursadaAudioPart(text, anchor) {
+    const haystack = `${text || ""} ${anchor?.getAttribute("href") || ""}`;
+    const match = haystack.match(/(?:\bparte[\s_-]*|\bp)(\d+)\b/i);
+    return match ? Number(match[1]) : null;
+  }
+
+  function cursadaResourceIcon(meta) {
+    const icon = document.createElement("span");
+    icon.className = `cursada-content-icon is-${meta.kind}`;
+    icon.textContent = meta.icon;
+    icon.title = meta.label;
+    icon.setAttribute("aria-label", meta.label);
+    return icon;
+  }
+
+  function renderCursadaResources(cell) {
+    const lines = splitCursadaResourceLines(cell);
+    const list = document.createElement("ul");
+    list.className = "cursada-content-list";
+    let audioGroup = null;
+
+    lines.forEach((nodes) => {
+      const text = nodes.map((node) => node.textContent || "").join("").trim();
+      const anchor = cursadaLineAnchor(nodes);
+      const meta = cursadaResourceMeta(text, anchor);
+      const audioPart = meta.kind === "audio" ? cursadaAudioPart(text, anchor) : null;
+
+      if (audioPart && anchor) {
+        if (!audioGroup) {
+          const groupItem = document.createElement("li");
+          groupItem.className = "cursada-content-item cursada-audio-group";
+          const heading = document.createElement("span");
+          heading.className = "cursada-content-main";
+          heading.appendChild(cursadaResourceIcon(meta));
+          heading.appendChild(document.createTextNode("Audio"));
+          const parts = document.createElement("ul");
+          parts.className = "cursada-audio-parts";
+          groupItem.appendChild(heading);
+          groupItem.appendChild(parts);
+          list.appendChild(groupItem);
+          audioGroup = parts;
+        }
+        const partItem = document.createElement("li");
+        anchor.textContent = `Parte ${audioPart}`;
+        partItem.appendChild(anchor);
+        audioGroup.appendChild(partItem);
+        return;
+      }
+
+      audioGroup = null;
+      const item = document.createElement("li");
+      item.className = `cursada-content-item is-${meta.kind}`;
+      item.appendChild(cursadaResourceIcon(meta));
+      const content = document.createElement("span");
+      content.className = "cursada-content-text";
+      nodes.forEach((node) => content.appendChild(node));
+      content.querySelectorAll("img").forEach((image) => image.remove());
+      item.appendChild(content);
+      list.appendChild(item);
+    });
+
+    cell.replaceChildren(list);
   }
 
   function folderTitle(dirPath) {
@@ -2415,6 +3130,10 @@
       await openProgress(repoId, historyMode);
       return;
     }
+    if (path === "__super_guia__") {
+      await openSuperGuide(repoId, historyMode);
+      return;
+    }
     if (path === "__examenes__") {
       await openExamenes(repoId, historyMode);
       return;
@@ -2520,6 +3239,7 @@
           reader.className = "reader";
           const html = marked.parse(stripYamlFrontmatter(data.content || ""));
           reader.innerHTML = rewriteMdLinks(html, repoId, path);
+          enhanceResourceSeparators(reader);
           els.viewport.replaceChildren(reader);
           renderKatex(reader);
           showOpenEditor(repoId, path);
@@ -2571,6 +3291,8 @@
       await openHome(repoId);
     } else if (path === "__progress__") {
       await openProgress(repoId);
+    } else if (path === "__super_guia__") {
+      await openSuperGuide(repoId);
     } else if (path === "__todo__") {
       await openTodos(repoId);
     } else if (path === "__examenes__") {
@@ -2610,6 +3332,7 @@
       btn.addEventListener("click", () => {
         if (item.path === "__home__") openHome(repoId);
         else if (item.path === "__progress__") openProgress(repoId);
+        else if (item.path === "__super_guia__") openSuperGuide(repoId);
         else if (item.path === "__todo__") openTodos(repoId);
         else if (item.path === "__examenes__") openExamenes(repoId);
         else if (item.path === "__cursada__") openCursada(repoId);
@@ -2842,7 +3565,7 @@
     if (
       id === state.shownRepoId &&
       (path || null) === (state.shownPath || null) &&
-      els.viewport.querySelector(".home, .progress-page, .todo-page, .tag-pack, .reader, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
+      els.viewport.querySelector(".home, .progress-page, .super-guide-page, .todo-page, .tag-pack, .reader, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
     ) {
       return;
     }
@@ -2854,6 +3577,7 @@
     if (seq !== state.bootSeq) return;
     if (!path || path === "__home__") await openHome(id, "replace");
     else if (path === "__progress__") await openProgress(id, "replace");
+    else if (path === "__super_guia__") await openSuperGuide(id, "replace");
     else if (path === "__todo__") await openTodos(id, "replace");
     else if (path === "__examenes__") await openExamenes(id, "replace");
     else if (path === "__cursada__" || path === "cursada/README.md") await openCursada(id, "replace");

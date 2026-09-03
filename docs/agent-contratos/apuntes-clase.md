@@ -13,6 +13,18 @@ uba-<código>-…/cursada/<teorico|practico|teorico-practico>/<YYYY-MM-DD>/
 
 Índice de la materia: `cursada/README.md` — **solo tablas** Por fecha / Por tipo (sin prosa de scaffold). Convención de paths, `notas.md`, `.gitkeep` y plantillas: AGENTS de la materia y este contrato. El atajo **CURSADA** del viewer (`#/<repo>/__cursada__`) muestra ese índice y el mismo calendario que HOME. No aplica en `uba-filo-base`. Plantilla: [`templates/TEMPLATE_CURSADA.md`](../../templates/TEMPLATE_CURSADA.md).
 
+### Contrato de la tabla CURSADA
+
+- La columna de recursos se llama **`Contenido`**, no “Apunte / lecture”.
+- En el Markdown fuente, la fecha se conserva como **`YYYY-MM-DD`** para que siga siendo parseable. El viewer la presenta como `DD/MM/AA`.
+- La tabla “Por fecha” puede mantenerse en orden natural de edición: el viewer la ordena automáticamente de más reciente a más antigua.
+- No escribir iconos manualmente. El viewer asigna el icono estable según el rótulo, la clase del enlace y la extensión: apunte/Markdown, lecture/video, desgrabado/TXT, audio, ficha de clase, bibliografía, PDF, presentación, OCR y video fuente.
+- Separar recursos del mismo día con ` · ` en la celda. El viewer los convierte en una lista, un recurso por renglón.
+- Audio único: `[audio](ruta/clase.m4a)`.
+- Audio en partes: `audio [p1](ruta/clase_parte1.m4a) · [p2](ruta/clase_parte2.m4a)`. El viewer lo agrupa bajo **Audio** y muestra `Parte 1`, `Parte 2`, etc. como subítems.
+- Usar rótulos semánticos cuando existan (`apunte`, `lecture`, `desgrabado`, `audio`, `ficha`, `bibliografía`) y conservar extensiones correctas; eso permite clasificar recursos nuevos sin acoplar el índice a iconos concretos.
+- Si una clase teórica o teórico-práctica tiene una ficha correspondiente, incluirla en **Contenido** como `[ficha Tema](../bibliografia/...md)`, tanto en “Por fecha” como en su tabla “Por tipo”. No anteponer “obligatoria”: en este sistema toda ficha de clase se considera material obligatorio y el rótulo sería redundante.
+
 Prompt editorial por materia:
 
 ```text
@@ -73,7 +85,7 @@ Archivo fijo `notas.md`: **documento suplementario breve** de la clase. Se crea 
 | --- | --- |
 | Path | `cursada/<tipo>/<YYYY-MM-DD>/notas.md` |
 | Plantilla | [`TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md) |
-| Índice | **Siempre** actualizar `cursada/README.md` al crear el apunte (fila en **Por fecha** y en la tabla del tipo). Si `CRONOGRAMA.md` tiene fila de esa fecha, linkear ahí también. No esperar pedido. |
+| Índice | **Siempre** actualizar `cursada/README.md` al crear el apunte (fila en **Por fecha** y en la tabla del tipo, columna **Contenido**, según el contrato anterior). Si `CRONOGRAMA.md` tiene fila de esa fecha, linkear ahí también. No esperar pedido. |
 | Cabecera | Apunte · lecture · **ficha** (o `TBD`) |
 | Ficha de clase | PDF/MD en `bibliografia/` stem `ficha_de_clase_*`; ítem `- Ficha de clase:` en `BIBLIOGRAFIA.md`. El viewer HOME las lista después de Exámenes. |
 | Extensión | Preferir **corta** (orden de magnitud: ~1 pantalla; no ensayo) |

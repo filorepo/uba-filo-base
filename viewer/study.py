@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import base64
 import json
+import os
 import re
 import shutil
+import ssl
 import subprocess
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 from generate import call_openai_json
 
@@ -21,9 +26,20 @@ SOURCE_EXTS = {".md", ".pdf", ".txt"}
 # Keeps every current course program intact while bounding a selected book/file.
 # Two contexts at this ceiling are roughly 25k input tokens, with ample room for prompts.
 MAX_CONTEXT = 48_000
+MAX_EXAM_CONTEXT = 24_000
 MAX_ANSWER = 60_000
 MAX_FOCUS = 500
 MAX_HISTORY = 2_000
+MAX_ORAL_AUDIO = 12 * 1024 * 1024
+OPENAI_TRANSCRIPTIONS_URL = "https://api.openai.com/v1/audio/transcriptions"
+ORAL_MIME_EXTENSIONS = {
+    "audio/webm": "webm",
+    "audio/mp4": "m4a",
+    "audio/mpeg": "mp3",
+    "audio/mp3": "mp3",
+    "audio/wav": "wav",
+    "audio/x-wav": "wav",
+}
 
 QUESTION_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -107,6 +123,14 @@ def load_config(repo_root: Path) -> dict[str, Any]:
     if not cleaned:
         return {"error": f"sin niveles válidos en {CONFIG_REL}"}
     payload["complexity_levels"] = sorted(cleaned, key=lambda item: item["value"])
+    valid_values = {item["value"] for item in payload["complexity_levels"]}
+    try:
+        default_complexity = int(payload.get("default_complexity"))
+    except (TypeError, ValueError):
+        default_complexity = payload["complexity_levels"][len(payload["complexity_levels"]) // 2]["value"]
+    if default_complexity not in valid_values:
+        default_complexity = payload["complexity_levels"][len(payload["complexity_levels"]) // 2]["value"]
+    payload["default_complexity"] = default_complexity
     return payload
 
 
@@ -116,6 +140,7 @@ def public_config(repo_root: Path) -> dict[str, Any]:
         return config
     return {
         "version": config.get("version", 1),
+        "default_complexity": config["default_complexity"],
         "levels": [
             {k: level[k] for k in ("value", "label", "description")}
             for level in config["complexity_levels"]
@@ -221,6 +246,38 @@ def _program_context(repo_root: Path) -> tuple[str, str]:
     return "README.md + BIBLIOGRAFIA.md + CRONOGRAMA.md", "".join(parts)[:MAX_CONTEXT]
 
 
+def _example_exam_context(repo_root: Path) -> tuple[list[str], str]:
+    """Return Markdown exams as a bounded style/difficulty reference corpus."""
+    exam_root = repo_root / "examenes"
+    if not exam_root.is_dir():
+        return [], ""
+    paths: list[str] = []
+    parts: list[str] = []
+    used = 0
+    try:
+        candidates = sorted(exam_root.rglob("*.md"), key=lambda path: str(path).lower())
+    except OSError:
+        return [], ""
+    for path in candidates:
+        if path.name.lower() in {"fechas.md", "readme.md"} or path.stem.upper().startswith("TEMPLATE_"):
+            continue
+        text = _file_text(path).strip()
+        if not text:
+            continue
+        rel = path.relative_to(repo_root).as_posix()
+        header = f"\n--- EXAMEN DE EJEMPLO: {rel} ---\n"
+        remaining = MAX_EXAM_CONTEXT - used - len(header)
+        if remaining <= 0:
+            break
+        excerpt = text[:remaining]
+        paths.append(rel)
+        parts.append(header + excerpt)
+        used += len(header) + len(excerpt)
+        if used >= MAX_EXAM_CONTEXT:
+            break
+    return paths, "".join(parts)
+
+
 def _history_path(repo_root: Path) -> Path:
     return repo_root / PROGRESS_REL
 
@@ -237,6 +294,184 @@ def _save_progress(repo_root: Path, payload: dict[str, Any]) -> None:
     attempts = payload.get("attempts") or []
     payload["attempts"] = attempts[-MAX_HISTORY:]
     _write_json(_history_path(repo_root), payload)
+
+
+def _multipart_field(name: str, value: str, boundary: str) -> bytes:
+    return (
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="{name}"\r\n\r\n'
+        f"{value}\r\n"
+    ).encode("utf-8")
+
+
+def transcribe_oral_answer(
+    audio: bytes,
+    *,
+    mime_type: str,
+    model: str,
+    prompt: str,
+) -> str:
+    key = (os.environ.get("OPENAI_API_KEY") or "").strip()
+    if not key:
+        raise RuntimeError("Falta OPENAI_API_KEY en el entorno del viewer (no la pegues en el chat).")
+    mime = (mime_type or "").split(";", 1)[0].strip().lower()
+    extension = ORAL_MIME_EXTENSIONS.get(mime)
+    if not extension:
+        raise RuntimeError("El formato de audio del navegador no está soportado.")
+    if not audio:
+        raise RuntimeError("La grabación está vacía.")
+    if len(audio) > MAX_ORAL_AUDIO:
+        raise RuntimeError("La grabación supera el máximo de 12 MB.")
+    boundary = f"----uba-filo-{uuid.uuid4().hex}"
+    body = b"".join(
+        [
+            _multipart_field("model", model, boundary),
+            _multipart_field("language", "es", boundary),
+            _multipart_field("response_format", "json", boundary),
+            _multipart_field("prompt", prompt[:1_000], boundary),
+            (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="file"; filename="respuesta.{extension}"\r\n'
+                f"Content-Type: {mime}\r\n\r\n"
+            ).encode("utf-8"),
+            audio,
+            f"\r\n--{boundary}--\r\n".encode("utf-8"),
+        ]
+    )
+    req = Request(
+        OPENAI_TRANSCRIPTIONS_URL,
+        data=body,
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(req, timeout=180, context=ssl.create_default_context()) as response:
+            payload = json.load(response)
+    except HTTPError as exc:
+        detail = exc.read().decode("utf-8", "ignore")[:800]
+        raise RuntimeError(f"OpenAI API error {exc.code}: {detail}") from exc
+    except URLError as exc:
+        raise RuntimeError(f"No se pudo llamar a OpenAI: {exc}") from exc
+    except TimeoutError as exc:
+        raise RuntimeError("OpenAI tardó demasiado al transcribir el audio.") from exc
+    text = str(payload.get("text") or "").strip() if isinstance(payload, dict) else ""
+    if not text:
+        raise RuntimeError("OpenAI no devolvió una transcripción.")
+    return text
+
+
+def _super_guide_question(repo_root: Path, question_text: str) -> dict[str, Any] | None:
+    state = _read_json(repo_root / ".meta/super_guia.json", {})
+    needle = re.sub(r"\s+", " ", question_text or "").strip()
+    topics = state.get("topics") if isinstance(state.get("topics"), dict) else {}
+    for topic_id, topic in topics.items():
+        if not isinstance(topic, dict):
+            continue
+        questions = topic.get("questions") if isinstance(topic.get("questions"), list) else []
+        answers = topic.get("answers") if isinstance(topic.get("answers"), list) else []
+        for index, question in enumerate(questions):
+            if not isinstance(question, dict):
+                continue
+            candidate = re.sub(r"\s+", " ", str(question.get("question") or "")).strip()
+            if candidate != needle or index >= len(answers) or not isinstance(answers[index], dict):
+                continue
+            return {
+                "state": state,
+                "topic_id": topic_id,
+                "topic": topic,
+                "question": question,
+                "answer": answers[index],
+                "index": index + 1,
+            }
+    return None
+
+
+def evaluate_super_guide_oral(
+    repo_root: Path,
+    *,
+    repo_id: str,
+    course_label: str,
+    question_text: str,
+    audio_base64: str,
+    mime_type: str,
+) -> dict[str, Any]:
+    config = load_config(repo_root)
+    if "error" in config:
+        return {"error": config["error"]}
+    found = _super_guide_question(repo_root, question_text)
+    if not found:
+        return {"error": "La pregunta no pertenece a la Super Guía vigente."}
+    try:
+        audio = base64.b64decode(audio_base64 or "", validate=True)
+    except (ValueError, TypeError):
+        return {"error": "La grabación recibida es inválida."}
+    oral = config.get("oral") if isinstance(config.get("oral"), dict) else {}
+    model = str(oral.get("transcription_model") or "gpt-4o-transcribe").strip()
+    vocabulary = str(oral.get("transcription_prompt") or "").strip()
+    prompt = f"{vocabulary}\nPregunta de examen: {question_text}".strip()
+    try:
+        transcript = transcribe_oral_answer(
+            audio, mime_type=mime_type, model=model, prompt=prompt
+        )
+    except RuntimeError as exc:
+        return {"error": str(exc)}
+
+    level = next(
+        (
+            item
+            for item in config["complexity_levels"]
+            if item["value"] == config["default_complexity"]
+        ),
+        None,
+    )
+    if level is None:
+        return {"error": "No se encontró el nivel estándar de parcial."}
+    question = found["question"]
+    topic = found["topic"]
+    guide_answer = found["answer"]
+    expected = [str(value).strip() for value in question.get("operations", []) if str(value).strip()]
+    scope = str(question.get("scope") or "").strip()
+    if scope:
+        expected.insert(0, f"Cubrir el alcance indicado: {scope}")
+    if len(expected) < 2:
+        expected.append("Responder integralmente la consigna con precisión conceptual.")
+    sources = [str(value) for value in guide_answer.get("sources", []) if str(value).strip()]
+    record = {
+        "id": str(uuid.uuid4()),
+        "repo": repo_id,
+        "course": course_label,
+        "created_at": _now(),
+        "status": "pending",
+        "complexity": level["value"],
+        "complexity_label": level["label"],
+        "program_path": str(found["state"].get("program_path") or ""),
+        "source_path": "super_guia/README.md",
+        "example_exam_paths": found["state"].get("example_exam_paths") or [],
+        "focus": f"Super Guía · {topic.get('code', '')} — {topic.get('title', '')}",
+        "topic": str(topic.get("title") or "").strip(),
+        "source_basis": " · ".join(sources),
+        "question": str(question.get("question") or "").strip(),
+        "expected_points": expected,
+        "ideal_answer": str(guide_answer.get("answer") or "").strip(),
+        "answer_mode": "oral",
+        "origin": "super_guia",
+        "oral_transcription_model": model,
+        "super_guide_topic_id": found["topic_id"],
+        "super_guide_question_index": found["index"],
+    }
+    history = load_progress(repo_root)
+    history["attempts"].append(record)
+    try:
+        _save_progress(repo_root, history)
+    except OSError as exc:
+        return {"error": str(exc)}
+    evaluated = evaluate_answer(repo_root, attempt_id=record["id"], answer=transcript)
+    if "error" not in evaluated:
+        evaluated["transcript"] = transcript
+    return evaluated
 
 
 def create_question(
@@ -260,6 +495,7 @@ def create_question(
     program_rel, program_text = _program_context(repo_root)
     if not program_text.strip():
         return {"error": "no se pudo leer el programa vigente"}
+    exam_paths, exam_text = _example_exam_context(repo_root)
 
     selected_rel = ""
     selected_text = ""
@@ -283,6 +519,11 @@ def create_question(
     template = str(generation.get("prompt") or "").strip()
     if not system or not template:
         return {"error": "prompt de generación incompleto"}
+    calibration = config.get("exam_calibration")
+    if isinstance(calibration, (dict, list)):
+        calibration_text = json.dumps(calibration, ensure_ascii=False, indent=2)
+    else:
+        calibration_text = str(calibration or "").strip()
     try:
         user = template.format(
             course=course_label,
@@ -293,6 +534,9 @@ def create_question(
             program=program_text[:MAX_CONTEXT],
             source_path=selected_rel or "(sin fuente específica; usar el programa completo)",
             source=selected_text[:MAX_CONTEXT] if selected_text else "(sin fuente específica)",
+            example_exam_paths="\n".join(f"- {path}" for path in exam_paths) or "(ninguno disponible)",
+            example_exams=exam_text or "(sin exámenes de ejemplo disponibles)",
+            exam_calibration=calibration_text or "(sin calibración manual adicional)",
             focus=focus or "(sin recorte adicional)",
             recent_questions="\n".join(f"- {q}" for q in recent) or "(ninguna)",
         )
@@ -326,6 +570,7 @@ def create_question(
         "complexity_label": level["label"],
         "program_path": program_rel,
         "source_path": selected_rel,
+        "example_exam_paths": exam_paths,
         "focus": focus,
         "topic": str(generated.get("topic") or "").strip(),
         "source_basis": str(generated.get("source_basis") or "").strip(),
@@ -375,6 +620,15 @@ def evaluate_answer(repo_root: Path, *, attempt_id: str, answer: str) -> dict[st
         )
     except (KeyError, ValueError) as exc:
         return {"error": f"placeholder inválido en prompt de evaluación: {exc}"}
+    if record.get("answer_mode") == "oral":
+        oral = config.get("oral") if isinstance(config.get("oral"), dict) else {}
+        oral_evaluation = str(oral.get("evaluation_instruction") or "").strip()
+        if not oral_evaluation:
+            oral_evaluation = (
+                "Esta respuesta fue transcripta automáticamente desde audio. Evaluá el contenido "
+                "semántico recuperable y no penalices artefactos plausibles del reconocimiento de voz."
+            )
+        user += f"\n\nCriterio obligatorio para esta respuesta oral transcripta:\n{oral_evaluation}"
     try:
         result = call_openai_json(
             system,

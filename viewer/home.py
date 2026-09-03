@@ -62,6 +62,9 @@ TREE_IGNORE = {
     "NO_APLICA.md",
 }
 
+EXAMPLE_EXAM_EXTS = {".md", ".pdf"}
+EXAMPLE_EXAM_SKIP = {"fechas.md", "readme.md"}
+
 
 def is_tree_empty(path: Path) -> bool:
     """True if the directory has no visible files (only .gitkeep / hidden / empty dirs)."""
@@ -77,6 +80,65 @@ def is_tree_empty(path: Path) -> bool:
         if entry.is_dir() and not is_tree_empty(entry):
             return False
     return True
+
+
+def _example_exam_title(md_path: Path, fallback: str) -> str:
+    try:
+        for line in md_path.read_text(encoding="utf-8").splitlines()[:40]:
+            match = re.match(r"^#\s+(.+?)\s*$", line)
+            if match:
+                return match.group(1).strip()
+    except (OSError, UnicodeError):
+        pass
+    return fallback.replace("_", " ").replace("-", " ").strip().title()
+
+
+def load_example_exams(root: Path) -> list[dict[str, Any]]:
+    """Discover example exams and group matching Markdown/PDF files by stem."""
+    exam_root = root / "examenes"
+    if not exam_root.is_dir():
+        return []
+
+    grouped: dict[tuple[str, str], dict[str, Any]] = {}
+    try:
+        paths = sorted(exam_root.rglob("*"), key=lambda p: str(p).lower())
+    except OSError:
+        return []
+
+    for path in paths:
+        if not path.is_file() or path.suffix.lower() not in EXAMPLE_EXAM_EXTS:
+            continue
+        if path.name.lower() in EXAMPLE_EXAM_SKIP or path.stem.upper().startswith("TEMPLATE_"):
+            continue
+        rel_inside = path.relative_to(exam_root)
+        category = rel_inside.parts[0] if len(rel_inside.parts) > 1 else "otros"
+        key = (str(rel_inside.parent), path.stem.lower())
+        item = grouped.setdefault(
+            key,
+            {
+                "id": "/".join((*rel_inside.parent.parts, path.stem)),
+                "stem": path.stem,
+                "category": category,
+                "title": path.stem.replace("_", " ").replace("-", " ").strip().title(),
+                "files": [],
+            },
+        )
+        item["files"].append(
+            {
+                "name": path.name,
+                "path": path.relative_to(root).as_posix(),
+                "ext": path.suffix.lower(),
+                "size": path.stat().st_size,
+            }
+        )
+        if path.suffix.lower() == ".md":
+            item["title"] = _example_exam_title(path, path.stem)
+
+    result = list(grouped.values())
+    for item in result:
+        item["files"].sort(key=lambda file: (file["ext"] != ".md", file["ext"]))
+    result.sort(key=lambda item: (item["category"].lower(), item["title"].lower()))
+    return result
 
 EXAM_SOON_DAYS = 10
 

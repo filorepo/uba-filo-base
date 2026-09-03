@@ -36,6 +36,7 @@ from home import (
     count_in_progress,
     exam_soon,
     is_tree_empty,
+    load_example_exams,
     load_exams,
     load_todos,
     mutate_todo,
@@ -45,6 +46,7 @@ from home import (
 from study import (
     create_question,
     evaluate_answer,
+    evaluate_super_guide_oral,
     load_bookmarks,
     public_config as public_study_config,
     public_progress,
@@ -52,6 +54,7 @@ from study import (
     source_catalog,
     toggle_bookmark,
 )
+from super_guide import public_status as public_super_guide_status, start_generation as start_super_guide
 
 STATIC_DIR = VIEWER_DIR / "static"
 BASE_REPO = VIEWER_DIR.parent
@@ -71,6 +74,8 @@ REPO_CATALOG: list[dict[str, str]] = [
         "dirname": "uba-12012-fundamentos-filo",
     },
 ]
+
+SUPER_GUIDE_REPOS = {"12001", "12012"}
 
 IGNORE_NAMES = TREE_IGNORE
 
@@ -295,6 +300,7 @@ META_DIR = ".meta"
 ANN_MAX_BODY = 2_000_000
 GENERATE_MAX_BODY = 80_000
 STUDY_MAX_BODY = 100_000
+ORAL_STUDY_MAX_BODY = 18_000_000
 EDIT_MD_MAX_BODY = 160_000
 ANN_TYPES = {"highlight", "comment", "concept"}
 
@@ -752,6 +758,15 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload)
             return
 
+        if path == "/api/example-exams":
+            repo = (qs.get("repo") or [""])[0]
+            info = repo_map().get(repo)
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            self._send_json({"repo": repo, "exams": load_example_exams(info["root"])})
+            return
+
         if path == "/api/tree":
             repo = (qs.get("repo") or [""])[0]
             rel = (qs.get("path") or [""])[0]
@@ -881,6 +896,17 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload)
             return
 
+        if path == "/api/super-guide":
+            repo = (qs.get("repo") or [""])[0]
+            info = repo_map().get(repo)
+            if not info or not info["exists"] or repo not in SUPER_GUIDE_REPOS:
+                self._send_json({"error": "Super Guía no habilitada para esta materia"}, 404)
+                return
+            payload = public_super_guide_status(info["root"])
+            payload.update({"repo": info["id"], "label": info["label"]})
+            self._send_json(payload)
+            return
+
         if path == "/api/progress":
             repo = (qs.get("repo") or [""])[0]
             repos = repo_map()
@@ -970,15 +996,17 @@ class ViewerHandler(BaseHTTPRequestHandler):
         max_body = (
             GENERATE_MAX_BODY
             if path == "/api/generate"
+            else ORAL_STUDY_MAX_BODY
+            if path == "/api/super-guide-oral"
             else STUDY_MAX_BODY
-            if path in {"/api/study-question", "/api/study-evaluate", "/api/bookmarks"}
+            if path in {"/api/study-question", "/api/study-evaluate", "/api/bookmarks", "/api/super-guide-generate"}
             else EDIT_MD_MAX_BODY
             if path == "/api/edit-md"
             else None
         )
         body, err = self._read_json_body(max_body)
 
-        if path in {"/api/study-question", "/api/study-evaluate", "/api/bookmarks"}:
+        if path in {"/api/study-question", "/api/study-evaluate", "/api/bookmarks", "/api/super-guide-generate", "/api/super-guide-oral"}:
             if err:
                 self._send_json({"error": err}, 400)
                 return
@@ -990,7 +1018,29 @@ class ViewerHandler(BaseHTTPRequestHandler):
             if not info or not info["exists"] or repo == "base":
                 self._send_json({"error": "materia no encontrada"}, 404)
                 return
-            if path == "/api/study-question":
+            if path == "/api/super-guide-generate":
+                if repo not in SUPER_GUIDE_REPOS:
+                    self._send_json({"error": "Super Guía no habilitada para esta materia"}, 404)
+                    return
+                payload = start_super_guide(
+                    info["root"],
+                    repo_id=info["id"],
+                    course_label=str(info.get("label") or ""),
+                    replace=bool(body.get("replace")),
+                )
+            elif path == "/api/super-guide-oral":
+                if repo not in SUPER_GUIDE_REPOS:
+                    self._send_json({"error": "Super Guía no habilitada para esta materia"}, 404)
+                    return
+                payload = evaluate_super_guide_oral(
+                    info["root"],
+                    repo_id=info["id"],
+                    course_label=str(info.get("label") or ""),
+                    question_text=str(body.get("question") or ""),
+                    audio_base64=str(body.get("audio_base64") or ""),
+                    mime_type=str(body.get("mime_type") or ""),
+                )
+            elif path == "/api/study-question":
                 try:
                     complexity = int(body.get("complexity"))
                 except (TypeError, ValueError):

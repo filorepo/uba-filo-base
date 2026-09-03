@@ -90,7 +90,7 @@
   function isUi(el) {
     if (!el || !el.closest) return false;
     return Boolean(
-      el.closest("#ann-menu, #ann-hover, #ann-comment-overlay, #ann-concept-overlay, #ann-concept-list-overlay, #ann-edit-overlay, #ann-generate-menu, #ann-generate-overlay, [data-concept-ui]")
+      el.closest("#ann-menu, #ann-hover, #ann-comment-overlay, #ann-concept-overlay, #ann-concept-list-overlay, #ann-edit-overlay, #ann-generate-menu, #ann-generate-overlay, [data-concept-ui], [data-reader-ui]")
     );
   }
 
@@ -116,7 +116,7 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const parent = node.parentElement;
-        return parent && parent.closest("[data-concept-ui]")
+        return parent && parent.closest("[data-concept-ui], [data-reader-ui]")
           ? NodeFilter.FILTER_REJECT
           : NodeFilter.FILTER_ACCEPT;
       },

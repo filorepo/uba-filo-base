@@ -55,6 +55,7 @@ prompts/
 - [ ] `prompts/TRANSCRIPT_PROMPT.md` (adaptar desde hermana o pedir al usuario el prompt editorial)
 - [ ] `prompts/viewer_generate.json` (**6** ítems título+prompt para el menú Generar del viewer, incluido «Explicación extendida»; copiar [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) y adaptar al perfil)
 - [ ] `prompts/viewer_concepts.json` (criterio para conceptualizar todos los párrafos de cualquier `.md`; copiar [`TEMPLATE_VIEWER_CONCEPTS.json`](../../templates/TEMPLATE_VIEWER_CONCEPTS.json) y adaptar al perfil; contrato [`viewer-concepts.md`](viewer-concepts.md))
+- [ ] **SUPER GUÍA** para toda nueva materia no excluida expresamente: `prompts/super_guia.json` desde [`TEMPLATE_SUPER_GUIA.json`](../../templates/TEMPLATE_SUPER_GUIA.json), programa oficial parseable y registro en ambas allowlists; contrato [`super-guia.md`](super-guia.md). Si aún faltan fuentes, dejar la generación inicial como pendiente en `TODO.md`, no inventar respuestas.
 
 ### B. Material oficial
 
@@ -112,6 +113,8 @@ Reglas: una sola copia por archivo; `BIBLIOGRAFIA.md` es la fuente de verdad del
 | `bibliografia/README.md` | Índice de **archivos** PDF en la carpeta (no reemplaza `BIBLIOGRAFIA.md`) |
 | `cursada/README.md` | **Solo tablas** Por fecha / Por tipo (fecha, apunte, `notas.md`, lecture). Sin prosa de scaffold. Atajo **CURSADA** (`#/<repo>/__cursada__`): este MD + calendario HOME. Plantilla: [`TEMPLATE_CURSADA.md`](../../templates/TEMPLATE_CURSADA.md) |
 | `prompts/viewer_generate.json` | 6 prompts del menú Generar del viewer, incluido «Explicación extendida». Contrato: [`viewer-generate.md`](viewer-generate.md) · plantilla: [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) |
+| `prompts/super_guia.json` | Prompts independientes para preguntas y respuestas, versión y límites de contexto de la Super Guía opt-in |
+| `super_guia/README.md` | Output generado, persistente y anotable; una sección por cada tema oficial, con ≥10 preguntas, respuestas y fuentes |
 | `.meta/content_tags.json` | Packs de examen (kind + exam). Lo crea el viewer al marcar; al armar un parcial, seguir [`content-tags.md`](content-tags.md) |
 
 **Fichas de clase.** En `bibliografia/` con stem `ficha_de_clase_<slug>` (PDF + OCR MD). Listarlas en `BIBLIOGRAFIA.md` como `- Ficha de clase: …`. El viewer HOME (después de Exámenes) las lista automático; si no hay, la sección no aparece. Ficha de presentación (organizacional) va en `administracion/`, no en `bibliografia/`. Al agregar una ficha: copiar a `bibliografia/`, OCR, linkear en `BIBLIOGRAFIA.md` + `bibliografia/README.md` + `notas.md` / cronograma de la clase.
@@ -133,6 +136,7 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 | Prompt ejemplo (antigua) | `uba-12001-historia-filo-antigua/prompts/TRANSCRIPT_PROMPT.md` |
 | Prompts de generación (viewer) | [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json) · contrato [`viewer-generate.md`](viewer-generate.md) |
 | Conceptos masivos (viewer) | [`TEMPLATE_VIEWER_CONCEPTS.json`](../../templates/TEMPLATE_VIEWER_CONCEPTS.json) · contrato [`viewer-concepts.md`](viewer-concepts.md) · CLI `viewer/concepts.py` |
+| Super Guía | [`TEMPLATE_SUPER_GUIA.json`](../../templates/TEMPLATE_SUPER_GUIA.json) · contrato [`super-guia.md`](super-guia.md) · CLI `viewer/super_guide.py` |
 | Plantilla índice de cursada | [`TEMPLATE_CURSADA.md`](../../templates/TEMPLATE_CURSADA.md) |
 | Plantilla TPs (índice) | [`TEMPLATE_TPS.md`](../../templates/TEMPLATE_TPS.md) |
 | Plantilla TP (entrega) | [`TEMPLATE_TP.md`](../../templates/TEMPLATE_TP.md) |
@@ -145,10 +149,11 @@ Por clase (`cursada/<tipo>/<YYYY-MM-DD>/`): apunte `<tipo>_<tema>.{md,txt,mp4}` 
 
 1. No inventar fechas de parciales ni comisiones.
 2. No mezclar apuntes de otra materia en el repo nuevo.
-3. Los prompts configurables **no** se embeben en AGENTS: transcripción vive en `prompts/TRANSCRIPT_PROMPT.md`; los 6 prompts de generación en `prompts/viewer_generate.json`; conceptualización masiva en `prompts/viewer_concepts.json`. AGENTS solo enlaza sus contratos.
+3. Los prompts configurables **no** se embeben en AGENTS: transcripción vive en `prompts/TRANSCRIPT_PROMPT.md`; los 6 prompts de generación en `prompts/viewer_generate.json`; conceptualización masiva en `prompts/viewer_concepts.json`; Super Guía en `prompts/super_guia.json`. AGENTS solo enlaza sus contratos.
 4. No recrear `TEMPLATE_CLASE.md`: la estructura la define el prompt de la materia.
 5. Marcar pendientes explícitos en `TODO.md` si falta programa/bibliografía; fechas de examen en `examenes/fechas.md` (`TBD` si no están confirmadas) y el volcado humano en `CRONOGRAMA.md`. TPs en `tps/README.md`; al agregar un TP, copiar `TEMPLATE_TP.md` (override local si existe) a la carpeta del TP y linkearlo en ambos README; notas en `CALIFICACIONES.md` (`TBD` si no hay devolución).
 6. No volver a meter el listado bibliográfico completo ni el cronograma clase a clase dentro del `README.md`.
 7. `.meta/` lo crea el viewer (resaltado/comentario de `.md`: `.meta/<ruta>.json`; packs de examen: `.meta/content_tags.json`). No scaffold vacío; no agregarlo al `.gitignore`; no borrar sin pedido. Packs: [`content-tags.md`](content-tags.md).
 8. Fichas de clase: `bibliografia/ficha_de_clase_*` (o el path de unidad/TP) + ítem `- Ficha de clase:` en `BIBLIOGRAFIA.md`. El HOME de la materia las lista solo si hay.
 9. EJERCICIOS: solo si el código de la materia está en `EJERCICIOS_REPOS` (`viewer/static/app.js`; hoy Lógica). Layout: `ejercicios/<stem_guia>/resolucion.md` + README índice. Guía en `bibliografia/`. No scaffold en materias sin guía.
+10. SUPER GUÍA forma parte del onboarding estándar de nuevas materias, salvo exclusión expresa como Lógica en esta etapa. Requiere programa oficial, fuentes Markdown suficientes, config propia, código en `SUPER_GUIA_REPOS` y `SUPER_GUIDE_REPOS`, dry-run exhaustivo y generación inicial. Si los insumos todavía no existen, registrar el pendiente y habilitarla al incorporarlos. Exámenes reales calibran consignas pero nunca fundamentan respuestas.

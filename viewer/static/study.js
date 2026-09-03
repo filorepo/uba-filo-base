@@ -275,9 +275,10 @@
       if (levels.length) {
         els.complexity.min = Math.min(...levels.map((level) => Number(level.value)));
         els.complexity.max = Math.max(...levels.map((level) => Number(level.value)));
-        if (!levelFor(els.complexity.value)) {
-          els.complexity.value = levels[Math.floor(levels.length / 2)].value;
-        }
+        const configuredDefault = Number(state.config.default_complexity);
+        els.complexity.value = levelFor(configuredDefault)
+          ? configuredDefault
+          : levels[Math.floor(levels.length / 2)].value;
       }
       fillSources(state.config.sources || []);
       updateComplexity();
@@ -544,6 +545,8 @@
         ${score == null ? '<span class="progress-pending">Pendiente</span>' : `<strong class="progress-score">${score}/10</strong>`}
       </div>
       <p class="progress-attempt-meta">${escapeHtml(attempt.complexity_label || "")}${
+        attempt.answer_mode === "oral" ? " · 🎙️ Respuesta oral" : ""
+      }${
         attempt.focus ? ` · Enfoque: ${escapeHtml(attempt.focus)}` : ""
       } · ${source}</p>
       <h3>${escapeHtml(attempt.question || "")}</h3>

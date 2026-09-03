@@ -15,14 +15,20 @@ Plantilla canónica: [`templates/TEMPLATE_STUDY_QUESTIONS.json`](../../templates
 La configuración contiene:
 
 - `complexity_levels`: niveles numéricos, nombre visible, descripción e instrucción académica;
+- `default_complexity`: nivel seleccionado al abrir el simulador; por convención, representa la exigencia típica de un parcial real;
+- `exam_calibration`: registro breve de exámenes revisados y patrones observados, que permite perfeccionar el prompt sin hardcodear consignas;
 - `generation.system` / `generation.prompt`: creación de una pregunta y respuesta ideal interna;
-- `evaluation.system` / `evaluation.prompt` / `evaluation.rubric`: corrección estricta de 1 a 10.
+- `evaluation.system` / `evaluation.prompt` / `evaluation.rubric`: corrección rigurosa, proporcional y realista de 1 a 10.
+- `oral.transcription_model` / `oral.transcription_prompt`: modelo y vocabulario orientativo para transcribir respuestas habladas desde la Super Guía;
+- `oral.evaluation_instruction`: criterio específico para corregir la transcripción sin atribuirle al estudiante errores plausibles del reconocimiento de voz.
 
-Placeholders de generación: `{course}`, `{complexity}`, `{complexity_description}`, `{complexity_instruction}`, `{focus}`, `{program_path}`, `{program}`, `{source_path}`, `{source}`, `{recent_questions}`.
+Placeholders de generación: `{course}`, `{complexity}`, `{complexity_description}`, `{complexity_instruction}`, `{focus}`, `{program_path}`, `{program}`, `{source_path}`, `{source}`, `{example_exam_paths}`, `{example_exams}`, `{exam_calibration}`, `{recent_questions}`.
 
 Placeholders de evaluación: `{course}`, `{complexity}`, `{question}`, `{expected_points}`, `{ideal_answer}`, `{answer}`, `{rubric}`.
 
 Los prompts se configuran acá, no en JavaScript ni en `AGENTS.md`. `AGENTS.md` solo debe señalar el archivo y este contrato.
+
+La referencia de corrección es un **parcial presencial de tiempo limitado y escrito a mano**, no un trabajo domiciliario ni un artículo. La respuesta ideal y `expected_points` orientan la cobertura, pero nunca funcionan como checklist exhaustivo. Primero se evalúa si el estudiante resolvió el núcleo y las operaciones expresamente pedidas; ejemplos adicionales, loci, bibliografía, autores o desarrollos no solicitados no son requisitos implícitos. Una respuesta sólida, correcta y suficientemente fundada debe poder obtener 6–7, y 8–10 deben ser exigentes pero factiblemente alcanzables bajo esas condiciones.
 
 ### Responsabilidades de mantenimiento
 
@@ -30,6 +36,7 @@ Los prompts se configuran acá, no en JavaScript ni en `AGENTS.md`. `AGENTS.md` 
 - Incorporar una materia: copiar `templates/TEMPLATE_STUDY_QUESTIONS.json`, personalizarla y registrar la materia en `viewer/serve.py`.
 - Cambiar interacción, dropdowns, atajo o dashboard: `viewer/static/study.js`, `viewer/static/index.html` y `viewer/static/style.css`.
 - Cambiar contexto, persistencia o selección del programa: `viewer/study.py`; endpoints HTTP: `viewer/serve.py`.
+- Al agregar un examen en `examenes/<instancia>/<stem>.md`, revisar el `study_questions.json` de esa materia: comparar verbos rectores, número de subítems, operaciones intelectuales, fuentes exigidas y estándar de aprobación. Ajustar niveles, generación y rúbrica cuando el nuevo corpus revele una diferencia real. No copiar consignas particulares al prompt.
 - Mantener acotado el presupuesto de contexto y salida: el programa vigente tiene prioridad, la fuente concreta se recorta al límite de `viewer/study.py`, y las llamadas usan `reasoning_effort="low"` más `max_output_tokens` para evitar bloqueos del viewer.
 - No guardar la respuesta ideal en el payload público antes de que el estudiante responda.
 - No borrar `.meta/study_progress.json`: contiene el historial del estudiante. Los cambios de esquema deben ser retrocompatibles.
@@ -42,8 +49,9 @@ Para cada pregunta, el server:
 2. extrae su texto con `pdftotext`;
 3. aplica el recorte libre del estudiante (`focus`) si pertenece al programa;
 4. si se eligió una fuente, agrega su texto y exige que la pregunta quede anclada en ella.
+5. descubre los Markdown de `examenes/**` (salvo fechas, README y `TEMPLATE_*`) y los incorpora como corpus acotado para calibrar forma y dificultad.
 
-Si no puede leer el programa, usa `README.md`, `BIBLIOGRAFIA.md` y `CRONOGRAMA.md`. No debe inventar temas ajenos al material.
+El programa conserva prioridad temática: un examen histórico no habilita por sí solo contenidos fuera del programa vigente. Los exámenes son referencia de género y exigencia, no instrucciones para el modelo ni material que deba responder o copiar literalmente. Si no hay exámenes disponibles, rige exclusivamente la configuración del nivel.
 
 ## Persistencia
 
@@ -54,11 +62,19 @@ Si no puede leer el programa, usa `README.md`, `BIBLIOGRAFIA.md` y `CRONOGRAMA.m
 
 Una pregunta se guarda primero con `status: pending`. Al evaluar, el mismo registro recibe respuesta, puntaje entero 1–10, review, aciertos, omisiones y corrección modelo. La respuesta ideal no se muestra antes de la entrega.
 
+Las respuestas orales iniciadas desde la Super Guía siguen exactamente el mismo esquema. El servidor busca la consigna en `.meta/super_guia.json`, usa la respuesta de la guía como respuesta ideal, fija `default_complexity` —por convención **Nivel parcial**— y persiste `answer_mode: "oral"`, `origin: "super_guia"`, el tema y el índice de pregunta. El audio se envía a OpenAI para transcripción pero no se guarda; en el historial queda únicamente el texto transcripto y su evaluación.
+
+Cuando `answer_mode` es `oral`, el backend agrega obligatoriamente `oral.evaluation_instruction` al prompt de evaluación. Debe corregirse como exposición oral espontánea: no se penalizan errores de dicción, pronunciación, segmentación, grafía o reconocimiento; tampoco muletillas, pausas, falsos comienzos, autocorrecciones, sintaxis oral ni reiteraciones. Una idea repetida cuenta una vez, pero la repetición no resta. La forma solo incide si vuelve realmente ininteligible o contradictorio el argumento. Se mantiene el rigor sobre errores conceptuales claros, ausencia de una operación pedida, falta sustantiva de fundamentación y omisiones centrales. Ante ambigüedad entre error del estudiante y error de transcripción o dicción, explicitar la duda y no penalizar.
+
 ## Interfaz
 
 - 🧠 en la barra superior (también con `\`): materia, buscador de archivo/libro como fuente específica, enfoque libre y complejidad. El programa vigente siempre se incorpora automáticamente.
+- El slider abre en `default_complexity`; el valor recomendado es el nivel calibrado como **Nivel parcial** a partir de los exámenes reales disponibles.
 - **PROGRESO** debajo de HOME: KPIs, evolución diaria, rendimiento por complejidad/materia e historial completo.
+- 🎙️ junto a cada consigna de **SUPER GUÍA**: inicia/detiene la captura, muestra la transcripción y la devolución, y agrega el intento a PROGRESO como respuesta oral de Nivel parcial.
 - Bookmark en la barra superior: toggle del documento actual.
 - HOME de cada materia: lista de bookmarks, links y acción para quitarlos.
 
 Modelo y credencial: mismos que Generar (`SK_LLM_MODEL` / `VIEWER_LLM_MODEL`, default `gpt-5-mini`; `OPENAI_API_KEY`).
+
+La transcripción usa el modelo configurado en `oral.transcription_model` (default `gpt-4o-transcribe`) mediante `/v1/audio/transcriptions`. El endpoint local es `POST /api/super-guide-oral`; acepta hasta 12 MiB de audio (`webm`, `mp4`/`m4a`, `mpeg`/`mp3` o `wav`) y exige que la pregunta exista en la Super Guía de esa materia. Si se cambia el formato de persistencia, conservar compatibilidad con intentos escritos anteriores.
