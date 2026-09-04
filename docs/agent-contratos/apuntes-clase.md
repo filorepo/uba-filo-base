@@ -7,6 +7,7 @@ uba-<código>-…/cursada/<teorico|practico|teorico-practico>/<YYYY-MM-DD>/
   <tipo>_<tema>.txt          # desgrabado Whisper (si aplica)
   <tipo>_<tema>.md           # apunte enriquecido
   <tipo>_<tema>.mp4          # lecture Remotion (si aplica)
+  <tipo>_<tema>.vtt          # subtítulos WebVTT homónimos de la lecture
   notas.md                   # suplemento corto: se crea junto con el apunte
   assets/                    # opcional: pocas imágenes si aportan a notas.md
 ```
@@ -37,7 +38,7 @@ Plantilla de notas (nueva / moving forward): [`templates/TEMPLATE_NOTAS_CLASE.md
 
 1. Audio de la clase → CLI `sk transcribe` (repo `~/Documents/personal/sk`).
 2. Skill Cursor: `sk-transcribe`.
-3. Video-clase opcional → `sk lecture` (skill `sk-lecture`).
+3. Video-clase opcional → `sk lecture` (skill `sk-lecture`). Por defecto debe producir el `.mp4` y su `.vtt` homónimo; el viewer carga ese sidecar automáticamente.
 4. La **estructura del Markdown** la define `prompts/TRANSCRIPT_PROMPT.md` de esa materia (Lógica ≠ Fundamentos ≠ Historia Antigua).
 5. No hay `TEMPLATE_CLASE.md` en los repos de materia: quedó obsoleto frente a los prompts por materia.
 6. **Después del apunte, sin esperar pedido:** inicializar `notas.md` corto (plantilla de notas; no duplicar el apunte ni el resumen-bib); indexar en `cursada/README.md` (**Por fecha** y **Por tipo**); si `CRONOGRAMA.md` tiene fila de esa fecha/clase, linkear el apunte. **No** crear `notas.md` vacío: si la fecha no tiene contenido, dejar la carpeta (`.gitkeep` si hace falta). El viewer no muestra carpetas que solo tienen `.gitkeep` / ocultos.
@@ -60,9 +61,16 @@ Plantilla de notas (nueva / moving forward): [`templates/TEMPLATE_NOTAS_CLASE.md
 
 ## Naming
 
-`<tipo>_<tema>.{md,txt,mp4}` — `tipo` ∈ `teorico` \| `practico` \| `teorico-practico`.  
+`<tipo>_<tema>.{md,txt,mp4,vtt}` — `tipo` ∈ `teorico` \| `practico` \| `teorico-practico`.  
 `tema` en snake_case, corto pero informativo.  
 Carpeta contenedora: `cursada/<tipo>/<YYYY-MM-DD>/` (ahí vive la fecha).
+
+## Lectures y subtítulos
+
+- Toda lecture completa debe incluir un WebVTT con el mismo stem: `clase.mp4` → `clase.vtt`.
+- `sk lecture` genera el sidecar por defecto a partir del video final, de modo que los tiempos correspondan a la narración renderizada. `--no-subtitles` sólo se usa si el usuario lo pide expresamente.
+- Si el video se divide por tamaño en `_parteN.mp4`, cada parte debe tener su `_parteN.vtt`.
+- Antes de cerrar la tarea, verificar que cada MP4 tenga audio y video válidos, duración esperada y un VTT parseable cuyo último cue no exceda la duración del video.
 
 ## `notas.md` (default al crear un apunte) — suplemento corto
 

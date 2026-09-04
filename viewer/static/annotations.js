@@ -538,6 +538,20 @@
     });
     const readerRect = state.reader.getBoundingClientRect();
     const left = Math.min(...lines.map((rect) => rect.left));
+    const naturalRight = Math.max(...lines.map((rect) => rect.right));
+    const blockquote = marks[0]?.closest("blockquote");
+    const sameBlockquote = blockquote && marks.every((mark) => mark.closest("blockquote") === blockquote);
+    if (sameBlockquote) {
+      const quoteContent = marks[0].closest("p") || blockquote;
+      const quoteRect = quoteContent.getBoundingClientRect();
+      const availableWidth = quoteRect.right - left;
+      const naturalWidth = naturalRight - left;
+      if (availableWidth > 0 && naturalWidth < availableWidth * 0.5) {
+        lines.forEach((line) => {
+          line.right = quoteRect.right;
+        });
+      }
+    }
     const top = Math.min(...lines.map((rect) => rect.top));
     const right = Math.max(...lines.map((rect) => rect.right));
     const bottom = Math.max(...lines.map((rect) => rect.bottom));

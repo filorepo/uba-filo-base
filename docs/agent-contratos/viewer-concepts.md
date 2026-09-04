@@ -25,7 +25,7 @@ La herramienta canónica es [`viewer/concepts.py`](../../viewer/concepts.py). Fu
 5. Informar cantidad total, conceptos existentes y pendientes. Si `pending` es `0`, detenerse: la operación ya es idempotente.
 6. Ejecutar sin `--dry-run` con `OPENAI_API_KEY` cargada en el entorno; nunca pedir que la clave se pegue en el chat.
 7. Verificar que el sidecar conserva highlights, comentarios y conceptos preexistentes, y que el viewer reancla los conceptos del documento.
-8. Probar visualmente al menos un párrafo corto y uno largo en modo ☁️: el texto conceptual debe estar centrado, sin scrollbar y contenido dentro del contorno multicolor.
+8. Probar visualmente al menos un párrafo corto, uno largo y una atribución breve dentro de una cita en bloque en modo ☁️: el texto conceptual debe estar centrado, sin scrollbar y contenido dentro del contorno multicolor. Las citas breves deben aprovechar el ancho del bloque y no formar columnas angostas.
 
 ## CLI
 
