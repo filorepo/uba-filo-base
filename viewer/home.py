@@ -7,6 +7,7 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
+from storage import atomic_text, locked_repo_file
 
 TODO_LINE_RE = re.compile(r"^([-*]\s+)\[([^\]]*)\](\s+)(.*\S)\s*$")
 DATE_DIR_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -279,7 +280,7 @@ def _read_todo_lines(root: Path) -> tuple[Path, list[str]] | dict[str, Any]:
 
 def _write_todo_lines(path: Path, lines: list[str]) -> dict[str, Any] | None:
     try:
-        path.write_text("".join(lines), encoding="utf-8")
+        atomic_text(path, "".join(lines))
     except OSError as exc:
         return {"error": str(exc)}
     return None
@@ -319,7 +320,7 @@ def _ensure_todo_file(root: Path, label: str = "") -> Path:
     if path.is_file():
         return path
     heading = f"# TODO — {label}" if label else "# TODO"
-    path.write_text(f"{heading}\n\n## Items\n\n", encoding="utf-8")
+    atomic_text(path, f"{heading}\n\n## Items\n\n")
     return path
 
 
@@ -555,6 +556,7 @@ def delete_todo(root: Path, line: int) -> dict[str, Any]:
     return _todo_payload(root)
 
 
+@locked_repo_file(Path("TODO.md"))
 def mutate_todo(root: Path, body: dict[str, Any], *, label: str = "") -> dict[str, Any]:
     """Dispatch TODO mutations from /api/todo."""
     action = str(body.get("action") or "status").strip().lower()

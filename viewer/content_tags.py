@@ -7,6 +7,7 @@ import re
 import uuid
 from pathlib import Path
 from typing import Any
+from storage import atomic_json
 
 OCR_PAGE_SPLIT_RE = re.compile(r'(?=<p class="ocr-page")')
 OCR_PAGE_NUM_RE = re.compile(
@@ -106,10 +107,7 @@ def save_store(root: Path, store: dict[str, Any]) -> dict[str, Any]:
             ],
         }
     )
-    path.write_text(
-        json.dumps(cleaned, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    atomic_json(path, cleaned)
     return cleaned
 
 

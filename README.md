@@ -154,6 +154,8 @@ Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`; lo
 
 ## Viewer local
 
+Estado técnico y mejoras: [auditoría de UX, arquitectura y confiabilidad (04/09/2026)](docs/auditorias/2026-09-04-viewer.md). Para mantenerlo: [contrato de calidad y pruebas](docs/agent-contratos/viewer-calidad.md). El audio tiene seguimiento independiente del scroll manual; **Volver a la lectura** lo reanuda. La búsqueda recorre también libros grandes y el dashboard usa fechas locales.
+
 Navegador de lectura para este repo + materias hermanas (Markdown + PDF):
 
 ```bash
@@ -169,6 +171,8 @@ uba
 (arranca el server si no está y abre Chrome). Detalle: [`viewer/README.md`](viewer/README.md).
 
 ### Práctica tipo examen y PROGRESO
+
+El botón 🔊, ubicado a la izquierda de búsqueda, inicia la lectura del Markdown con una voz sintética de OpenAI y abre un reproductor flotante con play/pausa, stop, ±30 segundos y barra de navegación continua; tocarlo otra vez detiene y oculta el reproductor. Los documentos se generan por partes y el audio queda cacheado permanentemente por materia y ruta en `.meta/read_aloud/`, de modo que volver a escucharlo no consume API aunque el Markdown cambie. La voz, el modelo, la velocidad y las instrucciones para nuevas lecturas se configuran en `prompts/read_aloud.json`.
 
 El botón 🧠 —o el atajo `\`— abre una práctica configurable: materia, archivo/libro, enfoque y complejidad. El programa vigente de la materia siempre se incorpora al contexto. Después de responder, OpenAI aplica una rúbrica rigurosa pero calibrada a un parcial presencial de tiempo limitado, asigna una nota entera de 1 a 10 y guarda la devolución en `.meta/study_progress.json`. **PROGRESO** muestra el historial y los gráficos por fecha, complejidad y materia.
 

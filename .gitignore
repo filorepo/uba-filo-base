@@ -145,3 +145,14 @@ vite.config.ts.timestamp-*
 
 # sk lecture intermediate artifacts
 __data/
+
+# Viewer-generated TTS cache (persistent locally, never versioned)
+.meta/read_aloud/
+
+# Python and local verification artifacts (not study material)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.playwright-cli/
+output/playwright/

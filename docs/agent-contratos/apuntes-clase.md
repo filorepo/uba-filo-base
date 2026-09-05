@@ -32,6 +32,8 @@ Prompt editorial por materia:
 uba-<código>-…/prompts/TRANSCRIPT_PROMPT.md
 ```
 
+Prompt canónico para el QA lingüístico del WebVTT: [`../../prompts/LECTURE_SUBTITLES_QA_PROMPT.md`](../../prompts/LECTURE_SUBTITLES_QA_PROMPT.md).
+
 Plantilla de notas (nueva / moving forward): [`templates/TEMPLATE_NOTAS_CLASE.md`](../../templates/TEMPLATE_NOTAS_CLASE.md).
 
 ## Flujo preferido (desgrabación)
@@ -70,7 +72,28 @@ Carpeta contenedora: `cursada/<tipo>/<YYYY-MM-DD>/` (ahí vive la fecha).
 - Toda lecture completa debe incluir un WebVTT con el mismo stem: `clase.mp4` → `clase.vtt`.
 - `sk lecture` genera el sidecar por defecto a partir del video final, de modo que los tiempos correspondan a la narración renderizada. `--no-subtitles` sólo se usa si el usuario lo pide expresamente.
 - Si el video se divide por tamaño en `_parteN.mp4`, cada parte debe tener su `_parteN.vtt`.
-- Antes de cerrar la tarea, verificar que cada MP4 tenga audio y video válidos, duración esperada y un VTT parseable cuyo último cue no exceda la duración del video.
+- La tarea **no está completa** mientras falte un VTT o su QA. No confiar solamente en que el comando terminó sin error.
+
+### Gate técnico obligatorio
+
+Antes de cerrar la tarea, verificar para cada pareja MP4/VTT:
+
+1. El MP4 tiene streams de audio y video válidos y una duración razonable.
+2. El VTT es UTF-8, comienza con `WEBVTT`, contiene al menos un cue y todas sus líneas temporales son parseables.
+3. Los cues tienen inicio menor que fin, están en orden y el último no excede la duración del MP4 (tolerancia máxima: 100 ms).
+4. Cada línea temporal conserva los settings esperados por el viewer: `position:50% size:90% align:center`.
+5. Existe paridad uno-a-uno: `clase.mp4`/`clase.vtt`; si hay partes, cada `_parteN.mp4` tiene exactamente su `_parteN.vtt`.
+
+### QA lingüístico obligatorio
+
+1. Contrastar el VTT con el `.md` final o `script.md` mediante [`../../prompts/LECTURE_SUBTITLES_QA_PROMPT.md`](../../prompts/LECTURE_SUBTITLES_QA_PROMPT.md).
+2. Revisar con especial atención nombres propios, obras, loci, términos griegos/latinos, símbolos y vocabulario técnico de la materia.
+3. Aplicar sólo correcciones de alta confianza. No resumir ni mejorar estilísticamente la oralidad y no introducir doctrina ausente.
+4. Proteger las líneas temporales: guardar su listado antes de editar y comprobar después que sea idéntico, incluido cada setting.
+5. Hacer una inspección auditiva puntual al comienzo, centro y final cuando una corrección no pueda resolverse desde el apunte.
+6. Repetir el gate técnico después de las correcciones lingüísticas.
+
+Si un MP4 ya existe pero falta el sidecar, generar el VTT desde ese **MP4 final**, no desde un audio intermedio. Si `sk lecture --help` no muestra soporte de subtítulos, la instalación activa de `sk` está desactualizada: actualizarla desde el repo fuente antes de continuar.
 
 ## `notas.md` (default al crear un apunte) — suplemento corto
 

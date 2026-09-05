@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import os
 import re
 import shutil
 import subprocess
@@ -15,6 +16,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from functools import lru_cache
 
 mimetypes.add_type("application/epub+zip", ".epub")
 
@@ -55,6 +57,11 @@ from study import (
     toggle_bookmark,
 )
 from super_guide import public_status as public_super_guide_status, start_generation as start_super_guide
+from read_aloud import generate_part as generate_read_aloud_part
+from read_aloud import generate_alignment as generate_read_aloud_alignment
+from read_aloud import prepare_manifest as prepare_read_aloud_manifest
+from read_aloud import public_manifest as public_read_aloud_manifest
+from storage import atomic_json, atomic_text
 
 STATIC_DIR = VIEWER_DIR / "static"
 BASE_REPO = VIEWER_DIR.parent
@@ -99,7 +106,6 @@ SEARCHABLE_EXTS = {
 
 CONTENT_SEARCH_EXTS = {".md", ".txt"}
 MAX_SEARCH_HITS = 60
-MAX_CONTENT_BYTES = 400_000
 
 TEXT_EXTENSIONS = {
     ".md",
@@ -165,11 +171,18 @@ def safe_resolve(repo_id: str, rel: str) -> Path | None:
     rel_norm = _normalize_rel(rel)
     if rel_norm is None:
         return None
+    private_names = {".git", ".venv", "__pycache__"}
+    def private(parts):
+        return any(part in private_names or part == ".env" or part.startswith(".env.") for part in parts)
+    if private(Path(rel_norm).parts):
+        return None
 
     candidate = (root / rel_norm).resolve()
     try:
-        candidate.relative_to(root)
+        relative = candidate.relative_to(root)
     except ValueError:
+        return None
+    if private(relative.parts):
         return None
     return candidate
 
@@ -302,6 +315,7 @@ GENERATE_MAX_BODY = 80_000
 STUDY_MAX_BODY = 100_000
 ORAL_STUDY_MAX_BODY = 18_000_000
 EDIT_MD_MAX_BODY = 160_000
+READ_ALOUD_MAX_BODY = 12_000
 ANN_TYPES = {"highlight", "comment", "concept"}
 
 
@@ -457,13 +471,7 @@ def save_annotations(repo_id: str, rel: str, body: Any) -> dict[str, Any]:
         "annotations": cleaned,
     }
     try:
-        meta.parent.mkdir(parents=True, exist_ok=True)
-        tmp = meta.with_name(meta.name + ".tmp")
-        tmp.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        tmp.replace(meta)
+        atomic_json(meta, payload)
     except OSError as exc:
         return {"error": str(exc), "repo": repo_id, "path": rel}
 
@@ -541,9 +549,7 @@ def edit_markdown_selection(repo_id: str, rel: str, body: Any) -> dict[str, Any]
     selected_length = match_lengths.get(selected, len(quote))
     updated = text[:selected] + replacement + text[selected + selected_length :]
     try:
-        tmp = source.with_name(source.name + ".tmp")
-        tmp.write_text(updated, encoding="utf-8")
-        tmp.replace(source)
+        atomic_text(source, updated)
     except OSError as exc:
         return {"error": str(exc), "repo": repo_id, "path": rel}
     return {"ok": True, "repo": repo_id, "path": rel, "replacement": replacement}
@@ -562,6 +568,40 @@ def _snippet(text: str, query: str, radius: int = 70) -> str | None:
     if end < len(text):
         chunk = chunk + "…"
     return chunk
+
+
+@lru_cache(maxsize=512)
+def _search_content(path: Path, mtime_ns: int, size: int, tokens: tuple[str, ...]) -> tuple[bool, str | None]:
+    """Stream entire books with bounded memory; cache small results, not their text."""
+    missing = set(tokens)
+    overlap = max(140, max(map(len, tokens), default=0) + 70)
+    tail = ""
+    snippet = None
+    try:
+        with path.open(encoding="utf-8", errors="ignore") as stream:
+            while chunk := stream.read(64 * 1024):
+                text = tail + chunk
+                lowered = text.lower()
+                missing.difference_update(token for token in tokens if token in lowered)
+                if snippet is None and tokens and tokens[0] in lowered:
+                    snippet = _snippet(text, tokens[0])
+                if not missing:
+                    return True, snippet
+                tail = text[-overlap:]
+    except OSError:
+        pass
+    return False, None
+
+
+def _search_files(root: Path):
+    for directory, folders, files in os.walk(root):
+        folders[:] = sorted(name for name in folders if name not in IGNORE_NAMES and not name.startswith("."))
+        for name in sorted(files):
+            if name in IGNORE_NAMES or name.startswith("."):
+                continue
+            path = Path(directory) / name
+            if not path.is_symlink() and path.is_file():
+                yield path
 
 
 def search_docs(
@@ -588,14 +628,7 @@ def search_docs(
             allowed_paths = paths_for_tags(root, tag_filter)
             if not allowed_paths:
                 continue
-        for path in root.rglob("*"):
-            if not path.is_file():
-                continue
-            parts = set(path.parts)
-            if parts & IGNORE_NAMES:
-                continue
-            if any(p.startswith(".") for p in path.relative_to(root).parts):
-                continue
+        for path in _search_files(root):
             ext = path.suffix.lower()
             if ext and ext not in SEARCHABLE_EXTS:
                 continue
@@ -620,16 +653,13 @@ def search_docs(
                 score += 50
             elif ext in CONTENT_SEARCH_EXTS:
                 try:
-                    if path.stat().st_size > MAX_CONTENT_BYTES:
-                        continue
-                    text = path.read_text(encoding="utf-8", errors="ignore")
+                    stat = path.stat()
+                    found, snippet = _search_content(path, stat.st_mtime_ns, stat.st_size, tuple(tokens))
                 except OSError:
                     continue
-                text_l = text.lower()
-                if q in text_l or all(t in text_l for t in tokens):
+                if found:
                     score += 25
                     match = "content"
-                    snippet = _snippet(text, tokens[0] if tokens else q)
                 else:
                     continue
             else:
@@ -647,10 +677,6 @@ def search_docs(
                     "snippet": snippet,
                 }
             )
-            if len(hits) >= MAX_SEARCH_HITS * 3:
-                break
-        if len(hits) >= MAX_SEARCH_HITS * 3:
-            break
 
     hits.sort(key=lambda h: (-h["score"], h["repo"], h["path"]))
     return {"q": query, "results": hits[:MAX_SEARCH_HITS], "tags": tag_filter}
@@ -943,6 +969,74 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload)
             return
 
+        if path == "/api/read-aloud-audio":
+            if head_only:
+                self._send_json({"error": "HEAD no disponible para audio generado"}, 405)
+                return
+            repo = (qs.get("repo") or [""])[0]
+            rel = (qs.get("path") or [""])[0]
+            try:
+                part = int((qs.get("part") or ["0"])[0])
+            except ValueError:
+                self._send_json({"error": "fragmento inválido"}, 400)
+                return
+            source = safe_resolve(repo, rel)
+            if source is None or not source.is_file():
+                self._send_json({"error": "file not found"}, 404)
+                return
+            if source.suffix.lower() != ".md":
+                self._send_json({"error": "solo .md"}, 400)
+                return
+            info = repo_map().get(repo)
+            if not info:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            rel_norm = str(source.relative_to(info["root"])).replace("\\", "/")
+            payload = generate_read_aloud_part(BASE_REPO, repo, rel_norm, source, part)
+            if "error" in payload:
+                message = str(payload.get("error") or "")
+                status = 503 if "OPENAI_API_KEY" in message else 502
+                if "inválido" in message:
+                    status = 400
+                self._send_json(payload, status)
+                return
+            filename = str(payload.get("filename") or "lectura.mp3")
+            self._send(
+                200,
+                payload["bytes"],
+                str(payload.get("content_type") or "audio/mpeg"),
+                {"Content-Disposition": f'inline; filename="{filename}"'},
+            )
+            return
+
+        if path == "/api/read-aloud-alignment":
+            if head_only:
+                self._send_json({"error": "HEAD no disponible para alineación"}, 405)
+                return
+            repo = (qs.get("repo") or [""])[0]
+            rel = (qs.get("path") or [""])[0]
+            try:
+                part = int((qs.get("part") or ["0"])[0])
+            except ValueError:
+                self._send_json({"error": "fragmento inválido"}, 400)
+                return
+            source = safe_resolve(repo, rel)
+            if source is None or not source.is_file():
+                self._send_json({"error": "file not found"}, 404)
+                return
+            if source.suffix.lower() != ".md":
+                self._send_json({"error": "solo .md"}, 400)
+                return
+            info = repo_map().get(repo)
+            if not info:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            rel_norm = str(source.relative_to(info["root"])).replace("\\", "/")
+            payload = generate_read_aloud_alignment(BASE_REPO, repo, rel_norm, source, part)
+            status = 200 if "error" not in payload else 502
+            self._send_json(payload, status)
+            return
+
         if path == "/api/export-docx":
             repo = (qs.get("repo") or [""])[0]
             rel = (qs.get("path") or [""])[0]
@@ -1002,9 +1096,37 @@ class ViewerHandler(BaseHTTPRequestHandler):
             if path in {"/api/study-question", "/api/study-evaluate", "/api/bookmarks", "/api/super-guide-generate"}
             else EDIT_MD_MAX_BODY
             if path == "/api/edit-md"
+            else READ_ALOUD_MAX_BODY
+            if path == "/api/read-aloud"
             else None
         )
         body, err = self._read_json_body(max_body)
+
+        if path == "/api/read-aloud":
+            if err:
+                self._send_json({"error": err}, 400)
+                return
+            if not isinstance(body, dict):
+                self._send_json({"error": "body must be a JSON object"}, 400)
+                return
+            repo = str(body.get("repo") or "").strip()
+            rel = str(body.get("path") or "").strip()
+            source = safe_resolve(repo, rel)
+            if source is None or not source.is_file():
+                self._send_json({"error": "file not found"}, 404)
+                return
+            if source.suffix.lower() != ".md":
+                self._send_json({"error": "solo .md"}, 400)
+                return
+            info = repo_map().get(repo)
+            if not info:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            rel_norm = str(source.relative_to(info["root"])).replace("\\", "/")
+            payload = prepare_read_aloud_manifest(BASE_REPO, repo, rel_norm, source)
+            status = 200 if "error" not in payload else 400
+            self._send_json(public_read_aloud_manifest(payload, BASE_REPO), status)
+            return
 
         if path in {"/api/study-question", "/api/study-evaluate", "/api/bookmarks", "/api/super-guide-generate", "/api/super-guide-oral"}:
             if err:

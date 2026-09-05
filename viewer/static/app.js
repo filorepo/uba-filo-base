@@ -111,6 +111,8 @@
     shownPath: null,
     treeCache: new Map(),
     searchTimer: null,
+    searchRequest: 0,
+    searchAbort: null,
     homeData: null,
     applyingHash: false,
     historyNavQueued: false,
@@ -289,8 +291,8 @@
     return parseHashString(location.hash);
   }
 
-  async function api(url) {
-    const res = await fetch(url);
+  async function api(url, options) {
+    const res = await fetch(url, options);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(data.error || res.statusText || "request failed");
@@ -427,6 +429,10 @@
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
     const label = repo ? `${meta.emoji} ${repo.label}` : repoId;
+    const screenTitles = {__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __super_guia__: "SUPER GUÍA", __examenes__: "EXÁMENES", __cursada__: "CURSADA"};
+    const title = screenTitles[path] || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
+    document.title = `${title} · ${repo?.label || "UBA Filo"}`;
+    els.crumb.title = path ? `${label} · ${path}` : label;
     if (!path || path === "__home__") {
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · HOME`;
       return;
@@ -463,7 +469,16 @@
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · Contenido`;
       return;
     }
-    els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · <span>${escapeHtml(path)}</span>`;
+    els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong><span class="crumb-document">${escapeHtml(readableName(path.split("/").pop()))}</span>`;
+  }
+
+  function readableName(value) {
+    return String(value || "").replace(/\.(md|pdf|txt|mp3|mp4)$/i, "").replace(/_/g, " ").replace(/\*([^*]+)\*/g, "$1");
+  }
+
+  function displayDate(value) {
+    if (!value || value === "TBD") return "Fecha a confirmar";
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatCursadaDate(value) : value;
   }
 
   function escapeHtml(s) {
@@ -779,6 +794,7 @@
   function clearActive() {
     document.querySelectorAll(".shortcuts button.active, .tree-file.active, .tree-fmt.active, .tree-group.active").forEach((el) => {
       el.classList.remove("active");
+      el.removeAttribute("aria-current");
     });
   }
 
@@ -786,7 +802,10 @@
     clearActive();
     const key = path || "__home__";
     document.querySelectorAll(".shortcuts button, .tree-file, .tree-fmt").forEach((el) => {
-      if (el.dataset.path === key) el.classList.add("active");
+      if (el.dataset.path === key) {
+        el.classList.add("active");
+        el.setAttribute("aria-current", "page");
+      }
     });
     document.querySelectorAll(".tree-group").forEach((g) => {
       const hit = [...g.querySelectorAll("[data-path]")].some((el) => el.dataset.path === key);
@@ -866,6 +885,9 @@
 
   function closeSearch() {
     els.searchOverlay.hidden = true;
+    clearTimeout(state.searchTimer);
+    state.searchRequest += 1;
+    state.searchAbort?.abort();
   }
 
   function openHelp() {
@@ -891,6 +913,10 @@
   }
 
   async function runSearch(q) {
+    const request = ++state.searchRequest;
+    state.searchAbort?.abort();
+    const controller = new AbortController();
+    state.searchAbort = controller;
     const query = (q || "").trim();
     const tags =
       (window.ContentTags && window.ContentTags.selectedFilterTags
@@ -907,7 +933,8 @@
       if (query) params.set("q", query);
       if (tags.length) params.set("tags", tags.join(","));
       if (state.repoId) params.set("repo", state.repoId);
-      const data = await api(`/api/search?${params.toString()}`);
+      const data = await api(`/api/search?${params.toString()}`, { signal: controller.signal });
+      if (request !== state.searchRequest) return;
       const results = data.results || [];
       els.searchHint.textContent = results.length
         ? `${results.length} resultado${results.length === 1 ? "" : "s"}`
@@ -932,6 +959,7 @@
         els.searchResults.appendChild(li);
       });
     } catch (err) {
+      if (err.name === "AbortError" || request !== state.searchRequest) return;
       els.searchHint.textContent = err.message || String(err);
       els.searchResults.innerHTML = "";
     }
@@ -939,6 +967,8 @@
 
   function scheduleSearch() {
     clearTimeout(state.searchTimer);
+    state.searchRequest += 1;
+    state.searchAbort?.abort();
     state.searchTimer = setTimeout(() => {
       runSearch(els.searchInput.value);
     }, 280);
@@ -1032,12 +1062,14 @@
 
   function notifyMdLeave() {
     cancelOralRecording();
+    window.ReadAloud?.stop();
     setZenMode(false, false);
     syncZenToggle(false);
     document.dispatchEvent(new CustomEvent("viewer:md-leave"));
   }
 
   function notifyMdReady(repoId, path, reader) {
+    window.ReadAloud?.setContext(repoId, path);
     document.dispatchEvent(
       new CustomEvent("viewer:md-ready", { detail: { repoId, path, reader } })
     );
@@ -1666,9 +1698,10 @@
     wrap.className = "home";
     const agg = data.aggregate
       ? "Calendario y pendientes de todas las materias."
-      : "Calendario de cursada / exámenes (5 ago – 23 dic 2026). Los TODOs están en el atajo TODO.";
+      : "Tu cursada, próximas evaluaciones y materiales de estudio.";
     wrap.innerHTML = `
-      <h1>HOME · ${escapeHtml(data.label || "")}</h1>
+      <p class="page-eyebrow">Mi espacio de estudio</p>
+      <h1>${escapeHtml(data.label || "HOME")}</h1>
       <p class="home-lead">${agg}</p>
       <div class="home-grid">
         <section class="home-card" id="home-tps"></section>
@@ -2312,16 +2345,6 @@
     return `<h2 class="tag-pack-toc-title">Índice</h2><ol class="tag-pack-toc-list">${items}</ol>`;
   }
 
-  function tornPageSep() {
-    const sep = document.createElement("div");
-    sep.className = "tag-frag-torn";
-    sep.setAttribute("aria-hidden", "true");
-    sep.innerHTML = `
-      <div class="tag-frag-torn-edge"></div>
-      <span class="tag-frag-torn-label">fin del fragmento</span>`;
-    return sep;
-  }
-
   async function openTagView(repoId, tagId, historyMode = "push") {
     rememberMdPos();
     const gen = ++state.fileGen;
@@ -2345,7 +2368,7 @@
       );
       if (gen !== state.fileGen) return;
       const wrap = document.createElement("div");
-      wrap.className = "tag-pack";
+      wrap.className = "reader tag-pack";
       const tag = data.tag || {};
       const frags = data.fragments || [];
       wrap.innerHTML = `
@@ -2378,7 +2401,7 @@
         panel.hidden = true;
 
         const reader = document.createElement("article");
-        reader.className = "reader tag-frag-body";
+        reader.className = "tag-frag-body";
         if (f.error) {
           reader.innerHTML = `<p class="error">${escapeHtml(f.error)}</p>`;
         } else {
@@ -2419,7 +2442,7 @@
           sumPanel.id = `panel-${sumSec.id}`;
           sumPanel.hidden = true;
           const sumBody = document.createElement("article");
-          sumBody.className = "reader tag-frag-body";
+          sumBody.className = "tag-frag-body";
           const sumHtml =
             typeof marked !== "undefined"
               ? marked.parse(s.markdown || "")
@@ -2433,7 +2456,6 @@
           panel.appendChild(sumSec);
         });
 
-        panel.appendChild(tornPageSep());
         section.appendChild(panel);
         bindTagFragToggle(section);
         wrap.appendChild(section);
@@ -2445,6 +2467,7 @@
         });
       });
       els.viewport.replaceChildren(wrap);
+      syncZenToggle(true);
       markShown(repoId, path);
     } catch (err) {
       if (gen !== state.fileGen) return;
@@ -2467,14 +2490,14 @@
     ul.className = "exam-list";
     tps.forEach((tp) => {
       const li = document.createElement("li");
-      const when = tp.date || tp.date_raw || "TBD";
+      const when = displayDate(tp.date || tp.date_raw);
       const soon =
         typeof tp.days_until === "number" && tp.days_until >= 0 && tp.days_until <= 10
           ? " ⚠️"
           : "";
       const repo = data.aggregate ? ` · ${tp.repo_label || ""}` : "";
       const href = hashFor(tp.repo || data.repo, tp.path || "tps/README.md");
-      li.innerHTML = `<a href="${escapeHtml(href)}"><strong>${escapeHtml(tp.instance || tp.id || "TP")}</strong></a>${soon}
+      li.innerHTML = `<a href="${escapeHtml(href)}"><strong>${escapeHtml(readableName(tp.instance || tp.id || "TP"))}</strong></a>${soon}
         <span class="exam-meta">${escapeHtml(when)} · entrega · ${escapeHtml(tp.status || "")}${escapeHtml(repo)}</span>`;
       ul.appendChild(li);
     });
@@ -2492,7 +2515,7 @@
     ul.className = "exam-list";
     exams.forEach((ex) => {
       const li = document.createElement("li");
-      const when = ex.date || ex.date_raw || "TBD";
+      const when = displayDate(ex.date || ex.date_raw);
       const soon =
         typeof ex.days_until === "number" && ex.days_until >= 0 && ex.days_until <= 10
           ? " ⚠️"
@@ -2619,7 +2642,7 @@
         data.aggregate ? `${book.repo_label || ""} · ${book.path || ""}` : book.path || ""
       )}</span>`;
       tr.innerHTML = `<td>
-          <a href="${escapeHtml(href)}">${escapeHtml(book.name || book.path)}</a>
+          <a href="${escapeHtml(href)}" title="${escapeHtml(book.path)}">${escapeHtml(readableName(book.name || book.path))}</a>
           ${repoBit}
         </td>
         <td>${book.comments || 0}</td>

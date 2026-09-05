@@ -1,0 +1,7 @@
+# Optional features, versions installed in the audited environment (2026-09-04).
+# The core local server uses only the Python standard library.
+openai==2.54.0
+mlx-whisper==0.4.3; sys_platform == "darwin" and platform_machine == "arm64"
+python-docx==1.2.0
+Markdown==3.10.2
+beautifulsoup4==4.15.0

@@ -17,6 +17,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from generate import call_openai_json
+from storage import atomic_json, file_lock, locked_repo_file
 
 CONFIG_REL = Path("prompts/study_questions.json")
 PROGRESS_REL = Path(".meta/study_progress.json")
@@ -89,10 +90,7 @@ def _read_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    atomic_json(path, payload)
 
 
 def load_config(repo_root: Path) -> dict[str, Any]:
@@ -296,6 +294,19 @@ def _save_progress(repo_root: Path, payload: dict[str, Any]) -> None:
     _write_json(_history_path(repo_root), payload)
 
 
+def _store_attempt(repo_root: Path, record: dict[str, Any]) -> None:
+    # Reload after the slow API call; never save its stale snapshot over attempts
+    # that another tab may have created or evaluated while it was running.
+    with file_lock(_history_path(repo_root)):
+        history = load_progress(repo_root)
+        index = next((i for i, old in enumerate(history["attempts"]) if old.get("id") == record["id"]), None)
+        if index is None:
+            history["attempts"].append(record)
+        else:
+            history["attempts"][index] = record
+        _save_progress(repo_root, history)
+
+
 def _multipart_field(name: str, value: str, boundary: str) -> bytes:
     return (
         f"--{boundary}\r\n"
@@ -465,7 +476,7 @@ def evaluate_super_guide_oral(
     history = load_progress(repo_root)
     history["attempts"].append(record)
     try:
-        _save_progress(repo_root, history)
+        _store_attempt(repo_root, record)
     except OSError as exc:
         return {"error": str(exc)}
     evaluated = evaluate_answer(repo_root, attempt_id=record["id"], answer=transcript)
@@ -580,7 +591,7 @@ def create_question(
     }
     history["attempts"].append(record)
     try:
-        _save_progress(repo_root, history)
+        _store_attempt(repo_root, record)
     except OSError as exc:
         return {"error": str(exc)}
     return _public_attempt(record, include_key=False)
@@ -659,7 +670,7 @@ def evaluate_answer(repo_root: Path, *, attempt_id: str, answer: str) -> dict[st
         }
     )
     try:
-        _save_progress(repo_root, history)
+        _store_attempt(repo_root, record)
     except OSError as exc:
         return {"error": str(exc)}
     return _public_attempt(record, include_key=True)
@@ -692,6 +703,7 @@ def load_bookmarks(repo_root: Path) -> dict[str, Any]:
     return {"version": 1, "items": [item for item in items if isinstance(item, dict) and item.get("path")]}
 
 
+@locked_repo_file(BOOKMARKS_REL)
 def toggle_bookmark(repo_root: Path, *, path: str, title: str = "") -> dict[str, Any]:
     source = _safe_file(repo_root, path)
     if source is None:
@@ -713,6 +725,7 @@ def toggle_bookmark(repo_root: Path, *, path: str, title: str = "") -> dict[str,
     return {"ok": True, "active": active, "items": payload["items"]}
 
 
+@locked_repo_file(BOOKMARKS_REL)
 def remove_bookmark(repo_root: Path, *, path: str) -> dict[str, Any]:
     rel = (path or "").replace("\\", "/").strip().lstrip("/")
     payload = load_bookmarks(repo_root)

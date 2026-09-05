@@ -46,3 +46,5 @@ Los resúmenes en `resumenes/<stem_fuente>/*.md` se enganchan solos; el TOC los 
 ## UI
 
 El diálogo Marcar usa checkboxes: se pueden tildar kind + examen a la vez. Cada checkbox vira un assignment.
+
+La ruta virtual `#/<repo>/__tag__/<id>` se monta como un único `.reader`, igual que un Markdown normal. El índice y los fragmentos colapsables pertenecen a ese mismo flujo de lectura: no usar lectores anidados, tarjetas blancas, fondos sólidos ni separadores decorativos que simulen documentos embebidos. Los fragmentos deben heredar colores, ancho y tipografía del lector raíz en modo claro y oscuro. El modo zen debe estar disponible y aplicar FT Pink a toda la vista.

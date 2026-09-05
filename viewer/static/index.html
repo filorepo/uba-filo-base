@@ -11,10 +11,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/ui.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="/read_aloud_alignment.js"></script>
+  <script defer src="/dialogs.js"></script>
+  <script defer src="/read_aloud.js"></script>
   <script defer src="/app.js"></script>
   <script defer src="/annotations.js"></script>
   <script defer src="/content_tags.js"></script>
@@ -59,6 +63,9 @@
           <span class="crumb-muted">Elegí un archivo</span>
         </div>
         <div class="topbar-actions">
+          <button type="button" class="icon-btn read-aloud-btn" id="read-aloud-toggle" title="Iniciar lectura con voz generada por IA" aria-label="Iniciar lectura del Markdown con voz generada por IA" aria-pressed="false" disabled>
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.8 8.5H3v7h3.8L11 19V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
+          </button>
           <button type="button" class="icon-btn search-btn" id="search-open" title="Buscar documentos" aria-label="Buscar documentos">🔍</button>
           <button type="button" class="icon-btn" id="study-open" title="Practicar con una pregunta" aria-label="Practicar con una pregunta">🧠</button>
           <button type="button" class="icon-btn concept-mode-btn" id="concept-mode-toggle" title="Modo conceptos (x)" aria-label="Activar modo conceptos" aria-pressed="false" disabled>
@@ -74,6 +81,31 @@
           <button type="button" class="icon-btn" id="settings-open" title="Ajustes" aria-label="Ajustes">⚙️</button>
         </div>
       </header>
+      <div class="read-aloud-status" id="read-aloud-status" role="status" aria-live="polite" hidden></div>
+      <section class="read-aloud-player" id="read-aloud-player" aria-label="Control de lectura en voz alta" hidden>
+        <span class="read-aloud-caption">Voz IA</span>
+        <button type="button" id="read-aloud-follow" class="read-aloud-follow" hidden>Volver a la lectura</button>
+        <button type="button" class="read-aloud-control" id="read-aloud-back" title="Retroceder 30 segundos" aria-label="Retroceder 30 segundos">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2.3 5.7"/><path d="M4 5v6h6"/><text x="8.2" y="16" font-size="7" stroke="none" fill="currentColor">30</text></svg>
+        </button>
+        <button type="button" class="read-aloud-control read-aloud-primary" id="read-aloud-playback" title="Pausar" aria-label="Pausar lectura">
+          <svg class="read-aloud-player-play" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="read-aloud-player-pause" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <button type="button" class="read-aloud-control" id="read-aloud-stop" title="Detener y cerrar" aria-label="Detener y cerrar lectura">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>
+        </button>
+        <div class="read-aloud-timeline">
+          <input type="range" id="read-aloud-seek" min="0" max="1" step="any" value="0" aria-label="Posición de lectura">
+          <div class="read-aloud-time-row">
+            <span id="read-aloud-current-time">0:00</span>
+            <span id="read-aloud-duration">0:00</span>
+          </div>
+        </div>
+        <button type="button" class="read-aloud-control" id="read-aloud-forward" title="Adelantar 30 segundos" aria-label="Adelantar 30 segundos">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/><text x="8.2" y="16" font-size="7" stroke="none" fill="currentColor">30</text></svg>
+        </button>
+      </section>
       <div class="viewport" id="viewport">
         <div class="empty" id="empty">
           <p>Navegá el menú o abrí HOME.</p>
@@ -184,11 +216,12 @@
       <p class="search-hint">No aplican si estás escribiendo en un campo (p. ej. el buscador).</p>
       <table class="help-table">
         <thead>
-          <tr><th>Tecla</th><th>Qué hace</th></tr>
+          <tr><th>Atajo o control</th><th>Qué hace</th></tr>
         </thead>
         <tbody>
           <tr><td><kbd>v</kbd></td><td>Colapsar / mostrar el menú lateral</td></tr>
           <tr><td><kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
+          <tr><td>🔊</td><td>Iniciar lectura con voz IA y abrir el reproductor flotante (play/pausa, ±30 s y posición). Otro click detiene y oculta. El scroll manual suspende el seguimiento; «Volver a la lectura» lo reanuda.</td></tr>
           <tr><td><kbd>\</kbd></td><td>Abrir una nueva pregunta de estudio</td></tr>
           <tr><td><kbd>x</kbd></td><td>Activar o desactivar el modo conceptos</td></tr>
           <tr><td><kbd>x</kbd> <kbd>x</kbd></td><td>Ver todos los conceptos del documento</td></tr>
@@ -201,7 +234,7 @@
           <tr><td><kbd>t</kbd></td><td>Activar / desactivar popups de comentarios al pasar el mouse</td></tr>
           <tr><td><kbd>w</kbd></td><td>Exportar el Markdown actual a Word (.docx)</td></tr>
           <tr><td><kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Salir del modo zen o cerrar búsqueda, ayuda, conceptos, menú de materia, comentario, edición o generación</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Cerrar primero el popup activo (búsqueda, ayuda, conceptos, comentario, edición o generación); sin popup, salir del modo zen</td></tr>
           <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Abrir la búsqueda</td></tr>
         </tbody>
       </table>

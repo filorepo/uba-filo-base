@@ -380,7 +380,7 @@
       return;
     }
     showError("");
-    setLoading(true, "Corrigiendo con la rúbrica estricta…", "evaluate");
+    setLoading(true, "Evaluando con criterios de parcial…", "evaluate");
     try {
       const evaluated = await api("/api/study-evaluate", {
         method: "POST",
@@ -468,7 +468,15 @@
   }
 
   function dayKey(value) {
-    return String(value || "").slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return value;
+    const date = new Date(value || "");
+    if (Number.isNaN(date.getTime())) return "";
+    // Group by the student's local day, not the UTC date stored by the API.
+    return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+  }
+
+  function dayLabel(value) {
+    return String(value || "").replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${d}/${m}/${y.slice(-2)}`);
   }
 
   function groupAverage(attempts, keyFn) {
@@ -506,13 +514,13 @@
       ${coords
         .map(
           (point) => `<circle cx="${point.x}" cy="${point.y}" r="5"><title>${escapeHtml(
-            point.key
+            dayLabel(point.key)
           )}: ${point.value.toFixed(1)}</title></circle>`
         )
         .join("")}
-      <text class="progress-axis-start" x="${padX}" y="${height - 5}">${escapeHtml(points[0].key)}</text>
+      <text class="progress-axis-start" x="${padX}" y="${height - 5}">${escapeHtml(dayLabel(points[0].key))}</text>
       <text class="progress-axis-end" x="${width - padX}" y="${height - 5}">${escapeHtml(
-        points[points.length - 1].key
+        dayLabel(points[points.length - 1].key)
       )}</text>
     </svg>`;
   }
@@ -522,7 +530,7 @@
     return `<div class="progress-bars">${points
       .map(
         (point) => `<div class="progress-bar-row">
-          <span>${escapeHtml(point.key)}</span>
+          <span>${escapeHtml(dayLabel(point.key))}</span>
           <div class="progress-bar-track"><i style="width:${Math.max(2, (point.value / maxValue) * 100)}%"></i></div>
           <strong>${point.value.toFixed(1)}</strong>
         </div>`
@@ -577,13 +585,13 @@
     const courses = groupAverage(evaluated, (attempt) => attempt.course || attempt.repo);
     container.innerHTML = `
       <header class="progress-head">
-        <div><p class="study-kicker">Práctica activa</p><h1>PROGRESO</h1><p class="home-lead">Preguntas respondidas, evaluación estricta y evolución del estudio.</p></div>
+        <div><p class="study-kicker">Práctica activa</p><h1>PROGRESO</h1><p class="home-lead">Tus respuestas, devoluciones y evolución del estudio.</p></div>
         <button type="button" class="ann-btn-primary" id="progress-practice">🧠 Nueva pregunta</button>
       </header>
       <section class="progress-kpis" aria-label="Resumen">
         <article><span>Promedio</span><strong>${scores.length ? avg.toFixed(1) : "—"}</strong><small>sobre 10</small></article>
         <article><span>Evaluadas</span><strong>${evaluated.length}</strong><small>${attempts.length - evaluated.length} pendientes</small></article>
-        <article><span>Última nota</span><strong>${recent == null ? "—" : recent}</strong><small>${daily.length ? daily[daily.length - 1].key : "sin datos"}</small></article>
+        <article><span>Última nota</span><strong>${recent == null ? "—" : recent}</strong><small>${daily.length ? dayLabel(daily[daily.length - 1].key) : "sin datos"}</small></article>
         <article><span>Mejor nota</span><strong>${scores.length ? Math.max(...scores) : "—"}</strong><small>${scores.length ? `de ${scores.length} intentos` : "sin datos"}</small></article>
       </section>
       <div class="progress-dashboard-grid">
