@@ -1,0 +1,76 @@
+async (page) => {
+  const checks = [], errors = [];
+  const check = (ok, label) => { if (!ok) throw new Error(label); checks.push(label); };
+  const onError = e => errors.push(e.message);
+  page.on('pageerror', onError);
+  const theme = await page.evaluate(() => document.body.dataset.theme);
+  const size = page.viewportSize();
+  const block = route => route.request().method() === 'POST' ? route.abort() : route.continue();
+  await page.route('**/api/**', block);
+  try {
+    await page.setViewportSize({width:1280,height:800});
+    await page.goto('http://127.0.0.1:8765/#/12001');
+    await page.reload();
+    await page.locator('.learning-select-field .repo-trigger').first().waitFor();
+    check(await page.locator('.learning-select-field .repo-trigger').count() === 2, 'Ambos campos usan selector compartido');
+    const time = page.getByRole('button', {name:'Tiempo disponible: 40 min', exact:true});
+    await time.click();
+    check(await page.getByRole('listbox', {name:'Tiempo disponible'}).isVisible(), 'Tiempo despliega lista estilizada');
+    await page.getByRole('option', {name:'60 min', exact:true}).click();
+    check(await page.locator('.learning-budget').inputValue() === '60', 'Lista actualiza tiempo disponible');
+    await page.getByRole('button', {name:'Tiempo disponible: 60 min', exact:true}).press('ArrowDown');
+    await page.keyboard.press('Escape');
+    check(await page.getByRole('listbox', {name:'Tiempo disponible'}).isHidden(), 'Teclado abre y cierra selector');
+    await page.evaluate(() => { document.body.dataset.theme = 'dark'; });
+    check(await page.locator('.shortcuts [data-path="README.md"] svg').evaluate(el => getComputedStyle(el).color === getComputedStyle(document.body).color), 'README hereda tinta oscura legible');
+    await page.setViewportSize({width:1280,height:430});
+    const before = await page.locator('#repo-picker').boundingBox();
+    await page.locator('.sidebar-body').evaluate(el => { el.scrollTop = 400; });
+    const after = await page.locator('#repo-picker').boundingBox();
+    check(Math.abs(before.y - after.y) < 2, 'Selector permanece fijo al desplazar menú');
+    await page.locator('#repo-trigger').click();
+    check(await page.locator('#repo-menu').isVisible(), 'Selector desplegable funciona tras scroll');
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({width:1280,height:800});
+    await page.goto('http://127.0.0.1:8765/#/12001/BIBLIOGRAFIA.md');
+    await page.locator('.reader details').first().waitFor({state:'attached'});
+    const original = await page.locator('.reader').textContent();
+    await page.keyboard.press('-');
+    check(await page.locator('.reader details').evaluateAll(els => els.every(el => el.open)), 'Guion expande todas las unidades');
+    await page.keyboard.press('-');
+    check(await page.locator('.reader details[open]').count() === 0, 'Guion colapsa todas las unidades');
+    check(await page.locator('.reader').textContent() === original, 'Colapso no modifica texto');
+    check(await page.locator('.reader a.ocr-md img').count() === 0, 'OCR sin sparkle legacy');
+    check(await page.locator('.reader a.ocr-md svg').count() > 0, 'OCR usa SVG Markdown');
+    check(await page.locator('.reader .file-icon-pdf').count() > 0, 'Enlaces PDF usan SVG');
+    await page.keyboard.press('h');
+    check(await page.locator('#help-overlay').getByText('Colapsar / expandir todas las secciones desplegables del Markdown').isVisible(), 'Ayuda documenta guion');
+    await page.keyboard.press('-');
+    check(await page.locator('.reader details[open]').count() === 0, 'Modal bloquea colapso');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('b');
+    await page.locator('#search-input').fill('texto');
+    await page.keyboard.press('-');
+    check(await page.locator('#search-input').inputValue() === 'texto-', 'Guion se escribe en inputs');
+    await page.keyboard.press('Escape');
+    await page.goto('http://127.0.0.1:8765/#/12001/__examenes__');
+    await page.locator('.exam-example-formats svg').first().waitFor();
+    check(await page.locator('.exam-example-formats a').evaluateAll(els => els.every(el => el.querySelector('svg') && el.getAttribute('aria-label') && !el.textContent.trim())), 'Exámenes usan iconos accesibles sin badges textuales');
+    await page.goto('http://127.0.0.1:8765/#/12001/__todo__');
+    await page.locator('.todo-inline-danger').first().waitFor();
+    await page.locator('.todo-inline-danger').first().hover();
+    check(await page.locator('.todo-inline-danger').first().evaluate(el => getComputedStyle(el).color === 'rgb(143, 21, 21)' && getComputedStyle(el).backgroundColor === 'rgb(253, 236, 234)'), 'Borrar mantiene contraste al hover oscuro');
+    await page.goto('http://127.0.0.1:8765/#/12001/__super_guia__');
+    await page.locator('#super-guide-regenerate').waitFor();
+    check(await page.locator('#super-guide-regenerate svg').count() === 1, 'Regenerar conserva flecha vectorial al montar guía');
+    check(await page.locator('#super-guide-regenerate').evaluate(el => getComputedStyle(el).alignItems === 'center' && el.querySelector('svg').getBoundingClientRect().width === 23), 'Flecha grande y centrada');
+    check(errors.length === 0, 'Sin errores JavaScript');
+    return {checks};
+  } catch(e) { return {checks, failure:e.message, errors}; }
+  finally {
+    await page.unroute('**/api/**', block);
+    page.off('pageerror', onError);
+    await page.evaluate(value => { if(value) document.body.dataset.theme = value; else delete document.body.dataset.theme; }, theme);
+    if(size) await page.setViewportSize(size);
+  }
+}

@@ -17,12 +17,22 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="/read_aloud_alignment.js"></script>
+  <script defer src="/audio_recall.js"></script>
+  <script defer src="/icons.js"></script>
+  <script defer src="/home_layout.js"></script>
   <script defer src="/dialogs.js"></script>
   <script defer src="/read_aloud.js"></script>
   <script defer src="/app.js"></script>
   <script defer src="/annotations.js"></script>
   <script defer src="/content_tags.js"></script>
   <script defer src="/study.js"></script>
+  <script defer src="/logic_check.js"></script>
+  <script defer src="/selects.js"></script>
+  <script defer src="/reading_list.js"></script>
+  <link rel="stylesheet" href="/reading_list.css" />
+  <script defer src="/learning_ui.js"></script>
+  <script defer src="/training_ui.js"></script>
+  <link rel="stylesheet" href="/learning.css" />
 </head>
 <body>
   <div class="shell">
@@ -74,8 +84,8 @@
           <button type="button" class="icon-btn zen-mode-btn" id="zen-mode-toggle" title="Modo zen (z)" aria-label="Activar modo zen" aria-pressed="false" disabled>
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
           </button>
-          <button type="button" class="icon-btn" id="mark-open" title="Marcar contenido (m)" aria-label="Marcar contenido">🏷️</button>
-          <button type="button" class="icon-btn bookmark-btn" id="bookmark-toggle" title="Agregar bookmark" aria-label="Agregar bookmark" aria-pressed="false" hidden>
+          <button type="button" class="icon-btn" id="mark-open" title="Marcar contenido (m)" aria-label="Marcar contenido" disabled>🏷️</button>
+          <button type="button" class="icon-btn bookmark-btn" id="bookmark-toggle" title="Abrí un documento para agregar un bookmark" aria-label="Agregar bookmark" aria-pressed="false" disabled>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg>
           </button>
           <button type="button" class="icon-btn" id="settings-open" title="Ajustes" aria-label="Ajustes">⚙️</button>
@@ -105,6 +115,28 @@
         <button type="button" class="read-aloud-control" id="read-aloud-forward" title="Adelantar 30 segundos" aria-label="Adelantar 30 segundos">
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/><text x="8.2" y="16" font-size="7" stroke="none" fill="currentColor">30</text></svg>
         </button>
+        <div class="audio-practice-options">
+          <button type="button" class="read-aloud-control audio-recall-toggle" id="read-aloud-recall" aria-pressed="false" aria-label="Activar comprensión oral automática (consume API)" title="Comprensión oral: 3 preguntas cada 3 párrafos o 5 minutos · consume API">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="url(#recall-spectrum)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <defs><linearGradient id="recall-mono" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#222"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#555"/></linearGradient><linearGradient id="recall-spectrum" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff596c"/><stop offset=".25" stop-color="#ffd557"/><stop offset=".5" stop-color="#47dc9b"/><stop offset=".75" stop-color="#62b4ff"/><stop offset="1" stop-color="#d987ff"/></linearGradient></defs>
+              <path d="M12 18V5a3 3 0 0 0-5.9-.8A4 4 0 0 0 3 10a4 4 0 0 0 .5 7.4A4 4 0 0 0 12 18Zm0 0V5a3 3 0 0 1 5.9-.8A4 4 0 0 1 21 10a4 4 0 0 1-.5 7.4A4 4 0 0 1 12 18M6 9c2 0 3 1 3 3m9-3c-2 0-3 1-3 3M7 17c0-2 1-3 3-3m7 3c0-2-1-3-3-3"/>
+            </svg>
+          </button>
+          <span id="read-aloud-recall-label">Comprensión oral · automática · API</span>
+          <div class="audio-speed"><label>Velocidad <select id="read-aloud-speed" aria-label="Velocidad de reproducción"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+          <label><input type="checkbox" id="read-aloud-practice" /> Pausas para practicar</label>
+          <label>Cada <select id="read-aloud-practice-frequency" aria-label="Frecuencia de pausas"><option value="1">1 fragmento</option><option value="2" selected>2 fragmentos</option><option value="3">3 fragmentos</option><option value="4">4 fragmentos</option><option value="5">5 fragmentos</option></select></label>
+        </div>
+        <div id="read-aloud-recall-prompt" class="audio-practice-prompt" hidden>
+          <span id="read-aloud-recall-status" role="status"></span>
+          <button type="button" id="read-aloud-recall-open">Abrir ronda</button>
+          <button type="button" id="read-aloud-recall-skip">Omitir ronda y continuar</button>
+        </div>
+        <div id="read-aloud-practice-prompt" class="audio-practice-prompt" hidden>
+          <span>¿Podés reconstruir la idea de lo que acabás de escuchar?</span>
+          <button type="button" id="read-aloud-practice-answer">Generar pregunta IA</button>
+          <button type="button" id="read-aloud-practice-resume">Continuar audio</button>
+        </div>
       </section>
       <div class="viewport" id="viewport">
         <div class="empty" id="empty">
@@ -113,9 +145,9 @@
       </div>
       <div class="doc-actions" id="doc-actions" hidden>
         <button type="button" class="doc-action-btn doc-action-popups-off" id="ann-popups-off" hidden title="Popups de comentarios desactivados (t para reactivar)" aria-label="Popups desactivados" aria-pressed="true">🚫</button>
-        <button type="button" class="doc-action-btn" id="super-guide-regenerate" hidden title="Regenerar Super Guía" aria-label="Regenerar Super Guía">↻</button>
-        <button type="button" class="doc-action-btn doc-action-pdf" id="export-pdf" title="Exportar a PDF" aria-label="Exportar a PDF">PDF</button>
-        <button type="button" class="doc-action-btn doc-action-docx" id="export-docx" title="Exportar a Word (.docx)" aria-label="Exportar a Word">DOCX</button>
+        <button type="button" class="doc-action-btn" id="super-guide-regenerate" hidden title="Regenerar Super Guía" aria-label="Regenerar Super Guía"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M20 12a8 8 0 1 0-2.3 5.7"/></svg></button>
+        <button type="button" class="doc-action-btn doc-action-pdf" id="export-pdf" title="Exportar a PDF" aria-label="Exportar a PDF" data-file-icon=".pdf"></button>
+        <button type="button" class="doc-action-btn doc-action-docx" id="export-docx" title="Exportar a Word (.docx)" aria-label="Exportar a Word" data-file-icon=".docx"></button>
         <button type="button" class="doc-action-btn" id="open-editor" title="Abrir en Cursor" aria-label="Abrir en Cursor">
           <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
             <path fill="currentColor" d="M11.13 1.32a1.5 1.5 0 0 1 2.12 2.12L5.7 11l-3.18.88.88-3.18 7.73-7.38zM2 13.5h12v1.2H2z"/>
@@ -172,6 +204,13 @@
             <small class="muted">El programa vigente siempre se incluye como contexto.</small>
           </label>
         </div>
+        <div class="learning-fields">
+          <label class="learning-topic">Tema del programa<select id="study-topic"></select></label>
+          <label>Habilidad<select id="study-skill"></select></label>
+          <label>Modalidad<select id="study-profile"></select></label>
+          <label>Tiempo orientativo (minutos)<input id="study-minutes" type="number" min="1" max="180" value="20" /></label>
+        </div>
+        <p class="muted" id="study-profile-note"></p>
         <label class="todo-field">Enfoque de la pregunta
           <input id="study-focus" type="text" maxlength="500" placeholder="Ej.: solo Unidad 1, contenido del primer parcial, Parménides y la dóxa…" />
           <small class="muted">El recorte debe pertenecer al programa vigente y, si elegís una fuente, ser compatible con ella.</small>
@@ -193,8 +232,20 @@
       <section id="study-question-stage" class="study-question-stage" hidden>
         <div class="study-question-meta" id="study-question-meta"></div>
         <h3 id="study-question"></h3>
+        <p class="learning-clock" id="study-clock"></p>
+        <button type="button" class="ann-btn-secondary" id="study-hint">Pedir una pista</button>
+        <p class="learning-hint" id="study-hint-text" hidden></p>
         <label class="todo-field" for="study-answer">Tu respuesta</label>
+        <button type="button" class="ann-btn-secondary" id="study-record" hidden>🎙️ Grabar respuesta</button>
+        <button type="button" class="ann-btn-secondary" id="study-record-retry" hidden>Reintentar transcripción</button>
+        <p id="study-record-status" class="study-record-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+        <p class="muted" id="study-record-note" hidden>Revisá la transcripción antes de evaluar. Se contemplan errores de nombres, puntuación, dicción y repeticiones. El audio se envía a OpenAI; sólo se conserva en memoria mientras esta ventana está abierta.</p>
         <textarea id="study-answer" class="ann-comment-input study-answer" rows="10" placeholder="Respondé sin consultar el material. Fundamentá cada afirmación importante."></textarea>
+        <div id="study-handwriting"></div>
+        <div class="learning-fields" id="study-conditions">
+          <label>¿Qué ayuda usaste?<select id="study-assistance"><option value="unknown">Indicar al terminar…</option><option value="none">Ninguna: respondí sin consultar</option><option value="sources">Consulté fuentes o apuntes</option><option value="hint">Usé una pista</option><option value="answer">Vi una respuesta o corrección</option></select></label>
+          <label>Confianza antes de evaluar<select id="study-confidence"><option value="">Sin indicar</option><option value="1">1 · Muy baja</option><option value="2">2 · Baja</option><option value="3">3 · Media</option><option value="4">4 · Alta</option><option value="5">5 · Muy alta</option></select></label>
+        </div>
         <div class="study-answer-actions">
           <button type="button" class="ann-btn-secondary" id="study-new">Nueva pregunta</button>
           <button type="button" class="ann-btn-primary" id="study-evaluate">Evaluar respuesta</button>
@@ -226,6 +277,7 @@
           <tr><td><kbd>x</kbd></td><td>Activar o desactivar el modo conceptos</td></tr>
           <tr><td><kbd>x</kbd> <kbd>x</kbd></td><td>Ver todos los conceptos del documento</td></tr>
           <tr><td><kbd>z</kbd></td><td>Activar o desactivar el modo zen en pantalla completa</td></tr>
+          <tr><td><kbd>-</kbd></td><td>Colapsar / expandir todas las secciones desplegables del Markdown</td></tr>
           <tr><td><kbd>n</kbd></td><td>Abrir el Markdown actual en el editor (botón ✎)</td></tr>
           <tr><td><kbd>p</kbd></td><td>Ir a una página OCR del Markdown</td></tr>
           <tr><td><kbd>Shift</kbd>+<kbd>↑</kbd></td><td>Ir al principio del documento</td></tr>
@@ -233,6 +285,7 @@
           <tr><td><kbd>m</kbd></td><td>Marcar rangos de página con una o más etiquetas</td></tr>
           <tr><td><kbd>t</kbd></td><td>Activar / desactivar popups de comentarios al pasar el mouse</td></tr>
           <tr><td><kbd>w</kbd></td><td>Exportar el Markdown actual a Word (.docx)</td></tr>
+          <tr><td><kbd>'</kbd></td><td>Abrir los bookmarks de esta materia</td></tr>
           <tr><td><kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Cerrar primero el popup activo (búsqueda, ayuda, conceptos, comentario, edición o generación); sin popup, salir del modo zen</td></tr>
           <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Abrir la búsqueda</td></tr>
@@ -428,6 +481,18 @@
     </div>
   </div>
 
+  <div class="search-overlay" id="training-overlay" hidden>
+    <div class="search-modal training-modal" role="dialog" aria-modal="true" aria-labelledby="training-title">
+      <div class="search-head"><h2 id="training-title">Simulacro completo</h2><button type="button" class="icon-btn" id="training-close" aria-label="Cerrar">✕</button></div>
+      <div class="training-modal-scroll"><div id="training-body"></div><p id="training-status" role="status"></p></div>
+    </div>
+  </div>
+  <div class="search-overlay" id="bookmarks-overlay" hidden>
+    <div class="search-modal" role="dialog" aria-modal="true" aria-labelledby="bookmarks-title">
+      <div class="search-head"><h2 id="bookmarks-title">Bookmarks de la materia</h2><button type="button" class="icon-btn" id="bookmarks-close" aria-label="Cerrar">✕</button></div>
+      <div id="bookmarks-body"></div>
+    </div>
+  </div>
   <div id="ann-hover" class="ann-hover" hidden>
     <div class="ann-hover-body" id="ann-hover-body"></div>
     <div class="ann-hover-actions">

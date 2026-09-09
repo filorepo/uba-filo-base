@@ -235,31 +235,10 @@ def _source_files(repo_root: Path) -> list[Path]:
 
 
 def _rank_sources(repo_root: Path, topic: dict[str, str], config: dict[str, Any]) -> list[Path]:
-    keys = _keywords(topic)
-    unit = topic["unit"]
-    ranked: list[tuple[int, str, Path]] = []
-    for path in _source_files(repo_root):
-        rel = path.relative_to(repo_root).as_posix()
-        try:
-            sample = path.read_text(encoding="utf-8", errors="replace")[:12_000]
-        except OSError:
-            continue
-        rel_norm = _norm(rel)
-        sample_norm = _norm(sample)
-        score = sum(12 for key in keys if key in rel_norm)
-        score += sum(min(sample_norm.count(key), 4) for key in keys)
-        if f"unidad {unit}" in rel_norm or f"unidad_{unit}" in rel_norm:
-            score += 16
-        if rel.startswith("resumenes/"):
-            score += 5
-        if rel.startswith("cursada/"):
-            score += 4
-        if "/externos/" in rel:
-            score -= 3
-        if score > 0:
-            ranked.append((score, rel, path))
-    ranked.sort(key=lambda item: (-item[0], item[1]))
-    return [item[2] for item in ranked[: config["max_sources_per_topic"]]]
+    import learning
+    excerpts = learning.retrieve(repo_root, topic["title"] + " " + topic["description"], limit=config["max_sources_per_topic"] * 2)
+    paths = list(dict.fromkeys(e["path"] for e in excerpts))
+    return [repo_root / p for p in paths[:config["max_sources_per_topic"]]]
 
 
 def _source_excerpt(path: Path, topic: dict[str, str], limit: int) -> str:
@@ -269,25 +248,11 @@ def _source_excerpt(path: Path, topic: dict[str, str], limit: int) -> str:
         return ""
     if len(text) <= limit:
         return text
-    keys = _keywords(topic)[:18]
-    lowered = _norm(text)
-    positions: list[int] = []
-    # Normalization changes offsets, so use accent-insensitive matches only as an ordering hint,
-    # then slice the original text around proportional positions.
-    for key in keys:
-        pos = lowered.find(key)
-        if pos >= 0:
-            positions.append(int(pos / max(len(lowered), 1) * len(text)))
-    chunks = [text[: min(2_500, limit)]]
-    remaining = limit - len(chunks[0])
-    for pos in positions[:5]:
-        if remaining <= 0:
-            break
-        width = min(remaining, max(1_500, limit // 6))
-        start = max(0, pos - width // 3)
-        chunks.append(text[start : start + width])
-        remaining -= width
-    return "\n\n[… fragmento …]\n\n".join(chunks)[:limit]
+    import learning
+    keys = learning.words(topic["title"] + " " + topic["description"])
+    _, chunks = learning._chunks(path)
+    ranked = sorted(chunks, key=lambda c: (-len(keys & c[1]), c[2]))
+    return "\n\n[… fragmento …]\n\n".join(c[0] for c in ranked[:max(1, limit // 2500)])[:limit]
 
 
 def _source_context(repo_root: Path, topic: dict[str, str], config: dict[str, Any]) -> tuple[list[str], str, dict[str, str]]:
@@ -540,7 +505,9 @@ def generate_super_guide(
     config_hash = hashlib.sha256(
         json.dumps(config, ensure_ascii=False, sort_keys=True).encode("utf-8")
     ).hexdigest()
-    if replace or state.get("config_hash") != config_hash:
+    import learning
+    input_signature = learning.input_signature(repo_root)
+    if replace or state.get("config_hash") != config_hash or state.get("input_signature") != input_signature:
         state = {"version": 1, "topics": {}}
     state.update(
         {
@@ -548,6 +515,7 @@ def generate_super_guide(
             "course": course_label,
             "program_path": program.relative_to(repo_root).as_posix(),
             "config_hash": config_hash,
+            "input_signature": input_signature,
             "prompt_version": config.get("version", 1),
             "example_exam_paths": exam_paths,
         }
@@ -617,6 +585,11 @@ def public_status(repo_root: Path) -> dict[str, Any]:
     key = str(repo_root)
     with _JOBS_LOCK:
         job = dict(_JOBS.get(key) or {})
+    import learning
+    freshness = "unknown" if not state.get("input_signature") else "current" if state["input_signature"] == learning.input_signature(repo_root) else "stale"
+    config_hash = hashlib.sha256(json.dumps(config, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+    if state.get("config_hash") and state["config_hash"] != config_hash:
+        freshness = "stale"
     return {
         "enabled": "error" not in config,
         "config_error": config.get("error"),
@@ -626,6 +599,7 @@ def public_status(repo_root: Path) -> dict[str, Any]:
         "prompt_version": config.get("version") if "error" not in config else None,
         "minimum_questions_per_topic": config.get("minimum_questions_per_topic") if "error" not in config else None,
         "job": job,
+        "freshness": freshness,
     }
 
 

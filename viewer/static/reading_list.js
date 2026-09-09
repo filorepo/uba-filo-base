@@ -1,0 +1,92 @@
+/* Exam reading workflow. Metadata is stored by course/document, never in sources. */
+(() => {
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const href = (repo, path) => `#/${encodeURIComponent(repo)}/${path.split('/').map(encodeURIComponent).join('/')}`;
+  async function api(url, body) {
+    const response = await fetch(url, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'No se pudo guardar');
+    return data;
+  }
+  function render(host, repo, data, fragments) {
+    const items = data.manifest?.items ?? fragments.map(f => ({path:f.path,title:f.title,group:'Materiales del parcial'}));
+    host.dataset.readerUi = 'true'; host.className = 'reading-list';
+    const intro = document.createElement('p');
+    intro.textContent = `${items.length} materiales · Por leer → Iniciado → Leído → Aprendido → Incorporado. Estados personales, no certificación de dominio.`;
+    host.append(intro);
+    if (data.manifest?.note) { const p=document.createElement('p'); p.className='muted'; p.textContent=data.manifest.note; host.append(p); }
+    let group;
+    for (const item of items) {
+      if (item.group !== group) { group=item.group; const h=document.createElement('h2'); h.textContent=group || 'Materiales'; host.append(h); }
+      const row=document.createElement('div'); row.className='reading-row';
+      row.dataset.readingState = '0';
+      const title=document.createElement(item.path ? 'a' : 'span'); title.textContent=item.title;
+      if(item.path) title.href=href(repo,item.path);
+      row.append(title);
+      if (!item.path) { host.append(row); continue; }
+      const controls=document.createElement('div'); controls.className='reading-controls';
+      const message=document.createElement('span'); message.className='reading-save'; message.setAttribute('role','status');
+      const saved={state:data.states[0],priority:data.priorities[0],...data.progress[item.path]};
+      const paint = () => { row.dataset.readingState = String(Math.max(0, data.states.indexOf(saved.state))); };
+      paint();
+      for(const [key,label,values] of [['state','Estado',data.states],['priority','Estrellas',data.priorities]]) {
+        const field=document.createElement('label'); field.append(document.createTextNode(label));
+        const select=document.createElement('select');
+        for(const value of values) select.add(new Option(value,value));
+        select.value=saved[key]; field.append(select); controls.append(field);
+        select.addEventListener('change',async()=>{
+          const value=select.value; select.disabled=true;
+          const trigger=select.parentElement.querySelector('.repo-trigger'); if(trigger) trigger.disabled=true;
+          message.textContent='Guardando…';
+          try { await api('/api/reading-progress',{repo,path:item.path,[key]:value}); saved[key]=value; paint(); message.textContent='Guardado'; }
+          catch(error) { select.value=saved[key]; select.dispatchEvent(new Event('reading:sync')); message.textContent=error.message; }
+          finally { select.disabled=false; if(trigger) trigger.disabled=false; }
+        });
+        window.ViewerSelects.enhance(select);
+      }
+      row.append(controls,message); host.append(row);
+    }
+  }
+  let generation=0;
+  async function openBookmarks(repo) {
+    if (!repo) return;
+    const overlay=document.getElementById('bookmarks-overlay'), body=document.getElementById('bookmarks-body');
+    const gen=++generation;
+    overlay.hidden=false; body.textContent='Cargando bookmarks…';
+    try {
+      const data=await api(`/api/bookmarks?repo=${encodeURIComponent(repo)}`);
+      if(gen!==generation || overlay.hidden) return;
+      body.replaceChildren();
+      if(!data.items.length) { body.textContent='Sin documentos guardados en esta materia.'; return; }
+      const ul=document.createElement('ul'); ul.className='home-bookmark-list';
+      for(const item of data.items) {
+        const li=document.createElement('li');
+        li.innerHTML=`<a href="${esc(href(repo,item.path))}">${esc(item.title||item.path)}</a>`;
+        li.querySelector('a').onclick=()=>{overlay.hidden=true; generation++;};
+        const remove=document.createElement('button'); remove.className='bookmark-remove'; remove.type='button';
+        remove.textContent='Quitar'; remove.setAttribute('aria-label',`Quitar bookmark ${item.title||item.path}`);
+        remove.onclick=async()=>{
+          remove.disabled=true;
+          try {
+            const payload=await api('/api/bookmarks',{repo,path:item.path,action:'remove'});
+            li.remove(); if(!ul.children.length) body.textContent='Sin documentos guardados en esta materia.';
+            window.dispatchEvent(new CustomEvent('viewer:bookmarks-changed',{detail:payload}));
+          } catch(error) { remove.disabled=false; const p=document.createElement('p'); p.setAttribute('role','alert'); p.textContent=error.message; li.append(p); }
+        };
+        li.append(remove); ul.append(li);
+      }
+      body.append(ul);
+    } catch(error) { if(gen===generation) body.textContent=error.message; }
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    const overlay=document.getElementById('bookmarks-overlay');
+    document.getElementById('bookmarks-close').onclick=()=>{overlay.hidden=true; generation++;};
+    overlay.onclick=e=>{if(e.target===overlay) document.getElementById('bookmarks-close').click();};
+    window.addEventListener('hashchange',()=>{overlay.hidden=true; generation++;});
+    window.addEventListener('viewer:bookmarks-changed',()=>{
+      const c=window.UbaViewer?.getContext();
+      if(c) window.StudyUI?.refreshBookmark?.(c);
+    });
+  });
+  window.ReadingList={render,openBookmarks};
+})();

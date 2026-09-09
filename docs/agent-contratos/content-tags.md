@@ -1,6 +1,7 @@
 # Contrato — Etiquetas de contenido (packs de examen)
 
 Fuente de verdad: `<repo>/.meta/content_tags.json` (`tags` + `assignments`).
+La lista personal visible puede curarse con `examenes/<instancia>/lecturas.json`; esto no modifica el alcance académico ni los rangos. Estados y criticidad viven separados de tags: [contrato de lecturas](lecturas-parcial.md).
 El viewer arma `#/<repo>/__tag__/<id>` juntando fragmentos OCR (`.md`) por rangos de página.
 **No** pintar etiquetas en el Markdown fuente. Las anotaciones y los rangos viven en `.meta/`.
 

@@ -1,5 +1,23 @@
 # Contrato — Apuntes de clase (FI UBA)
 
+## Grabaciones cortadas: una sola clase
+
+Varias partes de audio de la misma materia, tipo y fecha suelen ser cortes de una **misma clase**, no clases distintas. Por defecto, unirlas en orden antes de transcribir y generar **un audio canónico, un desgrabado, un apunte, unas notas y una entrada de clase** en cada tabla del índice. No generar un apunte o una lecture por parte de grabación.
+
+1. Verificar materia/tipo/fecha indicados por el usuario y el orden numérico de las partes; ante contradicción con contenido o metadatos, resolverla antes de concatenar. No inferir otra clase sólo por un corte.
+2. Medir duración, codec, canales y frecuencia con `ffprobe`. Si son compatibles, concatenar con FFmpeg sin recomprimir (`concat`, `-c copy`); si no, normalizar a un formato común sin omitir tramos. Conservar los originales.
+3. Guardar el audio unido en la carpeta de clase (`<tipo>_<tema>.m4a`, o `<tipo>_clase_completa.m4a` mientras se determina el tema). Comprobar que la duración coincida con la suma de las partes, admitiendo sólo el redondeo del contenedor, y revisar las uniones si aparece una discrepancia.
+4. Documentar en `notas.md` la cantidad, el orden y las duraciones de las partes. Transcribir el audio completo y usar el apunte final para la lecture; no completar contenido supuestamente perdido entre cortes.
+5. Indexar **un link `[audio](...)`** al archivo unido. La sintaxis legacy de partes sigue admitida para clases anteriores, sin necesidad de migrarlas. Las partes de un video dividido por tamaño son otra cosa: conservan cada una su VTT.
+
+Las excepciones explícitas del usuario prevalecen: por ejemplo, incorporar Lógica sin generar lecture. Toda lecture solicitada conserva el gate de subtítulos y QA de este contrato.
+
+**Control del desgrabado antes de enriquecer:** revisar principio, puntos de unión, tramos intermedios y final. Buscar bucles de frases repetidas y huecos prolongados; un archivo largo no demuestra cobertura. Ante un bucle de ASR, no generar un apunte a partir de él ni eliminarlo suponiendo que era silencio: retranscribir el tramo o la clase con un motor/modelo más adecuado, desactivando el arrastre de texto si causa repetición, y comprobar nuevamente. Preferir `sk transcribe`; ante fallos del motor local, se puede usar la CLI de Whisper acelerado y después `sk transcribe --enrich-only --from-txt …` con el mismo prompt de la materia. Documentar el fallback y conservar la fuente de audio.
+
+**Prompts de transcripción:** ubicar los metadatos explícitos al final, antes del texto fuente. El marcador de sustitución `TRANSCRIPT` debe aparecer **una sola vez con doble llave**; al documentar variables, escribir sus nombres sin llaves para no insertar accidentalmente el audio transcrito completo dos veces. Verificar con `sk.enrich.render_prompt` que no queden marcadores sin sustituir y que un texto centinela aparezca una sola vez. Un docente o una bibliografía no identificados no se completan por conjetura.
+
+Si se usa `mlx_whisper.cli` como fallback, invocar **un único audio por comando**, con `--output-name` y `--output-dir` explícitos y distintos por clase: algunas versiones reutilizan el nombre de la primera entrada al recibir varios audios. Verificar identidad temática y duración de cada salida antes de `--enrich-only`; no confiar únicamente en el nombre del archivo.
+
 Los artefactos de una clase se escriben en el **repo de la materia**, no en este repo:
 
 ```text
@@ -22,7 +40,7 @@ uba-<código>-…/cursada/<teorico|practico|teorico-practico>/<YYYY-MM-DD>/
 - No escribir iconos manualmente. El viewer asigna el icono estable según el rótulo, la clase del enlace y la extensión: apunte/Markdown, lecture/video, desgrabado/TXT, audio, ficha de clase, bibliografía, PDF, presentación, OCR y video fuente.
 - Separar recursos del mismo día con ` · ` en la celda. El viewer los convierte en una lista, un recurso por renglón.
 - Audio único: `[audio](ruta/clase.m4a)`.
-- Audio en partes: `audio [p1](ruta/clase_parte1.m4a) · [p2](ruta/clase_parte2.m4a)`. El viewer lo agrupa bajo **Audio** y muestra `Parte 1`, `Parte 2`, etc. como subítems.
+- Audio en partes **legacy**: `audio [p1](ruta/clase_parte1.m4a) · [p2](ruta/clase_parte2.m4a)`. El viewer lo agrupa bajo **Audio** y muestra `Parte 1`, `Parte 2`, etc. como subítems. Para incorporaciones nuevas, unir las partes e indexar el audio único según «Grabaciones cortadas».
 - Usar rótulos semánticos cuando existan (`apunte`, `lecture`, `desgrabado`, `audio`, `ficha`, `bibliografía`) y conservar extensiones correctas; eso permite clasificar recursos nuevos sin acoplar el índice a iconos concretos.
 - Si una clase teórica o teórico-práctica tiene una ficha correspondiente, incluirla en **Contenido** como `[ficha Tema](../bibliografia/...md)`, tanto en “Por fecha” como en su tabla “Por tipo”. No anteponer “obligatoria”: en este sistema toda ficha de clase se considera material obligatorio y el rótulo sería redundante.
 
@@ -83,6 +101,7 @@ Antes de cerrar la tarea, verificar para cada pareja MP4/VTT:
 3. Los cues tienen inicio menor que fin, están en orden y el último no excede la duración del MP4 (tolerancia máxima: 100 ms).
 4. Cada línea temporal conserva los settings esperados por el viewer: `position:50% size:90% align:center`.
 5. Existe paridad uno-a-uno: `clase.mp4`/`clase.vtt`; si hay partes, cada `_parteN.mp4` tiene exactamente su `_parteN.vtt`.
+6. Revisar la legibilidad: no aceptar párrafos enteros como un único subtítulo que tape la pantalla. Preferir hasta dos líneas por cue. Si la salida requiere resegmentación, regenerar desde el video con alineación por palabras **antes** del QA lingüístico; no inventar tiempos repartiendo caracteres proporcionalmente. En el fallback MLX se puede usar `--word-timestamps True --max-line-width 64 --max-line-count 2`, seguido de la normalización de settings y validación de `sk.lecture_subtitles`. Desde ese VTT definitivo, congelar tiempos y cantidad de cues para el QA.
 
 ### QA lingüístico obligatorio
 

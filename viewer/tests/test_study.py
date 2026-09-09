@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import io
 import sys
 import tempfile
 import unittest
@@ -44,6 +45,34 @@ CONFIG = {
 
 
 class StudyTests(unittest.TestCase):
+    @patch.dict(study.os.environ, {"OPENAI_API_KEY": "test-only"})
+    @patch.object(study, "urlopen")
+    def test_oral_multipart_preserves_bytes_and_normalizes_browser_codec(self, request):
+        from email.parser import BytesParser
+        from email.policy import default
+        request.return_value = io.BytesIO(b'{"text":" Respuesta oral. "}')
+        audio = b'\x1aE\xdf\xa3\x00\xffsynthetic-webm'
+        result = study.transcribe_oral_answer(audio, mime_type="audio/webm;codecs=opus",
+                                             model="gpt-4o-transcribe", prompt="Parménides, Jonia")
+        self.assertEqual(result, "Respuesta oral.")
+        req = request.call_args.args[0]
+        message = BytesParser(policy=default).parsebytes(
+            ("Content-Type: " + req.get_header("Content-type") + "\r\n\r\n").encode() + req.data)
+        fields = {part.get_param("name", header="content-disposition"): part for part in message.iter_parts()}
+        self.assertEqual(fields["file"].get_payload(decode=True), audio)
+        self.assertEqual(fields["file"].get_filename(), "respuesta.webm")
+        self.assertEqual(fields["model"].get_payload(decode=True), b"gpt-4o-transcribe")
+        self.assertEqual(fields["prompt"].get_payload(decode=True).decode(), "Parménides, Jonia")
+
+    @patch.dict(study.os.environ, {"OPENAI_API_KEY": "test-only"})
+    @patch.object(study, "urlopen")
+    def test_oral_rejects_missing_blank_and_non_text_transcripts(self, request):
+        for payload in ({}, {"text": "   "}, {"text": {"unexpected": "object"}}):
+            with self.subTest(payload=payload):
+                request.return_value = io.BytesIO(json.dumps(payload).encode())
+                with self.assertRaisesRegex(RuntimeError, "no devolvió una transcripción"):
+                    study.transcribe_oral_answer(b"audio", mime_type="audio/webm", model="gpt-4o-transcribe", prompt="")
+
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
@@ -76,6 +105,8 @@ class StudyTests(unittest.TestCase):
             },
             {
                 "score": 6,
+                "evidence_status": "sufficient",
+                "findings": [],
                 "verdict": "Aceptable, pero incompleta.",
                 "review": "Faltó justificar.",
                 "strengths": ["Identificó la tesis"],
@@ -174,6 +205,8 @@ class StudyTests(unittest.TestCase):
         )
         call.return_value = {
             "score": 7,
+            "evidence_status": "sufficient",
+            "findings": [],
             "verdict": "Buena.",
             "review": "Respuesta correcta pero breve.",
             "strengths": ["Reconstrucción"],
@@ -194,6 +227,9 @@ class StudyTests(unittest.TestCase):
         evaluation_prompt = call.call_args.args[1]
         self.assertIn("Criterio obligatorio para esta respuesta oral transcripta", evaluation_prompt)
         self.assertIn("No penalices errores plausibles de transcripción automática", evaluation_prompt)
+        self.assertIn("nombres propios", call.call_args.args[0])
+        self.assertIn("puntuación", call.call_args.args[0])
+        self.assertIn("una idea repetida cuenta una vez, sin restar", call.call_args.args[0])
         saved = study.public_progress(self.root)["attempts"][0]
         self.assertEqual(saved["complexity"], 3)
         self.assertEqual(saved["complexity_label"], "Intermedia")

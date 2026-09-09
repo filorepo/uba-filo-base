@@ -12,6 +12,13 @@
     bookmarkPath: null,
     bookmarked: false,
     loadingAction: null,
+    preset: {},
+    clock: null,
+    startedAt: 0,
+    configRequest: 0,
+    recording: null,
+    pendingRecording: null,
+    viewVersion: 0,
   };
 
   const els = {};
@@ -48,6 +55,13 @@
       loading: document.getElementById("study-loading"),
       loadingText: document.getElementById("study-loading-text"),
       bookmark: document.getElementById("bookmark-toggle"),
+      topic: document.getElementById("study-topic"),
+      skill: document.getElementById("study-skill"),
+      profile: document.getElementById("study-profile"),
+      minutes: document.getElementById("study-minutes"),
+      hint: document.getElementById("study-hint"),
+      assistance: document.getElementById("study-assistance"),
+      confidence: document.getElementById("study-confidence"),
     });
   }
 
@@ -88,6 +102,8 @@
   }
 
   function setLoading(active, text, action = null) {
+    const handwriting = document.getElementById("study-handwriting");
+    if (handwriting) handwriting.inert = Boolean(active || state.recording);
     if (active) state.loadingAction = action;
     if (els.loading) els.loading.hidden = !active;
     if (els.loadingText && text) els.loadingText.textContent = text;
@@ -108,16 +124,39 @@
     [els.generate, els.evaluate, els.newQuestion, els.repoTrigger, els.sourceSearch, els.sourceClear, els.focus, els.complexity].forEach((el) => {
       if (el) el.disabled = Boolean(active);
     });
+    [els.topic, els.skill, els.profile, els.minutes, els.hint].forEach(el => { if (el) el.disabled = Boolean(active); });
+    const recordingButton = document.getElementById("study-record");
+    if (recordingButton) recordingButton.disabled = Boolean(active);
+    document.getElementById("study-record-retry").disabled = Boolean(active || state.recording || state.attempt?.status === "evaluated");
+    if (state.recording) {
+      if (els.evaluate) els.evaluate.disabled = true;
+      if (els.hint) els.hint.disabled = true;
+    }
+    if (state.attempt?.status === "evaluated") {
+      if (els.hint) els.hint.disabled = true;
+      if (recordingButton) recordingButton.disabled = true;
+    }
     if (!active) state.loadingAction = null;
   }
 
   function closeStudy() {
+    state.viewVersion++;
+    state.preset.onClose?.(state.attempt, els.answer?.value || '');
+    state.handwritingCleanup?.();
+    cancelRecording();
+    clearInterval(state.clock);
     if (els.overlay) els.overlay.hidden = true;
     if (els.repoMenu) closeRepoMenu();
     if (els.sourceResults) closeSourceResults();
   }
 
   function resetQuestion() {
+    document.querySelector('.study-answer-actions')?.prepend(els.newQuestion);
+    els.newQuestion.classList.remove('study-round-next');
+    document.getElementById('study-title').textContent = 'Pregunta de estudio';
+    state.handwritingCleanup?.();
+    cancelRecording();
+    clearInterval(state.clock);
     state.attempt = null;
     if (els.questionStage) els.questionStage.hidden = true;
     if (els.result) {
@@ -128,6 +167,9 @@
     if (els.answer) els.answer.disabled = false;
     if (els.evaluate) els.evaluate.hidden = false;
     if (els.form) els.form.hidden = false;
+    if (els.assistance) els.assistance.value = "unknown";
+    if (els.confidence) els.confidence.value = "";
+    document.getElementById("study-hint-text").hidden = true;
     showError("");
   }
 
@@ -266,10 +308,14 @@
   }
 
   async function loadConfig(repoId) {
+    const request = ++state.configRequest;
     setLoading(true, "Cargando configuración…");
     showError("");
     try {
-      state.config = await api(`/api/study-config?repo=${encodeURIComponent(repoId)}`);
+      const [config, learning] = await Promise.all([api(`/api/study-config?repo=${encodeURIComponent(repoId)}`), api(`/api/learning?repo=${encodeURIComponent(repoId)}`)]);
+      if (request !== state.configRequest) return;
+      state.config = config;
+      state.learning = learning;
       state.repoId = repoId;
       const levels = state.config.levels || [];
       if (levels.length) {
@@ -281,38 +327,54 @@
           : levels[Math.floor(levels.length / 2)].value;
       }
       fillSources(state.config.sources || []);
+      const options = (items, selected) => items.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === selected ? "selected" : ""}>${escapeHtml(item.label || item.title)}</option>`).join("");
+      els.topic.innerHTML = '<option value="">Automático según fuente / enfoque</option>' + options(learning.topics || [], state.preset.topic_id);
+      if (!state.preset.topic_id && !state.preset.parent_id && learning.topics?.length) els.topic.value = learning.topics[0].id;
+      els.skill.innerHTML = options(learning.skills || [], state.preset.skill_id || "explain");
+      els.profile.innerHTML = options(learning.profiles || [], state.preset.profile_id || learning.default_profile);
+      updateProfile();
+      if (state.preset.time_budget) els.minutes.value = state.preset.time_budget;
+      if (state.preset.source_path) chooseSource(state.sources.find(s => s.path === state.preset.source_path) || {path: state.preset.source_path, label: state.preset.source_path});
       updateComplexity();
     } catch (err) {
       showError(err.message || String(err));
     } finally {
-      setLoading(false);
+      if (request === state.configRequest) setLoading(false);
     }
   }
 
-  async function openStudy() {
+  async function openStudy(options = {}) {
+    const version = ++state.viewVersion;
+    state.preset = options?.repo ? options : {};
     resetQuestion();
     if (!els.overlay) return;
     els.overlay.hidden = false;
     try {
       await ensureRepos();
+      if (version !== state.viewVersion) return;
       const ctx = currentContext();
-      const preferred = state.repos.some((repo) => repo.id === ctx.repoId)
+      const preferred = state.preset.repo || (state.repos.some((repo) => repo.id === ctx.repoId)
         ? ctx.repoId
-        : state.repoId || (state.repos[0] && state.repos[0].id);
+        : state.repoId || (state.repos[0] && state.repos[0].id));
       if (!preferred) throw new Error("No hay materias configuradas.");
       setRepo(preferred);
       await loadConfig(preferred);
+      if (version !== state.viewVersion) return;
+      if (state.preset.attempt) { presentAttempt(state.preset.attempt); setLoading(false); return; }
+      if (state.preset.focus) els.focus.value = state.preset.focus;
+      if (state.preset.parent_id || state.preset.guide_question || state.preset.audio_path) await generateQuestion({preventDefault() {}});
     } catch (err) {
       showError(err.message || String(err));
     }
   }
 
   async function generateQuestion(ev) {
+    const version = state.viewVersion;
     ev.preventDefault();
     showError("");
     setLoading(true, "Generando una pregunta desde el programa vigente…", "generate");
     try {
-      const attempt = await api("/api/study-question", {
+      const attempt = await api(state.preset.audio_path ? "/api/study-audio-question" : state.preset.guide_question ? "/api/study-guide-question" : "/api/study-question", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -320,15 +382,49 @@
           complexity: Number(els.complexity.value),
           source_path: els.source.value || "",
           focus: (els.focus.value || "").trim(),
+          topic_id: els.topic.value,
+          skill_id: els.skill.value,
+          profile_id: els.profile.value,
+          time_budget: Number(els.minutes.value),
+          parent_id: state.preset.parent_id || "",
+          retry_kind: state.preset.retry_kind || "",
+          guide_question: state.preset.guide_question || "",
+          answer_seen: Boolean(state.preset.answer_seen),
+          plan_id: state.preset.plan_id || "",
+          path: state.preset.audio_path || "",
+          part: state.preset.audio_part,
         }),
       });
+      if (version !== state.viewVersion) return;
+      presentAttempt(attempt);
+    } catch (err) {
+      if (version === state.viewVersion) showError(err.message || String(err));
+    } finally {
+      if (version === state.viewVersion) setLoading(false);
+    }
+  }
+
+  function presentAttempt(attempt) {
       state.attempt = attempt;
+      document.getElementById('study-title').textContent = state.preset.roundPosition ? `Comprensión oral · ${state.preset.roundPosition}/3` : 'Pregunta de estudio';
+      els.overlay.querySelector('.study-modal').scrollTop = 0;
+      state.handwritingCleanup?.();
+      state.handwritingCleanup = window.HandwritingUI?.mount(document.getElementById("study-handwriting"), {repo:attempt.repo, attemptId:attempt.id, setText:text=>{els.answer.value=text; els.answer.focus();}});
+      document.getElementById("study-record").hidden = attempt.profile_id !== "oral";
+      document.getElementById("study-record-note").hidden = attempt.profile_id !== "oral";
+      state.startedAt = Date.now();
+      clearInterval(state.clock);
+      const clock = () => { document.getElementById("study-clock").textContent = `Tiempo: ${Math.floor((Date.now() - state.startedAt) / 60000)} min · referencia ${attempt.time_budget || "—"} min (no es un límite oficial)`; };
+      clock();
+      state.clock = setInterval(clock, 1000);
       els.form.hidden = true;
       els.questionStage.hidden = false;
       els.result.hidden = true;
       els.questionMeta.innerHTML = [
         attempt.course,
         attempt.complexity_label,
+        attempt.profile_label,
+        attempt.skill_label,
         attempt.topic,
         attempt.focus,
         attempt.source_path || "Programa completo",
@@ -337,17 +433,19 @@
         .map((value) => `<span>${escapeHtml(value)}</span>`)
         .join("");
       els.question.textContent = attempt.question || "";
-      els.answer.value = "";
+      els.assistance.value = attempt.conditions?.answer_seen ? "answer" : "unknown";
+      els.answer.value = state.preset.draft || attempt.answer || "";
+      els.newQuestion.textContent = state.preset.nextLabel || 'Otra pregunta';
+      els.newQuestion.hidden = Boolean(state.preset.onNext && attempt.status !== 'evaluated');
+      if (attempt.status === 'evaluated') {
+        clearInterval(state.clock); els.answer.disabled = true; els.evaluate.hidden = true;
+        renderEvaluation(attempt);
+      }
       els.answer.focus();
-    } catch (err) {
-      showError(err.message || String(err));
-    } finally {
-      setLoading(false);
-    }
   }
 
   function renderEvaluation(attempt) {
-    const score = Number(attempt.score || 0);
+    const score = attempt.score == null ? null : Number(attempt.score);
     const cls = score >= 8 ? "is-high" : score >= 4 ? "is-mid" : "is-low";
     const list = (title, values) => {
       if (!values || !values.length) return "";
@@ -356,7 +454,7 @@
         .join("")}</ul></section>`;
     };
     els.result.innerHTML = `
-      <div class="study-score ${cls}"><strong>${score}</strong><span>/ 10</span></div>
+      <div class="study-score ${cls}"><strong>${score ?? "—"}</strong><span>${score == null ? "Sin nota: evidencia insuficiente" : "/ 10 · orientativa"}</span></div>
       <div class="study-result-main">
         <p class="study-verdict">${escapeHtml(attempt.verdict || "")}</p>
         <div class="study-review">${marked.parse(attempt.review || "")}</div>
@@ -370,9 +468,196 @@
         <p class="muted">La respuesta y esta evaluación quedaron guardadas en PROGRESO.</p>
       </div>`;
     els.result.hidden = false;
+    appendLearningFeedback(els.result, attempt);
+    // A listening round has its own next/continue action. Off-round retries remain in PROGRESO.
+    if (state.preset.onNext) {
+      const actions = els.result.querySelector('.learning-actions');
+      actions?.nextElementSibling?.remove();
+      actions?.remove();
+      const footer = document.createElement('div');
+      footer.className = 'study-round-footer';
+      els.newQuestion.classList.add('study-round-next');
+      footer.append(els.newQuestion); els.result.append(footer);
+    }
+  }
+
+  function updateProfile() {
+    const profile = state.learning?.profiles?.find(p => p.id === els.profile.value);
+    if (profile) {
+      els.minutes.value = profile.minutes;
+      document.getElementById("study-profile-note").textContent = profile.instruction;
+    }
+  }
+
+  function cancelRecording() {
+    const session = state.recording;
+    state.pendingRecording = null;
+    document.getElementById("study-record-retry").hidden = true;
+    recordingStatus("");
+    if (session) {
+      session.cancelled = true;
+      clearTimeout(session.limit);
+      clearTimeout(session.timeout);
+      session.controller?.abort();
+      if (session.recorder?.state === "recording") session.recorder.stop();
+      session.stream?.getTracks().forEach(t => t.stop());
+    }
+    state.recording = null;
+    document.getElementById("study-handwriting").inert = false;
+    const button = document.getElementById("study-record");
+    button.textContent = "🎙️ Grabar respuesta";
+    button.disabled = false;
+  }
+
+  function recordingStatus(message, kind = "info") {
+    const status = document.getElementById("study-record-status");
+    status.hidden = !message;
+    status.dataset.kind = kind;
+    status.replaceChildren();
+    if (kind === "busy") {
+      const spinner = document.createElement("span");
+      spinner.className = "study-spinner study-action-spinner";
+      spinner.setAttribute("aria-hidden", "true");
+      status.append(spinner);
+    }
+    status.append(document.createTextNode(message));
+  }
+
+  async function transcribeRecording(session) {
+    if (session.cancelled) return;
+    state.recording = session;
+    showError("");
+    const retry = document.getElementById("study-record-retry");
+    retry.hidden = true;
+    setLoading(true, "Transcribiendo; luego podés revisar el texto…", "transcribe");
+    recordingStatus("Transcribiendo la respuesta…", "busy");
+    document.getElementById("study-record").textContent = "Transcribiendo…";
+    // Retain the stopped audio only in memory for explicit retries.
+    state.pendingRecording = session;
+    const draft = els.answer.value;
+    try {
+      if (!session.blob.size) throw new Error("No se capturó audio. Revisá el micrófono y grabá nuevamente.");
+      if (session.blob.size > 12 * 1024 * 1024) throw new Error("La grabación supera 12 MiB; grabá una respuesta más breve.");
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = () => reject(new Error("No se pudo leer la grabación."));
+        reader.readAsDataURL(session.blob);
+      });
+      if (session.cancelled) return;
+      session.controller = new AbortController();
+      session.timeout = setTimeout(() => { session.timedOut = true; session.controller.abort(); }, 195000);
+      const result = await api("/api/study-transcribe", {method:"POST", signal:session.controller.signal, headers:{"Content-Type":"application/json"}, body:JSON.stringify({repo:session.attempt.repo, attempt_id:session.attempt.id, audio_base64:base64, mime_type:session.blob.type})});
+      const transcript = typeof result.transcript === "string" ? result.transcript.trim() : "";
+      if (!transcript) throw new Error("No se recibió texto de la transcripción. Podés reintentar o revisar el micrófono y grabar nuevamente.");
+      if (!session.cancelled && state.attempt?.id === session.attempt.id) {
+        // Preserve any edits made while the request was pending.
+        els.answer.value = els.answer.value === draft ? transcript : [els.answer.value, transcript].filter(Boolean).join("\n\n");
+        state.pendingRecording = null;
+        recordingStatus("Transcripción lista. Revisá el texto antes de evaluar; los errores de reconocimiento y las repeticiones no se penalizan como errores conceptuales.");
+        els.answer.focus();
+      }
+    } catch (error) {
+      if (!session.cancelled) {
+        const canRetry = session.blob.size > 0 && session.blob.size <= 12 * 1024 * 1024;
+        retry.hidden = !canRetry;
+        recordingStatus((session.timedOut ? "La transcripción tardó demasiado." : error.message) + (canRetry ? " La grabación sigue disponible: reintentá sin volver a hablar. Se descarta al cerrar esta ventana." : ""), "error");
+      }
+    } finally {
+      clearTimeout(session.timeout);
+      if (!session.cancelled) {
+        state.recording = null;
+        document.getElementById("study-record").textContent = "🎙️ Grabar nuevamente";
+        setLoading(false);
+      }
+    }
+  }
+
+  async function recordAnswer() {
+    if (state.recording?.recorder?.state === "recording") { state.recording.recorder.stop(); return; }
+    if (state.recording || state.loadingAction) return;
+    if (!state.attempt || state.attempt.profile_id !== "oral") return;
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { showError("Este navegador no permite grabar audio."); return; }
+    cancelRecording();
+    showError("");
+    const session = {attempt: state.attempt, chunks: [], cancelled: false};
+    state.recording = session;
+    document.getElementById("study-handwriting").inert = true;
+    els.evaluate.disabled = true;
+    if (els.hint) els.hint.disabled = true;
+    const button = document.getElementById("study-record");
+    button.disabled = true;
+    recordingStatus("Esperando permiso del micrófono…", "busy");
+    try {
+      session.stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      if (session.cancelled) { session.stream.getTracks().forEach(t => t.stop()); return; }
+      const mimeType = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(type => MediaRecorder.isTypeSupported?.(type));
+      session.recorder = new MediaRecorder(session.stream, mimeType ? {mimeType} : undefined);
+      session.recorder.ondataavailable = e => { if (e.data.size) session.chunks.push(e.data); };
+      session.recorder.onerror = () => {
+        if (session.cancelled) return;
+        cancelRecording(); setLoading(false);
+        recordingStatus("El navegador no pudo completar la grabación. Revisá el micrófono y grabá nuevamente.", "error");
+      };
+      session.recorder.onstop = async () => {
+        clearTimeout(session.limit);
+        session.stream.getTracks().forEach(t => t.stop());
+        if (session.cancelled) return;
+        session.blob = new Blob(session.chunks, {type: session.recorder.mimeType || session.chunks[0]?.type || mimeType});
+        session.chunks = [];
+        await transcribeRecording(session);
+      };
+      session.recorder.start(1000);
+      session.limit = setTimeout(() => { if (session.recorder.state === "recording") session.recorder.stop(); }, 600000);
+      button.disabled = false;
+      button.textContent = "⏹ Detener y transcribir";
+      recordingStatus("Grabando tu respuesta… Al terminar, se envía a OpenAI para transcribir.");
+      els.evaluate.disabled = true;
+    } catch (error) {
+      if (session.cancelled) return;
+      cancelRecording(); setLoading(false);
+      recordingStatus(error.name === "NotAllowedError" ? "No se habilitó el micrófono. Permití su uso en este sitio y probá nuevamente." : error.message, "error");
+    }
+  }
+
+  function appendLearningFeedback(host, attempt) {
+    const wrap = document.createElement("section");
+    wrap.className = "learning-feedback";
+    const sources = attempt.evidence || [];
+    const kinds = {conceptual: "Concepto", argument: "Argumento", scope: "Consigna", expression: "Expresión", transcription: "Transcripción", alternative: "Interpretación alternativa", uncertain: "No confirmado"};
+    wrap.innerHTML = `<p><strong>Próximo paso:</strong> ${escapeHtml(attempt.next_step || "Volvé a resolver sin consultar la corrección.")}</p>
+      ${attempt.evidence_status === "insufficient" ? '<p class="muted">No hay respaldo suficiente para asignar una nota fiable. La devolución requiere revisión; no se cuenta como evidencia de preparación.</p>' : ''}
+      <div class="learning-actions"><button type="button" class="ann-btn-secondary" data-retry="repair">Reformular esta respuesta</button><button type="button" class="ann-btn-secondary" data-retry="variant">Practicar una variante</button>${attempt.profile_id === "oral" || attempt.answer_mode === "oral" ? '<button type="button" class="ann-btn-secondary" data-retry="followup">Responder una repregunta</button>' : ''}</div>
+      <p class="muted">Reformular cuenta como reparación con ayuda. Una variante sin ayuda se registra aparte; los repasos posteriores aparecen en tu próxima sesión.</p>
+      <details><summary>Criterios y respaldo de la devolución</summary>
+      ${[ ["Indispensable", attempt.essential], ["Sólido", attempt.solid], ["Excelente", attempt.excellent] ].filter(([,v]) => v).map(([k,v]) => `<p><strong>${k}:</strong> ${escapeHtml(v)}</p>`).join("")}
+      ${(attempt.findings || []).map(f => `<p><strong>${escapeHtml(kinds[f.kind] || f.kind)}:</strong> ${escapeHtml(f.message)}</p>${f.citation_verified ? `<blockquote>${escapeHtml(f.evidence_quote)}</blockquote><small>Extracto ${escapeHtml(f.evidence_id)} · coincidencia textual verificada, no validación automática de la interpretación.</small>` : ''}`).join("")}
+      ${sources.map(e => `<p><a href="#/${encodeURIComponent(attempt.repo)}/${e.path.split('/').map(encodeURIComponent).join('/')}">${escapeHtml(e.id)} · ${escapeHtml(e.path)} · línea ${escapeHtml(e.line)}</a></p>`).join("")}
+      <p class="muted">Rúbrica ${escapeHtml(attempt.evaluation_version ?? "histórica")} · ${escapeHtml(attempt.evaluation_model || "modelo no registrado")} · ${escapeHtml((attempt.evaluation_hash || "").slice(0,12))}</p></details>
+      <details class="learning-human"><summary>Devoluciones humanas de referencia</summary>
+      ${(attempt.human_reviews || []).map(r => `<p><strong>${escapeHtml(r.score)}/10</strong> · ${escapeHtml(r.note)}</p>`).join("")}
+      <p class="muted">Se guarda separada de la nota IA, como información ingresada por vos. No altera automáticamente CALIFICACIONES.</p><label>Nota de referencia<input type="number" min="1" max="10" class="human-score" /></label><label>Devolución y procedencia<textarea class="human-note" rows="3"></textarea></label><button type="button" class="ann-btn-secondary human-save">Guardar referencia</button><p role="status" class="human-status"></p></details>`;
+    wrap.querySelectorAll("[data-retry]").forEach(button => button.addEventListener("click", () => openStudy({
+      repo: attempt.repo, topic_id: attempt.topic_id, skill_id: attempt.skill_id,
+      profile_id: attempt.profile_id || (attempt.answer_mode === "oral" ? "oral" : "written"),
+      source_path: attempt.source_path === "super_guia/README.md" ? "" : attempt.source_path,
+      parent_id: attempt.id, retry_kind: button.dataset.retry, focus: attempt.focus, time_budget: attempt.time_budget,
+    })));
+    wrap.querySelector(".human-save").addEventListener("click", async e => {
+      e.target.disabled = true;
+      const status = wrap.querySelector(".human-status");
+      try {
+        await api("/api/study-human-review", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({repo: attempt.repo, attempt_id: attempt.id, score: Number(wrap.querySelector(".human-score").value), note: wrap.querySelector(".human-note").value})});
+        status.textContent = "Referencia humana guardada, sin modificar la nota IA.";
+        window.dispatchEvent(new CustomEvent("viewer:learning-changed", {detail: {repo: attempt.repo}}));
+      } catch (error) { status.textContent = error.message; } finally { e.target.disabled = false; }
+    });
+    host.appendChild(wrap);
   }
 
   async function evaluateAnswer() {
+    const version = state.viewVersion;
+    const onEvaluated = state.preset.onEvaluated;
     const answer = (els.answer.value || "").trim();
     if (!answer) {
       showError("Escribí una respuesta antes de evaluarla.");
@@ -389,20 +674,31 @@
           repo: state.attempt.repo,
           attempt_id: state.attempt.id,
           answer,
+          conditions: {assistance: els.assistance.value, confidence: Number(els.confidence.value) || null,
+            elapsed_seconds: Math.round((Date.now() - state.startedAt) / 1000)},
         }),
       });
+      onEvaluated?.(evaluated);
+      if (version !== state.viewVersion) return;
       state.attempt = evaluated;
+      state.handwritingCleanup?.();
+      clearInterval(state.clock);
+      window.dispatchEvent(new CustomEvent("viewer:learning-changed", {detail: {repo: evaluated.repo}}));
       els.answer.disabled = true;
       els.evaluate.hidden = true;
       renderEvaluation(evaluated);
+      els.newQuestion.hidden = false;
+      els.result.scrollIntoView({block:'start', behavior:'instant'});
     } catch (err) {
-      showError(err.message || String(err));
+      if (version === state.viewVersion) showError(err.message || String(err));
     } finally {
-      setLoading(false);
+      if (version === state.viewVersion) setLoading(false);
     }
   }
 
   function startAnother() {
+    if (state.preset.onNext) { state.preset.onNext(); return; }
+    state.preset = {};
     resetQuestion();
     els.answer.disabled = false;
     els.evaluate.hidden = false;
@@ -428,17 +724,21 @@
     const path = ctx && ctx.path;
     state.bookmarkRepo = repoId || null;
     state.bookmarkPath = path || null;
+    els.bookmark.hidden = false;
+    els.bookmark.disabled = true;
     if (!isBookmarkable(repoId, path)) {
-      els.bookmark.hidden = true;
       paintBookmark(false);
+      els.bookmark.title = "Abrí un documento para agregar un bookmark";
       return;
     }
-    els.bookmark.hidden = false;
     try {
       const data = await api(`/api/bookmarks?repo=${encodeURIComponent(repoId)}`);
+      if (state.bookmarkRepo !== repoId || state.bookmarkPath !== path) return;
       paintBookmark((data.items || []).some((item) => item.path === path));
     } catch {
-      paintBookmark(false);
+      if (state.bookmarkRepo === repoId && state.bookmarkPath === path) paintBookmark(false);
+    } finally {
+      if (state.bookmarkRepo === repoId && state.bookmarkPath === path) els.bookmark.disabled = false;
     }
   }
 
@@ -458,7 +758,7 @@
       paintBookmark(data.active);
       window.dispatchEvent(new CustomEvent("viewer:bookmarks-changed", { detail: data }));
     } finally {
-      els.bookmark.disabled = false;
+      els.bookmark.disabled = !isBookmarkable(state.bookmarkRepo, state.bookmarkPath);
     }
   }
 
@@ -544,13 +844,13 @@
     const source = attempt.source_path
       ? `<a href="${escapeHtml(hashFor(attempt.repo, attempt.source_path))}">${escapeHtml(attempt.source_path)}</a>`
       : "Programa completo";
-    const score = attempt.status === "evaluated" ? Number(attempt.score || 0) : null;
-    return `<article class="progress-attempt">
+    const score = attempt.status === "evaluated" && attempt.score != null ? Number(attempt.score) : null;
+    return `<article class="progress-attempt" data-attempt="${escapeHtml(attempt.id)}">
       <div class="progress-attempt-head">
         <div><span class="progress-course">${escapeHtml(attempt.course || attempt.repo)}</span><span class="muted">${escapeHtml(
       when
     )}</span></div>
-        ${score == null ? '<span class="progress-pending">Pendiente</span>' : `<strong class="progress-score">${score}/10</strong>`}
+        ${score == null ? `<span class="progress-pending">${attempt.status === "evaluated" ? "Sin nota fiable" : "Pendiente"}</span>` : `<strong class="progress-score">${score}/10 · IA</strong>`}
       </div>
       <p class="progress-attempt-meta">${escapeHtml(attempt.complexity_label || "")}${
         attempt.answer_mode === "oral" ? " · 🎙️ Respuesta oral" : ""
@@ -558,6 +858,7 @@
         attempt.focus ? ` · Enfoque: ${escapeHtml(attempt.focus)}` : ""
       } · ${source}</p>
       <h3>${escapeHtml(attempt.question || "")}</h3>
+      <p class="muted">${escapeHtml(attempt.profile_label || "Modalidad histórica")} · ${escapeHtml(attempt.skill_label || "Habilidad no registrada")} · Ayuda: ${escapeHtml({none:"ninguna (declarada)", sources:"fuentes", hint:"pista", answer:"respuesta consultada", unknown:"sin registrar"}[attempt.conditions?.assistance] || "sin registrar")}${attempt.parent_id ? ` · Reintento vinculado (${escapeHtml(attempt.retry_kind)})` : ""}</p>
       <details><summary>Ver respuesta y devolución</summary>
         <div class="progress-answer"><h4>Tu respuesta</h4>${marked.parse(attempt.answer || "(sin respuesta)")}</div>
         ${attempt.review ? `<div class="progress-review"><h4>Evaluación</h4>${marked.parse(attempt.review)}</div>` : ""}
@@ -588,6 +889,8 @@
         <div><p class="study-kicker">Práctica activa</p><h1>PROGRESO</h1><p class="home-lead">Tus respuestas, devoluciones y evolución del estudio.</p></div>
         <button type="button" class="ann-btn-primary" id="progress-practice">🧠 Nueva pregunta</button>
       </header>
+      <section id="progress-learning"></section>
+      <p class="muted">Notas orientativas de IA. El promedio histórico mezcla condiciones y versiones; no representa probabilidad de aprobar. El mapa superior separa modalidades y condiciones.</p>
       <section class="progress-kpis" aria-label="Resumen">
         <article><span>Promedio</span><strong>${scores.length ? avg.toFixed(1) : "—"}</strong><small>sobre 10</small></article>
         <article><span>Evaluadas</span><strong>${evaluated.length}</strong><small>${attempts.length - evaluated.length} pendientes</small></article>
@@ -606,10 +909,39 @@
       </section>`;
     const practice = container.querySelector("#progress-practice");
     if (practice) practice.addEventListener("click", openStudy);
+    window.LearningUI?.mount(container.querySelector("#progress-learning"), data.repo, true);
+    container.querySelectorAll("[data-attempt]").forEach(card => {
+      const attempt = attempts.find(a => a.id === card.dataset.attempt);
+      if (attempt?.status === "evaluated") {
+        const details = card.querySelector("details");
+        details.addEventListener("toggle", () => {
+          if (details.open && !details.querySelector(".learning-feedback")) appendLearningFeedback(details, attempt);
+        });
+      }
+    });
   }
 
   function init() {
     bindEls();
+    document.getElementById("study-record")?.addEventListener("click", recordAnswer);
+    document.getElementById("study-record-retry")?.addEventListener("click", () => {
+      const session = state.pendingRecording;
+      if (!session || state.recording || state.loadingAction || state.attempt?.status === "evaluated") return;
+      session.timedOut = false;
+      transcribeRecording(session);
+    });
+    els.profile?.addEventListener("change", updateProfile);
+    els.hint?.addEventListener("click", async () => {
+      if (!state.attempt) return;
+      setLoading(true, "Preparando una pista breve…", "hint");
+      try {
+        const data = await api("/api/study-hint", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({repo: state.attempt.repo, attempt_id: state.attempt.id})});
+        const text = document.getElementById("study-hint-text");
+        text.textContent = data.hint;
+        text.hidden = false;
+        els.assistance.value = "hint";
+      } catch (error) { showError(error.message); } finally { setLoading(false); }
+    });
     if (els.open) els.open.addEventListener("click", openStudy);
     if (els.close) els.close.addEventListener("click", closeStudy);
     if (els.overlay) {
@@ -653,6 +985,8 @@
   }
 
   window.StudyUI = {
+    closeAudioRound(id) { if (state.preset.audioRoundId === id) closeStudy(); },
+    appendLearningFeedback,
     openStudy,
     closeStudy,
     renderProgress,

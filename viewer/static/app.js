@@ -103,10 +103,18 @@
   };
   const PREFERRED_EXT = [".md", ".pdf", ".epub", ".txt", ".mp4", ".mp3"];
 
+  function formatIcon(element, ext, name) {
+    const label = FMT_LABEL[ext] || ext.replace(".", "").toUpperCase() || "Archivo";
+    element.innerHTML = window.ViewerIcons.file(ext);
+    element.setAttribute("aria-label", `${label}: ${name}`);
+    element.title = `${label}: ${name}`;
+  }
+
   const state = {
     repos: [],
     repoId: null,
     path: null,
+    mdContext: null,
     shownRepoId: null,
     shownPath: null,
     treeCache: new Map(),
@@ -353,14 +361,11 @@
       if (resolved) img.setAttribute("src", rawUrl(repoId, resolved));
     });
 
-    wrap.querySelectorAll("a.ocr-md").forEach((a) => {
-      if (a.querySelector("img")) return;
-      const img = document.createElement("img");
-      img.src = "/ai-sparkle.svg";
-      img.alt = "";
-      img.width = 14;
-      img.height = 14;
-      a.prepend(img);
+    wrap.querySelectorAll("a[href]").forEach((a) => {
+      const ext = (a.getAttribute("href") || "").match(/\.(pdf|md|docx)(?:$|[?#])/i)?.[1]?.toLowerCase();
+      if (!ext) return;
+      a.querySelectorAll('img[src*="ai-sparkle.svg"]').forEach(img => img.remove());
+      if (!a.querySelector(".file-icon")) a.insertAdjacentHTML("afterbegin", window.ViewerIcons.file(`.${ext}`));
     });
 
     return wrap.innerHTML;
@@ -513,7 +518,7 @@
   }
 
   function renderOralEvaluation(panel, attempt) {
-    const score = Number(attempt.score || 0);
+    const score = attempt.score == null ? null : Number(attempt.score);
     const cls = score >= 8 ? "is-high" : score >= 4 ? "is-mid" : "is-low";
     const list = (title, values) => {
       if (!Array.isArray(values) || !values.length) return "";
@@ -521,7 +526,7 @@
         .map((value) => `<li>${escapeHtml(value)}</li>`).join("")}</ul></section>`;
     };
     panel.innerHTML = `
-      <div class="super-guide-oral-score study-score ${cls}"><strong>${score}</strong><span>/ 10</span></div>
+      <div class="super-guide-oral-score study-score ${cls}"><strong>${score ?? "—"}</strong><span>${score == null ? "Sin nota fiable" : "/ 10 · orientativa"}</span></div>
       <div class="super-guide-oral-feedback">
         <p class="study-verdict">${escapeHtml(attempt.verdict || "")}</p>
         <details><summary>Ver transcripción de mi respuesta</summary><p>${escapeHtml(attempt.transcript || attempt.answer || "")}</p></details>
@@ -533,6 +538,7 @@
         <details class="study-correction"><summary>Ver respuesta corregida</summary>${marked.parse(attempt.correction || "")}</details>
         <p class="muted">Respuesta oral y evaluación guardadas en PROGRESO como Nivel parcial.</p>
       </div>`;
+    window.StudyUI?.appendLearningFeedback(panel, attempt);
     panel.hidden = false;
   }
 
@@ -632,6 +638,7 @@
             question,
             mime_type: blob.type,
             audio_base64: audioBase64,
+            conditions: {assistance: button.dataset.answerSeen === "true" ? "answer" : "unknown", elapsed_seconds: Math.round((Date.now() - session.startedAt) / 1000)},
           }),
         });
         const payload = await response.json().catch(() => ({}));
@@ -1061,6 +1068,9 @@
   }
 
   function notifyMdLeave() {
+    window.HomeLayout?.disconnect();
+    state.mdContext = null;
+    document.getElementById("mark-open").disabled = true;
     cancelOralRecording();
     window.ReadAloud?.stop();
     setZenMode(false, false);
@@ -1069,6 +1079,10 @@
   }
 
   function notifyMdReady(repoId, path, reader) {
+    state.mdContext = {repoId, path};
+    const mark = document.getElementById("mark-open");
+    mark.disabled = !reader.querySelector("p.ocr-page");
+    mark.title = mark.disabled ? "Este Markdown no tiene páginas OCR para marcar" : "Marcar contenido (m)";
     window.ReadAloud?.setContext(repoId, path);
     document.dispatchEvent(
       new CustomEvent("viewer:md-ready", { detail: { repoId, path, reader } })
@@ -1583,6 +1597,14 @@
         button.className = "super-guide-oral-button";
         button.textContent = "🎙️ Responder oralmente";
         button.setAttribute("aria-label", "Responder oralmente esta pregunta");
+        let sibling = heading.nextElementSibling;
+        while (sibling && sibling.tagName !== "H4" && sibling.tagName !== "H3" && sibling.tagName !== "H2") {
+          if (sibling.tagName === "DETAILS") {
+            if (sibling.open) button.dataset.answerSeen = "true";
+            sibling.addEventListener("toggle", event => { if (event.target.open) button.dataset.answerSeen = "true"; });
+          }
+          sibling = sibling.nextElementSibling;
+        }
         const panel = document.createElement("section");
         panel.className = "super-guide-oral-result";
         panel.dataset.readerUi = "oral-answer";
@@ -1590,7 +1612,15 @@
         controls.appendChild(button);
         heading.insertAdjacentElement("afterend", controls);
         controls.insertAdjacentElement("afterend", panel);
-        button.addEventListener("click", () => startSuperGuideOral(repoId, question, button, panel));
+        const written = document.createElement("button");
+        written.type = "button";
+        written.className = "super-guide-oral-button";
+        written.textContent = "✍ Practicar por escrito";
+        controls.appendChild(written);
+        const practice = profile => window.StudyUI?.openStudy({repo: repoId, guide_question: question, profile_id: profile,
+          answer_seen: button.dataset.answerSeen === "true"});
+        button.addEventListener("click", () => practice("oral"));
+        written.addEventListener("click", () => practice("written"));
       });
       enhanceResourceSeparators(reader);
       return reader;
@@ -1598,6 +1628,7 @@
 
     const startRegeneration = async (button, statusBox = null) => {
       if (!window.confirm("¿Regenerar toda la Super Guía con los prompts y fuentes actuales?")) return;
+      const originalIcon = button.innerHTML;
       button.disabled = true;
       button.innerHTML = '<span class="study-spinner study-action-spinner" aria-hidden="true"></span>';
       try {
@@ -1611,9 +1642,10 @@
         await openSuperGuide(repoId, "replace");
       } catch (err) {
         button.disabled = false;
-        button.textContent = "↻";
         button.title = err.message || "No se pudo regenerar la guía";
         if (statusBox) statusBox.innerHTML = `<p class="error">${escapeHtml(err.message || String(err))}</p>`;
+      } finally {
+        button.innerHTML = originalIcon;
       }
     };
 
@@ -1626,13 +1658,19 @@
         );
         if (gen !== state.fileGen) return;
         const reader = buildReader(file.content);
+        if (status.freshness && status.freshness !== "current") {
+          const notice = document.createElement("p");
+          notice.className = "muted";
+          notice.dataset.readerUi = "guide-freshness";
+          notice.textContent = status.freshness === "stale" ? "Se agregaron o cambiaron fuentes desde la generación de esta guía. Revisá su vigencia antes de usarla como referencia exhaustiva." : "Guía anterior al control de vigencia de fuentes. Su cobertura actual aún no está verificada; no se regeneró automáticamente.";
+          reader.prepend(notice);
+        }
         els.viewport.replaceChildren(reader);
         renderKatex(reader);
         showOpenEditor(repoId, mdPath);
         if (els.superGuideRegenerate) {
           els.superGuideRegenerate.hidden = false;
           els.superGuideRegenerate.disabled = false;
-          els.superGuideRegenerate.textContent = "↻";
           els.superGuideRegenerate.onclick = () => startRegeneration(els.superGuideRegenerate);
         }
         // Desde aquí se comporta como el Markdown real (posición, bookmarks y anotaciones),
@@ -1703,6 +1741,7 @@
       <p class="page-eyebrow">Mi espacio de estudio</p>
       <h1>${escapeHtml(data.label || "HOME")}</h1>
       <p class="home-lead">${agg}</p>
+      <section id="home-learning"></section>
       <div class="home-grid">
         <section class="home-card" id="home-tps"></section>
         <section class="home-card" id="home-exams"></section>
@@ -1719,6 +1758,8 @@
     renderFichasCard(wrap.querySelector("#home-fichas"), data);
     renderAnnotatedCard(wrap.querySelector("#home-annotated"), data);
     renderCalendar(wrap.querySelector("#home-cal"), data);
+    window.LearningUI?.mount(wrap.querySelector("#home-learning"), state.repoId);
+    window.HomeLayout?.mount(wrap.querySelector(".home-grid"));
     markShown(state.repoId, null);
   }
 
@@ -2160,7 +2201,8 @@
         const link = document.createElement("a");
         link.className = "folder-fmt";
         link.href = hashFor(state.repoId, file.path);
-        link.textContent = (file.ext || "").replace(".", "").toUpperCase() || "FILE";
+        link.innerHTML = window.ViewerIcons.file(file.ext);
+        link.setAttribute("aria-label", `Abrir ${file.ext}: ${exam.title || exam.stem}`);
         link.title = `Abrir ${file.path}`;
         formats.appendChild(link);
       });
@@ -2370,14 +2412,19 @@
       const wrap = document.createElement("div");
       wrap.className = "reader tag-pack";
       const tag = data.tag || {};
-      const frags = data.fragments || [];
+      const readingData = await api(`/api/reading-list?repo=${encodeURIComponent(repoId)}&tag=${encodeURIComponent(tagId)}`);
+      if (gen !== state.fileGen) return;
+      const listedPaths = readingData.manifest ? new Set(readingData.manifest.items.map(item => item.path)) : null;
+      const frags = (data.fragments || []).filter(f => !listedPaths || listedPaths.has(f.path));
       wrap.innerHTML = `
         <header class="tag-pack-head">
           <p class="muted"><a href="${escapeHtml(hashFor(repoId, "__examenes__"))}">← EXÁMENES</a></p>
           <h1>${escapeHtml(tag.label || tag.name || tagId)}</h1>
-          <p class="home-lead">${frags.length} fragmento(s) Markdown. Cerrado por defecto; abrí desde el índice o el botón.</p>
-          <nav class="tag-pack-toc" aria-label="Índice">${buildTagPackToc(frags)}</nav>
+          <p class="home-lead">Abrí cada título para leer y anotar el documento. Los fragmentos etiquetados se conservan al pie.</p>
         </header>`;
+      const readingHost = document.createElement("section");
+      window.ReadingList.render(readingHost, repoId, readingData, frags);
+      wrap.append(readingHost);
       frags.forEach((f, i) => {
         const section = document.createElement("section");
         section.className = "tag-frag is-collapsed";
@@ -2552,7 +2599,7 @@
         a.dataset.ext = ext;
         a.href = hashFor(repoId, file.path);
         a.title = file.name;
-        a.textContent = FMT_LABEL[ext] || ext.replace(".", "").toUpperCase() || "FILE";
+        formatIcon(a, ext, file.name);
         fmts.appendChild(a);
       });
       const title = document.createElement("a");
@@ -3117,7 +3164,7 @@
           const btn = document.createElement("a");
           btn.className = "folder-fmt";
           btn.href = hashFor(repoId, file.path);
-          btn.textContent = FMT_LABEL[ext] || ext.replace(".", "").toUpperCase() || "FILE";
+          formatIcon(btn, ext, file.name);
           btn.addEventListener("click", (ev) => {
             ev.preventDefault();
             openFile(repoId, file.path);
@@ -3349,6 +3396,8 @@
         btn.setAttribute("aria-expanded", state.archivosOpen ? "true" : "false");
         btn.classList.toggle("is-open", state.archivosOpen);
         btn.innerHTML = `<span class="chev">▸</span><span>${item.emoji}  ${escapeHtml(item.label)}</span>`;
+      } else if (item.path === "README.md") {
+        btn.innerHTML = `${window.ViewerIcons.file(".md")}  README`;
       } else {
         btn.textContent = `${item.emoji}  ${item.label}`;
       }
@@ -3506,7 +3555,7 @@
           fmt.dataset.ext = ext;
           fmt.dataset.path = file.path;
           fmt.title = file.name;
-          fmt.textContent = FMT_LABEL[ext] || ext.replace(".", "").toUpperCase() || "FILE";
+          formatIcon(fmt, ext, file.name);
           fmt.addEventListener("click", (ev) => {
             ev.stopPropagation();
             openFile(repoId, file.path);
@@ -3728,6 +3777,25 @@
         return;
       }
       const key = ev.key.toLowerCase();
+      if (key === "'" && !ev.repeat) {
+        if (window.ViewerDialogs?.active()) return;
+        ev.preventDefault();
+        window.ReadingList.openBookmarks(state.repoId);
+        return;
+      }
+      if (key === "-" && !ev.repeat) {
+        if ([...document.querySelectorAll('[role="dialog"]')].some(el => el.checkVisibility())) return;
+        const reader = els.viewport?.querySelector(".reader");
+        if (!reader) return;
+        const details = [...reader.querySelectorAll("details")].filter(el => !el.closest("[data-reader-ui], [data-concept-ui]"));
+        const fragments = [...reader.querySelectorAll(".tag-frag, .tag-frag-summary")];
+        if (!details.length && !fragments.length) return;
+        ev.preventDefault();
+        const open = !details.some(el => el.open) && !fragments.some(el => el.classList.contains("is-open"));
+        details.forEach(el => { el.open = open; });
+        fragments.forEach(el => setCollapsibleOpen(el, open));
+        return;
+      }
       if (key === "z") {
         if (!els.viewport || !els.viewport.querySelector(".reader")) return;
         ev.preventDefault();
@@ -3801,6 +3869,7 @@
 
     window.UbaViewer = {
       getRepoId: () => state.repoId,
+      getMarkdownContext: () => state.mdContext || null,
       getContext: () => ({
         repoId: state.repoId,
         path: state.path,

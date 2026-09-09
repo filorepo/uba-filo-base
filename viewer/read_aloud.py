@@ -223,6 +223,7 @@ def _prepare_manifest(base_root: Path, repo_id: str, rel_path: str, source: Path
         "speed": config["speed"],
         "source_chars": len(spoken),
         "chunks": chunks,
+        "paragraphs": spoken.split("\n\n"),
     }
     atomic_json(manifest_path, payload)
     return payload
@@ -242,7 +243,48 @@ def _audio_duration(path: str, size: int, mtime_ns: int) -> float | None:
         return None
 
 
-def public_manifest(payload: dict[str, Any], base_root: Path | None = None) -> dict[str, Any]:
+def listening_paragraphs(payload, source=None):
+    """Exact boundaries only. Legacy caches can be recovered if source text still matches.
+
+    TTS chunk boundaries are NOT paragraph boundaries (long paragraphs span chunks).
+    Never guess when the cached book differs from its current Markdown.
+    """
+    flatten = lambda text: " ".join(text.split())
+    text = " ".join(flatten(chunk) for chunk in payload["chunks"])
+    paragraphs = payload.get("paragraphs")
+    if not paragraphs and source is not None:
+        paragraphs = markdown_to_speech_text(source.read_text(encoding="utf-8")).split("\n\n")
+    if not isinstance(paragraphs, list) or not all(isinstance(p, str) for p in paragraphs):
+        return []
+    paragraphs = [flatten(p) for p in paragraphs if flatten(p)]
+    if " ".join(paragraphs) != text:
+        # OCR edits such as 'oft en' → 'often' change spacing, not the cached
+        # character sequence. Recover only those exact boundaries, without
+        # ever replacing the text used as question evidence.
+        if "".join("".join(p.split()) for p in paragraphs) != "".join(text.split()):
+            return []
+        positions, units = [], 0
+        for char in text:
+            width = 2 if ord(char) > 0xffff else 1
+            if not char.isspace():
+                positions.append((units, units + width))
+            units += width
+        result, used = [], 0
+        for paragraph in paragraphs:
+            length = len("".join(paragraph.split()))
+            result.append({"start": positions[used][0], "end": positions[used + length - 1][1]})
+            used += length
+        return result
+    # JS uses UTF-16 offsets. Keep source slicing in Python in the round endpoint.
+    result, offset = [], 0
+    for paragraph in paragraphs:
+        length = len(paragraph.encode("utf-16-le")) // 2
+        result.append({"start": offset, "end": offset + length})
+        offset += length + 1
+    return result
+
+
+def public_manifest(payload: dict[str, Any], base_root: Path | None = None, source: Path | None = None) -> dict[str, Any]:
     if "error" in payload:
         return payload
     durations = []
@@ -267,6 +309,7 @@ def public_manifest(payload: dict[str, Any], base_root: Path | None = None) -> d
         "source_chars": payload.get("source_chars", 0),
         "ai_generated_voice": True,
         "durations": durations,
+        "paragraphs": listening_paragraphs(payload, source),
     }
 
 

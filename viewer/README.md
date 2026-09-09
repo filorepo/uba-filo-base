@@ -1,8 +1,18 @@
 # Viewer local — UBA Filo
 
+El reproductor ofrece velocidad **1× / 1.5× / 2×**. Se aplica al audio cacheado sin regenerarlo ni consumir API, conserva el tono y recuerda la elección en este navegador. La barra y los saltos de 30 segundos usan tiempo del documento; resaltado y pausas siguen ese reloj a la velocidad elegida.
+
 SPA HTML dinámica + servidor Python (stdlib) para navegar `uba-filo-base` y los repos de materia hermanos.
 
+**Lecturas por parcial:** cada `__tag__/<id>` muestra materiales con enlaces al documento y selectores tematizados de estado (Por leer → Iniciado → Leído → Aprendido → Incorporado) y criticidad. Catálogo curado en `examenes/<id>/lecturas.json`; progreso personal persistente en `.meta/reading_progress.json`. Tecla `'`: popup de bookmarks de la materia con botón Quitar, igual que HOME. [Contrato y QA](../docs/agent-contratos/lecturas-parcial.md).
+
+**Comprensión oral mientras escuchás:** el cerebro del reproductor (arcoíris activo, monocromo apagado) genera automáticamente tres preguntas tras 3 párrafos o 5 minutos reproducidos, siempre al final de un párrafo. Cada pregunta usa el micrófono y la evaluación compartidos, permite revisar la transcripción y queda en PROGRESO. Tras las tres devoluciones, **Continuar lectura** retoma el mismo punto. Cerrar no reanuda; **Omitir ronda y continuar** permite saltearla sin nota. Es opt-in con consumo API. Configuración/prompt: `../prompts/training.json` → `audio`; detalles, límites de cachés legacy y QA: [entrenamiento de examen](../docs/agent-contratos/entrenamiento-examen.md#comprensión-oral-automática-cerebro-del-reproductor).
+
+Atajo `-`: colapsa todas las secciones desplegables del Markdown si alguna está abierta; vuelve a expandirlas si todas están cerradas. Disponible también en la ayuda `h`, sin actuar en campos de edición ni diálogos. El encabezado y selector de materias permanecen visibles al desplazar el menú. Los enlaces de formatos usan SVG compartidos, incluidos OCR y exámenes de ejemplo.
+
 ## Uso
+
+Grabación oral: estado y loader junto al botón; errores visibles también en zen. **Reintentar transcripción** vuelve a enviar el mismo audio a OpenAI (puede consumir API); no vuelve a abrir el micrófono. No se guarda audio en disco: cerrar, cambiar pregunta o grabar otra vez lo descarta. Una respuesta vacía o fallida nunca borra el borrador. `prompts/learning.json` → `oral_evaluation` define la tolerancia transversal a errores de transcripción, además del criterio por materia.
 
 Desde la raíz de este repo:
 
@@ -22,6 +32,7 @@ Ctrl+C para parar.
 
 ## Qué hace
 
+- Layout: encabezado del menú fijo y cuerpo desplazable, espaciado uniforme y selector de materia unido al botón. HOME adapta sus columnas al ancho y distribuye las fichas internamente; `static/home_layout.js` mantiene las alturas sin reconstruir contenido al hacer scroll. Formatos PDF/DOCX/MD usan SVG comunes (`static/icons.js`) con etiquetas accesibles. Acciones no aplicables permanecen visibles y deshabilitadas; Ajustes usa un único scroll interno. Contrato de mantenimiento: [calidad del viewer](../docs/agent-contratos/viewer-calidad.md).
 - Lista repos existentes junto a este (`uba-filo-base`, Lógica, Fundamentos, Historia Antigua).
 - El árbol **y el calendario de HOME** no muestran carpetas vacías (solo `.gitkeep` / ocultos). Las fechas de `cursada/` se crean de antemano; aparecen cuando hay apunte, lecture o `notas.md` con contenido.
 - Sidebar: **una sola lista de atajos** (no hay bloque de carpetas aparte). Materias: **HOME**, **PROGRESO**, **SUPER GUÍA** (solo `SUPER_GUIA_REPOS`; Antigua y Fundamentos), **TODO**, README, CRONOGRAMA, **CURSADA** (`cursada/README.md` por fecha/tipo + calendario HOME), TPs, **EJERCICIOS** (solo `EJERCICIOS_REPOS`; hoy Lógica), **RESÚMENES**, **EXAMENES**, BIBLIOGRAFIA, **ADMINISTRACION** (listado de `administracion/`), **PROMPTS** (listado de `prompts/`), **ARCHIVOS** (árbol de directorios; colapsado por default; al cliquear se despliega debajo del atajo). filo-base ofrece PROGRESO agregado. HOME también lista TPs, bookmarks, fichas de clase, markdowns anotados y calendario.
@@ -49,6 +60,30 @@ Ctrl+C para parar.
 - Renderiza Markdown (marked + KaTeX) y abre PDFs en iframe; videos con HTTP Range (seek).
 - En el árbol, archivos con el mismo stem y distinta extensión (`.pdf` / `.md` / `.epub` / `.txt` / …) son **una sola fila**; a la izquierda, un icono por formato disponible. Click en el icono abre ese archivo.
 - Deep-links por hash: `#/12005/cursada/teorico/2026-08-10/notas.md`.
+
+## Preparación orientada al aprendizaje
+
+- **HOME → Tu próxima sesión:** elegí modalidad y tiempo disponible. Las propuestas priorizan dificultades y repasos con diversidad temática; no generan contenido hasta que lo pedís.
+- **PROGRESO → Mapa de preparación:** tema × habilidad, separado por modalidad. Los intentos sin información histórica suficiente quedan sin comprobar, no se transforman artificialmente en dominio.
+- **🧠:** ahora permite elegir tema, operación, modalidad y tiempo. Ofrece pista, cronómetro orientativo y registro de ayuda/confianza. En oral se puede revisar la transcripción antes de evaluar.
+- **Devolución:** fuentes concretas, criterios indispensables/sólidos/excelentes y un próximo paso. Reformular, practicar una variante o contestar una repregunta crea otro intento sin borrar el anterior. Si faltan fuentes suficientes o una cita penalizable no se verifica, la evaluación queda sin nota.
+- **Referencia humana:** nota y devolución separadas de la IA; la aplicación muestra sus discrepancias y puede usarlas como anclas en evaluaciones posteriores. No modifica CALIFICACIONES ni inventa una validación docente.
+- **SUPER GUÍA:** cada consigna permite práctica escrita u oral en el mismo modal; abrir su respuesta se registra como ayuda dentro de la página actual. El aviso de vigencia distingue material no comprobado o cambiado, sin regenerarlo automáticamente.
+- **Lógica:** verificador proposicional local con contraejemplos, sin consumo de API. No verifica primer orden ni deducciones naturales.
+
+Configuración compartida y versionada: [`prompts/learning.json`](../prompts/learning.json), complementaria a `prompts/study_questions.json` por materia. El [contrato de aprendizaje](../docs/agent-contratos/aprendizaje.md) documenta override, esquema, endpoints, estados, pruebas y pendientes; el [registro de implementación](../docs/auditorias/2026-09-05-aprendizaje.md) resume alcance y QA. El promedio IA es descriptivo; no es una probabilidad de aprobar. No se generaron nuevas guías ni se migró el historial al incorporar esta capa.
+
+## Planes, simulacros, manuscritos y audio activo
+
+En **HOME / PROGRESO → Planificar un parcial y practicar un simulacro**, confirmá fecha, temas, modalidad y procedencia. Se genera una agenda local según tiempo diario y dificultades. No modifica fechas oficiales ni supone el alcance por los parciales históricos.
+
+Desde el plan, **Crear simulacro** permite preparar varias consignas con un tiempo total. Se guardan preguntas y borradores; podés cerrar y retomar. El cronómetro empieza al abrir el examen y sigue corriendo al cerrarlo. La corrección llega después de entregar todo; los fallos de API se pueden reintentar sin perder pasos completados.
+
+En cualquier respuesta, **📷 Transcribir respuesta manuscrita** admite hasta cuatro fotos (12 MiB total), con miniaturas y orden de páginas. Se envían a OpenAI sólo al pulsar transcribir. Revisá el texto y las dudas antes de incorporarlo al borrador; no se guardan las fotos.
+
+En el reproductor, activá **Pausas para practicar**. Al terminar un fragmento podrás pedir una pregunta sobre lo escuchado o continuar el audio. La voz no se reanuda sola al cerrar la pregunta; los saltos y el scroll conservan su comportamiento habitual.
+
+Prompts y límites: [`prompts/training.json`](../prompts/training.json), con override opcional por materia. Persistencia: `.meta/study_plans.json`, `.meta/study_simulations.json` y el historial existente. [Contrato y pruebas](../docs/agent-contratos/entrenamiento-examen.md).
 
 ## Requisitos
 

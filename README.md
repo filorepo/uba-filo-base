@@ -152,9 +152,17 @@ Para resúmenes de bibliografía en los repos de materia:
 
 Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`; los apuntes de clase en `cursada/…/` del repo de materia (prompt: `prompts/TRANSCRIPT_PROMPT.md`). No en este repo.
 
+Al incorporar grabaciones partidas de una misma clase, se unen en orden y se procesan como **un único audio y una única clase**, conservando los originales y verificando la duración. Se generan desgrabado, apunte y notas; lecture con subtítulos y QA cuando corresponda (respetar excepciones, como Lógica sin lecture). El [contrato de apuntes](docs/agent-contratos/apuntes-clase.md#grabaciones-cortadas-una-sola-clase) detalla el procedimiento reproducible.
+
+## Lecturas por parcial
+
+Cada página de parcial permite abrir los materiales y elegir **Por leer → Iniciado → Leído → Aprendido → Incorporado**, además de criticidad **★★★ / ★★ / ★** (inicialmente sin marcar). Son estados personales, no evaluaciones automáticas. La tecla `'` abre los bookmarks de la materia; HOME y popup permiten quitarlos sin borrar el documento. [Persistencia y mantenimiento](docs/agent-contratos/lecturas-parcial.md).
+
 ## Viewer local
 
 Estado técnico y mejoras: [auditoría de UX, arquitectura y confiabilidad (04/09/2026)](docs/auditorias/2026-09-04-viewer.md). Para mantenerlo: [contrato de calidad y pruebas](docs/agent-contratos/viewer-calidad.md). El audio tiene seguimiento independiente del scroll manual; **Volver a la lectura** lo reanuda. La búsqueda recorre también libros grandes y el dashboard usa fechas locales.
+
+Las tablas mantienen sus encabezados completos en una línea, también dentro de comentarios. El contenido de las celdas se ajusta al ancho; si los encabezados no caben, se puede desplazar horizontalmente sólo esa tabla, sin desbordar la página.
 
 Navegador de lectura para este repo + materias hermanas (Markdown + PDF):
 
@@ -174,9 +182,21 @@ uba
 
 El botón 🔊, ubicado a la izquierda de búsqueda, inicia la lectura del Markdown con una voz sintética de OpenAI y abre un reproductor flotante con play/pausa, stop, ±30 segundos y barra de navegación continua; tocarlo otra vez detiene y oculta el reproductor. Los documentos se generan por partes y el audio queda cacheado permanentemente por materia y ruta en `.meta/read_aloud/`, de modo que volver a escucharlo no consume API aunque el Markdown cambie. La voz, el modelo, la velocidad y las instrucciones para nuevas lecturas se configuran en `prompts/read_aloud.json`.
 
-El botón 🧠 —o el atajo `\`— abre una práctica configurable: materia, archivo/libro, enfoque y complejidad. El programa vigente de la materia siempre se incorpora al contexto. Después de responder, OpenAI aplica una rúbrica rigurosa pero calibrada a un parcial presencial de tiempo limitado, asigna una nota entera de 1 a 10 y guarda la devolución en `.meta/study_progress.json`. **PROGRESO** muestra el historial y los gráficos por fecha, complejidad y materia.
+El botón 🧠 —o el atajo `\`— abre una práctica configurable: materia, archivo/libro, enfoque y complejidad. El programa vigente de la materia siempre se incorpora al contexto. Después de responder, OpenAI aplica la rúbrica de la modalidad elegida, asigna una nota orientativa de 1 a 10 cuando hay evidencia suficiente y guarda la devolución en `.meta/study_progress.json`. **PROGRESO** muestra el historial y los gráficos por fecha, complejidad y materia.
 
 La configuración académica vive en `prompts/study_questions.json` de cada repo de materia. Arquitectura, placeholders y reglas de evolución: [contrato de práctica](docs/agent-contratos/study-progress.md); base para materias nuevas: [plantilla](templates/TEMPLATE_STUDY_QUESTIONS.json).
+
+**HOME → Tu próxima sesión** propone prácticas por tema, operación intelectual y modalidad; **PROGRESO** agrega un mapa de preparación, separado para escrito, oral, taller o Lógica. La práctica registra ayuda, tiempo y confianza, permite pistas y variantes, y fundamenta las devoluciones con fragmentos locales. Si la evidencia es insuficiente, no asigna nota. Las referencias humanas se guardan aparte para contrastar la escala IA, sin alterar CALIFICACIONES. Política compartida: [`prompts/learning.json`](prompts/learning.json); funcionamiento, pruebas y límites: [contrato de aprendizaje](docs/agent-contratos/aprendizaje.md). Ningún indicador certifica dominio ni predice aprobación.
+
+### Entrenamiento de examen
+
+También están disponibles **planes por parcial confirmado y simulacros completos** en HOME/PROGRESO, transcripción revisable de respuestas manuscritas y pausas opcionales para practicar durante el audio. Prompts: [`prompts/training.json`](prompts/training.json); [uso, persistencia y mantenimiento](docs/agent-contratos/entrenamiento-examen.md). No se generan automáticamente preguntas al abrir un plan ni se guardan fotos de manuscritos.
+
+El **cerebro del reproductor** activa comprensión oral automática: cada 3 párrafos o 5 minutos escuchados (esperando el final del párrafo), pausa y genera tres preguntas del tramo. Respondé con micrófono, revisá la transcripción, evaluá cada respuesta y pulsá **Continuar lectura** al terminar. Las devoluciones individuales quedan en PROGRESO. Arcoíris = activo, blanco/negro = apagado; el reflejo respeta movimiento reducido. Activarlo autoriza generación automática con API, además de transcripción/evaluación al solicitarlas. Adelantar o retroceder reinicia la ventana; cerrar la ronda no reanuda la voz. El caché de audio permanece intacto.
+
+La frecuencia y los prompts de comprensión oral se pueden cambiar globalmente o por materia sin tocar código. Ver [configuración y checklist para agentes](docs/agent-contratos/entrenamiento-examen.md#cambiar-la-frecuencia-o-los-prompts-en-el-futuro).
+
+Al terminar de grabar aparece **Transcribiendo…** junto al micrófono, también en zen. Si falla, **Reintentar transcripción** reutiliza la grabación sin volver a hablar; se conserva sólo en memoria hasta cerrar o grabar de nuevo, y el borrador no se borra por un fallo. La evaluación oral contempla errores plausibles de nombres, puntuación, dicción y repeticiones; política común configurable en `prompts/learning.json` → `oral_evaluation`.
 
 ### Super Guía
 

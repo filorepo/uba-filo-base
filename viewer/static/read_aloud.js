@@ -5,6 +5,12 @@
   const get = (id) => document.getElementById(`read-aloud-${id}`);
   let context = null, session = null;
   let ui = {}, viewport;
+  const playbackRates = [1, 1.5, 2];
+  let playbackRate = 1;
+  try {
+    const savedRate = Number(localStorage.getItem('uba-read-aloud-speed'));
+    if (playbackRates.includes(savedRate)) playbackRate = savedRate;
+  } catch (_) { /* Playback remains available without browser storage. */ }
   const excluded = "script,style,button,textarea,input,.ocr-page,.katex-html,[data-reader-ui],[data-concept-ui],[aria-hidden='true']";
   const blockSelector = "p,li,h1,h2,h3,h4,h5,h6,td,th,pre,blockquote";
 
@@ -69,6 +75,23 @@
     ui.toggle.setAttribute("aria-label", active ? "Detener y ocultar lectura del Markdown" : "Iniciar lectura del Markdown con voz generada por IA");
     ui.toggle.title = active ? "Detener y ocultar lectura" : "Leer en voz alta";
     ui.player.hidden = !active;
+    ui.practicePrompt.hidden = !s?.practiceHold;
+    ui.recall.setAttribute('aria-pressed', String(Boolean(s?.recallEnabled)));
+    ui.recallPrompt.hidden = !s?.recallHold;
+    ui.practice.disabled = Boolean(s?.recallEnabled);
+    ui.practiceFrequency.disabled = Boolean(s?.recallEnabled);
+    ui.recall.disabled = !s?.manifest || s.context.repoId === 'base';
+    const count = s?.recallWindow?.count || 3, seconds = s?.recallWindow?.seconds || 300;
+    const cadence = `${count} párrafos o ${format(seconds)} min, al terminar el párrafo`;
+    ui.recall.title = `Comprensión oral: ${cadence}. Tres preguntas por ronda · consume API`;
+    ui.recall.setAttribute('aria-label', `${s?.recallEnabled ? 'Desactivar' : 'Activar'} comprensión oral automática: ${cadence} (consume API)`);
+    get('recall-label').textContent = `Comprensión oral · ${count} párrafos / ${format(seconds)} · API`;
+    if (s?.recallHold) {
+      ui.recallStatus.textContent = s.recallHold.error || (s.recallHold.loading ? 'Generando tres preguntas del tramo escuchado…' : 'Lectura en pausa · tres preguntas de comprensión oral');
+      ui.recallOpen.disabled = s.recallHold.loading;
+      ui.recallPrompt.setAttribute('aria-busy', String(s.recallHold.loading));
+      ui.recallOpen.textContent = s.recallHold.error ? 'Reintentar ronda' : 'Abrir ronda';
+    }
     viewport.classList.toggle("has-audio-player", active);
     if (!s) return;
     const t = clock(s), current = s.preview ?? position(s);
@@ -159,6 +182,7 @@
   }
 
   function detachAudio(s) {
+    clearTimeout(s.recallTimer);
     cancelAnimationFrame(s.raf);
     const audio = s.audio;
     s.audio = null;
@@ -169,12 +193,16 @@
     const operation = ++s.operation;
     detachAudio(s); clearHighlight();
     s.part = part; s.loading = true;
+    s.practiceEligible = offset === 0;
     status("Preparando lectura…"); sync();
     const current = () => session === s && s.operation === operation;
     try {
       const data = await fetchPart(s, part);
       if (!current()) return;
       const audio = new Audio();
+      audio.defaultPlaybackRate = playbackRate;
+      audio.playbackRate = playbackRate;
+      audio.preservesPitch = true;
       s.audio = audio;
       audio.preload = "auto";
       await new Promise((resolve, reject) => {
@@ -192,17 +220,29 @@
         audio.src = data.url;
       });
       if (!current()) return;
+      audio.playbackRate = playbackRate;
       s.durations[part] = audio.duration;
       s.timing = data.timing; s.highlight = null;
+      s.recallEdges = window.AudioRecall.edges(s.paragraphs || [], s.timing, part,
+        s.wordStarts[part] + s.partWords[part].length - 1, audio.duration);
+      s.recallWindow?.enter(part, offset);
       // Seeking to the end is allowed; the play action subsequently restarts.
       audio.currentTime = Math.min(offset, audio.duration);
       s.pendingTarget = null; s.loading = false;
-      audio.onplay = () => { if (current()) { s.intent = true; tick(s); sync(); } };
-      audio.onpause = () => { if (current()) { cancelAnimationFrame(s.raf); sync(); } };
+      audio.onplay = () => { if (current()) { s.intent = true; tick(s); recallTick(s); sync(); } };
+      audio.onpause = () => { if (current()) { cancelAnimationFrame(s.raf); clearTimeout(s.recallTimer); sync(); } };
+      audio.ontimeupdate = () => { if (current()) recallTick(s); };
       audio.onseeked = () => { if (current()) { s.highlight = null; track(s, true); sync(); } };
       audio.onended = () => {
         if (!current()) return;
         clearHighlight();
+        if (s.recallEnabled) recallTick(s, true);
+        if (s.recallHold) return;
+        if (!s.recallEnabled && s.intent && s.practiceEligible && ui.practice.checked && !s.practiced.has(part) &&
+            ((part + 1) % Number(ui.practiceFrequency.value) === 0 || part + 1 === s.manifest.parts)) {
+          s.intent = false; s.practiced.add(part); s.practiceHold = {part};
+          status("Pausa de recuperación. Generar una pregunta consume API; continuar no."); sync(); return;
+        }
         if (part + 1 < s.manifest.parts && s.intent) void loadPart(s, part + 1);
         else { s.intent = false; status("Lectura finalizada."); sync(); }
       };
@@ -223,6 +263,7 @@
   function stop(preserveContext = true) {
     const s = session; session = null;
     if (s) {
+      cancelRecall(s);
       s.abort.abort(); s.observer?.disconnect(); detachAudio(s);
       s.urls.forEach(url => URL.revokeObjectURL(url));
     }
@@ -238,8 +279,20 @@
     const s = {context:{...context}, reader, abort:new AbortController(), operation:0,
       parts:new Map(), urls:[], durations:[], estimates:[], partWords:[], wordStarts:[], expected:[],
       part:0, audio:null, timing:null, loading:true, intent:true, follow:true, dirty:true,
-      lastTick:0, scrollUntil:0, preview:null, pendingTarget:null};
+      lastTick:0, scrollUntil:0, preview:null, pendingTarget:null, practiced:new Set(), practiceHold:null};
     session = s; sync(); status("Preparando lectura…");
+    fetch(`/api/training?repo=${encodeURIComponent(s.context.repoId)}`, {signal:s.abort.signal}).then(responseJson).then(data => {
+      const frequency = data.config?.audio?.default_every_parts;
+      if (session === s && !s.practiceFrequencyChanged && [1,2,3,4,5].includes(frequency)) ui.practiceFrequency.value=String(frequency);
+      if (session === s) {
+        s.recallConfig = data.config?.audio;
+        if (s.recallWindow && s.recallConfig) {
+          s.recallWindow.count = s.recallConfig.paragraphs || 3;
+          s.recallWindow.seconds = s.recallConfig.seconds || 300;
+        }
+        sync();
+      }
+    }).catch(() => {});
     s.observer = new MutationObserver(records => {
       if (records.some(record => !(record.target.parentElement?.closest(excluded) ||
           record.target.nodeType === 1 && record.target.matches(excluded)))) s.dirty = true;
@@ -250,6 +303,8 @@
         body:JSON.stringify({repo:context.repoId,path:context.path}), signal:s.abort.signal}).then(responseJson);
       if (session !== s) return;
       s.manifest = manifest;
+      s.paragraphs = window.AudioRecall.paragraphs(manifest);
+      s.recallWindow = new window.AudioRecall.Window(s.paragraphs, s.recallConfig?.paragraphs || 3, s.recallConfig?.seconds || 300);
       for (const text of manifest.parts_text) {
         s.wordStarts.push(s.expected.length);
         const words = A.tokens(text); s.partWords.push(words); s.expected.push(...words);
@@ -267,33 +322,46 @@
   async function seek(seconds) {
     const s = session;
     if (!s?.manifest) return;
+    s.practiceHold = null;
+    cancelRecall(s);
     const target = A.locate(clock(s), seconds);
+    s.practiceEligible = target.offset === 0;
     s.preview = null; s.follow = true;
     // Cancel an outstanding smooth scroll before placing the newly selected word.
     viewport.scrollTo({top:viewport.scrollTop, behavior:"instant"});
     if (target.part === s.part && s.audio?.readyState >= 1 && !s.loading) {
       s.audio.currentTime = Math.min(s.audio.duration, target.offset);
+      resetRecall(s, target.offset);
       s.highlight = null; track(s, true); sync();
       if (s.intent && s.audio.paused && s.audio.currentTime < s.audio.duration) {
         try { await s.audio.play(); }
         catch (error) { if (session === s) { s.intent = false; status(error.message, true); sync(); } }
       }
     } else {
+      s.recallWindow?.reset(Infinity);
       s.pendingTarget = seconds; await loadPart(s, target.part, target.offset);
+      if (session === s) { resetRecall(s, target.offset); recallTick(s); }
     }
   }
 
   async function playback() {
     const s = session;
     if (!s) return;
+    if (s.recallHold) { openRecall(s); return; }
+    if (s.practiceHold) { await resumePractice(); return; }
     s.intent = !s.intent;
     if (s.loading) { sync(); return; }
     if (!s.intent) s.audio?.pause();
     else {
       s.follow = true;
       if (!s.audio || s.audio.error) await loadPart(s, s.part);
-      else if (s.audio.ended || s.audio.currentTime >= s.audio.duration) await seek(0);
-      else try { await s.audio.play(); track(s, true); } catch (e) { s.intent = false; status(e.message, true); }
+      else if (s.audio.ended || s.audio.currentTime >= s.audio.duration) {
+        if (s.part + 1 < s.manifest.parts) await loadPart(s, s.part + 1);
+        else await seek(0);
+      }
+      else try { await s.audio.play(); track(s, true); } catch (e) {
+        if (e.name !== 'AbortError' || s.intent) { s.intent = false; status(e.message, true); }
+      }
     }
     sync();
   }
@@ -305,11 +373,146 @@
     sync();
   }
 
+  async function resumePractice() {
+    const s = session;
+    if (!s?.practiceHold) return;
+    const part = s.practiceHold.part;
+    s.practiceHold = null;
+    if (part + 1 < s.manifest.parts) { s.intent = true; await loadPart(s, part + 1); }
+    else { s.intent = false; status("Lectura finalizada."); sync(); }
+  }
+
+  function resetRecall(s, offset = s.audio?.currentTime || 0) {
+    const next = offset <= 0 ? s.wordStarts[s.part] : s.timing?.find(w => w.start >= offset && w.expected >= 0)?.expected;
+    s.recallWindow?.reset(next ?? Infinity);
+    s.recallWindow?.enter(s.part, offset);
+  }
+
+  function cancelRecall(s) {
+    clearTimeout(s.recallTimer);
+    const hold = s.recallHold;
+    s.recallHold = null;
+    if (hold) { hold.abort.abort(); window.StudyUI?.closeAudioRound(hold.id); }
+  }
+
+  function recallTick(s, ended = false) {
+    clearTimeout(s.recallTimer);
+    if (session !== s || !s.recallEnabled || s.recallHold || !s.audio || s.loading) return;
+    const time = s.audio.currentTime;
+    s.recallWindow.sample(s.part, time);
+    for (const edge of s.recallEdges || []) {
+      if (edge.time > time) break;
+      const range = s.recallWindow.boundary(edge.index, edge.index === s.paragraphs.at(-1)?.index);
+      if (!range) continue;
+      // A background/throttled tab may deliver callbacks late. Never pause in
+      // the next paragraph just to honor an already missed boundary.
+      const nextWord = s.timing.find(w => w.expected > edge.endWord);
+      if (time > (nextWord?.start ?? edge.time + .05)) continue;
+      s.intent = false;
+      const hold = {id:crypto.randomUUID(), ...range, part:s.part, offset:time, abort:new AbortController(), loading:false, attempts:null, index:0, drafts:{}};
+      s.recallHold = hold;
+      s.audio.pause();
+      status('Pausa de comprensión oral. El audio continúa sólo cuando lo indiques.'); sync();
+      void generateRecall(s, hold);
+      return;
+    }
+    if (!s.audio.paused) {
+      const next = s.recallEdges?.find(e => e.time > time);
+      if (next) s.recallTimer = setTimeout(() => recallTick(s), Math.max(10, (next.time-time)*1000 / s.audio.playbackRate));
+    }
+  }
+
+  async function generateRecall(s, hold) {
+    if (hold.loading) return;
+    hold.loading = true; hold.error = ''; sync();
+    try {
+      const data = await fetch('/api/study-audio-round', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({repo:s.context.repoId, path:s.context.path, round_id:hold.id, start:hold.start, end:hold.end}),
+        signal:hold.abort.signal}).then(responseJson);
+      if (session !== s || s.recallHold !== hold) return;
+      if (!Array.isArray(data.attempts) || data.attempts.length !== 3) throw new Error('La ronda recibida está incompleta. Reintentá.');
+      hold.attempts = data.attempts; hold.loading = false;
+      if (!window.ViewerDialogs?.active()) openRecall(s);
+    } catch(error) {
+      if (session === s && s.recallHold === hold && error.name !== 'AbortError') hold.error = error.message;
+    } finally {
+      if (session === s && s.recallHold === hold) { hold.loading = false; sync(); }
+    }
+  }
+
+  function openRecall(s) {
+    const hold = s.recallHold;
+    if (!hold || hold.loading) return;
+    if (!hold.attempts || hold.error) { void generateRecall(s, hold); return; }
+    const i = hold.index;
+    window.StudyUI?.openStudy({repo:s.context.repoId, attempt:hold.attempts[i], audioRoundId:hold.id,
+      roundPosition:i+1,
+      draft:hold.drafts[i], nextLabel:i === 2 ? 'Continuar lectura' : `Siguiente pregunta (${i+2}/3)`,
+      onEvaluated(attempt) { if (s.recallHold === hold) hold.attempts[i] = attempt; },
+      onClose(attempt, draft) { if (s.recallHold === hold) hold.drafts[i] = draft; },
+      onNext() {
+        if (session !== s || s.recallHold !== hold || hold.attempts[i].status !== 'evaluated') return;
+        if (i < 2) { hold.index++; openRecall(s); }
+        else void resumeRecall(s);
+      }});
+  }
+
+  async function resumeRecall(s) {
+    if (session !== s || !s.recallHold) return;
+    const end = s.paragraphs.find(p => p.index === s.recallHold.end);
+    cancelRecall(s);
+    s.recallWindow.reset((end?.endWord ?? -1) + 1);
+    s.recallWindow.enter(s.part, s.audio?.currentTime || 0);
+    if (s.audio?.ended || s.audio?.currentTime >= s.audio?.duration) {
+      if (s.part + 1 < s.manifest.parts) { s.intent=true; await loadPart(s,s.part+1); }
+      else { s.intent=false; status('Lectura finalizada.'); }
+    } else if (s.audio) {
+      s.intent=true;
+      try { await s.audio.play(); status(); } catch(error) { s.intent=false; status(error.message,true); }
+    }
+    sync();
+  }
+
   function init() {
     viewport = document.getElementById("viewport");
     ui = {toggle:get("toggle"), player:get("player"), status:get("status"), playback:get("playback"),
       stop:get("stop"), seek:get("seek"), back:get("back"), forward:get("forward"),
-      current:get("current-time"), duration:get("duration"), follow:get("follow")};
+      current:get("current-time"), duration:get("duration"), follow:get("follow"),
+      practice:get("practice"), practiceFrequency:get("practice-frequency"), practicePrompt:get("practice-prompt")};
+    Object.assign(ui, {recall:get('recall'), recallPrompt:get('recall-prompt'), recallStatus:get('recall-status'), recallOpen:get('recall-open')});
+    const speed = get('speed');
+    speed.value = String(playbackRate);
+    speed.addEventListener('change', () => {
+      const rate = Number(speed.value);
+      if (!playbackRates.includes(rate)) return;
+      playbackRate = rate;
+      try { localStorage.setItem('uba-read-aloud-speed', String(rate)); } catch (_) {}
+      if (session?.audio) {
+        session.audio.defaultPlaybackRate = rate;
+        session.audio.playbackRate = rate;
+        clearTimeout(session.recallTimer);
+        recallTick(session);
+      }
+    });
+    window.ViewerSelects?.enhance(speed);
+    ui.recall.addEventListener('click', () => {
+      const s=session;
+      if (!s?.manifest) return;
+      if (!s.paragraphs?.length) { status('No se pueden verificar los párrafos de este audio antiguo frente al Markdown actual. Se conserva el caché y no se activan pausas automáticas.', true); return; }
+      s.recallEnabled=!s.recallEnabled;
+      cancelRecall(s); resetRecall(s);
+      if (s.recallEnabled) { ui.practice.checked=false; s.practiceHold=null; status(`Comprensión oral activada: cada ${s.recallWindow.count} párrafos o ${s.recallWindow.seconds / 60} minutos, al terminar el párrafo. Generación y evaluación consumen API.`); recallTick(s); }
+      else status('Comprensión oral desactivada.');
+      sync();
+    });
+    ui.recallOpen.addEventListener('click', () => { if(session?.recallHold) void generateRecall(session,session.recallHold); });
+    get('recall-skip').addEventListener('click', () => { if(session) void resumeRecall(session); });
+    get("practice-resume").addEventListener("click", resumePractice);
+    ui.practiceFrequency.addEventListener("change", () => { if (session) session.practiceFrequencyChanged = true; });
+    get("practice-answer").addEventListener("click", () => {
+      if (session?.practiceHold) window.StudyUI?.openStudy({repo:session.context.repoId,
+        audio_path:session.context.path, audio_part:session.practiceHold.part});
+    });
     ui.toggle.addEventListener("click", start);
     ui.playback.addEventListener("click", playback);
     ui.stop.addEventListener("click", () => stop());
@@ -332,6 +535,7 @@
   window.ReadAloud = {
     setContext(repoId, path) { stop(false); context = {repoId,path}; sync(); },
     stop() { stop(false); },
+    resumePractice,
   };
   document.addEventListener("DOMContentLoaded", init);
 })();

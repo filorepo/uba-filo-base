@@ -1,0 +1,26 @@
+# Listas de lectura por parcial
+
+La ruta `__tag__/<instancia>` muestra la lista de materiales con enlaces al Markdown original (anotaciones, conceptos y audio intactos). Los fragmentos OCR etiquetados siguen al pie, sin lectores anidados.
+
+## Fuentes y persistencia
+
+- Lista curada: `<materia>/examenes/<instancia>/lecturas.json`, con `version: 1`, `note` y `items: [{title, path, group}]`. Orden y recortes se conservan en el título. `path: null` identifica un faltante, sin enlace ni progreso ficticio.
+- Con manifiesto, la lista es exactamente esa selección; los fragmentos se filtran por sus rutas. Sin manifiesto, se deriva de los fragments de content_tags (aplicable a segundo parcial, final y otras materias).
+- `.meta/content_tags.json` sigue definiendo clasificación y rangos OCR. No eliminar assignments ni ampliar rangos al importar una lista; incluir un material en un plan personal NO confirma su alcance de examen. Fundamentos mantiene grupos de prácticos, teóricos y adicionales.
+- Estado y criticidad: `<materia>/.meta/reading_progress.json`, `items[path] = {state, priority}`. Compartidos entre parciales para el mismo documento, independientes de bookmarks y evaluaciones. Estados ordenados: Por leer → Iniciado → Leído → Aprendido → Incorporado. Se permite corregir hacia atrás o saltar a un nivel reconocido. No avanzar al abrir, hacer scroll ni por nota IA. Son autoevaluaciones.
+- Estrellas: Sin marcar (default), ★, ★★, ★★★. Se guardan esos mismos valores en priority, sin etiquetas nominales alternativas. No inferir prioridad por tipo de fuente.
+- GET `/api/reading-list?repo=&tag=`; POST `/api/reading-progress` con repo/path y sólo el campo cambiado. Validación, lock y escritura atómica en reading_list.py. Ante JSON corrupto, reportar error, no reiniciar datos.
+
+## Interfaz y bookmarks
+
+Cada fila usa data-reading-state (0–4): rojo, amarillo, verde claro, verde oscuro y degradado arcoíris estático. Elegir texto claro/oscuro por fondo (contraste mínimo 4.5:1), manteniendo el nombre del estado visible. Oscuro y zen conservan controles tematizados. Cambiar el fondo sólo después de guardar con éxito; ante fallo, conservar estado y color previos. CSS propietario: reading_list.css. Probar los cinco estados en claro/oscuro/zen y móvil.
+
+`static/reading_list.js` y `reading_list.css`: filas responsivas con controles ViewerSelects (mismos trigger/menu/options del selector de materias), no select nativo visible. Errores de guardado visibles y rollback; sin reconstruir página al guardar. No agregar controles al mapa de anotaciones.
+
+Tecla `'` abre bookmarks de la materia actual; ignorar edición, modificadores, repetición y otros diálogos. Ayuda h documenta el atajo. El popup estático usa ViewerDialogs para foco, Tab y Escape; funciona en zen. HOME y popup permiten quitar con la misma API /api/bookmarks action=remove y evento viewer:bookmarks-changed que sincroniza el toggle del documento. Quitar bookmark nunca elimina el libro ni su progreso.
+
+## Actualizaciones y QA
+
+Al agregar material, seguir [prompt de mantenimiento](../../prompts/READING_LIST_PROMPT.md). Primera importación: LISTA_DE_LECTURAS.md del workspace, 32 ítems Antigua y 26 Fundamentos (uno sin archivo). Verificar que todas las rutas existen y no duplicar ediciones. No regenerar IA.
+
+Pruebas: `PYTHONPATH=viewer python3 -m unittest discover -s viewer/tests -p test_reading_list.py` y `browser_reading_list.js` vía Playwright CLI. Browser usa metadata simulada para no modificar el estado real del estudiante. Revisar claro/oscuro/zen, 390px, teclado, error/rollback, persistencia, popup y eliminación.

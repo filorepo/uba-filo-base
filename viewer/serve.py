@@ -30,6 +30,7 @@ from content_tags import (
     paths_for_tags,
     save_store as save_content_tags,
 )
+import reading_list
 from generate import generate_markdown, public_prompt_items
 from export_docx import DOCX_MIME, export_markdown_file
 from home import (
@@ -46,6 +47,11 @@ from home import (
     repo_home,
 )
 from study import (
+    learning_catalog,
+    study_hint,
+    human_review,
+    transcribe_attempt,
+    create_guide_question,
     create_question,
     evaluate_answer,
     evaluate_super_guide_oral,
@@ -62,6 +68,7 @@ from read_aloud import generate_alignment as generate_read_aloud_alignment
 from read_aloud import prepare_manifest as prepare_read_aloud_manifest
 from read_aloud import public_manifest as public_read_aloud_manifest
 from storage import atomic_json, atomic_text
+import training
 
 STATIC_DIR = VIEWER_DIR / "static"
 BASE_REPO = VIEWER_DIR.parent
@@ -827,6 +834,17 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload, status)
             return
 
+        if path == "/api/reading-list":
+            info = repo_map().get((qs.get("repo") or [""])[0])
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            try:
+                self._send_json(reading_list.catalog(info["root"], (qs.get("tag") or [""])[0]))
+            except (ValueError, OSError, KeyError) as exc:
+                self._send_json({"error": str(exc)}, 400)
+            return
+
         if path == "/api/content-tags":
             repo = (qs.get("repo") or [""])[0]
             repos = repo_map()
@@ -902,6 +920,27 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json({"repo": repo, "items": public_prompt_items(info["root"])})
             return
 
+        if path == "/api/training":
+            repo = (qs.get("repo") or [""])[0]
+            info = repo_map().get(repo)
+            payload = training.dashboard(info["root"], repo) if info and info["exists"] and repo != "base" else {"error": "Materia no encontrada"}
+            self._send_json(payload, 400 if "error" in payload else 200)
+            return
+
+        if path == "/api/learning":
+            repo = (qs.get("repo") or [""])[0]
+            info = repo_map().get(repo)
+            if not info or not info["exists"] or repo == "base":
+                self._send_json({"error": "materia no encontrada"}, 404)
+                return
+            try:
+                payload = learning_catalog(info["root"], repo, (qs.get("profile") or [""])[0])
+                payload.update({"repo": repo, "exams": load_exams(info["root"])})
+                self._send_json(payload, 400 if "error" in payload else 200)
+            except (ValueError, RuntimeError, OSError) as exc:
+                self._send_json({"error": str(exc)}, 400)
+            return
+
         if path == "/api/study-config":
             repo = (qs.get("repo") or [""])[0]
             info = repo_map().get(repo)
@@ -942,6 +981,9 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     if info["id"] == "base" or not info["exists"]:
                         continue
                     payload = public_progress(info["root"])
+                    if "error" in payload:
+                        self._send_json({"error": f"{info['label']}: {payload['error']}"}, 400)
+                        return
                     for item in payload.get("attempts", []):
                         item.setdefault("repo", info["id"])
                         item.setdefault("course", info["label"])
@@ -955,7 +997,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 return
             payload = public_progress(info["root"])
             payload.update({"repo": info["id"], "label": info["label"]})
-            self._send_json(payload)
+            self._send_json(payload, 400 if "error" in payload else 200)
             return
 
         if path == "/api/bookmarks":
@@ -1091,9 +1133,9 @@ class ViewerHandler(BaseHTTPRequestHandler):
             GENERATE_MAX_BODY
             if path == "/api/generate"
             else ORAL_STUDY_MAX_BODY
-            if path == "/api/super-guide-oral"
+            if path in {"/api/super-guide-oral", "/api/study-transcribe", "/api/study-manuscript"}
             else STUDY_MAX_BODY
-            if path in {"/api/study-question", "/api/study-evaluate", "/api/bookmarks", "/api/super-guide-generate"}
+            if path in {"/api/study-question", "/api/study-guide-question", "/api/study-evaluate", "/api/study-hint", "/api/study-human-review", "/api/bookmarks", "/api/super-guide-generate"}
             else EDIT_MD_MAX_BODY
             if path == "/api/edit-md"
             else READ_ALOUD_MAX_BODY
@@ -1101,6 +1143,30 @@ class ViewerHandler(BaseHTTPRequestHandler):
             else None
         )
         body, err = self._read_json_body(max_body)
+
+        if path in {"/api/study-plan", "/api/simulation-create", "/api/simulation", "/api/study-manuscript", "/api/study-audio-question", "/api/study-audio-round"}:
+            if err or not isinstance(body, dict):
+                self._send_json({"error": err or "JSON inválido"}, 400)
+                return
+            repo = str(body.get("repo") or "")
+            info = repo_map().get(repo)
+            if not info or not info["exists"] or repo == "base":
+                self._send_json({"error": "Materia no encontrada"}, 404)
+                return
+            if path == "/api/study-plan":
+                payload = training.save_plan(info["root"], repo, body)
+            elif path == "/api/simulation-create":
+                payload = training.create_simulation(info["root"], repo, body, course_label=info["label"])
+            elif path == "/api/simulation":
+                payload = training.simulation_action(info["root"], repo, body)
+            elif path == "/api/study-manuscript":
+                payload = training.manuscript(info["root"], body)
+            elif path == "/api/study-audio-round":
+                payload = training.audio_round(info["root"], BASE_REPO, repo, body, course_label=info["label"])
+            else:
+                payload = training.audio_question(info["root"], BASE_REPO, repo, body, course_label=info["label"])
+            self._send_json(payload, 400 if "error" in payload else 200)
+            return
 
         if path == "/api/read-aloud":
             if err:
@@ -1125,10 +1191,10 @@ class ViewerHandler(BaseHTTPRequestHandler):
             rel_norm = str(source.relative_to(info["root"])).replace("\\", "/")
             payload = prepare_read_aloud_manifest(BASE_REPO, repo, rel_norm, source)
             status = 200 if "error" not in payload else 400
-            self._send_json(public_read_aloud_manifest(payload, BASE_REPO), status)
+            self._send_json(public_read_aloud_manifest(payload, BASE_REPO, source), status)
             return
 
-        if path in {"/api/study-question", "/api/study-evaluate", "/api/bookmarks", "/api/super-guide-generate", "/api/super-guide-oral"}:
+        if path in {"/api/study-question", "/api/study-guide-question", "/api/study-evaluate", "/api/study-hint", "/api/study-human-review", "/api/study-transcribe", "/api/bookmarks", "/api/super-guide-generate", "/api/super-guide-oral"}:
             if err:
                 self._send_json({"error": err}, 400)
                 return
@@ -1140,7 +1206,17 @@ class ViewerHandler(BaseHTTPRequestHandler):
             if not info or not info["exists"] or repo == "base":
                 self._send_json({"error": "materia no encontrada"}, 404)
                 return
-            if path == "/api/super-guide-generate":
+            if path == "/api/study-guide-question":
+                payload = create_guide_question(info["root"], repo_id=repo, course_label=str(info.get("label") or ""),
+                    question_text=str(body.get("guide_question") or ""), profile_id=str(body.get("profile_id") or "written"),
+                    answer_seen=body.get("answer_seen") is True)
+            elif path == "/api/study-transcribe":
+                payload = transcribe_attempt(info["root"], str(body.get("attempt_id") or ""), str(body.get("audio_base64") or ""), str(body.get("mime_type") or ""))
+            elif path == "/api/study-hint":
+                payload = study_hint(info["root"], str(body.get("attempt_id") or ""))
+            elif path == "/api/study-human-review":
+                payload = human_review(info["root"], str(body.get("attempt_id") or ""), body.get("score"), str(body.get("note") or ""))
+            elif path == "/api/super-guide-generate":
                 if repo not in SUPER_GUIDE_REPOS:
                     self._send_json({"error": "Super Guía no habilitada para esta materia"}, 404)
                     return
@@ -1161,6 +1237,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     question_text=str(body.get("question") or ""),
                     audio_base64=str(body.get("audio_base64") or ""),
                     mime_type=str(body.get("mime_type") or ""),
+                    conditions=body.get("conditions"),
                 )
             elif path == "/api/study-question":
                 try:
@@ -1175,12 +1252,20 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     complexity=complexity,
                     source_path=str(body.get("source_path") or "").strip(),
                     focus=str(body.get("focus") or "").strip(),
+                    topic_id=str(body.get("topic_id") or ""),
+                    skill_id=str(body.get("skill_id") or "explain"),
+                    profile_id=str(body.get("profile_id") or ""),
+                    parent_id=str(body.get("parent_id") or ""),
+                    retry_kind=str(body.get("retry_kind") or ""),
+                    time_budget=body.get("time_budget", 0),
+                    plan_id=str(body.get("plan_id") or ""),
                 )
             elif path == "/api/study-evaluate":
                 payload = evaluate_answer(
                     info["root"],
                     attempt_id=str(body.get("attempt_id") or "").strip(),
                     answer=str(body.get("answer") or ""),
+                    conditions=body.get("conditions"),
                 )
             else:
                 action = str(body.get("action") or "toggle").strip().lower()
@@ -1202,6 +1287,20 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 self._send_json(payload, status)
                 return
             self._send_json(payload)
+            return
+
+        if path == "/api/reading-progress":
+            if err or not isinstance(body, dict):
+                self._send_json({"error": err or "body must be an object"}, 400)
+                return
+            info = repo_map().get(str(body.get("repo") or ""))
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            try:
+                self._send_json(reading_list.update(info["root"], body))
+            except (ValueError, OSError, KeyError) as exc:
+                self._send_json({"error": str(exc)}, 400)
             return
 
         if path == "/api/content-tags":

@@ -15,13 +15,13 @@ La **Super Guía** es un Markdown persistente que convierte el programa oficial 
 
 El output es Markdown deliberadamente: admite búsqueda, links internos, comentarios, resaltados y conceptos mediante las herramientas normales del viewer.
 
-Cada pregunta renderizada incorpora además **🎙️ Responder oralmente**. El navegador captura audio hasta que el estudiante detiene la grabación (o durante un máximo de diez minutos), el servidor lo transcribe y evalúa con la misma rúbrica realista de parcial de `prompts/study_questions.json`. La instrucción configurable `oral.evaluation_instruction` obliga a contemplar errores de dicción, reiteraciones, disfluencias y fallas plausibles de transcripción cuando el sentido pueda reconstruirse, sin relajar la corrección de errores conceptuales reales. El intento se registra en `.meta/study_progress.json` con la complejidad predeterminada de la materia (**Nivel parcial**) y aparece en PROGRESO. El audio no se persiste; sí la transcripción, la nota y la devolución.
+Cada pregunta renderizada incorpora **🎙️ Responder oralmente** y **✍ Practicar por escrito**, que abren el modal compartido con la consigna existente. En oral, el navegador captura hasta que el estudiante detiene la grabación (máximo diez minutos), el servidor transcribe y el estudiante **revisa el texto antes de evaluar**. Se aplica la rúbrica de `prompts/study_questions.json` y el perfil de `prompts/learning.json`. `oral.evaluation_instruction` contempla dicción, reiteraciones, disfluencias y fallas plausibles de transcripción sin relajar la corrección conceptual. El intento se registra en `.meta/study_progress.json` con complejidad predeterminada (**Nivel parcial**) y aparece en PROGRESO; una respuesta desplegada en la página actual cuenta como ayuda. No se persiste audio. Si la evidencia no permite calificar, la nota es `null`. Detalle: [aprendizaje](aprendizaje.md).
 
 ## Fuentes de verdad y alcance
 
 1. Usar el `programa_YYYY.pdf` más reciente de `administracion/programa/` para determinar **todos** los temas. No reemplazar el programa por un cronograma, resumen ni examen.
 2. Usar `examenes/**.md` únicamente para calibrar forma, alcance y dificultad de las consignas. Nunca copiar una consigna ni tratar un examen como autoridad temática.
-3. Construir las respuestas exclusivamente con material local de `bibliografia/`, `resumenes/`, `cursada/` y `tps/`.
+3. Construir las respuestas exclusivamente con material local de `bibliografia/`, `resumenes/` y `cursada/`. La recuperación compartida no trata entregas del estudiante como autoridad académica por defecto.
 4. Generar al menos `minimum_questions_per_topic` preguntas por tema (el valor efectivo nunca puede ser menor que 10). Agregar más cuando las distinciones, argumentos, loci o cruces bibliográficos lo ameriten.
 5. Toda respuesta debe incluir links relativos a las fuentes utilizadas. Los fragmentos marcados como cita textual deben existir literalmente en el extracto entregado al modelo; el generador descarta citas no verificables.
 
@@ -64,7 +64,15 @@ Usar `--replace` para regenerar todo después de cambiar el programa, incorporar
 
 Desde el viewer, **SUPER GUÍA** muestra el progreso del job y carga `super_guia/README.md` al terminar. Requiere `OPENAI_API_KEY` en el entorno del servidor; nunca pegarla en un chat ni persistirla en el repositorio.
 
-Los controles interactivos inyectados en el lector deben llevar `data-reader-ui` para quedar fuera del mapa de texto de anotaciones. El flujo oral usa `POST /api/super-guide-oral`; la pregunta enviada debe coincidir con una consigna del checkpoint y la evaluación debe delegarse al evaluador compartido, no duplicar una rúbrica en JavaScript ni en `prompts/super_guia.json`.
+Los controles interactivos inyectados en el lector deben llevar `data-reader-ui` para quedar fuera del mapa de texto de anotaciones. La pregunta enviada debe coincidir con una consigna del checkpoint y la evaluación debe delegarse al evaluador compartido, no duplicar una rúbrica en JavaScript ni en `prompts/super_guia.json`.
+
+El endpoint anterior permanece por compatibilidad; la UI actual usa crear intento (`/api/study-guide-question`) → transcribir (`/api/study-transcribe`) → revisar → evaluar (`/api/study-evaluate`). La creación del intento reutiliza la pregunta y no consume generación IA.
+
+### Vigencia y recuperación de fuentes
+
+El recuperador busca a lo largo de los libros completos y extrae ventanas relevantes, no sólo sus primeras páginas. Es selección léxica acotada, no lectura exhaustiva garantizada. El checkpoint nuevo guarda `input_signature`, calculada sobre rutas/tamaños/mtimes de bibliografía, cursada, resúmenes, programa y exámenes. `public_status` compara esa firma y el hash de configuración: `current`, `stale` o `unknown` para checkpoints antiguos sin firma. La UI muestra el aviso sin cambiar la guía ni disparar generación paga.
+
+Al solicitar generación explícita, un cambio de configuración o insumos reinicia la cobertura del checkpoint para evitar combinar versiones. Sin cambios, la reanudación conserva temas completos. Una guía legacy pasa por regeneración explícita para adquirir firma, nunca mediante una migración que la declare vigente sin verificar. La firma no detecta cambios que preserven deliberadamente tamaño y mtime.
 
 ## Al agregar material o una materia
 

@@ -61,6 +61,21 @@ body {
   overflow: hidden;
 }
 
+/* Keep column labels intact. Oversized tables scroll locally, not the reader
+   or comment popup. The DOM stays a table (no wrappers/re-anchoring). */
+table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+th {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
 .shell {
   position: relative;
   height: 100vh;
@@ -280,11 +295,6 @@ body.sidebar-resizing .viewport {
 
 .repo-trigger:hover {
   background: var(--hover);
-}
-
-.repo-trigger:focus {
-  outline: 3px solid var(--focus);
-  outline-offset: 1px;
 }
 
 .repo-trigger[aria-expanded="true"] {
@@ -896,6 +906,10 @@ body.sidebar-resizing .viewport {
   backdrop-filter: blur(16px) saturate(1.55);
 }
 
+.audio-speed .learning-select-field { display: flex; align-items: center; gap: .4rem; }
+.audio-speed .viewer-select { min-width: 4.8rem; }
+.audio-speed .viewer-select .repo-trigger { min-height: 2rem; padding: .3rem .55rem; font-size: .85rem; }
+.audio-speed .viewer-select .repo-menu { top: auto; bottom: calc(100% + .3rem); min-width: 100%; width: 100%; border-radius: .4rem; }
 .read-aloud-player[hidden] {
   display: none;
 }
@@ -1175,8 +1189,8 @@ body.zen-mode ::highlight(read-aloud-word) {
   font: inherit;
   font-size: 0.82rem;
   font-weight: 500;
-  color: var(--primary-dark);
-  background: #fff;
+  color: var(--ink);
+  background: var(--bg-main);
   border: 2px solid var(--line);
   border-radius: var(--radius);
   padding: 0.25rem 0.55rem;
@@ -1192,6 +1206,10 @@ body.zen-mode ::highlight(read-aloud-word) {
 .search-tag-chip.is-on {
   background: var(--primary);
   color: #fff;
+}
+
+body[data-theme="dark"] .search-tag-chip.is-on {
+  color: #102333;
 }
 
 .mark-modal,
@@ -2314,6 +2332,9 @@ body.zen-mode ::highlight(read-aloud-word) {
   padding: 0.55rem 0.7rem;
   text-align: left;
   vertical-align: top;
+}
+
+.reader td {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -3154,7 +3175,7 @@ body.sidebar-collapsed .media-frame {
 }
 
 .home-annotations-table {
-  table-layout: fixed;
+  table-layout: auto;
   max-width: 100%;
 }
 
@@ -3177,11 +3198,6 @@ body.sidebar-collapsed .media-frame {
 .home-annotations-table :is(th, td):nth-child(4) {
   width: clamp(4.75rem, 9vw, 7.5rem);
   text-align: right;
-}
-
-.home-annotations-table th:nth-child(n + 2) {
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 .home-annotations-table td:nth-child(n + 2) {

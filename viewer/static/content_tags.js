@@ -110,10 +110,11 @@
   function currentMdContext() {
     const app = window.UbaViewer;
     if (!app || !app.getContext) return null;
-    return app.getContext();
+    return app.getMarkdownContext ? app.getMarkdownContext() : app.getContext();
   }
 
   async function openMarkPopup() {
+    if (document.getElementById("mark-open")?.disabled) return;
     const ctx = currentMdContext();
     const els = ensureEls();
     if (!els.markOverlay) return;

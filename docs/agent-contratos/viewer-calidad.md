@@ -12,6 +12,7 @@ Aplicable a cambios de interfaz, reproducción, navegación, búsqueda y persist
 | `viewer/static/app.js` | Shell, navegación, montaje del lector y páginas |
 | `viewer/static/read_aloud.js` | Sesión de audio, carga/cancelación, controles, seguimiento |
 | `viewer/static/read_aloud_alignment.js` | Tokenización, alineación monotónica y tiempo global; funciones puras testeables |
+| `viewer/static/audio_recall.js` | Párrafos de la versión escuchada, límites de pausa y cobertura; sin DOM ni llamadas IA |
 | `viewer/static/dialogs.js` | Foco, Tab, Escape y bloqueo de atajos detrás de un modal |
 | `viewer/static/ui.css` | Ajustes transversales del shell, tarjetas, modales y responsive |
 | `viewer/static/style.css` | Tokens de tema, tipografía de lectura, geometría de conceptos y estilos existentes |
@@ -20,6 +21,8 @@ Aplicable a cambios de interfaz, reproducción, navegación, búsqueda y persist
 No volver a insertar el controlador de audio en `app.js`. No sumar frameworks, bases de datos ni migraciones de contenido para un arreglo de presentación. Evitar seguir acumulando overrides contradictorios: localizar el componente dueño del estilo y comprobar claro/oscuro/zen.
 
 ## Invariantes de audio
+
+- Velocidad de reproducción: selector tematizado 1× / 1.5× / 2× en el player; preferencia local `uba-read-aloud-speed`. Aplicar playbackRate a cada Audio nuevo y al cambiar velocidad, con preservesPitch. Reprogramar el timer de comprensión oral; no escalar currentTime/timestamps, rangos de 30s ni límites de contenido. No tocar prompts de generación, cachés o audio fuente para variar playback. Probar cambio pausado/en reproducción, transición de parte y recarga.
 
 1. El caché es permanente por `repo + path`. No regenerarlo por cambios del MD ni durante QA. Prompts de voz: `prompts/read_aloud.json`; no son la solución a un error de sincronización.
 2. Timestamps reales del MP3 → secuencia del texto cacheado → texto del DOM actual. Alinear por contexto y orden; **no** buscar codiciosamente la siguiente aparición de una palabra ni repartir palabras proporcionalmente a la duración. Los tokens no alineados no se resaltan.
@@ -31,10 +34,18 @@ No volver a insertar el controlador de audio en `app.js`. No sumar frameworks, b
 
 ## UX y accesibilidad
 
+- Tablas: los encabezados `th` se mantienen en una línea (`white-space: nowrap`, sin corte de palabras ni guionado). Las celdas de contenido del Markdown siguen envolviendo texto. La tabla es un contenedor con ancho acotado y scroll horizontal local sólo cuando sus títulos completos no caben; no truncar con puntos suspensivos, achicar la letra o ensanchar el popup/página para disimularlo. Política global en `style.css`, compartida por comentarios, lector, HOME y otras pantallas. Mantener nodos `table`/`thead`/`tbody`/`th` originales para no alterar anclas ni la lógica de CURSADA. No reintroducir `overflow-wrap: anywhere` en `th` ni columnas fijas que recorten etiquetas.
 - Mantener un único `.reader` para libros, Super Guía y packs de examen. No insertar fondos oscuros dentro de zen. FT Pink necesita texto **y enlaces/metadatos** con contraste propio, aunque el tema general sea oscuro.
 - Respetar scroll y posición de lectura. Controles flotantes no pueden tapar el texto que están siguiendo. No asumir que scroll equivale a cambio de posición del audio.
 - Diálogos: scroll vertical acotado al viewport, foco contenido con Tab/Shift+Tab, retorno al disparador y Escape para el modal superior antes que zen. El fondo debe quedar inerte.
 - HOME: tarjetas con `minmax(0, 1fr)` y elementos internos con `min-width: 0`; nombres y bookmarks deben envolver o truncar sin expulsar sus botones. No aplicar cambios de geometría del dashboard a las citas/conceptos del lector.
+- El encabezado del sidebar queda fuera del scroll de `.sidebar-body`; no volver a desplazar todo el sidebar. El selector de materias es sticky dentro de ese scroll, con fondo opaco. Mantener espaciado uniforme y compacto entre atajos. El desplegable de materias debe coincidir con el ancho del disparador y unirse sin esquinas superiores redondeadas.
+- HOME adapta columnas al ancho disponible; fichas, anotaciones y calendario conservan ancho completo para ser legibles. `static/home_layout.js` ajusta alturas con ResizeObserver, sin reconstruir tarjetas ni escuchar scroll; desconectarlo al navegar. Las fichas pueden distribuirse en columnas internas.
+- Ajustes tiene un solo contenedor desplazable (`.settings-scroll`); su modal no hace scroll. Evitar backdrop-filter superpuestos en shell y overlays (el vidrio del reproductor es independiente). Ante parpadeos, distinguir mutaciones reales del DOM de composición gráfica antes de atribuirlos a un rerender.
+- Formatos de archivo: SVG compartidos en `static/icons.js`, con caja y proporciones uniformes y nombre accesible/title que indique formato y documento. No reemplazarlos por badges de texto PDF/DOCX/MD.
+- Enlaces Markdown a PDF/MD/DOCX también usan esos SVG (PDF rojo, Word azul con contraste oscuro). El renderer reemplaza los marcadores legacy `ai-sparkle.svg` en enlaces OCR; no agregar nuevos marcadores IA a índices. Reservar sparkle para acciones de generación. Los selectores de modalidad/tiempo se mejoran con `ViewerSelects.enhance` (`selects.js`): disparador y opciones reutilizan `.repo-trigger`, `.repo-menu` y `.repo-option` del selector de materias. No basta estilizar el select cerrado con `.mark-select`: la lista nativa sigue sin tematizarse. Se conserva el select oculto como API de valor/change; verificar selección, flechas, Escape y cierre al hacer clic afuera.
+- Atajo `-`: alternar juntos los `details` y fragmentos colapsables del lector; si alguno está abierto, cerrar todos; si todos están cerrados, abrir todos. No mutar texto ni metadata. Ignorar edición, modificadores, repetición de tecla y diálogos. Documentar en ayuda `h`.
+- Acciones del topbar: conservar posición y mostrar `disabled` atenuado cuando no aplican; proteger también atajos. Audio/conceptos requieren contexto Markdown, marcar requiere además páginas OCR. Bookmarks admiten otros documentos (incluido PDF); búsqueda, práctica y ajustes son globales. Usar `getMarkdownContext()` para distinguir el documento real de rutas virtuales o carpetas.
 - Fechas visibles `DD/MM/AA` donde sean compactas; timestamps del historial localizados. Agrupar PROGRESO por día local, no cortando la fecha UTC. Conservar fechas ISO en archivos/API.
 - Peticiones de búsqueda nuevas invalidan resultados viejos. No omitir libros grandes: buscar por bloques con memoria acotada y caché de resultados por ruta/mtime/tamaño/consulta. Preservar el ranking de nombre exacto aunque haya muchos resultados de contenido.
 
@@ -72,3 +83,5 @@ Necesita el servidor en 8765 y las primeras dos partes de audio de la ficha de P
 Comprobar visualmente HOME, PROGRESO, CURSADA, EXÁMENES, pack de examen, Super Guía, Markdown largo, ayuda y ajustes: escritorio y ancho 390 px; claro, oscuro y zen. Verificar teclado y consola. Un test verde no certifica todos los libros ni la calidad académica de salidas IA.
 
 `audit.py --json` muestra hallazgos con archivo/línea. Revisa links Markdown inline relativos, imágenes, JSON de prompts/metadata, sidecars huérfanos y pares de examen. Excluye ejemplos de plantillas/código y notación lógica; no comprueba anchors, enlaces HTML, URLs externas ni exactitud filológica. No escribe archivos.
+
+Regresión de encabezados y tablas (sin audio ni IA): abrir Playwright CLI desde este repo y ejecutar `node viewer/tests/run_browser_smoke.cjs /ruta/a/playwright_cli.sh browser_tables.js`. Revisa un comentario real de Lógica a 1280/390 px, encabezados con varias palabras y énfasis, contenido que envuelve, tablas anchas con desplazamiento local, claro/oscuro/zen y HOME. Los fixtures sólo viven en el DOM y los POST se bloquean. Capturas en `output/playwright/table-headers-*.png` relativas al directorio de apertura de la sesión CLI.

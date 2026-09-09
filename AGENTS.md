@@ -2,6 +2,8 @@
 
 Instrucciones mínimas para agentes que operan en este repositorio.
 
+**Listas de lectura por parcial:** seguir [contrato de lecturas](docs/agent-contratos/lecturas-parcial.md) y [prompt de mantenimiento](prompts/READING_LIST_PROMPT.md). Catálogo curado en `examenes/<instancia>/lecturas.json`; estados/criticidad personales en `.meta/reading_progress.json`. Preservar rangos, grupos de alcance, faltantes y progreso. No inferir aprendizaje ni inclusión en examen. Bookmarks: tecla `'`, eliminación en HOME/popup; nunca borrar documentos.
+
 ## Qué es
 
 Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carrera, docs de ingreso y links a repos de materias. No es el campus ni un repo de una materia puntual.
@@ -13,8 +15,16 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 3. No inventar estados de aprobación, notas ni correlatividades sin fuente en el repo o indicación del usuario.
 4. El plan tentativo está en `docs/plan/PLAN_CARRERA.pdf` (volcado en `docs/plan/README.md`). Resumen de planes: `docs/ingreso/planes-de-estudios-resumen.md`.
 5. Para cambios del viewer: leer el [contrato de calidad y mantenimiento](docs/agent-contratos/viewer-calidad.md). Establece módulos responsables, invariantes de audio/scroll/foco, persistencia y pruebas sin generación paga. La [auditoría del 04/09/2026](docs/auditorias/2026-09-04-viewer.md) distingue correcciones implementadas de deuda pendiente.
+   Encabezados de tablas: mantener títulos completos en una línea en comentarios y demás vistas; sólo el cuerpo de las celdas envuelve. El exceso de ancho se desplaza dentro de la tabla, no del lector/popup. Política en `style.css` y regresión `viewer/tests/browser_tables.js`; no corregirlo abreviando títulos en los archivos de las materias.
+6. Para práctica, recomendaciones, mapa de preparación o evaluación: leer también el [contrato de aprendizaje](docs/agent-contratos/aprendizaje.md). Política compartida configurable: [`prompts/learning.json`](prompts/learning.json), con override opcional por materia. Preservar historial, distinguir ayuda/modalidad y no interpretar notas IA como probabilidad de aprobación.
+7. Para planes confirmados, simulacros completos, manuscritos o pausas de audio: leer [entrenamiento de examen](docs/agent-contratos/entrenamiento-examen.md). Configuración: [`prompts/training.json`](prompts/training.json). No inferir alcance de parciales, no mostrar claves antes de entregar, no persistir fotos ni exponer credenciales durante inspecciones/QA.
+8. **Comprensión oral automática del libro:** cerebro del reproductor, opt-in y consumo API visible. Ventana predeterminada: 3 párrafos o 300 segundos reproducidos, al finalizar un párrafo; tres preguntas orales por ronda. `static/audio_recall.js` calcula límites; `read_aloud.js` pausa/reanuda sin modificar DOM ni caché; `training.audio_round` resuelve el rango desde el caché y guarda tres intentos con idempotencia; `study.js` reutiliza grabación/evaluación. Prompts y frecuencia en `prompts/training.json` → `audio`. No confundir párrafos con partes TTS, no acreditar saltos ni usar el texto actual si difiere del audio. Contrato y QA en entrenamiento-examen.
 
 ## Dónde va cada cosa
+
+**Captura oral:** `study.js` comparte el grabador entre práctica, Super Guía y comprensión del reproductor. Mostrar grabación/transcripción/error junto al botón también en zen, conservar temporalmente el audio fallido para reintento explícito y nunca reemplazar una respuesta por texto vacío. Cerrar/navegar libera micrófono y descarta audio en memoria. Criterio oral transversal configurable: `prompts/learning.json` → `oral_evaluation` (se carga al evaluar incluso intentos ya creados); tolerar nombres, puntuación, dicción y repeticiones atribuibles a transcripción, sin confundirlos con errores conceptuales. QA de fallos/reintento: `browser_audio_recall.js`; detalles en [aprendizaje](docs/agent-contratos/aprendizaje.md).
+
+Para cambiar la comprensión oral del reproductor (p. ej. «cada 4 párrafos» o «cada 7 minutos»), seguir [Cambiar la frecuencia o los prompts](docs/agent-contratos/entrenamiento-examen.md#cambiar-la-frecuencia-o-los-prompts-en-el-futuro): `audio.paragraphs` / `audio.seconds` en `prompts/training.json`, globales o con override por materia. Incrementar versión, respetar límites, verificar valores efectivos e iniciar una nueva sesión de lectura. No modificar código, caché ni historial para cambiar estos parámetros.
 
 | Tipo | Ubicación |
 | --- | --- |
@@ -29,6 +39,8 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 | Prompts de generación del viewer (por materia) | `prompts/viewer_generate.json` en cada repo `uba-<código>-…` · contrato [`docs/agent-contratos/viewer-generate.md`](docs/agent-contratos/viewer-generate.md) · plantilla [`templates/TEMPLATE_VIEWER_GENERATE.json`](templates/TEMPLATE_VIEWER_GENERATE.json) |
 | Conceptualización masiva de Markdown | `prompts/viewer_concepts.json` en cada materia · CLI [`viewer/concepts.py`](viewer/concepts.py) · contrato [`docs/agent-contratos/viewer-concepts.md`](docs/agent-contratos/viewer-concepts.md) · plantilla [`templates/TEMPLATE_VIEWER_CONCEPTS.json`](templates/TEMPLATE_VIEWER_CONCEPTS.json) |
 | Preguntas de estudio / evaluación realista de parcial | `prompts/study_questions.json` en cada materia · contrato [`docs/agent-contratos/study-progress.md`](docs/agent-contratos/study-progress.md) · plantilla [`templates/TEMPLATE_STUDY_QUESTIONS.json`](templates/TEMPLATE_STUDY_QUESTIONS.json) |
+| Sesiones, perfiles, evidencia y repaso | [`prompts/learning.json`](prompts/learning.json) compartido · contrato [`docs/agent-contratos/aprendizaje.md`](docs/agent-contratos/aprendizaje.md) · `viewer/learning.py` + `viewer/static/learning_ui.js` |
+| Planes / simulacros / OCR de respuestas / audio activo | [`prompts/training.json`](prompts/training.json) · [`viewer/training.py`](viewer/training.py) · contrato [`docs/agent-contratos/entrenamiento-examen.md`](docs/agent-contratos/entrenamiento-examen.md) |
 | Super Guía por programa | `prompts/super_guia.json` + `super_guia/README.md` en materias habilitadas · generador [`viewer/super_guide.py`](viewer/super_guide.py) · contrato [`docs/agent-contratos/super-guia.md`](docs/agent-contratos/super-guia.md) · plantilla [`templates/TEMPLATE_SUPER_GUIA.json`](templates/TEMPLATE_SUPER_GUIA.json) |
 | Artefactos intermedios `sk lecture` | `__data/<stem>/` (gitignored) |
 | Viewer local (HTML dinámico) | [`viewer/`](viewer/) — `python3 viewer/serve.py` |
@@ -91,9 +103,9 @@ bibliografia/
 
 Detalle y excepciones (Lógica sin `unidad_N`; Fundamentos sin TP): ver onboarding.
 
-`bibliografia/` guarda fuentes originales. **`sk ocr`** escribe `libro.md` al lado de `libro.pdf` (digitalización, no resumen); imágenes en `.assets/<stem>/` (el viewer no lista esa carpeta). Libros de biblioteca personal: `bibliografia/{practica,teorico}/externos/<autor>/`. `sk summary` / `say` / `lecture` siguen en `resumenes/<stem>/`. Al citar una fuente con OCR: link PDF + link MD con icono AI (`<a class="ocr-md">` + `assets/ai-sparkle.svg`; canónico: [`assets/ai-sparkle.svg`](assets/ai-sparkle.svg)). Skill: `sk-ocr`.
+`bibliografia/` guarda fuentes originales. **`sk ocr`** escribe `libro.md` al lado de `libro.pdf` (digitalización, no resumen); imágenes en `.assets/<stem>/` (el viewer no lista esa carpeta). Libros de biblioteca personal: `bibliografia/{practica,teorico}/externos/<autor>/`. `sk summary` / `say` / `lecture` siguen en `resumenes/<stem>/`. Al citar una fuente con OCR: link PDF + link MD (`<a class="ocr-md">` es compatible); el viewer agrega los iconos de formato automáticamente, sin imágenes sparkle. Skill: `sk-ocr`.
 
-El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD / EPUB / TXT / …).
+El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD / EPUB / TXT / …). En el viewer, la convención antigua de `ai-sparkle.svg` para OCR queda reemplazada por el SVG Markdown compartido de `static/icons.js`; no agregar nuevos sparkle a enlaces de archivos. Los PDF llevan icono rojo también en índices y exámenes. Ver el contrato de calidad para estilos compartidos y el atajo `-` de colapso/expansión del lector.
 
 ## Resúmenes de bibliografía
 
@@ -105,6 +117,8 @@ El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD 
 - CLI: `sk summary` (prompt `prompts/SUMMARY_PROMPT.md` por materia + `--instruction`).
 
 ## Apuntes de clase / desgrabaciones
+
+- **Audios en partes = una clase:** agrupar por materia/tipo/fecha, verificar orden y concatenar antes de transcribir. Conservar originales; verificar duración total. Generar un audio canónico, un apunte y unas notas; una fila por clase en cada índice, no una por corte. Registrar procedencia y duraciones en `notas.md`. Procedimiento y distinción respecto de videos multipartes en el contrato de apuntes.
 
 - Contrato: [`docs/agent-contratos/apuntes-clase.md`](docs/agent-contratos/apuntes-clase.md)
 - Prompt por materia: `<repo>/prompts/TRANSCRIPT_PROMPT.md` + CLI `sk transcribe` / skill `sk-transcribe`

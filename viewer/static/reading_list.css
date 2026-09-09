@@ -1,0 +1,32 @@
+.reading-list { margin-block: 1.5rem 3rem; font-family: var(--sans); }
+.reading-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1.2rem; align-items: center; padding: 1rem; margin-block: .65rem; border: 1px solid var(--reading-border, #d9a3a3); border-radius: .6rem; background: var(--reading-background, #fbe5e5); color: var(--reading-ink, #3c2020); }
+.reading-row[data-reading-state="0"] { --reading-background: #fbe5e5; --reading-ink: #3c2020; --reading-border: #d9a3a3; }
+.reading-row[data-reading-state="1"] { --reading-background: #fff0bd; --reading-ink: #40320d; --reading-border: #c9ae56; }
+.reading-row[data-reading-state="2"] { --reading-background: #dbf1d9; --reading-ink: #19391d; --reading-border: #98bf96; }
+.reading-row[data-reading-state="3"] { --reading-background: #205638; --reading-ink: #f3fff5; --reading-border: #4e8565; }
+.reading-row[data-reading-state="4"] { --reading-background: linear-gradient(110deg, #f7dede, #f9e7cb, #f4f0c8, #d8ecd8, #d8e8f4, #e4dcf2); --reading-ink: #252332; --reading-border: #aea0bd; }
+/* Keep explicit ink independent of reader/zen link overrides. Color is supplemental:
+   the selected state remains visible in text, including for color-blind readers. */
+body .reader .reading-row > a, body.zen-mode .reader .reading-row > a { color: var(--reading-ink); text-decoration: underline; text-underline-offset: .18em; }
+.reading-row .reading-save, .reading-row .learning-select-field { color: var(--reading-ink); }
+.reading-row > a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+body[data-theme="dark"] .reading-row[data-reading-state="0"] { --reading-background: #482b30; --reading-ink: #ffe9e9; --reading-border: #87535b; }
+body[data-theme="dark"] .reading-row[data-reading-state="1"] { --reading-background: #493e20; --reading-ink: #fff3cc; --reading-border: #8f7a3d; }
+body[data-theme="dark"] .reading-row[data-reading-state="2"] { --reading-background: #c7e5c5; --reading-ink: #19391d; --reading-border: #90b88d; }
+body.zen-mode .reading-row[data-reading-state="0"] { --reading-background: #fbe5e5; --reading-ink: #3c2020; --reading-border: #d9a3a3; }
+body.zen-mode .reading-row[data-reading-state="1"] { --reading-background: #fff0bd; --reading-ink: #40320d; --reading-border: #c9ae56; }
+.reading-row > a, .reading-row > span { min-width: 0; overflow-wrap: anywhere; }
+.reading-controls { display: grid; grid-template-columns: repeat(2, minmax(9rem, 1fr)); gap: .65rem; }
+.reading-controls .learning-select-field { min-width: 0; font-size: .8rem; }
+.reading-controls .viewer-select { min-width: 0; }
+.reading-controls .repo-trigger { width: 100%; }
+.reading-controls .repo-menu { width: 100%; min-width: 100%; left: 0; right: 0; border-radius: 0 0 .5rem .5rem; }
+.reading-controls .repo-option { width: 100%; white-space: nowrap; }
+.reading-save { grid-column: 1 / -1; font-size: .8rem; color: var(--ink-muted); }
+.reading-save:empty { display: none; }
+#bookmarks-body { padding: 1rem 1.25rem; overflow-y: auto; min-height: 0; max-height: 65vh; }
+#bookmarks-body .home-bookmark-list { margin: 0; padding: 0; }
+.bookmark-remove { min-width: 2rem; min-height: 2rem; cursor: pointer; color: var(--ink); background: var(--bg-main); border: 1px solid var(--line); border-radius: .35rem; }
+.bookmark-remove:hover { color: var(--ink); background: var(--bg); }
+body.zen-mode .reading-list { --bg-main: #fff1e5; --bg: #f1e1d4; --ink: #29231f; --ink-muted: #60554d; --line: #cbbbae; --hover: #ead8c8; }
+@media (max-width: 760px) { .reading-row { grid-template-columns: minmax(0,1fr); } .reading-controls { grid-template-columns: repeat(2,minmax(0,1fr)); } }

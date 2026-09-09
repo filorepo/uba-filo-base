@@ -55,6 +55,17 @@ async (page) => {
   await page.locator("#viewport > .reader").waitFor();
   await page.locator("#read-aloud-toggle").click();
   await page.waitForFunction(() => window.__qaAudio.some(a => !a.paused && a.readyState >= 2), {timeout:30000});
+  await page.locator("#read-aloud-practice").check();
+  await page.locator("#read-aloud-practice-frequency").selectOption("1");
+  await page.evaluate(() => {const audio=window.__qaAudio.findLast(a=>a.getAttribute("src"));audio.currentTime=audio.duration-.08;});
+  await page.locator("#read-aloud-practice-prompt").waitFor({state:"visible"});
+  check(await page.evaluate(()=>window.__qaAudio.every(a=>a.paused)),"Audio must pause at a practice boundary");
+  checks.push("opt-in practice pauses at a completed audio fragment");
+  await page.locator("#read-aloud-practice-resume").click();
+  await page.waitForFunction(()=>window.__qaAudio.some(a=>!a.paused&&a.currentTime<5));
+  check(await page.locator("#read-aloud-practice-prompt").isHidden(),"Practice cue should clear on resume");
+  checks.push("explicit continue resumes following fragment");
+  await page.locator("#read-aloud-practice").uncheck();
   await page.locator("#read-aloud-playback").click();
   await page.waitForFunction(() => window.__qaAudio.filter(a => a.src).every(a => a.paused));
   const seek = async seconds => {

@@ -470,6 +470,8 @@ def call_openai_json(
     timeout: int = 180,
     max_output_tokens: int | None = None,
     reasoning_effort: str | None = None,
+    images: list[str] | None = None,
+    model: str | None = None,
 ) -> dict[str, Any]:
     """Call Responses API with strict Structured Outputs and return the JSON object."""
     key = (os.environ.get("OPENAI_API_KEY") or "").strip()
@@ -494,6 +496,11 @@ def call_openai_json(
     }
     if max_output_tokens is not None:
         payload["max_output_tokens"] = max_output_tokens
+    if images:
+        payload["input"][1]["content"].extend({"type": "input_image", "image_url": image, "detail": "high"} for image in images)
+        payload["store"] = False
+    if model:
+        payload["model"] = model
     if reasoning_effort:
         payload["reasoning"] = {"effort": reasoning_effort}
     body = json.dumps(payload).encode("utf-8")
@@ -511,6 +518,8 @@ def call_openai_json(
         with urlopen(req, timeout=timeout, context=ctx) as resp:
             data = json.load(resp)
     except HTTPError as exc:
+        if images:
+            raise RuntimeError(f"OpenAI no pudo transcribir la imagen (HTTP {exc.code}). Revisá formato, modelo y credencial en el servidor.") from exc
         detail = exc.read().decode("utf-8", "ignore")[:800]
         raise RuntimeError(f"OpenAI API error {exc.code}: {detail}") from exc
     except URLError as exc:
