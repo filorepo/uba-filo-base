@@ -22,6 +22,8 @@ Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carr
 
 ## Dónde va cada cosa
 
+**Presentación del player:** compacto por sesión, transporte izquierdo y velocidad/cerebro/chevron derechos; barra de progreso y tiempos siempre visibles, incluso colapsado. Sólo las opciones de práctica son plegables, con apertura automática ante una nueva pausa. Shift derecho + ←/→ busca ±10 s; botones ±30 s. Paleta propia de zen y selectores compartidos. No tocar caché ni prompts de voz por cambios visuales. Contrato y regresión: `viewer-calidad.md` / `viewer/tests/browser_player_compact.js`.
+
 **Captura oral:** `study.js` comparte el grabador entre práctica, Super Guía y comprensión del reproductor. Mostrar grabación/transcripción/error junto al botón también en zen, conservar temporalmente el audio fallido para reintento explícito y nunca reemplazar una respuesta por texto vacío. Cerrar/navegar libera micrófono y descarta audio en memoria. Criterio oral transversal configurable: `prompts/learning.json` → `oral_evaluation` (se carga al evaluar incluso intentos ya creados); tolerar nombres, puntuación, dicción y repeticiones atribuibles a transcripción, sin confundirlos con errores conceptuales. QA de fallos/reintento: `browser_audio_recall.js`; detalles en [aprendizaje](docs/agent-contratos/aprendizaje.md).
 
 Para cambiar la comprensión oral del reproductor (p. ej. «cada 4 párrafos» o «cada 7 minutos»), seguir [Cambiar la frecuencia o los prompts](docs/agent-contratos/entrenamiento-examen.md#cambiar-la-frecuencia-o-los-prompts-en-el-futuro): `audio.paragraphs` / `audio.seconds` en `prompts/training.json`, globales o con override por materia. Incrementar versión, respetar límites, verificar valores efectivos e iniciar una nueva sesión de lectura. No modificar código, caché ni historial para cambiar estos parámetros.
@@ -118,7 +120,7 @@ El árbol del viewer agrupa por stem: una fila y un icono por formato (PDF / MD 
 
 ## Apuntes de clase / desgrabaciones
 
-- **Audios en partes = una clase:** agrupar por materia/tipo/fecha, verificar orden y concatenar antes de transcribir. Conservar originales; verificar duración total. Generar un audio canónico, un apunte y unas notas; una fila por clase en cada índice, no una por corte. Registrar procedencia y duraciones en `notas.md`. Procedimiento y distinción respecto de videos multipartes en el contrato de apuntes.
+- **Audios en partes = una clase:** agrupar por materia/tipo/fecha, verificar orden y concatenar antes de transcribir. Conservar originales; verificar duración total. Generar un audio canónico, **un único desgrabado TXT completo**, un apunte MD y unas notas; una fila por clase en cada índice, no una por corte. Los TXT por segmento o pasadas de diagnóstico son intermedios y no se publican como clases o desgrabados separados. Registrar procedencia y duraciones en `notas.md`. Procedimiento y distinción respecto de videos multipartes en el contrato de apuntes.
 
 - Contrato: [`docs/agent-contratos/apuntes-clase.md`](docs/agent-contratos/apuntes-clase.md)
 - Prompt por materia: `<repo>/prompts/TRANSCRIPT_PROMPT.md` + CLI `sk transcribe` / skill `sk-transcribe`

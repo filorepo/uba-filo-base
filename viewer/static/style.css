@@ -20,7 +20,7 @@
   --sans: "Encode Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --serif: "Literata", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --mono: "Roboto Mono", "SF Mono", Menlo, Consolas, monospace;
-  --sidebar-w: 300px;
+  --sidebar-w: 240px;
   --sidebar-collapsed-w: 64px;
   --topbar-h: 3.45rem;
   --read-max: 92ch;
@@ -4954,7 +4954,7 @@ body[data-theme="dark"] .study-score.is-high {
     color: #202020;
   }
 
-  body.zen-mode[data-theme="dark"] .reader blockquote {
+  body.zen-mode[data-theme="dark"] #viewport .reader blockquote {
     color: #202020;
     background: rgba(255, 255, 255, 0.32);
   }
@@ -4972,16 +4972,16 @@ body[data-theme="dark"] .study-score.is-high {
     border-color: rgba(32, 32, 32, 0.22);
   }
 
-  body.zen-mode[data-theme="dark"] .reader table tr:nth-child(even),
-  body.zen-mode[data-theme="dark"] .reader thead tr {
+  body.zen-mode[data-theme="dark"] #viewport .reader table tr:nth-child(even),
+  body.zen-mode[data-theme="dark"] #viewport .reader thead tr {
     background: rgba(255, 255, 255, 0.3);
   }
 
-  body.zen-mode[data-theme="dark"] .reader :is(th, td, hr) {
+  body.zen-mode[data-theme="dark"] #viewport .reader :is(th, td, hr) {
     border-color: rgba(32, 32, 32, 0.24);
   }
 
-  body.zen-mode[data-theme="dark"] .reader code:not(pre code) {
+  body.zen-mode[data-theme="dark"] #viewport .reader code:not(pre code) {
     color: #202020;
     background: rgba(32, 32, 32, 0.08);
   }

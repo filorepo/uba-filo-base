@@ -10,7 +10,7 @@
       const label = select.closest('label');
       if (!label) return;
       select.dataset.enhanced = 'true';
-      const name = [...label.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+      const name = select.getAttribute('aria-label') || [...label.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
       const field = document.createElement('div');
       field.className = 'learning-select-field';
       field.append(...label.childNodes);

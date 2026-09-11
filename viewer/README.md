@@ -1,5 +1,7 @@
 # Viewer local — UBA Filo
 
+El player abre **compacto, con barra de progreso siempre visible**: retroceso/play/avance/stop a la izquierda; velocidad, cerebro y chevron a la derecha. La posición y los tiempos permanecen visibles; el chevron despliega las opciones de práctica; una pausa que requiere respuesta abre sus acciones automáticamente. **Shift derecho + → / ←** adelanta/retrocede **10 segundos de audio**, también en zen, sin actuar en campos editables ni modales. Los botones conservan sus saltos de 30 s. Ayuda: `h`. El menú lateral inicia en 240 px (mínimo redimensionable). La voz IA se informa en la ayuda y el nombre accesible del control, sin etiqueta permanente en el player.
+
 El reproductor ofrece velocidad **1× / 1.5× / 2×**. Se aplica al audio cacheado sin regenerarlo ni consumir API, conserva el tono y recuerda la elección en este navegador. La barra y los saltos de 30 segundos usan tiempo del documento; resaltado y pausas siguen ese reloj a la velocidad elegida.
 
 SPA HTML dinámica + servidor Python (stdlib) para navegar `uba-filo-base` y los repos de materia hermanos.

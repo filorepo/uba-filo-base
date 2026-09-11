@@ -55,6 +55,7 @@ async (page) => {
   await page.locator("#viewport > .reader").waitFor();
   await page.locator("#read-aloud-toggle").click();
   await page.waitForFunction(() => window.__qaAudio.some(a => !a.paused && a.readyState >= 2), {timeout:30000});
+  await page.locator("#read-aloud-expand").click();
   await page.locator("#read-aloud-practice").check();
   await page.locator("#read-aloud-practice-frequency").selectOption("1");
   await page.evaluate(() => {const audio=window.__qaAudio.findLast(a=>a.getAttribute("src"));audio.currentTime=audio.duration-.08;});

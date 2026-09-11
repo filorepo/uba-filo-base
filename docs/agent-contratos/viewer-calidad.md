@@ -1,5 +1,7 @@
 # Contrato — calidad y mantenimiento del viewer
 
+El player compacto conserva una sola línea: cuatro controles, barra de progreso flexible con tiempos, selector de velocidad, cerebro y chevron. En dark mode el selector cerrado deja ver el fondo del player (no un bloque negro); el menú utiliza su paleta translúcida.
+
 Aplicable a cambios de interfaz, reproducción, navegación, búsqueda y persistencia. Complementa los contratos académicos: no los reemplaza y no autoriza regenerar material o borrar metadata.
 
 ## Límites de responsabilidad
@@ -22,6 +24,10 @@ No volver a insertar el controlador de audio en `app.js`. No sumar frameworks, b
 
 ## Invariantes de audio
 
+- Player compacto por defecto en cada nueva sesión: transporte a la izquierda; velocidad, cerebro y expansión a la derecha. La timeline y sus tiempos permanecen siempre visibles fuera de `read-aloud-details`; sólo la práctica se colapsa; chevron con `aria-expanded` y `aria-controls`. Abrir detalles al aparecer una nueva pausa de práctica/comprensión para no ocultar acciones necesarias, sin forzar la apertura en cada tick. No reiniciar audio al expandir.
+- `ShiftRight` + flechas horizontales busca ±10 segundos usando el mismo `seek` cancelable; no escalar por playbackRate. Distinguirlo de Shift izquierdo, limpiar el modificador en keyup/blur/ocultación; ignorar edición, selectores y modales. Conservar botones ±30 s. Ayuda `h` y regresión `browser_player_compact.js`.
+- Selector de velocidad con `ViewerSelects.enhance`, nunca lista nativa. El player define tokens locales claros en zen aunque el tema global sea oscuro; panel translúcido pero menú y botón «Volver a la lectura» opacos para conservar contraste. No eliminar la información de voz sintética de ayuda/etiquetas accesibles al quitar la etiqueta visual permanente. Sidebar inicial 240 px, igual al mínimo; README usa un libro abierto, no un icono de formato Markdown.
+
 - Velocidad de reproducción: selector tematizado 1× / 1.5× / 2× en el player; preferencia local `uba-read-aloud-speed`. Aplicar playbackRate a cada Audio nuevo y al cambiar velocidad, con preservesPitch. Reprogramar el timer de comprensión oral; no escalar currentTime/timestamps, rangos de 30s ni límites de contenido. No tocar prompts de generación, cachés o audio fuente para variar playback. Probar cambio pausado/en reproducción, transición de parte y recarga.
 
 1. El caché es permanente por `repo + path`. No regenerarlo por cambios del MD ni durante QA. Prompts de voz: `prompts/read_aloud.json`; no son la solución a un error de sincronización.
@@ -36,6 +42,7 @@ No volver a insertar el controlador de audio en `app.js`. No sumar frameworks, b
 
 - Tablas: los encabezados `th` se mantienen en una línea (`white-space: nowrap`, sin corte de palabras ni guionado). Las celdas de contenido del Markdown siguen envolviendo texto. La tabla es un contenedor con ancho acotado y scroll horizontal local sólo cuando sus títulos completos no caben; no truncar con puntos suspensivos, achicar la letra o ensanchar el popup/página para disimularlo. Política global en `style.css`, compartida por comentarios, lector, HOME y otras pantallas. Mantener nodos `table`/`thead`/`tbody`/`th` originales para no alterar anclas ni la lógica de CURSADA. No reintroducir `overflow-wrap: anywhere` en `th` ni columnas fijas que recorten etiquetas.
 - Mantener un único `.reader` para libros, Super Guía y packs de examen. No insertar fondos oscuros dentro de zen. FT Pink necesita texto **y enlaces/metadatos** con contraste propio, aunque el tema general sea oscuro.
+- Limitar la paleta clara de zen a `#viewport .reader`: los comentarios flotantes y diálogos Markdown fuera del lector conservan el tema de la aplicación. No aplicar tokens oscuros de texto a todos los `.reader` de la página; comprobar también citas, código, enlaces y tablas del comentario en oscuro + zen. Regresión: `viewer/tests/browser_zen_comments.js`.
 - Respetar scroll y posición de lectura. Controles flotantes no pueden tapar el texto que están siguiendo. No asumir que scroll equivale a cambio de posición del audio.
 - Diálogos: scroll vertical acotado al viewport, foco contenido con Tab/Shift+Tab, retorno al disparador y Escape para el modal superior antes que zen. El fondo debe quedar inerte.
 - HOME: tarjetas con `minmax(0, 1fr)` y elementos internos con `min-width: 0`; nombres y bookmarks deben envolver o truncar sin expulsar sus botones. No aplicar cambios de geometría del dashboard a las citas/conceptos del lector.

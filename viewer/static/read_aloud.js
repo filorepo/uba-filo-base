@@ -5,6 +5,13 @@
   const get = (id) => document.getElementById(`read-aloud-${id}`);
   let context = null, session = null;
   let ui = {}, viewport;
+  let rightShift = false, shownHold = null;
+  function expandControls(expanded) {
+    get('details').hidden = !expanded;
+    get('expand').setAttribute('aria-expanded', String(expanded));
+    get('expand').title = expanded ? 'Contraer controles de lectura' : 'Expandir controles de lectura';
+    get('expand').setAttribute('aria-label', get('expand').title);
+  }
   const playbackRates = [1, 1.5, 2];
   let playbackRate = 1;
   try {
@@ -78,6 +85,9 @@
     ui.practicePrompt.hidden = !s?.practiceHold;
     ui.recall.setAttribute('aria-pressed', String(Boolean(s?.recallEnabled)));
     ui.recallPrompt.hidden = !s?.recallHold;
+    const hold = s?.recallHold || s?.practiceHold;
+    if (hold && hold !== shownHold) expandControls(true);
+    shownHold = hold;
     ui.practice.disabled = Boolean(s?.recallEnabled);
     ui.practiceFrequency.disabled = Boolean(s?.recallEnabled);
     ui.recall.disabled = !s?.manifest || s.context.repoId === 'base';
@@ -273,6 +283,7 @@
 
   async function start() {
     if (session) { stop(); return; }
+    expandControls(false);
     if (!context) return;
     const reader = viewport.querySelector(".reader");
     if (!reader) return;
@@ -495,6 +506,7 @@
       }
     });
     window.ViewerSelects?.enhance(speed);
+    get('expand').addEventListener('click', () => expandControls(get('details').hidden));
     ui.recall.addEventListener('click', () => {
       const s=session;
       if (!s?.manifest) return;
@@ -526,9 +538,22 @@
     viewport.addEventListener("touchmove", manualScroll, {passive:true});
     viewport.addEventListener("pointerdown", event => { if (event.target === viewport) manualScroll(); });
     document.addEventListener("keydown", event => {
+      if (event.code === 'ShiftRight') rightShift = true;
+      if (!event.shiftKey) rightShift = false;
+      if (rightShift && event.shiftKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)
+          && !event.ctrlKey && !event.metaKey && !event.altKey
+          && !event.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),.viewer-select')
+          && !window.ViewerDialogs?.active() && session?.manifest) {
+        event.preventDefault();
+        void seek(position(session) + (event.key === 'ArrowRight' ? 10 : -10));
+        return;
+      }
       if (event.target.closest("input,textarea,select,button,[contenteditable='true']")) return;
       if (["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"," "].includes(event.key)) manualScroll();
     });
+    document.addEventListener('keyup', event => { if (event.code === 'ShiftRight') rightShift = false; });
+    window.addEventListener('blur', () => { rightShift = false; });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) rightShift = false; });
     window.addEventListener("pagehide", () => stop(false));
     sync();
   }

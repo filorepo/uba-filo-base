@@ -160,6 +160,8 @@ Cada página de parcial permite abrir los materiales y elegir **Por leer → Ini
 
 ## Viewer local
 
+El reproductor abre compacto, con controles a la izquierda y velocidad, cerebro y expansión a la derecha. La barra de posición y los tiempos permanecen visibles al colapsar. El chevron muestra las opciones de práctica. **Shift derecho + ← / →** retrocede/adelanta 10 segundos; los botones conservan ±30 segundos. Ayuda completa: `h`. El menú lateral inicia con su ancho mínimo de 240 px.
+
 Estado técnico y mejoras: [auditoría de UX, arquitectura y confiabilidad (04/09/2026)](docs/auditorias/2026-09-04-viewer.md). Para mantenerlo: [contrato de calidad y pruebas](docs/agent-contratos/viewer-calidad.md). El audio tiene seguimiento independiente del scroll manual; **Volver a la lectura** lo reanuda. La búsqueda recorre también libros grandes y el dashboard usa fechas locales.
 
 Las tablas mantienen sus encabezados completos en una línea, también dentro de comentarios. El contenido de las celdas se ajusta al ancho; si los encabezados no caben, se puede desplazar horizontalmente sólo esa tabla, sin desbordar la página.

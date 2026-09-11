@@ -93,8 +93,9 @@
       </header>
       <div class="read-aloud-status" id="read-aloud-status" role="status" aria-live="polite" hidden></div>
       <section class="read-aloud-player" id="read-aloud-player" aria-label="Control de lectura en voz alta" hidden>
-        <span class="read-aloud-caption">Voz IA</span>
         <button type="button" id="read-aloud-follow" class="read-aloud-follow" hidden>Volver a la lectura</button>
+        <div class="read-aloud-toolbar">
+          <div class="read-aloud-transport">
         <button type="button" class="read-aloud-control" id="read-aloud-back" title="Retroceder 30 segundos" aria-label="Retroceder 30 segundos">
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2.3 5.7"/><path d="M4 5v6h6"/><text x="8.2" y="16" font-size="7" stroke="none" fill="currentColor">30</text></svg>
         </button>
@@ -102,31 +103,39 @@
           <svg class="read-aloud-player-play" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
           <svg class="read-aloud-player-pause" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
         </button>
-        <button type="button" class="read-aloud-control" id="read-aloud-stop" title="Detener y cerrar" aria-label="Detener y cerrar lectura">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>
-        </button>
-        <div class="read-aloud-timeline">
-          <input type="range" id="read-aloud-seek" min="0" max="1" step="any" value="0" aria-label="Posición de lectura">
-          <div class="read-aloud-time-row">
-            <span id="read-aloud-current-time">0:00</span>
-            <span id="read-aloud-duration">0:00</span>
-          </div>
-        </div>
         <button type="button" class="read-aloud-control" id="read-aloud-forward" title="Adelantar 30 segundos" aria-label="Adelantar 30 segundos">
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/><text x="8.2" y="16" font-size="7" stroke="none" fill="currentColor">30</text></svg>
         </button>
-        <div class="audio-practice-options">
+        <button type="button" class="read-aloud-control" id="read-aloud-stop" title="Detener y cerrar" aria-label="Detener y cerrar lectura">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>
+        </button>
+          </div>
+          <div class="read-aloud-timeline">
+            <input type="range" id="read-aloud-seek" min="0" max="1" step="any" value="0" aria-label="Posición de lectura">
+            <div class="read-aloud-time-row">
+              <span id="read-aloud-current-time">0:00</span>
+              <span id="read-aloud-duration">0:00</span>
+            </div>
+          </div>
+          <div class="read-aloud-tools">
+            <div class="audio-speed"><label><span class="sr-only">Velocidad</span><select id="read-aloud-speed" aria-label="Velocidad de reproducción"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
           <button type="button" class="read-aloud-control audio-recall-toggle" id="read-aloud-recall" aria-pressed="false" aria-label="Activar comprensión oral automática (consume API)" title="Comprensión oral: 3 preguntas cada 3 párrafos o 5 minutos · consume API">
             <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="url(#recall-spectrum)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <defs><linearGradient id="recall-mono" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#222"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#555"/></linearGradient><linearGradient id="recall-spectrum" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff596c"/><stop offset=".25" stop-color="#ffd557"/><stop offset=".5" stop-color="#47dc9b"/><stop offset=".75" stop-color="#62b4ff"/><stop offset="1" stop-color="#d987ff"/></linearGradient></defs>
               <path d="M12 18V5a3 3 0 0 0-5.9-.8A4 4 0 0 0 3 10a4 4 0 0 0 .5 7.4A4 4 0 0 0 12 18Zm0 0V5a3 3 0 0 1 5.9-.8A4 4 0 0 1 21 10a4 4 0 0 1-.5 7.4A4 4 0 0 1 12 18M6 9c2 0 3 1 3 3m9-3c-2 0-3 1-3 3M7 17c0-2 1-3 3-3m7 3c0-2-1-3-3-3"/>
             </svg>
           </button>
-          <span id="read-aloud-recall-label">Comprensión oral · automática · API</span>
-          <div class="audio-speed"><label>Velocidad <select id="read-aloud-speed" aria-label="Velocidad de reproducción"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
-          <label><input type="checkbox" id="read-aloud-practice" /> Pausas para practicar</label>
-          <label>Cada <select id="read-aloud-practice-frequency" aria-label="Frecuencia de pausas"><option value="1">1 fragmento</option><option value="2" selected>2 fragmentos</option><option value="3">3 fragmentos</option><option value="4">4 fragmentos</option><option value="5">5 fragmentos</option></select></label>
+            <button type="button" id="read-aloud-expand" class="read-aloud-control" aria-expanded="false" aria-controls="read-aloud-details" aria-label="Expandir controles de lectura" title="Expandir controles de lectura">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
         </div>
+        <div id="read-aloud-details" class="read-aloud-details" hidden>
+          <div class="audio-practice-options">
+            <span id="read-aloud-recall-label">Comprensión oral · automática · API</span>
+            <label><input type="checkbox" id="read-aloud-practice" /> Pausas para practicar</label>
+            <label>Cada <select id="read-aloud-practice-frequency" aria-label="Frecuencia de pausas"><option value="1">1 fragmento</option><option value="2" selected>2 fragmentos</option><option value="3">3 fragmentos</option><option value="4">4 fragmentos</option><option value="5">5 fragmentos</option></select></label>
+          </div>
         <div id="read-aloud-recall-prompt" class="audio-practice-prompt" hidden>
           <span id="read-aloud-recall-status" role="status"></span>
           <button type="button" id="read-aloud-recall-open">Abrir ronda</button>
@@ -136,6 +145,7 @@
           <span>¿Podés reconstruir la idea de lo que acabás de escuchar?</span>
           <button type="button" id="read-aloud-practice-answer">Generar pregunta IA</button>
           <button type="button" id="read-aloud-practice-resume">Continuar audio</button>
+        </div>
         </div>
       </section>
       <div class="viewport" id="viewport">
@@ -271,6 +281,8 @@
         </thead>
         <tbody>
           <tr><td><kbd>v</kbd></td><td>Colapsar / mostrar el menú lateral</td></tr>
+          <tr><td><kbd>Shift derecho</kbd>+<kbd>→</kbd> / <kbd>←</kbd></td><td>Adelantar / retroceder 10 segundos en la lectura de audio activa, también en zen. No aplica en campos de edición ni popups.</td></tr>
+<tr><td>Player · velocidad / 🧠 / ⌄</td><td>Barra compacta por defecto. Velocidad 1×, 1.5× o 2×; cerebro para comprensión oral automática (consume API). La barra de progreso y los tiempos permanecen visibles. El chevron expande o contrae las opciones de práctica. Una pausa de práctica despliega sus acciones automáticamente.</td></tr>
           <tr><td><kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
           <tr><td>🔊</td><td>Iniciar lectura con voz IA y abrir el reproductor flotante (play/pausa, ±30 s y posición). Otro click detiene y oculta. El scroll manual suspende el seguimiento; «Volver a la lectura» lo reanuda.</td></tr>
           <tr><td><kbd>\</kbd></td><td>Abrir una nueva pregunta de estudio</td></tr>

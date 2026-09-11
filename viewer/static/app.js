@@ -3,7 +3,7 @@
 (() => {
   "use strict";
 
-  const SIDEBAR_DEFAULT = 300;
+  const SIDEBAR_DEFAULT = 240;
   const SIDEBAR_MIN = 240;
   const SIDEBAR_MAX = 560;
   let sidebarFitGen = 0;
@@ -3397,7 +3397,7 @@
         btn.classList.toggle("is-open", state.archivosOpen);
         btn.innerHTML = `<span class="chev">▸</span><span>${item.emoji}  ${escapeHtml(item.label)}</span>`;
       } else if (item.path === "README.md") {
-        btn.innerHTML = `${window.ViewerIcons.file(".md")}  README`;
+        btn.innerHTML = `<svg class="file-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg> README`;
       } else {
         btn.textContent = `${item.emoji}  ${item.label}`;
       }
