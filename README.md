@@ -219,3 +219,7 @@ Historia Antigua y Fundamentos ofrecen el atajo **SUPER GUÍA**: toma todos los 
     ├── plan/               # PLAN_CARRERA.pdf + volcado markdown
     └── agent-contratos/    # contratos agnósticos para agentes
 ```
+
+### Respaldo de lecturas TTS
+
+El caché `.meta/read_aloud/` de `uba-filo-base` se incluye en Git: conservar juntos los MP3, `manifest.json` y `part-NNNN.words.json` para recuperar voz, texto original y sincronización sin regenerar. Sólo se excluyen escrituras temporales (`*.tmp`) y locks (`*.lock`). No agregar exclusiones generales para esta carpeta ni borrar audios sin pedido. El caché es progresivo: respalda las partes ya generadas, no garantiza que cada libro esté completo. Los archivos nuevos requieren commit y el respaldo remoto requiere push autorizado; quitar el ignore no constituye por sí solo un backup externo. Considerar el tamaño creciente del repositorio y la privacidad/licencias del material antes de publicarlo.

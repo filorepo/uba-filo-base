@@ -146,8 +146,10 @@ vite.config.ts.timestamp-*
 # sk lecture intermediate artifacts
 __data/
 
-# Viewer-generated TTS cache (persistent locally, never versioned)
-.meta/read_aloud/
+# Viewer TTS audio, manifests and word timestamps are study material: version them.
+# Only incomplete writes and runtime locks remain local.
+.meta/read_aloud/**/*.tmp
+.meta/read_aloud/**/*.lock
 
 # Python and local verification artifacts (not study material)
 __pycache__/

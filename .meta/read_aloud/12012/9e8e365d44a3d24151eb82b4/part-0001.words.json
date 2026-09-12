@@ -1,0 +1,2446 @@
+{
+  "version": 1,
+  "repo": "12012",
+  "path": "bibliografia/practica/searle_mentes_y_cerebros_sin_programas_campus.md",
+  "part": 0,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-09-10T02:37:30.484807+00:00",
+  "duration": 210.26,
+  "words": [
+    {
+      "word": "En",
+      "start": 0.0,
+      "end": 0.3
+    },
+    {
+      "word": "Rabosi,",
+      "start": 0.3,
+      "end": 1.16
+    },
+    {
+      "word": "Ed,",
+      "start": 1.56,
+      "end": 2.0
+    },
+    {
+      "word": "Komp,",
+      "start": 2.3,
+      "end": 2.54
+    },
+    {
+      "word": "Filosofía",
+      "start": 3.14,
+      "end": 3.64
+    },
+    {
+      "word": "de",
+      "start": 3.64,
+      "end": 3.8
+    },
+    {
+      "word": "la",
+      "start": 3.8,
+      "end": 3.9
+    },
+    {
+      "word": "Mente",
+      "start": 3.9,
+      "end": 4.2
+    },
+    {
+      "word": "y",
+      "start": 4.2,
+      "end": 4.56
+    },
+    {
+      "word": "Ciencia",
+      "start": 4.56,
+      "end": 4.86
+    },
+    {
+      "word": "Cognitiva,",
+      "start": 4.86,
+      "end": 5.46
+    },
+    {
+      "word": "Barcelona,",
+      "start": 5.94,
+      "end": 6.32
+    },
+    {
+      "word": "Pai",
+      "start": 6.88,
+      "end": 6.98
+    },
+    {
+      "word": "2,",
+      "start": 6.98,
+      "end": 7.2
+    },
+    {
+      "word": "1995,",
+      "start": 7.6,
+      "end": 8.34
+    },
+    {
+      "word": "PP1,",
+      "start": 9.260000000000002,
+      "end": 10.06
+    },
+    {
+      "word": "413,",
+      "start": 10.44,
+      "end": 11.22
+    },
+    {
+      "word": "443.",
+      "start": 11.7,
+      "end": 12.84
+    },
+    {
+      "word": "Capítulo",
+      "start": 13.48,
+      "end": 13.92
+    },
+    {
+      "word": "15,",
+      "start": 13.92,
+      "end": 14.2
+    },
+    {
+      "word": "Mentes",
+      "start": 14.84,
+      "end": 15.06
+    },
+    {
+      "word": "y",
+      "start": 15.06,
+      "end": 15.3
+    },
+    {
+      "word": "Cerebros",
+      "start": 15.3,
+      "end": 15.66
+    },
+    {
+      "word": "Sin",
+      "start": 15.66,
+      "end": 15.88
+    },
+    {
+      "word": "Programas,",
+      "start": 15.88,
+      "end": 16.44
+    },
+    {
+      "word": "John",
+      "start": 16.8,
+      "end": 17.12
+    },
+    {
+      "word": "Searle,",
+      "start": 17.12,
+      "end": 17.42
+    },
+    {
+      "word": "Eliato.",
+      "start": 17.98,
+      "end": 18.48
+    },
+    {
+      "word": "El",
+      "start": 19.12,
+      "end": 19.26
+    },
+    {
+      "word": "objetivo",
+      "start": 19.26,
+      "end": 19.56
+    },
+    {
+      "word": "de",
+      "start": 19.56,
+      "end": 19.78
+    },
+    {
+      "word": "este",
+      "start": 19.78,
+      "end": 19.94
+    },
+    {
+      "word": "capítulo",
+      "start": 19.94,
+      "end": 20.42
+    },
+    {
+      "word": "es",
+      "start": 20.42,
+      "end": 20.88
+    },
+    {
+      "word": "presentar",
+      "start": 20.88,
+      "end": 21.34
+    },
+    {
+      "word": "una",
+      "start": 21.34,
+      "end": 21.48
+    },
+    {
+      "word": "explicación",
+      "start": 21.48,
+      "end": 22.04
+    },
+    {
+      "word": "provisional",
+      "start": 22.04,
+      "end": 22.6
+    },
+    {
+      "word": "de",
+      "start": 22.6,
+      "end": 23.1
+    },
+    {
+      "word": "algunas",
+      "start": 23.1,
+      "end": 23.34
+    },
+    {
+      "word": "discusiones",
+      "start": 23.34,
+      "end": 23.92
+    },
+    {
+      "word": "que",
+      "start": 23.92,
+      "end": 24.12
+    },
+    {
+      "word": "he",
+      "start": 24.12,
+      "end": 24.22
+    },
+    {
+      "word": "tenido",
+      "start": 24.22,
+      "end": 24.5
+    },
+    {
+      "word": "con",
+      "start": 24.5,
+      "end": 25.04
+    },
+    {
+      "word": "filósofos",
+      "start": 25.04,
+      "end": 25.66
+    },
+    {
+      "word": "y",
+      "start": 25.66,
+      "end": 26.1
+    },
+    {
+      "word": "con",
+      "start": 26.1,
+      "end": 26.32
+    },
+    {
+      "word": "gente",
+      "start": 26.32,
+      "end": 26.52
+    },
+    {
+      "word": "de",
+      "start": 26.52,
+      "end": 26.7
+    },
+    {
+      "word": "otras",
+      "start": 26.7,
+      "end": 26.86
+    },
+    {
+      "word": "disciplinas.",
+      "start": 26.86,
+      "end": 27.44
+    },
+    {
+      "word": "Quiero",
+      "start": 28.200000000000003,
+      "end": 28.56
+    },
+    {
+      "word": "comenzar",
+      "start": 28.56,
+      "end": 29.04
+    },
+    {
+      "word": "situando",
+      "start": 29.04,
+      "end": 29.44
+    },
+    {
+      "word": "los",
+      "start": 29.44,
+      "end": 29.64
+    },
+    {
+      "word": "puntos",
+      "start": 29.64,
+      "end": 29.88
+    },
+    {
+      "word": "en",
+      "start": 29.88,
+      "end": 30.08
+    },
+    {
+      "word": "cuestión",
+      "start": 30.08,
+      "end": 30.42
+    },
+    {
+      "word": "en",
+      "start": 30.42,
+      "end": 30.98
+    },
+    {
+      "word": "un",
+      "start": 30.98,
+      "end": 31.1
+    },
+    {
+      "word": "contexto",
+      "start": 31.1,
+      "end": 31.5
+    },
+    {
+      "word": "algo",
+      "start": 31.5,
+      "end": 31.8
+    },
+    {
+      "word": "más",
+      "start": 31.8,
+      "end": 32.0
+    },
+    {
+      "word": "amplio.",
+      "start": 32.0,
+      "end": 32.38
+    },
+    {
+      "word": "Hay",
+      "start": 33.0,
+      "end": 33.22
+    },
+    {
+      "word": "una",
+      "start": 33.22,
+      "end": 33.36
+    },
+    {
+      "word": "importante",
+      "start": 33.36,
+      "end": 33.86
+    },
+    {
+      "word": "laguna",
+      "start": 33.86,
+      "end": 34.3
+    },
+    {
+      "word": "en",
+      "start": 34.3,
+      "end": 34.74
+    },
+    {
+      "word": "la",
+      "start": 34.74,
+      "end": 34.84
+    },
+    {
+      "word": "vida",
+      "start": 34.84,
+      "end": 35.0
+    },
+    {
+      "word": "intelectual",
+      "start": 35.0,
+      "end": 35.56
+    },
+    {
+      "word": "del",
+      "start": 35.56,
+      "end": 35.76
+    },
+    {
+      "word": "siglo",
+      "start": 35.76,
+      "end": 35.98
+    },
+    {
+      "word": "XX.",
+      "start": 35.98,
+      "end": 36.28
+    },
+    {
+      "word": "Laguna",
+      "start": 36.76,
+      "end": 37.22
+    },
+    {
+      "word": "es",
+      "start": 37.22,
+      "end": 37.72
+    },
+    {
+      "word": "quizás",
+      "start": 37.72,
+      "end": 38.02
+    },
+    {
+      "word": "un",
+      "start": 38.02,
+      "end": 38.18
+    },
+    {
+      "word": "eufemismo",
+      "start": 38.18,
+      "end": 38.7
+    },
+    {
+      "word": "para",
+      "start": 38.7,
+      "end": 39.0
+    },
+    {
+      "word": "escándalo.",
+      "start": 39.0,
+      "end": 39.68
+    },
+    {
+      "word": "Confiamos",
+      "start": 40.5,
+      "end": 40.98
+    },
+    {
+      "word": "en",
+      "start": 40.98,
+      "end": 41.2
+    },
+    {
+      "word": "que",
+      "start": 41.2,
+      "end": 41.28
+    },
+    {
+      "word": "podemos",
+      "start": 41.28,
+      "end": 41.6
+    },
+    {
+      "word": "dar",
+      "start": 41.6,
+      "end": 41.82
+    },
+    {
+      "word": "explicaciones",
+      "start": 41.82,
+      "end": 42.4
+    },
+    {
+      "word": "de",
+      "start": 42.4,
+      "end": 42.58
+    },
+    {
+      "word": "la",
+      "start": 42.58,
+      "end": 42.68
+    },
+    {
+      "word": "conducta",
+      "start": 42.68,
+      "end": 43.1
+    },
+    {
+      "word": "humana",
+      "start": 43.1,
+      "end": 43.6
+    },
+    {
+      "word": "en",
+      "start": 43.6,
+      "end": 43.9
+    },
+    {
+      "word": "términos",
+      "start": 43.9,
+      "end": 44.26
+    },
+    {
+      "word": "ordinarios",
+      "start": 44.26,
+      "end": 44.9
+    },
+    {
+      "word": "de",
+      "start": 44.9,
+      "end": 45.28
+    },
+    {
+      "word": "sentido",
+      "start": 45.28,
+      "end": 45.56
+    },
+    {
+      "word": "común.",
+      "start": 45.56,
+      "end": 45.88
+    },
+    {
+      "word": "Así,",
+      "start": 46.52,
+      "end": 46.82
+    },
+    {
+      "word": "decimos",
+      "start": 47.14,
+      "end": 47.52
+    },
+    {
+      "word": "cosas",
+      "start": 47.52,
+      "end": 47.78
+    },
+    {
+      "word": "como,",
+      "start": 47.78,
+      "end": 48.14
+    },
+    {
+      "word": "ese",
+      "start": 48.6,
+      "end": 48.76
+    },
+    {
+      "word": "hombre",
+      "start": 48.76,
+      "end": 49.02
+    },
+    {
+      "word": "votó",
+      "start": 49.02,
+      "end": 49.38
+    },
+    {
+      "word": "por",
+      "start": 49.38,
+      "end": 49.54
+    },
+    {
+      "word": "Ronald",
+      "start": 49.54,
+      "end": 49.76
+    },
+    {
+      "word": "Reagan,",
+      "start": 49.76,
+      "end": 50.12
+    },
+    {
+      "word": "porque",
+      "start": 50.56,
+      "end": 50.76
+    },
+    {
+      "word": "pensó",
+      "start": 50.76,
+      "end": 51.16
+    },
+    {
+      "word": "que",
+      "start": 51.16,
+      "end": 51.26
+    },
+    {
+      "word": "Reagan",
+      "start": 51.26,
+      "end": 51.56
+    },
+    {
+      "word": "iba",
+      "start": 51.56,
+      "end": 51.92
+    },
+    {
+      "word": "a",
+      "start": 51.92,
+      "end": 52.0
+    },
+    {
+      "word": "terminar",
+      "start": 52.0,
+      "end": 52.26
+    },
+    {
+      "word": "con",
+      "start": 52.26,
+      "end": 52.56
+    },
+    {
+      "word": "la",
+      "start": 52.56,
+      "end": 52.68
+    },
+    {
+      "word": "inflación.",
+      "start": 52.68,
+      "end": 53.08
+    },
+    {
+      "word": "Tales",
+      "start": 53.86,
+      "end": 54.14
+    },
+    {
+      "word": "comentarios",
+      "start": 54.14,
+      "end": 54.68
+    },
+    {
+      "word": "son",
+      "start": 54.68,
+      "end": 55.28
+    },
+    {
+      "word": "parte",
+      "start": 55.28,
+      "end": 55.56
+    },
+    {
+      "word": "de",
+      "start": 55.56,
+      "end": 55.74
+    },
+    {
+      "word": "la",
+      "start": 55.74,
+      "end": 55.84
+    },
+    {
+      "word": "Psicología",
+      "start": 55.84,
+      "end": 56.28
+    },
+    {
+      "word": "de",
+      "start": 56.28,
+      "end": 56.48
+    },
+    {
+      "word": "Sentido",
+      "start": 56.48,
+      "end": 56.8
+    },
+    {
+      "word": "Común",
+      "start": 56.8,
+      "end": 57.18
+    },
+    {
+      "word": "o",
+      "start": 57.18,
+      "end": 57.58
+    },
+    {
+      "word": "de",
+      "start": 57.58,
+      "end": 57.68
+    },
+    {
+      "word": "la",
+      "start": 57.68,
+      "end": 57.78
+    },
+    {
+      "word": "Abuela,",
+      "start": 57.78,
+      "end": 58.06
+    },
+    {
+      "word": "Common",
+      "start": 58.46,
+      "end": 58.68
+    },
+    {
+      "word": "Sense",
+      "start": 58.68,
+      "end": 58.94
+    },
+    {
+      "word": "o",
+      "start": 58.94,
+      "end": 59.26
+    },
+    {
+      "word": "Grandmother",
+      "start": 59.26,
+      "end": 59.7
+    },
+    {
+      "word": "Psychology.",
+      "start": 59.7,
+      "end": 60.24
+    },
+    {
+      "word": "Para",
+      "start": 60.94,
+      "end": 61.24
+    },
+    {
+      "word": "darle",
+      "start": 61.24,
+      "end": 61.46
+    },
+    {
+      "word": "un",
+      "start": 61.46,
+      "end": 61.64
+    },
+    {
+      "word": "nombre",
+      "start": 61.64,
+      "end": 61.86
+    },
+    {
+      "word": "elegante,",
+      "start": 61.86,
+      "end": 62.34
+    },
+    {
+      "word": "podemos",
+      "start": 62.68,
+      "end": 62.94
+    },
+    {
+      "word": "llamarla",
+      "start": 62.94,
+      "end": 63.44
+    },
+    {
+      "word": "Psicología",
+      "start": 63.44,
+      "end": 64.24
+    },
+    {
+      "word": "Intencionalista,",
+      "start": 64.24,
+      "end": 65.1
+    },
+    {
+      "word": "Intentionalistic",
+      "start": 65.46,
+      "end": 66.36
+    },
+    {
+      "word": "Psychology.",
+      "start": 66.36,
+      "end": 66.76
+    },
+    {
+      "word": "Suponemos",
+      "start": 67.78,
+      "end": 68.32
+    },
+    {
+      "word": "también",
+      "start": 68.32,
+      "end": 68.66
+    },
+    {
+      "word": "que",
+      "start": 68.66,
+      "end": 69.1
+    },
+    {
+      "word": "por",
+      "start": 69.1,
+      "end": 69.3
+    },
+    {
+      "word": "debajo",
+      "start": 69.3,
+      "end": 69.64
+    },
+    {
+      "word": "de",
+      "start": 69.64,
+      "end": 69.82
+    },
+    {
+      "word": "ese",
+      "start": 69.82,
+      "end": 69.96
+    },
+    {
+      "word": "nivel",
+      "start": 69.96,
+      "end": 70.2
+    },
+    {
+      "word": "de",
+      "start": 70.2,
+      "end": 70.34
+    },
+    {
+      "word": "explicación,",
+      "start": 70.34,
+      "end": 70.92
+    },
+    {
+      "word": "tiene",
+      "start": 71.3,
+      "end": 71.52
+    },
+    {
+      "word": "que",
+      "start": 71.52,
+      "end": 71.68
+    },
+    {
+      "word": "haber",
+      "start": 71.68,
+      "end": 71.84
+    },
+    {
+      "word": "un",
+      "start": 71.84,
+      "end": 71.98
+    },
+    {
+      "word": "nivel",
+      "start": 71.98,
+      "end": 72.2
+    },
+    {
+      "word": "de",
+      "start": 72.2,
+      "end": 72.36
+    },
+    {
+      "word": "explicación",
+      "start": 72.36,
+      "end": 72.94
+    },
+    {
+      "word": "neurofisiolófica.",
+      "start": 72.94,
+      "end": 74.14
+    },
+    {
+      "word": "Pero",
+      "start": 74.62,
+      "end": 74.92
+    },
+    {
+      "word": "realmente,",
+      "start": 74.92,
+      "end": 75.28
+    },
+    {
+      "word": "no",
+      "start": 75.88,
+      "end": 76.02
+    },
+    {
+      "word": "sabemos",
+      "start": 76.02,
+      "end": 76.4
+    },
+    {
+      "word": "cómo",
+      "start": 76.4,
+      "end": 76.66
+    },
+    {
+      "word": "dar",
+      "start": 76.66,
+      "end": 76.88
+    },
+    {
+      "word": "explicaciones",
+      "start": 76.88,
+      "end": 77.48
+    },
+    {
+      "word": "neurofisiolóficas.",
+      "start": 77.48,
+      "end": 78.48
+    },
+    {
+      "word": "Minds",
+      "start": 78.48,
+      "end": 79.68
+    },
+    {
+      "word": "and",
+      "start": 79.68,
+      "end": 79.8
+    },
+    {
+      "word": "Brains",
+      "start": 79.8,
+      "end": 80.12
+    },
+    {
+      "word": "Without",
+      "start": 80.12,
+      "end": 80.38
+    },
+    {
+      "word": "Programs",
+      "start": 80.38,
+      "end": 80.88
+    },
+    {
+      "word": "in",
+      "start": 80.88,
+      "end": 81.44
+    },
+    {
+      "word": "Mindwaves,",
+      "start": 81.44,
+      "end": 81.98
+    },
+    {
+      "word": "Colin",
+      "start": 82.36,
+      "end": 82.68
+    },
+    {
+      "word": "Blakemore",
+      "start": 82.68,
+      "end": 83.2
+    },
+    {
+      "word": "y",
+      "start": 83.2,
+      "end": 83.56
+    },
+    {
+      "word": "Susan",
+      "start": 83.56,
+      "end": 83.8
+    },
+    {
+      "word": "Greenfield,",
+      "start": 83.8,
+      "end": 84.42
+    },
+    {
+      "word": "Comps,",
+      "start": 84.6,
+      "end": 85.1
+    },
+    {
+      "word": "Oxford,",
+      "start": 85.34,
+      "end": 85.68
+    },
+    {
+      "word": "Blackwell,",
+      "start": 86.12,
+      "end": 86.52
+    },
+    {
+      "word": "1989,",
+      "start": 86.92,
+      "end": 87.72
+    },
+    {
+      "word": "Páginas",
+      "start": 88.66,
+      "end": 89.1
+    },
+    {
+      "word": "209",
+      "start": 89.1,
+      "end": 89.86
+    },
+    {
+      "word": "-233,",
+      "start": 89.86,
+      "end": 91.22
+    },
+    {
+      "word": "Con",
+      "start": 91.94,
+      "end": 92.12
+    },
+    {
+      "word": "autorización",
+      "start": 92.12,
+      "end": 92.74
+    },
+    {
+      "word": "del",
+      "start": 92.74,
+      "end": 92.94
+    },
+    {
+      "word": "autor",
+      "start": 92.94,
+      "end": 93.26
+    },
+    {
+      "word": "y",
+      "start": 93.26,
+      "end": 93.74
+    },
+    {
+      "word": "de",
+      "start": 93.74,
+      "end": 93.86
+    },
+    {
+      "word": "Básil",
+      "start": 93.86,
+      "end": 94.14
+    },
+    {
+      "word": "Blackwell.",
+      "start": 94.14,
+      "end": 94.58
+    },
+    {
+      "word": "Este",
+      "start": 95.04,
+      "end": 95.56
+    },
+    {
+      "word": "capítulo",
+      "start": 95.56,
+      "end": 95.96
+    },
+    {
+      "word": "está",
+      "start": 95.96,
+      "end": 96.2
+    },
+    {
+      "word": "basado",
+      "start": 96.2,
+      "end": 96.62
+    },
+    {
+      "word": "en",
+      "start": 96.62,
+      "end": 97.06
+    },
+    {
+      "word": "una",
+      "start": 97.06,
+      "end": 97.22
+    },
+    {
+      "word": "conferencia",
+      "start": 97.22,
+      "end": 97.72
+    },
+    {
+      "word": "dada",
+      "start": 97.72,
+      "end": 98.0
+    },
+    {
+      "word": "en",
+      "start": 98.0,
+      "end": 98.14
+    },
+    {
+      "word": "Oxford,",
+      "start": 98.14,
+      "end": 98.4
+    },
+    {
+      "word": "cuando",
+      "start": 98.78,
+      "end": 98.98
+    },
+    {
+      "word": "estaba",
+      "start": 98.98,
+      "end": 99.3
+    },
+    {
+      "word": "en",
+      "start": 99.3,
+      "end": 99.44
+    },
+    {
+      "word": "Inglaterra,",
+      "start": 99.44,
+      "end": 99.9
+    },
+    {
+      "word": "para",
+      "start": 100.22,
+      "end": 100.42
+    },
+    {
+      "word": "grabar",
+      "start": 100.42,
+      "end": 100.76
+    },
+    {
+      "word": "las",
+      "start": 100.76,
+      "end": 100.9
+    },
+    {
+      "word": "conferencias",
+      "start": 100.9,
+      "end": 101.44
+    },
+    {
+      "word": "RAITH",
+      "start": 101.44,
+      "end": 101.86
+    },
+    {
+      "word": "de",
+      "start": 101.86,
+      "end": 102.28
+    },
+    {
+      "word": "1984",
+      "start": 102.28,
+      "end": 103.22
+    },
+    {
+      "word": "para",
+      "start": 103.22,
+      "end": 104.1
+    },
+    {
+      "word": "la",
+      "start": 104.1,
+      "end": 104.24
+    },
+    {
+      "word": "BBC.",
+      "start": 104.24,
+      "end": 104.52
+    },
+    {
+      "word": "Conferencia",
+      "start": 105.54,
+      "end": 106.16
+    },
+    {
+      "word": "que",
+      "start": 106.16,
+      "end": 106.34
+    },
+    {
+      "word": "fue",
+      "start": 106.34,
+      "end": 106.52
+    },
+    {
+      "word": "hecha",
+      "start": 106.52,
+      "end": 106.7
+    },
+    {
+      "word": "originalmente",
+      "start": 106.7,
+      "end": 107.42
+    },
+    {
+      "word": "para",
+      "start": 107.42,
+      "end": 107.86
+    },
+    {
+      "word": "una",
+      "start": 107.86,
+      "end": 107.96
+    },
+    {
+      "word": "publicación",
+      "start": 107.96,
+      "end": 108.56
+    },
+    {
+      "word": "separada.",
+      "start": 108.56,
+      "end": 109.08
+    },
+    {
+      "word": "Hay",
+      "start": 109.7,
+      "end": 110.04
+    },
+    {
+      "word": "una",
+      "start": 110.04,
+      "end": 110.16
+    },
+    {
+      "word": "superposición",
+      "start": 110.16,
+      "end": 110.84
+    },
+    {
+      "word": "considerable",
+      "start": 110.84,
+      "end": 111.48
+    },
+    {
+      "word": "entre",
+      "start": 111.48,
+      "end": 112.06
+    },
+    {
+      "word": "el",
+      "start": 112.06,
+      "end": 112.2
+    },
+    {
+      "word": "material",
+      "start": 112.2,
+      "end": 112.48
+    },
+    {
+      "word": "de",
+      "start": 112.48,
+      "end": 112.66
+    },
+    {
+      "word": "las",
+      "start": 112.66,
+      "end": 112.78
+    },
+    {
+      "word": "conferencias",
+      "start": 112.78,
+      "end": 113.32
+    },
+    {
+      "word": "RAITH",
+      "start": 113.32,
+      "end": 113.72
+    },
+    {
+      "word": "y",
+      "start": 113.72,
+      "end": 114.16
+    },
+    {
+      "word": "el",
+      "start": 114.16,
+      "end": 114.26
+    },
+    {
+      "word": "material",
+      "start": 114.26,
+      "end": 114.62
+    },
+    {
+      "word": "de",
+      "start": 114.62,
+      "end": 114.78
+    },
+    {
+      "word": "esta",
+      "start": 114.78,
+      "end": 114.94
+    },
+    {
+      "word": "conferencia.",
+      "start": 114.94,
+      "end": 115.54
+    },
+    {
+      "word": "Las",
+      "start": 116.2,
+      "end": 116.52
+    },
+    {
+      "word": "conferencias",
+      "start": 116.52,
+      "end": 117.1
+    },
+    {
+      "word": "han",
+      "start": 117.1,
+      "end": 117.3
+    },
+    {
+      "word": "sido",
+      "start": 117.3,
+      "end": 117.48
+    },
+    {
+      "word": "publicadas",
+      "start": 117.48,
+      "end": 118.0
+    },
+    {
+      "word": "como",
+      "start": 118.0,
+      "end": 118.3
+    },
+    {
+      "word": "Minds,",
+      "start": 118.3,
+      "end": 119.2
+    },
+    {
+      "word": "Brains",
+      "start": 119.44,
+      "end": 119.68
+    },
+    {
+      "word": "and",
+      "start": 119.68,
+      "end": 119.84
+    },
+    {
+      "word": "Science,",
+      "start": 119.84,
+      "end": 120.14
+    },
+    {
+      "word": "BBC",
+      "start": 120.7,
+      "end": 120.98
+    },
+    {
+      "word": "Publications,",
+      "start": 120.98,
+      "end": 121.7
+    },
+    {
+      "word": "1984,",
+      "start": 122.1,
+      "end": 123.0
+    },
+    {
+      "word": "Harvard",
+      "start": 123.9,
+      "end": 124.2
+    },
+    {
+      "word": "University",
+      "start": 124.2,
+      "end": 124.74
+    },
+    {
+      "word": "Press,",
+      "start": 124.74,
+      "end": 125.06
+    },
+    {
+      "word": "1984.",
+      "start": 125.46,
+      "end": 126.36
+    },
+    {
+      "word": "Pido",
+      "start": 127.5,
+      "end": 127.8
+    },
+    {
+      "word": "disculpas",
+      "start": 127.8,
+      "end": 128.32
+    },
+    {
+      "word": "a",
+      "start": 128.32,
+      "end": 128.7
+    },
+    {
+      "word": "los",
+      "start": 128.7,
+      "end": 128.8
+    },
+    {
+      "word": "que",
+      "start": 128.8,
+      "end": 128.94
+    },
+    {
+      "word": "escucharon",
+      "start": 128.94,
+      "end": 129.44
+    },
+    {
+      "word": "y",
+      "start": 129.44,
+      "end": 129.86
+    },
+    {
+      "word": "leyeron",
+      "start": 129.86,
+      "end": 130.22
+    },
+    {
+      "word": "las",
+      "start": 130.22,
+      "end": 130.34
+    },
+    {
+      "word": "conferencias",
+      "start": 130.34,
+      "end": 130.84
+    },
+    {
+      "word": "RAITH",
+      "start": 130.84,
+      "end": 131.2
+    },
+    {
+      "word": "por",
+      "start": 131.2,
+      "end": 131.62
+    },
+    {
+      "word": "la",
+      "start": 131.62,
+      "end": 131.74
+    },
+    {
+      "word": "repetición.",
+      "start": 131.74,
+      "end": 132.32
+    },
+    {
+      "word": "Público",
+      "start": 133.16,
+      "end": 133.78
+    },
+    {
+      "word": "este",
+      "start": 133.78,
+      "end": 133.92
+    },
+    {
+      "word": "artículo",
+      "start": 133.92,
+      "end": 134.32
+    },
+    {
+      "word": "en",
+      "start": 134.32,
+      "end": 134.52
+    },
+    {
+      "word": "forma",
+      "start": 134.52,
+      "end": 134.68
+    },
+    {
+      "word": "separada,",
+      "start": 134.68,
+      "end": 135.24
+    },
+    {
+      "word": "en",
+      "start": 135.66,
+      "end": 135.78
+    },
+    {
+      "word": "parte",
+      "start": 135.78,
+      "end": 136.06
+    },
+    {
+      "word": "porque",
+      "start": 136.06,
+      "end": 136.32
+    },
+    {
+      "word": "Colin",
+      "start": 136.32,
+      "end": 136.62
+    },
+    {
+      "word": "Blakemore",
+      "start": 136.62,
+      "end": 137.1
+    },
+    {
+      "word": "y",
+      "start": 137.1,
+      "end": 137.5
+    },
+    {
+      "word": "Susan",
+      "start": 137.5,
+      "end": 137.76
+    },
+    {
+      "word": "Greenfield",
+      "start": 137.76,
+      "end": 138.3
+    },
+    {
+      "word": "me",
+      "start": 138.3,
+      "end": 138.76
+    },
+    {
+      "word": "convencieron",
+      "start": 138.76,
+      "end": 139.32
+    },
+    {
+      "word": "de",
+      "start": 139.32,
+      "end": 139.46
+    },
+    {
+      "word": "que",
+      "start": 139.46,
+      "end": 139.56
+    },
+    {
+      "word": "sería",
+      "start": 139.56,
+      "end": 139.78
+    },
+    {
+      "word": "una",
+      "start": 139.78,
+      "end": 140.02
+    },
+    {
+      "word": "contribución",
+      "start": 140.02,
+      "end": 140.58
+    },
+    {
+      "word": "útil",
+      "start": 140.58,
+      "end": 140.88
+    },
+    {
+      "word": "para",
+      "start": 140.88,
+      "end": 141.36
+    },
+    {
+      "word": "este",
+      "start": 141.36,
+      "end": 141.58
+    },
+    {
+      "word": "volumen,",
+      "start": 141.58,
+      "end": 142.02
+    },
+    {
+      "word": "a",
+      "start": 142.36,
+      "end": 142.52
+    },
+    {
+      "word": "pesar",
+      "start": 142.52,
+      "end": 142.76
+    },
+    {
+      "word": "de",
+      "start": 142.76,
+      "end": 142.94
+    },
+    {
+      "word": "repetir",
+      "start": 142.94,
+      "end": 143.36
+    },
+    {
+      "word": "material",
+      "start": 143.36,
+      "end": 143.78
+    },
+    {
+      "word": "publicado",
+      "start": 143.78,
+      "end": 144.6
+    },
+    {
+      "word": "en",
+      "start": 144.6,
+      "end": 144.7
+    },
+    {
+      "word": "otra",
+      "start": 144.7,
+      "end": 144.84
+    },
+    {
+      "word": "parte,",
+      "start": 144.84,
+      "end": 145.18
+    },
+    {
+      "word": "y",
+      "start": 145.76,
+      "end": 145.84
+    },
+    {
+      "word": "en",
+      "start": 145.84,
+      "end": 145.98
+    },
+    {
+      "word": "parte",
+      "start": 145.98,
+      "end": 146.24
+    },
+    {
+      "word": "porque",
+      "start": 146.24,
+      "end": 146.48
+    },
+    {
+      "word": "me",
+      "start": 146.48,
+      "end": 146.7
+    },
+    {
+      "word": "dará",
+      "start": 146.7,
+      "end": 146.9
+    },
+    {
+      "word": "oportunidad",
+      "start": 146.9,
+      "end": 147.32
+    },
+    {
+      "word": "de",
+      "start": 147.32,
+      "end": 147.94
+    },
+    {
+      "word": "expandir",
+      "start": 147.94,
+      "end": 148.52
+    },
+    {
+      "word": "y",
+      "start": 148.52,
+      "end": 148.82
+    },
+    {
+      "word": "explicar",
+      "start": 148.82,
+      "end": 149.24
+    },
+    {
+      "word": "varios",
+      "start": 149.24,
+      "end": 149.56
+    },
+    {
+      "word": "puntos",
+      "start": 149.56,
+      "end": 149.94
+    },
+    {
+      "word": "que",
+      "start": 149.94,
+      "end": 150.4
+    },
+    {
+      "word": "se",
+      "start": 150.4,
+      "end": 150.54
+    },
+    {
+      "word": "expusieron",
+      "start": 150.54,
+      "end": 151.08
+    },
+    {
+      "word": "en",
+      "start": 151.08,
+      "end": 151.48
+    },
+    {
+      "word": "las",
+      "start": 151.48,
+      "end": 151.58
+    },
+    {
+      "word": "conferencias",
+      "start": 151.58,
+      "end": 152.12
+    },
+    {
+      "word": "RAITH.",
+      "start": 152.12,
+      "end": 152.52
+    },
+    {
+      "word": "De",
+      "start": 152.98,
+      "end": 153.24
+    },
+    {
+      "word": "la",
+      "start": 153.24,
+      "end": 153.34
+    },
+    {
+      "word": "conducta",
+      "start": 153.34,
+      "end": 153.76
+    },
+    {
+      "word": "humana",
+      "start": 153.76,
+      "end": 154.1
+    },
+    {
+      "word": "ordinaria.",
+      "start": 154.1,
+      "end": 154.64
+    },
+    {
+      "word": "No",
+      "start": 155.4,
+      "end": 155.66
+    },
+    {
+      "word": "sabemos",
+      "start": 155.66,
+      "end": 155.96
+    },
+    {
+      "word": "cómo",
+      "start": 155.96,
+      "end": 156.3
+    },
+    {
+      "word": "hacer",
+      "start": 156.3,
+      "end": 156.6
+    },
+    {
+      "word": "aseveraciones",
+      "start": 156.6,
+      "end": 157.18
+    },
+    {
+      "word": "tales",
+      "start": 157.18,
+      "end": 157.46
+    },
+    {
+      "word": "como",
+      "start": 157.46,
+      "end": 157.84
+    },
+    {
+      "word": "el",
+      "start": 157.84,
+      "end": 158.42
+    },
+    {
+      "word": "hombre",
+      "start": 158.42,
+      "end": 158.6
+    },
+    {
+      "word": "votó",
+      "start": 158.6,
+      "end": 158.92
+    },
+    {
+      "word": "por",
+      "start": 158.92,
+      "end": 159.08
+    },
+    {
+      "word": "Reagan",
+      "start": 159.08,
+      "end": 159.38
+    },
+    {
+      "word": "debido",
+      "start": 159.38,
+      "end": 159.92
+    },
+    {
+      "word": "a",
+      "start": 159.92,
+      "end": 160.22
+    },
+    {
+      "word": "cierta",
+      "start": 160.22,
+      "end": 160.46
+    },
+    {
+      "word": "condición",
+      "start": 160.46,
+      "end": 160.86
+    },
+    {
+      "word": "en",
+      "start": 160.86,
+      "end": 161.0
+    },
+    {
+      "word": "su",
+      "start": 161.0,
+      "end": 161.1
+    },
+    {
+      "word": "talamo.",
+      "start": 161.1,
+      "end": 161.46
+    },
+    {
+      "word": "Esto",
+      "start": 162.22,
+      "end": 162.52
+    },
+    {
+      "word": "nos",
+      "start": 162.52,
+      "end": 162.68
+    },
+    {
+      "word": "coloca",
+      "start": 162.68,
+      "end": 163.0
+    },
+    {
+      "word": "en",
+      "start": 163.0,
+      "end": 163.18
+    },
+    {
+      "word": "una",
+      "start": 163.18,
+      "end": 163.3
+    },
+    {
+      "word": "situación",
+      "start": 163.3,
+      "end": 163.66
+    },
+    {
+      "word": "intelectual",
+      "start": 163.66,
+      "end": 164.38
+    },
+    {
+      "word": "embarazosa.",
+      "start": 164.38,
+      "end": 165.12
+    },
+    {
+      "word": "Usamos",
+      "start": 165.96,
+      "end": 166.36
+    },
+    {
+      "word": "con",
+      "start": 166.36,
+      "end": 166.6
+    },
+    {
+      "word": "razonable",
+      "start": 166.6,
+      "end": 167.1
+    },
+    {
+      "word": "confianza",
+      "start": 167.1,
+      "end": 167.66
+    },
+    {
+      "word": "la",
+      "start": 167.66,
+      "end": 168.1
+    },
+    {
+      "word": "psicología",
+      "start": 168.1,
+      "end": 168.56
+    },
+    {
+      "word": "de",
+      "start": 168.56,
+      "end": 168.74
+    },
+    {
+      "word": "la",
+      "start": 168.74,
+      "end": 168.84
+    },
+    {
+      "word": "abuela",
+      "start": 168.84,
+      "end": 169.12
+    },
+    {
+      "word": "en",
+      "start": 169.12,
+      "end": 169.62
+    },
+    {
+      "word": "el",
+      "start": 169.62,
+      "end": 169.72
+    },
+    {
+      "word": "nivel",
+      "start": 169.72,
+      "end": 169.92
+    },
+    {
+      "word": "más",
+      "start": 169.92,
+      "end": 170.16
+    },
+    {
+      "word": "elevado",
+      "start": 170.16,
+      "end": 170.64
+    },
+    {
+      "word": "y",
+      "start": 170.64,
+      "end": 171.18
+    },
+    {
+      "word": "pensamos",
+      "start": 171.18,
+      "end": 171.58
+    },
+    {
+      "word": "que",
+      "start": 171.58,
+      "end": 171.76
+    },
+    {
+      "word": "tiene",
+      "start": 171.76,
+      "end": 172.0
+    },
+    {
+      "word": "que",
+      "start": 172.0,
+      "end": 172.14
+    },
+    {
+      "word": "haber",
+      "start": 172.14,
+      "end": 172.36
+    },
+    {
+      "word": "una",
+      "start": 172.36,
+      "end": 172.84
+    },
+    {
+      "word": "ciencia",
+      "start": 172.84,
+      "end": 173.16
+    },
+    {
+      "word": "dura",
+      "start": 173.16,
+      "end": 173.4
+    },
+    {
+      "word": "sustentándola",
+      "start": 173.4,
+      "end": 174.16
+    },
+    {
+      "word": "en",
+      "start": 174.16,
+      "end": 174.62
+    },
+    {
+      "word": "el",
+      "start": 174.62,
+      "end": 174.72
+    },
+    {
+      "word": "nivel",
+      "start": 174.72,
+      "end": 174.94
+    },
+    {
+      "word": "más",
+      "start": 174.94,
+      "end": 175.2
+    },
+    {
+      "word": "bajo.",
+      "start": 175.2,
+      "end": 175.48
+    },
+    {
+      "word": "Pero",
+      "start": 176.02,
+      "end": 176.24
+    },
+    {
+      "word": "no",
+      "start": 176.24,
+      "end": 176.4
+    },
+    {
+      "word": "tenemos",
+      "start": 176.4,
+      "end": 176.66
+    },
+    {
+      "word": "la",
+      "start": 176.66,
+      "end": 176.92
+    },
+    {
+      "word": "más",
+      "start": 176.92,
+      "end": 177.12
+    },
+    {
+      "word": "vaga",
+      "start": 177.12,
+      "end": 177.32
+    },
+    {
+      "word": "idea",
+      "start": 177.32,
+      "end": 177.58
+    },
+    {
+      "word": "de",
+      "start": 177.58,
+      "end": 178.08
+    },
+    {
+      "word": "cómo",
+      "start": 178.08,
+      "end": 178.28
+    },
+    {
+      "word": "funciona",
+      "start": 178.28,
+      "end": 178.66
+    },
+    {
+      "word": "el",
+      "start": 178.66,
+      "end": 178.84
+    },
+    {
+      "word": "nivel",
+      "start": 178.84,
+      "end": 179.06
+    },
+    {
+      "word": "para",
+      "start": 179.06,
+      "end": 179.54
+    },
+    {
+      "word": "explicar",
+      "start": 179.54,
+      "end": 179.92
+    },
+    {
+      "word": "los",
+      "start": 179.92,
+      "end": 180.18
+    },
+    {
+      "word": "casos",
+      "start": 180.18,
+      "end": 180.44
+    },
+    {
+      "word": "específicos",
+      "start": 180.44,
+      "end": 181.24
+    },
+    {
+      "word": "de",
+      "start": 181.24,
+      "end": 181.62
+    },
+    {
+      "word": "conducta",
+      "start": 181.62,
+      "end": 182.06
+    },
+    {
+      "word": "humana",
+      "start": 182.06,
+      "end": 182.4
+    },
+    {
+      "word": "normal.",
+      "start": 182.4,
+      "end": 182.64
+    },
+    {
+      "word": "Usamos",
+      "start": 183.1,
+      "end": 183.5
+    },
+    {
+      "word": "la",
+      "start": 183.5,
+      "end": 183.94
+    },
+    {
+      "word": "psicología",
+      "start": 183.94,
+      "end": 184.46
+    },
+    {
+      "word": "de",
+      "start": 184.46,
+      "end": 184.62
+    },
+    {
+      "word": "la",
+      "start": 184.62,
+      "end": 184.74
+    },
+    {
+      "word": "abuela",
+      "start": 184.74,
+      "end": 185.0
+    },
+    {
+      "word": "todo",
+      "start": 185.0,
+      "end": 185.28
+    },
+    {
+      "word": "el",
+      "start": 185.28,
+      "end": 185.48
+    },
+    {
+      "word": "tiempo,",
+      "start": 185.48,
+      "end": 185.78
+    },
+    {
+      "word": "pero",
+      "start": 186.3,
+      "end": 186.58
+    },
+    {
+      "word": "no",
+      "start": 186.58,
+      "end": 186.72
+    },
+    {
+      "word": "es",
+      "start": 186.72,
+      "end": 186.82
+    },
+    {
+      "word": "avergüenza",
+      "start": 186.82,
+      "end": 187.28
+    },
+    {
+      "word": "llamar",
+      "start": 187.28,
+      "end": 187.66
+    },
+    {
+      "word": "la",
+      "start": 187.66,
+      "end": 187.76
+    },
+    {
+      "word": "ciencia.",
+      "start": 187.76,
+      "end": 188.16
+    },
+    {
+      "word": "Nadie,",
+      "start": 188.82,
+      "end": 189.2
+    },
+    {
+      "word": "por",
+      "start": 189.26,
+      "end": 189.36
+    },
+    {
+      "word": "ejemplo,",
+      "start": 189.36,
+      "end": 189.66
+    },
+    {
+      "word": "tiene",
+      "start": 190.16,
+      "end": 190.3
+    },
+    {
+      "word": "la",
+      "start": 190.3,
+      "end": 190.44
+    },
+    {
+      "word": "presencia",
+      "start": 190.44,
+      "end": 190.86
+    },
+    {
+      "word": "de",
+      "start": 190.86,
+      "end": 191.06
+    },
+    {
+      "word": "ánimo",
+      "start": 191.06,
+      "end": 191.38
+    },
+    {
+      "word": "como",
+      "start": 191.38,
+      "end": 191.86
+    },
+    {
+      "word": "para",
+      "start": 191.86,
+      "end": 192.04
+    },
+    {
+      "word": "presentarse",
+      "start": 192.04,
+      "end": 192.74
+    },
+    {
+      "word": "a",
+      "start": 192.74,
+      "end": 193.16
+    },
+    {
+      "word": "la",
+      "start": 193.16,
+      "end": 193.28
+    },
+    {
+      "word": "National",
+      "start": 193.28,
+      "end": 193.56
+    },
+    {
+      "word": "Science",
+      "start": 193.56,
+      "end": 193.96
+    },
+    {
+      "word": "Foundation",
+      "start": 193.96,
+      "end": 194.56
+    },
+    {
+      "word": "a",
+      "start": 194.56,
+      "end": 195.02
+    },
+    {
+      "word": "pedir",
+      "start": 195.02,
+      "end": 195.24
+    },
+    {
+      "word": "inaveca",
+      "start": 195.24,
+      "end": 195.76
+    },
+    {
+      "word": "para",
+      "start": 195.76,
+      "end": 196.22
+    },
+    {
+      "word": "hacer",
+      "start": 196.22,
+      "end": 196.46
+    },
+    {
+      "word": "psicología",
+      "start": 196.46,
+      "end": 196.96
+    },
+    {
+      "word": "de",
+      "start": 196.96,
+      "end": 197.12
+    },
+    {
+      "word": "la",
+      "start": 197.12,
+      "end": 197.24
+    },
+    {
+      "word": "abuela.",
+      "start": 197.24,
+      "end": 197.52
+    },
+    {
+      "word": "Sin",
+      "start": 198.26,
+      "end": 198.44
+    },
+    {
+      "word": "embargo,",
+      "start": 198.44,
+      "end": 198.76
+    },
+    {
+      "word": "no",
+      "start": 199.28,
+      "end": 199.36
+    },
+    {
+      "word": "sabemos",
+      "start": 199.36,
+      "end": 199.76
+    },
+    {
+      "word": "lo",
+      "start": 199.76,
+      "end": 199.92
+    },
+    {
+      "word": "suficiente",
+      "start": 199.92,
+      "end": 200.34
+    },
+    {
+      "word": "acerca",
+      "start": 200.34,
+      "end": 201.12
+    },
+    {
+      "word": "del",
+      "start": 201.12,
+      "end": 201.42
+    },
+    {
+      "word": "nivel",
+      "start": 201.42,
+      "end": 201.66
+    },
+    {
+      "word": "más",
+      "start": 201.66,
+      "end": 201.94
+    },
+    {
+      "word": "bajo",
+      "start": 201.94,
+      "end": 202.24
+    },
+    {
+      "word": "como",
+      "start": 202.24,
+      "end": 202.76
+    },
+    {
+      "word": "para",
+      "start": 202.76,
+      "end": 203.0
+    },
+    {
+      "word": "hacerlo",
+      "start": 203.0,
+      "end": 203.28
+    },
+    {
+      "word": "funcionar.",
+      "start": 203.28,
+      "end": 203.88
+    },
+    {
+      "word": "Parece",
+      "start": 204.44,
+      "end": 204.8
+    },
+    {
+      "word": "pues",
+      "start": 204.8,
+      "end": 205.1
+    },
+    {
+      "word": "que",
+      "start": 205.1,
+      "end": 205.54
+    },
+    {
+      "word": "tenemos",
+      "start": 205.54,
+      "end": 205.88
+    },
+    {
+      "word": "un",
+      "start": 205.88,
+      "end": 206.24
+    },
+    {
+      "word": "iato.",
+      "start": 206.24,
+      "end": 206.56
+    },
+    {
+      "word": "Iato",
+      "start": 207.08,
+      "end": 207.52
+    },
+    {
+      "word": "entre",
+      "start": 207.52,
+      "end": 207.74
+    },
+    {
+      "word": "psicología",
+      "start": 207.74,
+      "end": 208.24
+    },
+    {
+      "word": "intencionalista",
+      "start": 208.24,
+      "end": 209.06
+    },
+    {
+      "word": "y",
+      "start": 209.06,
+      "end": 209.52
+    },
+    {
+      "word": "neurofisiología.",
+      "start": 209.52,
+      "end": 210.26
+    }
+  ]
+}
