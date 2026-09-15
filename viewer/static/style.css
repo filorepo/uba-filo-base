@@ -3816,6 +3816,12 @@ body.sidebar-collapsed .media-frame {
 
 .ann-hover {
   position: fixed;
+  /* Keep an opaque, isolated backing surface while the inner layer scrolls.
+     Avoid exposing the document during compositor tile updates. */
+  isolation: isolate;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  overflow: hidden;
   z-index: 90;
   max-width: min(600px, 92vw);
   background: #fff;
@@ -3836,6 +3842,10 @@ body.sidebar-collapsed .media-frame {
 .ann-hover-body {
   max-height: min(700px, 92vh);
   overflow: auto;
+  overscroll-behavior: contain;
+  background-color: inherit;
+  isolation: isolate;
+  scrollbar-gutter: stable;
 }
 
 .ann-hover-body > :first-child {

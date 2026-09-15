@@ -304,6 +304,22 @@
     hideGenerateMenu();
   }
 
+  function handleReaderScroll() {
+    // Keep the active selection toolbar fixed under the pointer during audio
+    // following. Do not recapture the range, move controls, or close Generar.
+    const range = state.pending?.range;
+    const selectionIsValid = range && state.reader &&
+      range.startContainer.isConnected && range.endContainer.isConnected &&
+      state.reader.contains(range.commonAncestorContainer);
+    if (!selectionIsValid) hideMenu();
+    // Scrolling content under a stationary pointer can emit fresh mouseovers.
+    // Suppress those until scrolling settles; never dismiss a popup being read.
+    state.hoverBlockedUntil = performance.now() + 180;
+    // Never close the visible comment from a scroll event. Hit-testing during
+    // compositing can briefly report :hover=false even over the fixed popup.
+    clearTimeout(state.hoverTimer);
+  }
+
   function placeFixed(el, rangeOrMark) {
     let rect;
     if (rangeOrMark.getClientRects) {
@@ -944,6 +960,10 @@
 
   function showHover(mark) {
     if (!state.popupsEnabled) return;
+    if (performance.now() < (state.hoverBlockedUntil || 0)) return;
+    // An open popup owns its content until closed. Never swap another comment
+    // into it, even if scrolling produces mouseover on a different annotation.
+    if (els.hover && !els.hover.hidden) return;
     const ann = commentById(mark.dataset.annId);
     if (!ann || !els.hover || !els.hoverBody) return;
     state.hoverId = ann.id;
@@ -998,6 +1018,9 @@
   function scheduleHideHover(next) {
     clearTimeout(state.hoverTimer);
     state.hoverTimer = setTimeout(() => {
+      // Check live state, not only relatedTarget captured 180ms earlier.
+      if (performance.now() < (state.hoverBlockedUntil || 0)) return;
+      if (els.hover?.matches(":hover, :focus-within")) return;
       if (next && (next.closest("#ann-hover") || next.closest("mark.md-ann-comment"))) return;
       hideHover();
     }, HOVER_DELAY);
@@ -1653,7 +1676,7 @@
     document.addEventListener("mouseup", onMouseUp);
     document.addEventListener("keyup", onKeyUp);
     document.addEventListener("mousedown", (ev) => {
-      if (!isUi(ev.target)) hideMenu();
+      if (!isUi(ev.target)) { hideMenu(); hideHover(); }
     });
     document.addEventListener("keydown", (ev) => {
       const target = ev.target;
@@ -1735,10 +1758,7 @@
 
     const viewport = document.getElementById("viewport");
     if (viewport) {
-      viewport.addEventListener("scroll", () => {
-        hideMenu();
-        hideHover();
-      });
+      viewport.addEventListener("scroll", handleReaderScroll);
     }
     window.addEventListener("resize", () => {
       hideMenu();

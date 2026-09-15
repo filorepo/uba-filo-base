@@ -129,11 +129,59 @@
     const bar = document.querySelector(".topbar");
     const top = Math.max(bounds.top, bar?.getClientRects().length ? bar.getBoundingClientRect().bottom : 0) + 36;
     const bottom = Math.min(bounds.bottom - 40, ui.player.getBoundingClientRect().top - 28);
-    if (!rect.height || (rect.top >= top && rect.bottom <= bottom)) return;
-    if (!force && performance.now() < s.scrollUntil) return;
-    s.scrollUntil = performance.now() + 650;
-    viewport.scrollTo({ top: Math.max(0, viewport.scrollTop + rect.top - top - (bottom - top) * 0.38),
-      behavior: force || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    if (!rect.height || bottom <= top) return;
+    // Follow the moving target with frame-rate-independent easing. Do not
+    // restart native smooth-scroll animations at each new word or line.
+    const center = top + (bottom - top) * 0.5;
+    const wordCenter = rect.top + rect.height / 2;
+    const now = performance.now();
+    const dt = Math.min(50, Math.max(0, now - (s.followTime ?? now - 16)));
+    s.followTime = now;
+    const delta = wordCenter - center;
+    if (Math.abs(delta) < 0.01) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced && Math.abs(delta) < Math.max(rect.height, 48)) return;
+    const step = force || reduced ? delta
+      : Math.sign(delta) * Math.min(Math.abs(delta) * (1 - Math.exp(-dt / 650)), 180 * dt / 1000);
+    viewport.scrollTo({ top: Math.max(0, viewport.scrollTop + step), behavior: "instant" });
+  }
+
+  // Interpolate the camera between the first word of consecutive visual lines.
+  // Highlighting remains timestamp-exact; only the camera anticipates the line.
+  function lineMotion(s, index, range) {
+    const rect = range.getBoundingClientRect();
+    const middle = rect.top + rect.height / 2;
+    const wordRect = (i) => {
+      const item = s.timing[i];
+      const word = item?.expected >= 0 && s.domWords[s.domMap[item.expected]];
+      const r = word?.range;
+      if (!r?.start.isConnected || !r.end.isConnected) return null;
+      const next = document.createRange();
+      next.setStart(r.start, r.from); next.setEnd(r.end, r.to);
+      return {range:next, rect:next.getBoundingClientRect()};
+    };
+    let first = index;
+    for (let i = index - 1; i >= 0; i--) {
+      const previous = wordRect(i);
+      if (!previous || Math.abs(previous.rect.top + previous.rect.height / 2 - middle) > rect.height / 2) break;
+      first = i;
+    }
+    for (let i = index + 1; i < s.timing.length; i++) {
+      const next = wordRect(i);
+      if (!next) break;
+      if (next.rect.top + next.rect.height / 2 > middle + rect.height / 2) {
+        return {from:range, to:next.range, start:s.timing[first].start, end:s.timing[i].start};
+      }
+    }
+    return null;
+  }
+
+  function cameraRange(s) {
+    const motion = s.lineMotion;
+    if (!motion || !s.audio) return s.followRange;
+    const a = motion.from.getBoundingClientRect(), b = motion.to.getBoundingClientRect();
+    const progress = Math.max(0, Math.min(1, (s.audio.currentTime - motion.start) / Math.max(0.001, motion.end - motion.start)));
+    return {getBoundingClientRect:()=>({top:a.top + (b.top - a.top) * progress, height:a.height})};
   }
 
   function track(s, force = false) {
@@ -144,7 +192,10 @@
     const domIndex = item && item.expected >= 0 ? s.domMap[item.expected] : -1;
     const word = s.domWords[domIndex];
     if (!word?.range || !word.range.start.isConnected || !word.range.end.isConnected) {
-      clearHighlight(); s.highlight = null; return;
+      clearHighlight(); s.highlight = null;
+      // A timestamp gap between spoken words must not stop the camera.
+      if (item) { s.followRange = null; s.lineMotion = null; }
+      return;
     }
     if (s.highlight === word && !force) return;
     const r = word.range, range = document.createRange();
@@ -153,7 +204,9 @@
     if (window.CSS?.highlights && window.Highlight) CSS.highlights.set("read-aloud-word", new Highlight(range));
     else r.start.parentElement?.closest(blockSelector)?.classList.add("read-aloud-current-block");
     s.highlight = word;
-    scrollToRange(s, range, force);
+    s.followRange = range;
+    s.lineMotion = lineMotion(s, index, range);
+    if (force) scrollToRange(s, range, true);
   }
 
   function tick(s) {
@@ -161,6 +214,7 @@
     if (performance.now() - s.lastTick > 90) {
       track(s); sync(); s.lastTick = performance.now();
     }
+    if (s.followRange && !s.loading) scrollToRange(s, cameraRange(s));
     if (s.audio && !s.audio.paused) s.raf = requestAnimationFrame(() => tick(s));
   }
 
@@ -192,6 +246,9 @@
   }
 
   function detachAudio(s) {
+    s.followRange = null;
+    s.lineMotion = null;
+    s.followTime = null;
     clearTimeout(s.recallTimer);
     cancelAnimationFrame(s.raf);
     const audio = s.audio;
