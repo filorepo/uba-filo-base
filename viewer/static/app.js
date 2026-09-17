@@ -25,7 +25,7 @@
     { emoji: "📈", label: "PROGRESO", path: "__progress__" },
     { emoji: "🧭", label: "SUPER GUÍA", path: "__super_guia__", repos: SUPER_GUIA_REPOS },
     { emoji: "✅", label: "TODO", path: "__todo__" },
-    { emoji: "📘", label: "README", path: "README.md" },
+    { emoji: "📖", label: "README", path: "README.md" },
     { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md", repos: "materia" },
     { emoji: "📝", label: "CURSADA", path: "__cursada__", repos: "materia" },
     { emoji: "✍️", label: "TPs", path: "tps/README.md", repos: "materia" },
@@ -1336,7 +1336,9 @@
 
   function rememberMdPos() {
     if (state.restoringPos) return;
-    if (!state.repoId || !state.path || extOf(state.path) !== ".md") return;
+    clearTimeout(state.posTimer);
+    if (state.shownRepoId !== state.repoId || state.shownPath !== state.path) return;
+    if (!state.repoId || !state.path || (extOf(state.path) !== ".md" && !state.path.startsWith("__tag__/"))) return;
     const vp = els.viewport;
     if (!vp) return;
     const rec = {
@@ -1344,6 +1346,8 @@
       scrollHeight: vp.scrollHeight,
       ratio: vp.scrollHeight > 0 ? vp.scrollTop / vp.scrollHeight : 0,
       page: visibleOcrPage(),
+      expanded: state.path.startsWith("__tag__/")
+        ? [...vp.querySelectorAll(".tag-frag.is-open, .tag-frag-summary.is-open")].map(el => el.id) : undefined,
     };
     try {
       localStorage.setItem(posStorageKey(state.repoId, state.path), JSON.stringify(rec));
@@ -1367,12 +1371,19 @@
     }
     if (!rec || !els.viewport) return;
 
+    const tagView = path.startsWith("__tag__/");
+    if (tagView && reader && Array.isArray(rec.expanded)) {
+      reader.querySelectorAll(".tag-frag, .tag-frag-summary").forEach(el => {
+        setCollapsibleOpen(el, rec.expanded.includes(el.id));
+      });
+    }
+
     const apply = () => {
       if (state.fileGen && (state.repoId !== repoId || state.path !== path)) return;
       const vp = els.viewport;
       state.restoringPos = true;
       let done = false;
-      if (rec.page != null && reader) {
+      if (!tagView && rec.page != null && reader) {
         const marks = reader.querySelectorAll("p.ocr-page strong");
         for (const el of marks) {
           if (parseInt(String(el.textContent || "").trim(), 10) === rec.page) {
@@ -1383,7 +1394,9 @@
         }
       }
       if (!done) {
-        if (typeof rec.ratio === "number" && vp.scrollHeight > 0) {
+        if (tagView && typeof rec.scrollTop === "number") {
+          vp.scrollTop = rec.scrollTop;
+        } else if (typeof rec.ratio === "number" && vp.scrollHeight > 0) {
           vp.scrollTop = rec.ratio * vp.scrollHeight;
         } else if (typeof rec.scrollTop === "number") {
           vp.scrollTop = rec.scrollTop;
@@ -2516,6 +2529,7 @@
       els.viewport.replaceChildren(wrap);
       syncZenToggle(true);
       markShown(repoId, path);
+      restoreMdPos(repoId, path, wrap);
     } catch (err) {
       if (gen !== state.fileGen) return;
       showError(err.message || String(err));
@@ -3245,6 +3259,17 @@
     notifyMdLeave();
     els.viewport.replaceChildren();
 
+    if (ext === ".html" || ext === ".htm") {
+      const frame = document.createElement("iframe");
+      frame.className = "html-frame";
+      frame.title = readableName(path.split("/").pop());
+      frame.src = rawUrl(repoId, path);
+      frame.style.cssText = "display:block;width:100%;height:calc(100dvh - var(--topbar-h));border:0";
+      els.viewport.replaceChildren(frame);
+      markShown(repoId, path);
+      return;
+    }
+
     if (ext === ".pdf") {
       setSidebarCollapsed(true);
       const iframe = document.createElement("iframe");
@@ -3396,8 +3421,6 @@
         btn.setAttribute("aria-expanded", state.archivosOpen ? "true" : "false");
         btn.classList.toggle("is-open", state.archivosOpen);
         btn.innerHTML = `<span class="chev">▸</span><span>${item.emoji}  ${escapeHtml(item.label)}</span>`;
-      } else if (item.path === "README.md") {
-        btn.innerHTML = `<svg class="file-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg> README`;
       } else {
         btn.textContent = `${item.emoji}  ${item.label}`;
       }
@@ -3637,7 +3660,7 @@
     if (
       id === state.shownRepoId &&
       (path || null) === (state.shownPath || null) &&
-      els.viewport.querySelector(".home, .progress-page, .super-guide-page, .todo-page, .tag-pack, .reader, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
+      els.viewport.querySelector(".home, .progress-page, .super-guide-page, .todo-page, .tag-pack, .reader, .html-frame, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
     ) {
       return;
     }

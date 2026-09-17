@@ -11,6 +11,10 @@ La ruta `__tag__/<instancia>` muestra la lista de materiales con enlaces al Mark
 - Estrellas: Sin marcar (default), ★, ★★, ★★★. Se guardan esos mismos valores en priority, sin etiquetas nominales alternativas. No inferir prioridad por tipo de fuente.
 - GET `/api/reading-list?repo=&tag=`; POST `/api/reading-progress` con repo/path y sólo el campo cambiado. Validación, lock y escritura atómica en reading_list.py. Ante JSON corrupto, reportar error, no reiniciar datos.
 
+## Cuadros y resúmenes del parcial
+
+Los cuadros HTML se enlazan desde `resumenes/README.md`. El viewer abre sus rutas como contenido del área principal, conservando la navegación de la app y los estilos y controles del documento. No se agregan a la lista de libros ni al progreso de lectura.
+
 ## Interfaz y bookmarks
 
 Cada fila usa data-reading-state (0–4): rojo, amarillo, verde claro, verde oscuro y degradado arcoíris estático. Elegir texto claro/oscuro por fondo (contraste mínimo 4.5:1), manteniendo el nombre del estado visible. Oscuro y zen conservan controles tematizados. Cambiar el fondo sólo después de guardar con éxito; ante fallo, conservar estado y color previos. CSS propietario: reading_list.css. Probar los cinco estados en claro/oscuro/zen y móvil.

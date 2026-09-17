@@ -33,7 +33,12 @@
       nodes.push({ node, start: offset, end: offset + node.length });
       chunks.push(node.data); offset += node.length;
     }
-    const words = A.tokens(chunks.join(""));
+    const text = chunks.join("");
+    const words = A.tokens(text);
+    for (let i = 0; i < words.length; i++) {
+      const gap = text.slice(words[i].end, words[i + 1]?.start ?? text.length);
+      words[i].endsAtPoint = gap.includes(".") && !(gap === "." && /\d$/.test(words[i].text) && /^\d/.test(words[i + 1]?.text || ""));
+    }
     let cursor = 0;
     for (const word of words) {
       while (cursor < nodes.length && nodes[cursor].end <= word.start) cursor += 1;
@@ -130,71 +135,35 @@
     const top = Math.max(bounds.top, bar?.getClientRects().length ? bar.getBoundingClientRect().bottom : 0) + 36;
     const bottom = Math.min(bounds.bottom - 40, ui.player.getBoundingClientRect().top - 28);
     if (!rect.height || bottom <= top) return;
-    // Follow the moving target with frame-rate-independent easing. Do not
-    // restart native smooth-scroll animations at each new word or line.
+    // Crossing the threshold arms a single movement at the next spoken period.
     const center = top + (bottom - top) * 0.5;
     const wordCenter = rect.top + rect.height / 2;
-    const now = performance.now();
-    const dt = Math.min(50, Math.max(0, now - (s.followTime ?? now - 16)));
-    s.followTime = now;
+    if (!force) {
+      if (wordCenter >= top + (bottom - top) * 0.7) s.scrollPending = true;
+      if (!s.scrollPending || s.followPointEnd == null || s.audio.currentTime < s.followPointEnd) return;
+      if (s.scrolledPoint === s.followPoint || performance.now() < (s.scrollUntil || 0)) return;
+    }
     const delta = wordCenter - center;
     if (Math.abs(delta) < 0.01) return;
+    s.scrollPending = false;
+    s.scrolledPoint = s.followPoint;
+    s.scrollUntil = performance.now() + 900;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced && Math.abs(delta) < Math.max(rect.height, 48)) return;
-    const step = force || reduced ? delta
-      : Math.sign(delta) * Math.min(Math.abs(delta) * (1 - Math.exp(-dt / 650)), 180 * dt / 1000);
-    viewport.scrollTo({ top: Math.max(0, viewport.scrollTop + step), behavior: "instant" });
-  }
-
-  // Interpolate the camera between the first word of consecutive visual lines.
-  // Highlighting remains timestamp-exact; only the camera anticipates the line.
-  function lineMotion(s, index, range) {
-    const rect = range.getBoundingClientRect();
-    const middle = rect.top + rect.height / 2;
-    const wordRect = (i) => {
-      const item = s.timing[i];
-      const word = item?.expected >= 0 && s.domWords[s.domMap[item.expected]];
-      const r = word?.range;
-      if (!r?.start.isConnected || !r.end.isConnected) return null;
-      const next = document.createRange();
-      next.setStart(r.start, r.from); next.setEnd(r.end, r.to);
-      return {range:next, rect:next.getBoundingClientRect()};
-    };
-    let first = index;
-    for (let i = index - 1; i >= 0; i--) {
-      const previous = wordRect(i);
-      if (!previous || Math.abs(previous.rect.top + previous.rect.height / 2 - middle) > rect.height / 2) break;
-      first = i;
-    }
-    for (let i = index + 1; i < s.timing.length; i++) {
-      const next = wordRect(i);
-      if (!next) break;
-      if (next.rect.top + next.rect.height / 2 > middle + rect.height / 2) {
-        return {from:range, to:next.range, start:s.timing[first].start, end:s.timing[i].start};
-      }
-    }
-    return null;
-  }
-
-  function cameraRange(s) {
-    const motion = s.lineMotion;
-    if (!motion || !s.audio) return s.followRange;
-    const a = motion.from.getBoundingClientRect(), b = motion.to.getBoundingClientRect();
-    const progress = Math.max(0, Math.min(1, (s.audio.currentTime - motion.start) / Math.max(0.001, motion.end - motion.start)));
-    return {getBoundingClientRect:()=>({top:a.top + (b.top - a.top) * progress, height:a.height})};
+    viewport.scrollTo({ top: Math.max(0, viewport.scrollTop + delta), behavior: force || reduced ? "instant" : "smooth" });
   }
 
   function track(s, force = false) {
     if (session !== s || !s.audio || s.loading || !s.timing) return;
     refreshDocument(s);
+    // Do not miss a period when the next word starts before the next frame.
+    if (!force && s.followRange) scrollToRange(s, s.followRange);
     const index = A.atTime(s.timing, s.audio.currentTime);
     const item = s.timing[index];
     const domIndex = item && item.expected >= 0 ? s.domMap[item.expected] : -1;
     const word = s.domWords[domIndex];
     if (!word?.range || !word.range.start.isConnected || !word.range.end.isConnected) {
       clearHighlight(); s.highlight = null;
-      // A timestamp gap between spoken words must not stop the camera.
-      if (item) { s.followRange = null; s.lineMotion = null; }
+      if (item) { s.followRange = null; s.followPointEnd = null; }
       return;
     }
     if (s.highlight === word && !force) return;
@@ -205,16 +174,21 @@
     else r.start.parentElement?.closest(blockSelector)?.classList.add("read-aloud-current-block");
     s.highlight = word;
     s.followRange = range;
-    s.lineMotion = lineMotion(s, index, range);
+    s.followPointEnd = word.endsAtPoint ? item.end : null;
+    s.followPoint = `${s.part}:${index}`;
     if (force) scrollToRange(s, range, true);
   }
 
   function tick(s) {
     if (session !== s) return;
+    if (s.resumeFollow && !document.hidden && !window.ViewerDialogs?.active() && !s.loading) {
+      s.resumeFollow = false;
+      if (s.follow) { s.dirty = true; track(s, true); }
+    }
     if (performance.now() - s.lastTick > 90) {
       track(s); sync(); s.lastTick = performance.now();
     }
-    if (s.followRange && !s.loading) scrollToRange(s, cameraRange(s));
+    if (s.followRange && !s.loading) scrollToRange(s, s.followRange);
     if (s.audio && !s.audio.paused) s.raf = requestAnimationFrame(() => tick(s));
   }
 
@@ -247,8 +221,8 @@
 
   function detachAudio(s) {
     s.followRange = null;
-    s.lineMotion = null;
-    s.followTime = null;
+    s.followPointEnd = null;
+    s.scrollPending = false;
     clearTimeout(s.recallTimer);
     cancelAnimationFrame(s.raf);
     const audio = s.audio;
@@ -437,8 +411,19 @@
   function manualScroll() {
     if (!session || !session.follow) return;
     session.follow = false;
+    session.resumeFollow = false;
     viewport.scrollTo({top:viewport.scrollTop, behavior:"instant"});
     sync();
+  }
+
+  function restoreFollow() {
+    const s = session;
+    if (!s || document.hidden || !s.audio || s.audio.paused || !s.follow) return;
+    s.resumeFollow = true;
+    // Background tabs can suspend RAF while audio keeps advancing. Restart one
+    // loop and align to currentTime, not to the last period seen before hiding.
+    cancelAnimationFrame(s.raf);
+    s.raf = requestAnimationFrame(() => tick(s));
   }
 
   async function resumePractice() {
@@ -593,7 +578,13 @@
     ui.follow.addEventListener("click", () => { if (session) { session.follow = true; track(session, true); sync(); } });
     viewport.addEventListener("wheel", manualScroll, {passive:true});
     viewport.addEventListener("touchmove", manualScroll, {passive:true});
-    viewport.addEventListener("pointerdown", event => { if (event.target === viewport) manualScroll(); });
+    viewport.addEventListener("pointerdown", event => {
+      // A click on empty reader space (e.g. returning from another window) is
+      // not a manual scroll. Only a native scrollbar drag disables following.
+      const bounds = viewport.getBoundingClientRect();
+      if (event.target === viewport && bounds.width > viewport.clientWidth &&
+          event.clientX >= bounds.left + viewport.clientWidth) manualScroll();
+    });
     document.addEventListener("keydown", event => {
       if (event.code === 'ShiftRight') rightShift = true;
       if (!event.shiftKey) rightShift = false;
@@ -610,7 +601,10 @@
     });
     document.addEventListener('keyup', event => { if (event.code === 'ShiftRight') rightShift = false; });
     window.addEventListener('blur', () => { rightShift = false; });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) rightShift = false; });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) rightShift = false; else restoreFollow(); });
+    window.addEventListener('focus', restoreFollow);
+    window.addEventListener('resize', restoreFollow);
+    document.addEventListener('fullscreenchange', restoreFollow);
     window.addEventListener("pagehide", () => stop(false));
     sync();
   }
