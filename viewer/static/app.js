@@ -3800,6 +3800,12 @@
         return;
       }
       const key = ev.key.toLowerCase();
+      if (key === "8" && !ev.repeat && !ev.shiftKey) {
+        if (window.ViewerDialogs?.active()) return;
+        ev.preventDefault();
+        window.CommentsView?.toggle();
+        return;
+      }
       if (key === "'" && !ev.repeat) {
         if (window.ViewerDialogs?.active()) return;
         ev.preventDefault();

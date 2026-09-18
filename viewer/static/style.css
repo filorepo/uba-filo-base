@@ -5034,3 +5034,21 @@ body[data-theme="dark"] .study-score.is-high {
     height: 1.95rem;
   }
 }
+
+/* Comments-only reading keeps each annotation visibly separate in every theme. */
+.comments-summary-segment {
+  margin-block: 1.8em;
+  padding: 1em 1.2em;
+  border: 1px solid currentColor;
+  border-inline-start-width: 4px;
+  border-radius: 8px;
+}
+.reader .comments-summary-segment > h2 {
+  margin-top: 0;
+  font-size: .85em;
+  opacity: .75;
+}
+#comments-view-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 2px currentColor;
+}

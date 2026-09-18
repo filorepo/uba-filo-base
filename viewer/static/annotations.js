@@ -820,7 +820,7 @@
 
   function syncConceptToggle() {
     if (!els.conceptToggle) return;
-    const available = Boolean(state.reader);
+    const available = Boolean(state.reader) && !commentsContent;
     els.conceptToggle.disabled = !available;
     els.conceptToggle.classList.toggle("active", available && state.conceptMode);
     els.conceptToggle.setAttribute("aria-pressed", available && state.conceptMode ? "true" : "false");
@@ -855,7 +855,7 @@
 
   function setConceptMode(on) {
     const scrollAnchor = captureConceptScrollAnchor();
-    state.conceptMode = Boolean(on && state.reader);
+    state.conceptMode = Boolean(on && state.reader && !commentsContent);
     if (state.reader) state.reader.classList.toggle("concept-mode", state.conceptMode);
     refreshConceptPanels();
     restoreConceptScrollAnchor(scrollAnchor);
@@ -1486,7 +1486,74 @@
     }, DOUBLE_ACTION_DELAY);
   }
 
+  let commentsContent = null;
+  let commentsScroll = 0;
+  let commentsReady = false;
+
+  function syncCommentsToggle() {
+    const button = document.getElementById("comments-view-toggle");
+    if (!button) return;
+    button.disabled = !state.reader || !commentsReady;
+    button.classList.toggle("active", Boolean(commentsContent));
+    button.setAttribute("aria-pressed", String(Boolean(commentsContent)));
+    const label = commentsContent ? "Volver al texto Markdown (8)" : "Mostrar solo comentarios (8)";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+  }
+
+  function setCommentsView(on) {
+    const reader = state.reader;
+    if (!reader || (on && !commentsReady) || Boolean(commentsContent) === on) return;
+    const viewport = document.getElementById("viewport");
+    hideMenu();
+    hideHover();
+    window.getSelection()?.removeAllRanges();
+    if (on) {
+      commentsScroll = viewport.scrollTop;
+      setConceptMode(false);
+      window.ReadAloud?.stop();
+      const text = buildTextMap(reader).text;
+      const comments = state.annotations.filter(a => a.type === "comment").map((ann, index) => ({
+        ann, index, offset: findQuoteOffset(text, ann.quote, ann.prefix, ann.suffix) ?? Infinity,
+      })).sort((a, b) => a.offset - b.offset || a.index - b.index);
+      commentsContent = document.createDocumentFragment();
+      while (reader.firstChild) commentsContent.append(reader.firstChild);
+      const summary = document.createElement("section");
+      summary.dataset.readerUi = "comments";
+      summary.className = "comments-summary";
+      const title = document.createElement("h1");
+      title.textContent = "Comentarios";
+      summary.append(title);
+      if (!comments.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "Este documento todavía no tiene comentarios. Presioná 8 para volver al texto.";
+        summary.append(empty);
+      }
+      comments.forEach(({ann}, index) => {
+        const segment = document.createElement("section");
+        segment.className = "comments-summary-segment";
+        const heading = document.createElement("h2");
+        heading.textContent = `Comentario ${index + 1}`;
+        const body = document.createElement("div");
+        renderRichMarkdown(body, ann.comment || "");
+        segment.append(heading, body);
+        summary.append(segment);
+      });
+      reader.append(summary);
+      viewport.scrollTop = 0;
+    } else {
+      reader.replaceChildren(commentsContent);
+      commentsContent = null;
+      viewport.scrollTop = commentsScroll;
+      window.ReadAloud?.setContext(state.repoId, state.path);
+    }
+    syncConceptToggle();
+    syncCommentsToggle();
+  }
+
   function detach() {
+    setCommentsView(false);
+    commentsReady = false;
     clearTimeout(state.conceptClickTimer);
     clearTimeout(state.conceptKeyTimer);
     state.conceptClickTimer = null;
@@ -1501,6 +1568,7 @@
     state.repoId = null;
     state.path = null;
     state.reader = null;
+    syncCommentsToggle();
     state.annotations = [];
     state.pending = null;
     state.prompts = [];
@@ -1519,6 +1587,8 @@
       if (state.reader !== reader) return;
       state.annotations = data.annotations || [];
       applyAll(reader, state.annotations);
+      commentsReady = true;
+      syncCommentsToggle();
       syncConceptToggle();
     } catch {
       state.annotations = [];
@@ -1539,6 +1609,7 @@
   }
 
   function bind() {
+    document.getElementById("comments-view-toggle")?.addEventListener("click", () => setCommentsView(!commentsContent));
     if (els.menu) {
       els.menu.addEventListener("mousedown", (ev) => ev.preventDefault());
     }
@@ -1780,6 +1851,8 @@
       });
     }
   }
+
+  window.CommentsView = { toggle: () => setCommentsView(!commentsContent), isEnabled: () => Boolean(commentsContent) };
 
   window.AnnPopups = {
     toggle: togglePopups,

@@ -1,0 +1,3076 @@
+{
+  "version": 1,
+  "repo": "12005",
+  "path": "bibliografia/teorico/gamut_introduccion_a_la_logica.md",
+  "part": 2,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-09-17T21:31:04.585383+00:00",
+  "duration": 375.52,
+  "words": [
+    {
+      "word": "nota",
+      "start": 0.0,
+      "end": 0.96
+    },
+    {
+      "word": "del",
+      "start": 0.96,
+      "end": 1.38
+    },
+    {
+      "word": "traductor,",
+      "start": 1.38,
+      "end": 2.06
+    },
+    {
+      "word": "al",
+      "start": 2.44,
+      "end": 2.86
+    },
+    {
+      "word": "acá,",
+      "start": 2.86,
+      "end": 3.12
+    },
+    {
+      "word": "prefacio,",
+      "start": 3.7,
+      "end": 4.54
+    },
+    {
+      "word": "el",
+      "start": 5.08,
+      "end": 5.76
+    },
+    {
+      "word": "quince,",
+      "start": 5.76,
+      "end": 6.16
+    },
+    {
+      "word": "capítulo",
+      "start": 6.84,
+      "end": 7.28
+    },
+    {
+      "word": "uno,",
+      "start": 7.28,
+      "end": 7.58
+    },
+    {
+      "word": "introducción,",
+      "start": 8.14,
+      "end": 8.8
+    },
+    {
+      "word": "uno",
+      "start": 9.78,
+      "end": 9.94
+    },
+    {
+      "word": "punto",
+      "start": 9.94,
+      "end": 10.18
+    },
+    {
+      "word": "uno,",
+      "start": 10.18,
+      "end": 10.52
+    },
+    {
+      "word": "argumentos,",
+      "start": 11.02,
+      "end": 11.68
+    },
+    {
+      "word": "argumentos",
+      "start": 12.04,
+      "end": 12.58
+    },
+    {
+      "word": "válidos",
+      "start": 12.58,
+      "end": 12.94
+    },
+    {
+      "word": "y",
+      "start": 12.94,
+      "end": 13.48
+    },
+    {
+      "word": "esquemas",
+      "start": 13.48,
+      "end": 13.86
+    },
+    {
+      "word": "de",
+      "start": 13.86,
+      "end": 14.0
+    },
+    {
+      "word": "argumento,",
+      "start": 14.0,
+      "end": 14.74
+    },
+    {
+      "word": "uno,",
+      "start": 15.22,
+      "end": 15.54
+    },
+    {
+      "word": "uno",
+      "start": 16.34,
+      "end": 16.58
+    },
+    {
+      "word": "punto",
+      "start": 16.58,
+      "end": 16.8
+    },
+    {
+      "word": "dos,",
+      "start": 16.8,
+      "end": 17.14
+    },
+    {
+      "word": "lógica",
+      "start": 17.48,
+      "end": 18.04
+    },
+    {
+      "word": "y",
+      "start": 18.04,
+      "end": 18.24
+    },
+    {
+      "word": "significado,",
+      "start": 18.24,
+      "end": 18.86
+    },
+    {
+      "word": "cuatro,",
+      "start": 19.34,
+      "end": 19.6
+    },
+    {
+      "word": "uno",
+      "start": 20.32,
+      "end": 20.54
+    },
+    {
+      "word": "punto",
+      "start": 20.54,
+      "end": 20.76
+    },
+    {
+      "word": "tres,",
+      "start": 20.76,
+      "end": 21.1
+    },
+    {
+      "word": "constantes",
+      "start": 21.58,
+      "end": 22.04
+    },
+    {
+      "word": "lógicas",
+      "start": 22.04,
+      "end": 22.52
+    },
+    {
+      "word": "y",
+      "start": 22.52,
+      "end": 22.96
+    },
+    {
+      "word": "sistemas",
+      "start": 22.96,
+      "end": 23.3
+    },
+    {
+      "word": "lógicos,",
+      "start": 23.3,
+      "end": 23.86
+    },
+    {
+      "word": "nueve,",
+      "start": 24.36,
+      "end": 24.8
+    },
+    {
+      "word": "uno",
+      "start": 24.8,
+      "end": 25.7
+    },
+    {
+      "word": "punto",
+      "start": 25.7,
+      "end": 25.9
+    },
+    {
+      "word": "cuatro,",
+      "start": 25.9,
+      "end": 26.32
+    },
+    {
+      "word": "lógica",
+      "start": 26.6,
+      "end": 27.2
+    },
+    {
+      "word": "y",
+      "start": 27.2,
+      "end": 27.32
+    },
+    {
+      "word": "lingüística",
+      "start": 27.32,
+      "end": 27.86
+    },
+    {
+      "word": "antes",
+      "start": 27.86,
+      "end": 28.24
+    },
+    {
+      "word": "del",
+      "start": 28.24,
+      "end": 28.48
+    },
+    {
+      "word": "siglo",
+      "start": 28.48,
+      "end": 28.66
+    },
+    {
+      "word": "XX,",
+      "start": 28.66,
+      "end": 28.94
+    },
+    {
+      "word": "nueve,",
+      "start": 29.46,
+      "end": 29.88
+    },
+    {
+      "word": "uno",
+      "start": 30.38,
+      "end": 30.96
+    },
+    {
+      "word": "punto",
+      "start": 30.96,
+      "end": 31.2
+    },
+    {
+      "word": "cinco,",
+      "start": 31.2,
+      "end": 31.58
+    },
+    {
+      "word": "el",
+      "start": 32.06,
+      "end": 32.22
+    },
+    {
+      "word": "siglo",
+      "start": 32.22,
+      "end": 32.48
+    },
+    {
+      "word": "XX,",
+      "start": 32.48,
+      "end": 32.82
+    },
+    {
+      "word": "dieciséis,",
+      "start": 33.36,
+      "end": 33.96
+    },
+    {
+      "word": "uno",
+      "start": 34.74,
+      "end": 34.94
+    },
+    {
+      "word": "punto",
+      "start": 34.94,
+      "end": 35.2
+    },
+    {
+      "word": "cinco",
+      "start": 35.2,
+      "end": 35.5
+    },
+    {
+      "word": "punto",
+      "start": 35.5,
+      "end": 35.82
+    },
+    {
+      "word": "uno,",
+      "start": 35.82,
+      "end": 36.14
+    },
+    {
+      "word": "forma",
+      "start": 36.64,
+      "end": 36.84
+    },
+    {
+      "word": "lógica",
+      "start": 36.84,
+      "end": 37.3
+    },
+    {
+      "word": "versus",
+      "start": 37.3,
+      "end": 37.7
+    },
+    {
+      "word": "forma",
+      "start": 37.7,
+      "end": 38.14
+    },
+    {
+      "word": "gramatical,",
+      "start": 38.14,
+      "end": 38.74
+    },
+    {
+      "word": "dieciséis,",
+      "start": 39.38,
+      "end": 40.0
+    },
+    {
+      "word": "uno",
+      "start": 40.72,
+      "end": 40.94
+    },
+    {
+      "word": "punto",
+      "start": 40.94,
+      "end": 41.2
+    },
+    {
+      "word": "cinco",
+      "start": 41.2,
+      "end": 41.5
+    },
+    {
+      "word": "punto",
+      "start": 41.5,
+      "end": 41.82
+    },
+    {
+      "word": "dos,",
+      "start": 41.82,
+      "end": 42.12
+    },
+    {
+      "word": "filosofía",
+      "start": 42.62,
+      "end": 43.08
+    },
+    {
+      "word": "del",
+      "start": 43.08,
+      "end": 43.24
+    },
+    {
+      "word": "lenguaje",
+      "start": 43.24,
+      "end": 43.64
+    },
+    {
+      "word": "ordinario,",
+      "start": 43.64,
+      "end": 44.2
+    },
+    {
+      "word": "diecinueve,",
+      "start": 44.76,
+      "end": 45.4
+    },
+    {
+      "word": "uno",
+      "start": 46.08,
+      "end": 46.3
+    },
+    {
+      "word": "punto",
+      "start": 46.3,
+      "end": 46.56
+    },
+    {
+      "word": "cinco",
+      "start": 46.56,
+      "end": 46.84
+    },
+    {
+      "word": "punto",
+      "start": 46.84,
+      "end": 47.14
+    },
+    {
+      "word": "tres,",
+      "start": 47.14,
+      "end": 47.46
+    },
+    {
+      "word": "lingüística",
+      "start": 47.84,
+      "end": 48.6
+    },
+    {
+      "word": "y",
+      "start": 48.6,
+      "end": 48.72
+    },
+    {
+      "word": "filosofía,",
+      "start": 48.72,
+      "end": 49.26
+    },
+    {
+      "word": "veintiuno,",
+      "start": 49.8,
+      "end": 50.46
+    },
+    {
+      "word": "uno",
+      "start": 51.02,
+      "end": 51.28
+    },
+    {
+      "word": "punto",
+      "start": 51.28,
+      "end": 51.5
+    },
+    {
+      "word": "seis,",
+      "start": 51.5,
+      "end": 51.82
+    },
+    {
+      "word": "lenguajes",
+      "start": 52.38,
+      "end": 52.76
+    },
+    {
+      "word": "formales,",
+      "start": 52.76,
+      "end": 53.24
+    },
+    {
+      "word": "veinticinco,",
+      "start": 53.84,
+      "end": 54.52
+    },
+    {
+      "word": "capítulo",
+      "start": 55.22,
+      "end": 55.66
+    },
+    {
+      "word": "dos,",
+      "start": 55.66,
+      "end": 55.94
+    },
+    {
+      "word": "lógica",
+      "start": 56.42,
+      "end": 56.76
+    },
+    {
+      "word": "proposicional,",
+      "start": 56.76,
+      "end": 57.44
+    },
+    {
+      "word": "dos",
+      "start": 58.42,
+      "end": 58.64
+    },
+    {
+      "word": "punto",
+      "start": 58.64,
+      "end": 58.88
+    },
+    {
+      "word": "uno,",
+      "start": 58.88,
+      "end": 59.2
+    },
+    {
+      "word": "conectivas",
+      "start": 59.68,
+      "end": 60.16
+    },
+    {
+      "word": "veritativo",
+      "start": 60.16,
+      "end": 60.74
+    },
+    {
+      "word": "funcionales,",
+      "start": 60.74,
+      "end": 61.52
+    },
+    {
+      "word": "veintinueve,",
+      "start": 62.18,
+      "end": 62.78
+    },
+    {
+      "word": "dos",
+      "start": 62.78,
+      "end": 63.84
+    },
+    {
+      "word": "punto",
+      "start": 63.84,
+      "end": 64.12
+    },
+    {
+      "word": "dos,",
+      "start": 64.12,
+      "end": 64.42
+    },
+    {
+      "word": "conectivas",
+      "start": 64.7,
+      "end": 65.32
+    },
+    {
+      "word": "y",
+      "start": 65.32,
+      "end": 65.48
+    },
+    {
+      "word": "tablas",
+      "start": 65.48,
+      "end": 65.76
+    },
+    {
+      "word": "de",
+      "start": 65.76,
+      "end": 65.9
+    },
+    {
+      "word": "verdad,",
+      "start": 65.9,
+      "end": 66.14
+    },
+    {
+      "word": "treinta,",
+      "start": 66.88,
+      "end": 67.58
+    },
+    {
+      "word": "dos",
+      "start": 68.4,
+      "end": 68.6
+    },
+    {
+      "word": "punto",
+      "start": 68.6,
+      "end": 68.82
+    },
+    {
+      "word": "tres,",
+      "start": 68.82,
+      "end": 69.18
+    },
+    {
+      "word": "fórmulas,",
+      "start": 69.58,
+      "end": 69.94
+    },
+    {
+      "word": "treinta",
+      "start": 70.54,
+      "end": 70.82
+    },
+    {
+      "word": "y",
+      "start": 70.82,
+      "end": 70.94
+    },
+    {
+      "word": "siete,",
+      "start": 70.94,
+      "end": 71.18
+    },
+    {
+      "word": "dos",
+      "start": 71.74,
+      "end": 71.98
+    },
+    {
+      "word": "punto",
+      "start": 71.98,
+      "end": 72.18
+    },
+    {
+      "word": "cuatro,",
+      "start": 72.18,
+      "end": 72.6
+    },
+    {
+      "word": "funciones,",
+      "start": 73.18,
+      "end": 73.6
+    },
+    {
+      "word": "cuarenta",
+      "start": 74.24,
+      "end": 74.64
+    },
+    {
+      "word": "y",
+      "start": 74.64,
+      "end": 74.72
+    },
+    {
+      "word": "tres,",
+      "start": 74.72,
+      "end": 74.94
+    },
+    {
+      "word": "dos",
+      "start": 75.58,
+      "end": 75.84
+    },
+    {
+      "word": "punto",
+      "start": 75.84,
+      "end": 76.08
+    },
+    {
+      "word": "cinco,",
+      "start": 76.08,
+      "end": 76.46
+    },
+    {
+      "word": "la",
+      "start": 76.92,
+      "end": 77.02
+    },
+    {
+      "word": "semántica",
+      "start": 77.02,
+      "end": 77.54
+    },
+    {
+      "word": "de",
+      "start": 77.54,
+      "end": 77.66
+    },
+    {
+      "word": "la",
+      "start": 77.66,
+      "end": 77.76
+    },
+    {
+      "word": "lógica",
+      "start": 77.76,
+      "end": 78.08
+    },
+    {
+      "word": "proposicional,",
+      "start": 78.08,
+      "end": 78.72
+    },
+    {
+      "word": "cuarenta",
+      "start": 79.28,
+      "end": 79.7
+    },
+    {
+      "word": "y",
+      "start": 79.7,
+      "end": 79.78
+    },
+    {
+      "word": "seis,",
+      "start": 79.78,
+      "end": 80.02
+    },
+    {
+      "word": "dos",
+      "start": 80.64,
+      "end": 80.92
+    },
+    {
+      "word": "punto",
+      "start": 80.92,
+      "end": 81.16
+    },
+    {
+      "word": "seis,",
+      "start": 81.16,
+      "end": 81.5
+    },
+    {
+      "word": "funciones",
+      "start": 82.0,
+      "end": 82.36
+    },
+    {
+      "word": "de",
+      "start": 82.36,
+      "end": 82.54
+    },
+    {
+      "word": "verdad,",
+      "start": 82.54,
+      "end": 82.8
+    },
+    {
+      "word": "cincuenta",
+      "start": 83.54,
+      "end": 84.06
+    },
+    {
+      "word": "y",
+      "start": 84.06,
+      "end": 84.2
+    },
+    {
+      "word": "siete,",
+      "start": 84.2,
+      "end": 84.46
+    },
+    {
+      "word": "dos",
+      "start": 85.28,
+      "end": 85.52
+    },
+    {
+      "word": "punto",
+      "start": 85.52,
+      "end": 85.76
+    },
+    {
+      "word": "siete,",
+      "start": 85.76,
+      "end": 86.1
+    },
+    {
+      "word": "conectivas",
+      "start": 86.1,
+      "end": 87.06
+    },
+    {
+      "word": "coordinantes",
+      "start": 87.06,
+      "end": 87.76
+    },
+    {
+      "word": "subordinantes,",
+      "start": 87.76,
+      "end": 88.5
+    },
+    {
+      "word": "sesenta",
+      "start": 89.0,
+      "end": 89.54
+    },
+    {
+      "word": "y",
+      "start": 89.54,
+      "end": 89.66
+    },
+    {
+      "word": "uno,",
+      "start": 89.66,
+      "end": 89.84
+    },
+    {
+      "word": "capítulo",
+      "start": 90.8,
+      "end": 91.44
+    },
+    {
+      "word": "tres,",
+      "start": 91.44,
+      "end": 91.76
+    },
+    {
+      "word": "lógica",
+      "start": 92.36,
+      "end": 92.72
+    },
+    {
+      "word": "de",
+      "start": 92.72,
+      "end": 92.88
+    },
+    {
+      "word": "predicados,",
+      "start": 92.88,
+      "end": 93.42
+    },
+    {
+      "word": "tres",
+      "start": 94.44,
+      "end": 94.86
+    },
+    {
+      "word": "punto",
+      "start": 94.86,
+      "end": 95.12
+    },
+    {
+      "word": "uno,",
+      "start": 95.12,
+      "end": 95.42
+    },
+    {
+      "word": "oraciones",
+      "start": 95.84,
+      "end": 96.12
+    },
+    {
+      "word": "atómicas,",
+      "start": 96.12,
+      "end": 96.76
+    },
+    {
+      "word": "sesenta",
+      "start": 97.44,
+      "end": 97.76
+    },
+    {
+      "word": "y",
+      "start": 97.76,
+      "end": 97.86
+    },
+    {
+      "word": "nueve,",
+      "start": 97.86,
+      "end": 98.14
+    },
+    {
+      "word": "tres",
+      "start": 99.06,
+      "end": 99.36
+    },
+    {
+      "word": "punto",
+      "start": 99.36,
+      "end": 99.62
+    },
+    {
+      "word": "dos,",
+      "start": 99.62,
+      "end": 100.0
+    },
+    {
+      "word": "expresiones",
+      "start": 100.4,
+      "end": 100.84
+    },
+    {
+      "word": "cuantificadoras,",
+      "start": 100.84,
+      "end": 101.78
+    },
+    {
+      "word": "cuantificadores,",
+      "start": 102.16,
+      "end": 102.9
+    },
+    {
+      "word": "setenta",
+      "start": 103.66,
+      "end": 103.96
+    },
+    {
+      "word": "y",
+      "start": 103.96,
+      "end": 104.06
+    },
+    {
+      "word": "cuatro,",
+      "start": 104.06,
+      "end": 104.32
+    },
+    {
+      "word": "tres",
+      "start": 105.36,
+      "end": 105.82
+    },
+    {
+      "word": "punto",
+      "start": 105.82,
+      "end": 106.08
+    },
+    {
+      "word": "tres,",
+      "start": 106.08,
+      "end": 106.46
+    },
+    {
+      "word": "fórmulas,",
+      "start": 106.86,
+      "end": 107.24
+    },
+    {
+      "word": "setenta",
+      "start": 107.8,
+      "end": 108.1
+    },
+    {
+      "word": "y",
+      "start": 108.1,
+      "end": 108.26
+    },
+    {
+      "word": "ocho,",
+      "start": 108.26,
+      "end": 108.68
+    },
+    {
+      "word": "tres",
+      "start": 109.86,
+      "end": 110.16
+    },
+    {
+      "word": "punto",
+      "start": 110.16,
+      "end": 110.36
+    },
+    {
+      "word": "cuatro,",
+      "start": 110.36,
+      "end": 110.74
+    },
+    {
+      "word": "algunas",
+      "start": 110.74,
+      "end": 111.42
+    },
+    {
+      "word": "otras",
+      "start": 111.42,
+      "end": 111.78
+    },
+    {
+      "word": "expresiones",
+      "start": 111.78,
+      "end": 112.36
+    },
+    {
+      "word": "cuantificadoras",
+      "start": 112.36,
+      "end": 113.24
+    },
+    {
+      "word": "y",
+      "start": 113.24,
+      "end": 113.34
+    },
+    {
+      "word": "sustraducciones,",
+      "start": 113.34,
+      "end": 114.02
+    },
+    {
+      "word": "ochenta",
+      "start": 114.84,
+      "end": 115.68
+    },
+    {
+      "word": "y",
+      "start": 115.68,
+      "end": 115.78
+    },
+    {
+      "word": "tres,",
+      "start": 115.78,
+      "end": 116.0
+    },
+    {
+      "word": "tres",
+      "start": 116.86,
+      "end": 117.46
+    },
+    {
+      "word": "punto",
+      "start": 117.46,
+      "end": 117.7
+    },
+    {
+      "word": "cinco,",
+      "start": 117.7,
+      "end": 118.08
+    },
+    {
+      "word": "conjuntos,",
+      "start": 118.46,
+      "end": 119.1
+    },
+    {
+      "word": "ochenta",
+      "start": 119.54,
+      "end": 119.86
+    },
+    {
+      "word": "y",
+      "start": 119.86,
+      "end": 120.02
+    },
+    {
+      "word": "ocho,",
+      "start": 120.02,
+      "end": 120.58
+    },
+    {
+      "word": "tres",
+      "start": 121.32,
+      "end": 121.54
+    },
+    {
+      "word": "punto",
+      "start": 121.54,
+      "end": 121.8
+    },
+    {
+      "word": "seis,",
+      "start": 121.8,
+      "end": 122.14
+    },
+    {
+      "word": "la",
+      "start": 122.6,
+      "end": 122.68
+    },
+    {
+      "word": "semántica",
+      "start": 122.68,
+      "end": 123.22
+    },
+    {
+      "word": "de",
+      "start": 123.22,
+      "end": 123.36
+    },
+    {
+      "word": "la",
+      "start": 123.36,
+      "end": 123.44
+    },
+    {
+      "word": "lógica",
+      "start": 123.44,
+      "end": 123.76
+    },
+    {
+      "word": "de",
+      "start": 123.76,
+      "end": 123.9
+    },
+    {
+      "word": "predicados,",
+      "start": 123.9,
+      "end": 124.44
+    },
+    {
+      "word": "noventa",
+      "start": 125.04,
+      "end": 125.4
+    },
+    {
+      "word": "y",
+      "start": 125.4,
+      "end": 125.48
+    },
+    {
+      "word": "dos,",
+      "start": 125.48,
+      "end": 125.66
+    },
+    {
+      "word": "tres",
+      "start": 126.62,
+      "end": 127.12
+    },
+    {
+      "word": "punto",
+      "start": 127.12,
+      "end": 127.4
+    },
+    {
+      "word": "seis,",
+      "start": 127.4,
+      "end": 127.68
+    },
+    {
+      "word": "punto",
+      "start": 127.76,
+      "end": 127.96
+    },
+    {
+      "word": "uno,",
+      "start": 127.96,
+      "end": 128.26
+    },
+    {
+      "word": "funciones",
+      "start": 128.72,
+      "end": 129.08
+    },
+    {
+      "word": "de",
+      "start": 129.08,
+      "end": 129.26
+    },
+    {
+      "word": "interpretación,",
+      "start": 129.26,
+      "end": 129.92
+    },
+    {
+      "word": "noventa",
+      "start": 130.52,
+      "end": 130.88
+    },
+    {
+      "word": "y",
+      "start": 130.88,
+      "end": 130.94
+    },
+    {
+      "word": "tres,",
+      "start": 130.94,
+      "end": 131.18
+    },
+    {
+      "word": "tres",
+      "start": 131.74,
+      "end": 132.04
+    },
+    {
+      "word": "punto",
+      "start": 132.04,
+      "end": 132.32
+    },
+    {
+      "word": "seis,",
+      "start": 132.32,
+      "end": 132.58
+    },
+    {
+      "word": "tres",
+      "start": 132.58,
+      "end": 132.62
+    },
+    {
+      "word": "punto",
+      "start": 132.62,
+      "end": 132.78
+    },
+    {
+      "word": "dos,",
+      "start": 132.78,
+      "end": 133.1
+    },
+    {
+      "word": "interpretación",
+      "start": 133.52,
+      "end": 134.18
+    },
+    {
+      "word": "por",
+      "start": 134.18,
+      "end": 134.36
+    },
+    {
+      "word": "sustitución,",
+      "start": 134.36,
+      "end": 135.02
+    },
+    {
+      "word": "noventa",
+      "start": 135.5,
+      "end": 136.02
+    },
+    {
+      "word": "y",
+      "start": 136.02,
+      "end": 136.06
+    },
+    {
+      "word": "cuatro,",
+      "start": 136.06,
+      "end": 136.3
+    },
+    {
+      "word": "tres",
+      "start": 137.0,
+      "end": 137.56
+    },
+    {
+      "word": "punto",
+      "start": 137.56,
+      "end": 137.8
+    },
+    {
+      "word": "seis,",
+      "start": 137.8,
+      "end": 138.08
+    },
+    {
+      "word": "punto",
+      "start": 138.22,
+      "end": 138.36
+    },
+    {
+      "word": "tres,",
+      "start": 138.36,
+      "end": 138.7
+    },
+    {
+      "word": "interpretación",
+      "start": 139.02,
+      "end": 139.8
+    },
+    {
+      "word": "mediante",
+      "start": 139.8,
+      "end": 140.16
+    },
+    {
+      "word": "asignaciones,",
+      "start": 140.16,
+      "end": 140.76
+    },
+    {
+      "word": "cien,",
+      "start": 141.28,
+      "end": 141.66
+    },
+    {
+      "word": "tres",
+      "start": 142.68,
+      "end": 143.14
+    },
+    {
+      "word": "punto",
+      "start": 143.14,
+      "end": 143.4
+    },
+    {
+      "word": "seis,",
+      "start": 143.4,
+      "end": 143.62
+    },
+    {
+      "word": "punto",
+      "start": 143.8,
+      "end": 143.9
+    },
+    {
+      "word": "cuatro,",
+      "start": 143.9,
+      "end": 144.26
+    },
+    {
+      "word": "validez",
+      "start": 144.66,
+      "end": 144.96
+    },
+    {
+      "word": "universal,",
+      "start": 144.96,
+      "end": 145.54
+    },
+    {
+      "word": "ciento",
+      "start": 146.06,
+      "end": 146.28
+    },
+    {
+      "word": "cinco,",
+      "start": 146.28,
+      "end": 146.7
+    },
+    {
+      "word": "tres",
+      "start": 147.58,
+      "end": 147.98
+    },
+    {
+      "word": "punto",
+      "start": 147.98,
+      "end": 148.26
+    },
+    {
+      "word": "seis,",
+      "start": 148.26,
+      "end": 148.48
+    },
+    {
+      "word": "punto",
+      "start": 148.66,
+      "end": 148.76
+    },
+    {
+      "word": "cinco,",
+      "start": 148.76,
+      "end": 149.12
+    },
+    {
+      "word": "reglas,",
+      "start": 149.48,
+      "end": 150.0
+    },
+    {
+      "word": "ciento",
+      "start": 150.34,
+      "end": 150.58
+    },
+    {
+      "word": "ocho,",
+      "start": 150.58,
+      "end": 151.3
+    },
+    {
+      "word": "tres",
+      "start": 151.8,
+      "end": 152.04
+    },
+    {
+      "word": "punto",
+      "start": 152.04,
+      "end": 152.3
+    },
+    {
+      "word": "siete,",
+      "start": 152.3,
+      "end": 152.64
+    },
+    {
+      "word": "identidad,",
+      "start": 153.12,
+      "end": 153.68
+    },
+    {
+      "word": "ciento",
+      "start": 154.08,
+      "end": 154.36
+    },
+    {
+      "word": "nueve,",
+      "start": 154.36,
+      "end": 154.84
+    },
+    {
+      "word": "tres",
+      "start": 155.62,
+      "end": 155.92
+    },
+    {
+      "word": "punto",
+      "start": 155.92,
+      "end": 156.16
+    },
+    {
+      "word": "ocho,",
+      "start": 156.16,
+      "end": 156.56
+    },
+    {
+      "word": "algunas",
+      "start": 156.88,
+      "end": 157.16
+    },
+    {
+      "word": "propiedades",
+      "start": 157.16,
+      "end": 157.74
+    },
+    {
+      "word": "de",
+      "start": 157.74,
+      "end": 157.92
+    },
+    {
+      "word": "las",
+      "start": 157.92,
+      "end": 158.02
+    },
+    {
+      "word": "relaciones,",
+      "start": 158.02,
+      "end": 158.46
+    },
+    {
+      "word": "ciento",
+      "start": 159.02,
+      "end": 159.34
+    },
+    {
+      "word": "dieciséis,",
+      "start": 159.34,
+      "end": 159.92
+    },
+    {
+      "word": "tres",
+      "start": 161.76,
+      "end": 161.94
+    },
+    {
+      "word": "punto",
+      "start": 161.94,
+      "end": 162.18
+    },
+    {
+      "word": "nueve,",
+      "start": 162.18,
+      "end": 162.6
+    },
+    {
+      "word": "símbolos",
+      "start": 162.84,
+      "end": 163.4
+    },
+    {
+      "word": "de",
+      "start": 163.4,
+      "end": 163.5
+    },
+    {
+      "word": "funciones,",
+      "start": 163.5,
+      "end": 163.98
+    },
+    {
+      "word": "ciento",
+      "start": 164.42,
+      "end": 164.72
+    },
+    {
+      "word": "dieciocho,",
+      "start": 164.72,
+      "end": 165.32
+    },
+    {
+      "word": "capítulo",
+      "start": 166.1,
+      "end": 166.64
+    },
+    {
+      "word": "cuatro,",
+      "start": 166.64,
+      "end": 166.94
+    },
+    {
+      "word": "argumentos",
+      "start": 167.48,
+      "end": 168.02
+    },
+    {
+      "word": "e",
+      "start": 168.02,
+      "end": 168.12
+    },
+    {
+      "word": "inferencias,",
+      "start": 168.12,
+      "end": 168.62
+    },
+    {
+      "word": "cuatro",
+      "start": 169.2,
+      "end": 169.44
+    },
+    {
+      "word": "punto",
+      "start": 169.44,
+      "end": 169.72
+    },
+    {
+      "word": "uno,",
+      "start": 169.72,
+      "end": 170.02
+    },
+    {
+      "word": "argumentos",
+      "start": 170.4,
+      "end": 170.96
+    },
+    {
+      "word": "y",
+      "start": 170.96,
+      "end": 171.04
+    },
+    {
+      "word": "esquemas",
+      "start": 171.04,
+      "end": 171.34
+    },
+    {
+      "word": "de",
+      "start": 171.34,
+      "end": 171.46
+    },
+    {
+      "word": "argumentos,",
+      "start": 171.46,
+      "end": 172.04
+    },
+    {
+      "word": "ciento",
+      "start": 172.4,
+      "end": 172.78
+    },
+    {
+      "word": "veintiuno,",
+      "start": 172.78,
+      "end": 173.32
+    },
+    {
+      "word": "cuatro",
+      "start": 173.76,
+      "end": 174.1
+    },
+    {
+      "word": "punto",
+      "start": 174.1,
+      "end": 174.36
+    },
+    {
+      "word": "dos,",
+      "start": 174.36,
+      "end": 174.7
+    },
+    {
+      "word": "relaciones",
+      "start": 175.08,
+      "end": 175.4
+    },
+    {
+      "word": "de",
+      "start": 175.4,
+      "end": 175.62
+    },
+    {
+      "word": "inferencias",
+      "start": 175.62,
+      "end": 176.02
+    },
+    {
+      "word": "semánticas,",
+      "start": 176.02,
+      "end": 176.6
+    },
+    {
+      "word": "ciento",
+      "start": 176.98,
+      "end": 177.32
+    },
+    {
+      "word": "veinticuatro,",
+      "start": 177.32,
+      "end": 177.96
+    },
+    {
+      "word": "cuatro",
+      "start": 178.92,
+      "end": 179.28
+    },
+    {
+      "word": "punto",
+      "start": 179.28,
+      "end": 179.54
+    },
+    {
+      "word": "dos,",
+      "start": 179.54,
+      "end": 179.84
+    },
+    {
+      "word": "punto",
+      "start": 179.86,
+      "end": 180.02
+    },
+    {
+      "word": "uno,",
+      "start": 180.02,
+      "end": 180.36
+    },
+    {
+      "word": "validez",
+      "start": 180.7,
+      "end": 181.14
+    },
+    {
+      "word": "semántica,",
+      "start": 181.14,
+      "end": 181.72
+    },
+    {
+      "word": "ciento",
+      "start": 182.16,
+      "end": 182.46
+    },
+    {
+      "word": "veinticuatro,",
+      "start": 182.46,
+      "end": 183.1
+    },
+    {
+      "word": "cuatro",
+      "start": 184.66,
+      "end": 184.92
+    },
+    {
+      "word": "punto",
+      "start": 184.92,
+      "end": 185.18
+    },
+    {
+      "word": "dos,",
+      "start": 185.18,
+      "end": 185.5
+    },
+    {
+      "word": "punto",
+      "start": 185.56,
+      "end": 185.68
+    },
+    {
+      "word": "dos,",
+      "start": 185.68,
+      "end": 186.02
+    },
+    {
+      "word": "el",
+      "start": 186.3,
+      "end": 186.48
+    },
+    {
+      "word": "principio",
+      "start": 186.48,
+      "end": 186.86
+    },
+    {
+      "word": "de",
+      "start": 186.86,
+      "end": 187.04
+    },
+    {
+      "word": "extensionalidad,",
+      "start": 187.04,
+      "end": 187.8
+    },
+    {
+      "word": "ciento",
+      "start": 187.8,
+      "end": 188.6
+    },
+    {
+      "word": "veintinueve,",
+      "start": 188.6,
+      "end": 189.22
+    },
+    {
+      "word": "cuatro",
+      "start": 190.06,
+      "end": 190.38
+    },
+    {
+      "word": "punto",
+      "start": 190.38,
+      "end": 190.66
+    },
+    {
+      "word": "tres,",
+      "start": 190.66,
+      "end": 191.02
+    },
+    {
+      "word": "deducción",
+      "start": 191.3,
+      "end": 191.8
+    },
+    {
+      "word": "natural,",
+      "start": 191.8,
+      "end": 192.14
+    },
+    {
+      "word": "un",
+      "start": 192.54,
+      "end": 192.74
+    },
+    {
+      "word": "enfoque",
+      "start": 192.74,
+      "end": 193.06
+    },
+    {
+      "word": "sintáctico",
+      "start": 193.06,
+      "end": 193.68
+    },
+    {
+      "word": "de",
+      "start": 193.68,
+      "end": 193.8
+    },
+    {
+      "word": "la",
+      "start": 193.8,
+      "end": 193.9
+    },
+    {
+      "word": "inferencia,",
+      "start": 193.9,
+      "end": 194.4
+    },
+    {
+      "word": "ciento",
+      "start": 194.88,
+      "end": 195.1
+    },
+    {
+      "word": "treinta",
+      "start": 195.1,
+      "end": 195.46
+    },
+    {
+      "word": "y",
+      "start": 195.46,
+      "end": 195.54
+    },
+    {
+      "word": "cinco,",
+      "start": 195.54,
+      "end": 195.82
+    },
+    {
+      "word": "cuatro",
+      "start": 197.0,
+      "end": 197.4
+    },
+    {
+      "word": "punto",
+      "start": 197.4,
+      "end": 197.68
+    },
+    {
+      "word": "tres,",
+      "start": 197.68,
+      "end": 197.98
+    },
+    {
+      "word": "punto",
+      "start": 198.04,
+      "end": 198.2
+    },
+    {
+      "word": "uno,",
+      "start": 198.2,
+      "end": 198.5
+    },
+    {
+      "word": "reglas",
+      "start": 198.82,
+      "end": 199.26
+    },
+    {
+      "word": "de",
+      "start": 199.26,
+      "end": 199.36
+    },
+    {
+      "word": "introducción",
+      "start": 199.36,
+      "end": 199.88
+    },
+    {
+      "word": "y",
+      "start": 199.88,
+      "end": 200.14
+    },
+    {
+      "word": "de",
+      "start": 200.14,
+      "end": 200.24
+    },
+    {
+      "word": "eliminación,",
+      "start": 200.24,
+      "end": 200.84
+    },
+    {
+      "word": "ciento",
+      "start": 201.9,
+      "end": 202.4
+    },
+    {
+      "word": "treinta",
+      "start": 202.4,
+      "end": 202.76
+    },
+    {
+      "word": "y",
+      "start": 202.76,
+      "end": 202.86
+    },
+    {
+      "word": "cinco,",
+      "start": 202.86,
+      "end": 203.12
+    },
+    {
+      "word": "cuatro",
+      "start": 203.66,
+      "end": 203.98
+    },
+    {
+      "word": "punto",
+      "start": 203.98,
+      "end": 204.28
+    },
+    {
+      "word": "tres,",
+      "start": 204.28,
+      "end": 204.56
+    },
+    {
+      "word": "punto",
+      "start": 204.68,
+      "end": 204.78
+    },
+    {
+      "word": "dos,",
+      "start": 204.78,
+      "end": 205.12
+    },
+    {
+      "word": "conjunción,",
+      "start": 205.5,
+      "end": 206.04
+    },
+    {
+      "word": "ciento",
+      "start": 206.5,
+      "end": 206.82
+    },
+    {
+      "word": "treinta",
+      "start": 206.82,
+      "end": 207.16
+    },
+    {
+      "word": "y",
+      "start": 207.16,
+      "end": 207.28
+    },
+    {
+      "word": "seis,",
+      "start": 207.28,
+      "end": 207.52
+    },
+    {
+      "word": "cuatro",
+      "start": 208.24,
+      "end": 208.78
+    },
+    {
+      "word": "punto",
+      "start": 208.78,
+      "end": 209.06
+    },
+    {
+      "word": "tres,",
+      "start": 209.06,
+      "end": 209.38
+    },
+    {
+      "word": "punto",
+      "start": 209.54,
+      "end": 209.56
+    },
+    {
+      "word": "tres,",
+      "start": 209.56,
+      "end": 209.94
+    },
+    {
+      "word": "implicación,",
+      "start": 210.12,
+      "end": 210.88
+    },
+    {
+      "word": "ciento",
+      "start": 211.22,
+      "end": 211.56
+    },
+    {
+      "word": "treinta",
+      "start": 211.56,
+      "end": 211.92
+    },
+    {
+      "word": "y",
+      "start": 211.92,
+      "end": 212.02
+    },
+    {
+      "word": "ocho,",
+      "start": 212.02,
+      "end": 212.84
+    },
+    {
+      "word": "cuatro",
+      "start": 212.9,
+      "end": 213.3
+    },
+    {
+      "word": "punto",
+      "start": 213.3,
+      "end": 213.58
+    },
+    {
+      "word": "tres,",
+      "start": 213.58,
+      "end": 213.88
+    },
+    {
+      "word": "punto",
+      "start": 213.92,
+      "end": 214.08
+    },
+    {
+      "word": "cuatro,",
+      "start": 214.08,
+      "end": 214.48
+    },
+    {
+      "word": "disunción,",
+      "start": 214.8,
+      "end": 215.42
+    },
+    {
+      "word": "ciento",
+      "start": 215.78,
+      "end": 216.08
+    },
+    {
+      "word": "cuarenta",
+      "start": 216.08,
+      "end": 216.52
+    },
+    {
+      "word": "y",
+      "start": 216.52,
+      "end": 216.6
+    },
+    {
+      "word": "dos,",
+      "start": 216.6,
+      "end": 216.8
+    },
+    {
+      "word": "cuatro",
+      "start": 217.3,
+      "end": 218.16
+    },
+    {
+      "word": "punto",
+      "start": 218.16,
+      "end": 218.4
+    },
+    {
+      "word": "tres,",
+      "start": 218.4,
+      "end": 218.72
+    },
+    {
+      "word": "punto",
+      "start": 218.76,
+      "end": 218.92
+    },
+    {
+      "word": "cinco,",
+      "start": 218.92,
+      "end": 219.3
+    },
+    {
+      "word": "negación,",
+      "start": 219.72,
+      "end": 220.12
+    },
+    {
+      "word": "ciento",
+      "start": 220.52,
+      "end": 220.86
+    },
+    {
+      "word": "cuarenta",
+      "start": 220.86,
+      "end": 221.28
+    },
+    {
+      "word": "y",
+      "start": 221.28,
+      "end": 221.34
+    },
+    {
+      "word": "cuatro,",
+      "start": 221.34,
+      "end": 221.62
+    },
+    {
+      "word": "cuatro",
+      "start": 222.64,
+      "end": 223.32
+    },
+    {
+      "word": "punto",
+      "start": 223.32,
+      "end": 223.56
+    },
+    {
+      "word": "tres,",
+      "start": 223.56,
+      "end": 223.86
+    },
+    {
+      "word": "punto",
+      "start": 224.02,
+      "end": 224.08
+    },
+    {
+      "word": "seis,",
+      "start": 224.08,
+      "end": 224.42
+    },
+    {
+      "word": "cuantificadores,",
+      "start": 224.9,
+      "end": 225.58
+    },
+    {
+      "word": "ciento",
+      "start": 226.12,
+      "end": 226.4
+    },
+    {
+      "word": "cuarenta",
+      "start": 226.4,
+      "end": 226.82
+    },
+    {
+      "word": "y",
+      "start": 226.82,
+      "end": 226.9
+    },
+    {
+      "word": "nueve,",
+      "start": 226.9,
+      "end": 227.16
+    },
+    {
+      "word": "reglas,",
+      "start": 227.16,
+      "end": 228.08
+    },
+    {
+      "word": "ciento",
+      "start": 228.4,
+      "end": 228.76
+    },
+    {
+      "word": "cincuenta",
+      "start": 228.76,
+      "end": 229.22
+    },
+    {
+      "word": "y",
+      "start": 229.22,
+      "end": 229.32
+    },
+    {
+      "word": "cinco,",
+      "start": 229.32,
+      "end": 229.6
+    },
+    {
+      "word": "cuatro",
+      "start": 230.68,
+      "end": 230.94
+    },
+    {
+      "word": "punto",
+      "start": 230.94,
+      "end": 231.24
+    },
+    {
+      "word": "cuatro,",
+      "start": 231.24,
+      "end": 231.6
+    },
+    {
+      "word": "corrección",
+      "start": 232.02,
+      "end": 232.46
+    },
+    {
+      "word": "y",
+      "start": 232.46,
+      "end": 232.56
+    },
+    {
+      "word": "completitud,",
+      "start": 232.56,
+      "end": 233.14
+    },
+    {
+      "word": "ciento",
+      "start": 233.54,
+      "end": 233.84
+    },
+    {
+      "word": "cincuenta",
+      "start": 233.84,
+      "end": 234.3
+    },
+    {
+      "word": "y",
+      "start": 234.3,
+      "end": 234.4
+    },
+    {
+      "word": "siete,",
+      "start": 234.4,
+      "end": 234.64
+    },
+    {
+      "word": "capítulo",
+      "start": 235.66,
+      "end": 236.44
+    },
+    {
+      "word": "cinco",
+      "start": 236.44,
+      "end": 236.78
+    },
+    {
+      "word": "más",
+      "start": 236.78,
+      "end": 237.4
+    },
+    {
+      "word": "allá",
+      "start": 237.4,
+      "end": 237.68
+    },
+    {
+      "word": "de",
+      "start": 237.68,
+      "end": 237.8
+    },
+    {
+      "word": "la",
+      "start": 237.8,
+      "end": 237.88
+    },
+    {
+      "word": "lógica",
+      "start": 237.88,
+      "end": 238.2
+    },
+    {
+      "word": "estándar,",
+      "start": 238.2,
+      "end": 238.74
+    },
+    {
+      "word": "cinco",
+      "start": 239.66,
+      "end": 240.12
+    },
+    {
+      "word": "punto",
+      "start": 240.12,
+      "end": 240.4
+    },
+    {
+      "word": "uno,",
+      "start": 240.4,
+      "end": 240.68
+    },
+    {
+      "word": "introducción,",
+      "start": 241.14,
+      "end": 241.66
+    },
+    {
+      "word": "ciento",
+      "start": 242.08,
+      "end": 242.4
+    },
+    {
+      "word": "sesenta",
+      "start": 242.4,
+      "end": 242.8
+    },
+    {
+      "word": "y",
+      "start": 242.8,
+      "end": 242.9
+    },
+    {
+      "word": "cinco,",
+      "start": 242.9,
+      "end": 243.18
+    },
+    {
+      "word": "cinco",
+      "start": 244.26,
+      "end": 244.62
+    },
+    {
+      "word": "punto",
+      "start": 244.62,
+      "end": 244.88
+    },
+    {
+      "word": "dos,",
+      "start": 244.88,
+      "end": 245.2
+    },
+    {
+      "word": "descripciones",
+      "start": 245.58,
+      "end": 246.04
+    },
+    {
+      "word": "definidas,",
+      "start": 246.04,
+      "end": 246.68
+    },
+    {
+      "word": "ciento",
+      "start": 247.16,
+      "end": 247.4
+    },
+    {
+      "word": "sesenta",
+      "start": 247.4,
+      "end": 247.82
+    },
+    {
+      "word": "y",
+      "start": 247.82,
+      "end": 247.94
+    },
+    {
+      "word": "siete,",
+      "start": 247.94,
+      "end": 248.2
+    },
+    {
+      "word": "cinco",
+      "start": 249.54,
+      "end": 249.86
+    },
+    {
+      "word": "punto",
+      "start": 249.86,
+      "end": 250.14
+    },
+    {
+      "word": "tres,",
+      "start": 250.14,
+      "end": 250.48
+    },
+    {
+      "word": "cuantificación",
+      "start": 250.92,
+      "end": 251.42
+    },
+    {
+      "word": "restringida,",
+      "start": 251.42,
+      "end": 252.2
+    },
+    {
+      "word": "lógica",
+      "start": 252.54,
+      "end": 252.98
+    },
+    {
+      "word": "de",
+      "start": 252.98,
+      "end": 253.12
+    },
+    {
+      "word": "predicados",
+      "start": 253.12,
+      "end": 253.58
+    },
+    {
+      "word": "multivariada,",
+      "start": 253.58,
+      "end": 254.28
+    },
+    {
+      "word": "ciento",
+      "start": 254.56,
+      "end": 254.82
+    },
+    {
+      "word": "어unnendersy",
+      "start": 279.30000000000007,
+      "end": 280.70000000000005
+    },
+    {
+      "word": "saltyboard",
+      "start": 280.70000000000005,
+      "end": 282.1
+    },
+    {
+      "word": "tearlo",
+      "start": 282.1,
+      "end": 282.1
+    },
+    {
+      "word": "sin",
+      "start": 282.1,
+      "end": 283.3
+    },
+    {
+      "word": "mente",
+      "start": 283.3,
+      "end": 283.58
+    },
+    {
+      "word": "de",
+      "start": 283.58,
+      "end": 283.58
+    },
+    {
+      "word": "ayuda",
+      "start": 283.58,
+      "end": 283.58
+    },
+    {
+      "word": "columnaria",
+      "start": 283.58,
+      "end": 283.58
+    },
+    {
+      "word": "fontaine",
+      "start": 283.58,
+      "end": 283.58
+    },
+    {
+      "word": "layers",
+      "start": 283.58,
+      "end": 283.58
+    },
+    {
+      "word": "wenbol",
+      "start": 283.58,
+      "end": 283.58
+    },
+    {
+      "word": "siete",
+      "start": 283.58,
+      "end": 283.58
+    },
+    {
+      "word": "persegu",
+      "start": 283.58,
+      "end": 284.18
+    },
+    {
+      "word": "rains",
+      "start": 284.18,
+      "end": 284.8
+    },
+    {
+      "word": "ultracamp",
+      "start": 284.8,
+      "end": 284.8
+    },
+    {
+      "word": "depression",
+      "start": 284.8,
+      "end": 284.8
+    },
+    {
+      "word": "tablet",
+      "start": 284.8,
+      "end": 284.8
+    },
+    {
+      "word": "5",
+      "start": 284.8,
+      "end": 285.22
+    },
+    {
+      "word": ".5",
+      "start": 285.22,
+      "end": 285.76
+    },
+    {
+      "word": ".4,",
+      "start": 285.76,
+      "end": 286.4
+    },
+    {
+      "word": "sistemas",
+      "start": 286.74,
+      "end": 287.1
+    },
+    {
+      "word": "lógicos",
+      "start": 287.1,
+      "end": 287.68
+    },
+    {
+      "word": "con",
+      "start": 287.68,
+      "end": 287.92
+    },
+    {
+      "word": "más",
+      "start": 287.92,
+      "end": 288.12
+    },
+    {
+      "word": "de",
+      "start": 288.12,
+      "end": 288.26
+    },
+    {
+      "word": "3",
+      "start": 288.26,
+      "end": 288.44
+    },
+    {
+      "word": "valores.",
+      "start": 288.44,
+      "end": 288.8
+    },
+    {
+      "word": "194",
+      "start": 290.66,
+      "end": 291.5
+    },
+    {
+      "word": ".5",
+      "start": 291.5,
+      "end": 292.34
+    },
+    {
+      "word": ".5",
+      "start": 292.34,
+      "end": 292.94
+    },
+    {
+      "word": ".5,",
+      "start": 292.94,
+      "end": 293.54
+    },
+    {
+      "word": "lógicas",
+      "start": 293.88,
+      "end": 294.42
+    },
+    {
+      "word": "tetravalentes",
+      "start": 294.42,
+      "end": 295.1
+    },
+    {
+      "word": "y",
+      "start": 295.1,
+      "end": 295.26
+    },
+    {
+      "word": "la",
+      "start": 295.26,
+      "end": 295.36
+    },
+    {
+      "word": "noción",
+      "start": 295.36,
+      "end": 295.62
+    },
+    {
+      "word": "semántica",
+      "start": 295.62,
+      "end": 296.16
+    },
+    {
+      "word": "de",
+      "start": 296.16,
+      "end": 296.3
+    },
+    {
+      "word": "presuposición.",
+      "start": 296.3,
+      "end": 296.98
+    },
+    {
+      "word": "196",
+      "start": 298.44000000000005,
+      "end": 299.28000000000003
+    },
+    {
+      "word": ".5",
+      "start": 299.28000000000003,
+      "end": 300.12
+    },
+    {
+      "word": ".5",
+      "start": 300.12,
+      "end": 300.66
+    },
+    {
+      "word": ".6,",
+      "start": 300.66,
+      "end": 301.26
+    },
+    {
+      "word": "los",
+      "start": 301.68,
+      "end": 301.76
+    },
+    {
+      "word": "límites",
+      "start": 301.76,
+      "end": 302.16
+    },
+    {
+      "word": "de",
+      "start": 302.16,
+      "end": 302.34
+    },
+    {
+      "word": "las",
+      "start": 302.34,
+      "end": 302.46
+    },
+    {
+      "word": "lógicas",
+      "start": 302.46,
+      "end": 302.82
+    },
+    {
+      "word": "multivalentes",
+      "start": 302.82,
+      "end": 303.5
+    },
+    {
+      "word": "en",
+      "start": 303.5,
+      "end": 303.74
+    },
+    {
+      "word": "el",
+      "start": 303.74,
+      "end": 303.84
+    },
+    {
+      "word": "análisis",
+      "start": 303.84,
+      "end": 304.26
+    },
+    {
+      "word": "de",
+      "start": 304.26,
+      "end": 304.38
+    },
+    {
+      "word": "la",
+      "start": 304.38,
+      "end": 304.48
+    },
+    {
+      "word": "presuposición.",
+      "start": 304.48,
+      "end": 305.16
+    },
+    {
+      "word": "199",
+      "start": 307.16,
+      "end": 308.0
+    },
+    {
+      "word": ".5",
+      "start": 308.0,
+      "end": 308.84
+    },
+    {
+      "word": ".6,",
+      "start": 308.84,
+      "end": 309.48
+    },
+    {
+      "word": "eliminación",
+      "start": 309.84,
+      "end": 310.36
+    },
+    {
+      "word": "de",
+      "start": 310.36,
+      "end": 310.5
+    },
+    {
+      "word": "variables.",
+      "start": 310.5,
+      "end": 310.8
+    },
+    {
+      "word": "201",
+      "start": 311.76,
+      "end": 312.52
+    },
+    {
+      "word": ".6",
+      "start": 312.52,
+      "end": 313.56
+    },
+    {
+      "word": ".1,",
+      "start": 313.56,
+      "end": 314.12
+    },
+    {
+      "word": "aspectos",
+      "start": 314.44,
+      "end": 315.02
+    },
+    {
+      "word": "del",
+      "start": 315.02,
+      "end": 315.16
+    },
+    {
+      "word": "significado",
+      "start": 315.16,
+      "end": 315.76
+    },
+    {
+      "word": "que",
+      "start": 315.76,
+      "end": 316.18
+    },
+    {
+      "word": "no",
+      "start": 316.18,
+      "end": 316.34
+    },
+    {
+      "word": "dependen",
+      "start": 316.34,
+      "end": 316.78
+    },
+    {
+      "word": "de",
+      "start": 316.78,
+      "end": 316.88
+    },
+    {
+      "word": "las",
+      "start": 316.88,
+      "end": 317.02
+    },
+    {
+      "word": "condiciones",
+      "start": 317.02,
+      "end": 317.44
+    },
+    {
+      "word": "de",
+      "start": 317.44,
+      "end": 317.64
+    },
+    {
+      "word": "verdad.",
+      "start": 317.64,
+      "end": 317.88
+    },
+    {
+      "word": "207",
+      "start": 318.86,
+      "end": 319.76
+    },
+    {
+      "word": ".6",
+      "start": 319.76,
+      "end": 320.76
+    },
+    {
+      "word": ".2,",
+      "start": 320.76,
+      "end": 321.32
+    },
+    {
+      "word": "la",
+      "start": 321.76,
+      "end": 321.8
+    },
+    {
+      "word": "confunción",
+      "start": 321.8,
+      "end": 322.32
+    },
+    {
+      "word": "lógica",
+      "start": 322.32,
+      "end": 322.74
+    },
+    {
+      "word": "y",
+      "start": 322.74,
+      "end": 322.9
+    },
+    {
+      "word": "el",
+      "start": 322.9,
+      "end": 323.0
+    },
+    {
+      "word": "orden",
+      "start": 323.0,
+      "end": 323.18
+    },
+    {
+      "word": "de",
+      "start": 323.18,
+      "end": 323.32
+    },
+    {
+      "word": "las",
+      "start": 323.32,
+      "end": 323.48
+    },
+    {
+      "word": "expresiones.",
+      "start": 323.48,
+      "end": 324.0
+    },
+    {
+      "word": "209",
+      "start": 324.52,
+      "end": 325.3
+    },
+    {
+      "word": ".6",
+      "start": 325.3,
+      "end": 326.56
+    },
+    {
+      "word": ".3,",
+      "start": 326.56,
+      "end": 327.14
+    },
+    {
+      "word": "uso",
+      "start": 327.64,
+      "end": 327.76
+    },
+    {
+      "word": "y",
+      "start": 327.76,
+      "end": 327.9
+    },
+    {
+      "word": "principio",
+      "start": 327.9,
+      "end": 328.28
+    },
+    {
+      "word": "de",
+      "start": 328.28,
+      "end": 328.48
+    },
+    {
+      "word": "cooperación.",
+      "start": 328.48,
+      "end": 329.04
+    },
+    {
+      "word": "210",
+      "start": 329.6,
+      "end": 329.94
+    },
+    {
+      "word": ".6",
+      "start": 329.94,
+      "end": 331.42
+    },
+    {
+      "word": ".4,",
+      "start": 331.42,
+      "end": 332.0
+    },
+    {
+      "word": "disunción",
+      "start": 332.54,
+      "end": 332.98
+    },
+    {
+      "word": "inclusiva",
+      "start": 332.98,
+      "end": 333.56
+    },
+    {
+      "word": "y",
+      "start": 333.56,
+      "end": 333.64
+    },
+    {
+      "word": "exclusiva.",
+      "start": 333.64,
+      "end": 334.22
+    },
+    {
+      "word": "211",
+      "start": 334.76,
+      "end": 335.46
+    },
+    {
+      "word": ".6",
+      "start": 335.46,
+      "end": 336.88
+    },
+    {
+      "word": ".5,",
+      "start": 336.88,
+      "end": 337.5
+    },
+    {
+      "word": "disunciones",
+      "start": 337.96,
+      "end": 338.46
+    },
+    {
+      "word": "e",
+      "start": 338.46,
+      "end": 338.62
+    },
+    {
+      "word": "informatividad.",
+      "start": 338.62,
+      "end": 339.26
+    },
+    {
+      "word": "213",
+      "start": 339.26,
+      "end": 340.5
+    },
+    {
+      "word": ".6",
+      "start": 340.5,
+      "end": 341.96
+    },
+    {
+      "word": ".6,",
+      "start": 341.96,
+      "end": 342.56
+    },
+    {
+      "word": "máximas",
+      "start": 342.88,
+      "end": 343.44
+    },
+    {
+      "word": "conversacionales",
+      "start": 343.44,
+      "end": 344.3
+    },
+    {
+      "word": "e",
+      "start": 344.3,
+      "end": 344.38
+    },
+    {
+      "word": "implicaturas",
+      "start": 344.38,
+      "end": 344.94
+    },
+    {
+      "word": "conversacionales.",
+      "start": 344.94,
+      "end": 345.86
+    },
+    {
+      "word": "216",
+      "start": 346.52,
+      "end": 347.64
+    },
+    {
+      "word": ".6",
+      "start": 347.64,
+      "end": 349.36
+    },
+    {
+      "word": ".7,",
+      "start": 349.36,
+      "end": 349.96
+    },
+    {
+      "word": "las",
+      "start": 350.42,
+      "end": 350.46
+    },
+    {
+      "word": "implicaturas",
+      "start": 350.46,
+      "end": 351.04
+    },
+    {
+      "word": "conversacionales",
+      "start": 351.04,
+      "end": 351.86
+    },
+    {
+      "word": "de",
+      "start": 351.86,
+      "end": 351.96
+    },
+    {
+      "word": "las",
+      "start": 351.96,
+      "end": 352.08
+    },
+    {
+      "word": "disunciones.",
+      "start": 352.08,
+      "end": 352.6
+    },
+    {
+      "word": "6",
+      "start": 353.14,
+      "end": 353.36
+    },
+    {
+      "word": ".8,",
+      "start": 353.36,
+      "end": 356.02
+    },
+    {
+      "word": "implicación",
+      "start": 356.5,
+      "end": 357.02
+    },
+    {
+      "word": "e",
+      "start": 357.02,
+      "end": 357.12
+    },
+    {
+      "word": "informatividad.",
+      "start": 357.12,
+      "end": 357.76
+    },
+    {
+      "word": "221",
+      "start": 358.26,
+      "end": 358.96
+    },
+    {
+      "word": ".6",
+      "start": 358.96,
+      "end": 359.84
+    },
+    {
+      "word": ".9,",
+      "start": 359.84,
+      "end": 360.4
+    },
+    {
+      "word": "presuposiciones",
+      "start": 360.86,
+      "end": 361.48
+    },
+    {
+      "word": "e",
+      "start": 361.48,
+      "end": 361.68
+    },
+    {
+      "word": "implicaturas",
+      "start": 361.68,
+      "end": 362.22
+    },
+    {
+      "word": "conversacionales.",
+      "start": 362.22,
+      "end": 363.14
+    },
+    {
+      "word": "224",
+      "start": 363.46,
+      "end": 364.48
+    },
+    {
+      "word": ".6",
+      "start": 364.48,
+      "end": 366.12
+    },
+    {
+      "word": ".10,",
+      "start": 366.12,
+      "end": 366.68
+    },
+    {
+      "word": "implicaturas",
+      "start": 367.1,
+      "end": 367.66
+    },
+    {
+      "word": "convencionales,",
+      "start": 367.66,
+      "end": 368.5
+    },
+    {
+      "word": "presuposiciones",
+      "start": 368.5,
+      "end": 369.54
+    },
+    {
+      "word": "e",
+      "start": 369.54,
+      "end": 369.72
+    },
+    {
+      "word": "implicaciones.",
+      "start": 369.72,
+      "end": 370.4
+    },
+    {
+      "word": "226",
+      "start": 371.86,
+      "end": 373.14
+    },
+    {
+      "word": ".7,",
+      "start": 373.14,
+      "end": 374.08
+    },
+    {
+      "word": "sintaxis",
+      "start": 374.6,
+      "end": 375.2
+    },
+    {
+      "word": "formal.",
+      "start": 375.2,
+      "end": 375.52
+    }
+  ]
+}
