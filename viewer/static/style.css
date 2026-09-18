@@ -5052,3 +5052,23 @@ body[data-theme="dark"] .study-score.is-high {
   background: var(--accent);
   box-shadow: inset 0 0 0 2px currentColor;
 }
+
+.reading-progress-chips { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.reading-progress-chips[hidden] { display: none; }
+.reading-progress-chip {
+  padding: 4px 9px; border: 1px solid currentColor; border-radius: 999px;
+  font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.reading-progress-zen { display: none; }
+body.zen-mode .reading-progress-zen:not([hidden]) {
+  display: flex; position: fixed; top: 16px; right: 20px; z-index: 70;
+  color: #202020; background: #fff1e5; border-radius: 24px;
+}
+body.zen-mode .reading-progress-zen .reading-progress-chip { font-size: 17px; padding: 8px 14px; }
+@media (max-width: 600px) {
+  .topbar > .reading-progress-chips { gap: 3px; }
+  .topbar > .reading-progress-chips .reading-progress-chip { font-size: 10px; padding: 3px 5px; }
+  body.zen-mode .reading-progress-zen { top: 8px; right: 8px; }
+  body.zen-mode .reading-progress-zen .reading-progress-chip { font-size: 14px; }
+}
+@media print { .reading-progress-chips { display: none !important; } }

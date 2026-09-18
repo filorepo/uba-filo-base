@@ -63,6 +63,7 @@ from study import (
     toggle_bookmark,
 )
 from super_guide import public_status as public_super_guide_status, start_generation as start_super_guide
+from comment_audio import comment_audio_source
 from read_aloud import generate_part as generate_read_aloud_part
 from read_aloud import generate_alignment as generate_read_aloud_alignment
 from read_aloud import prepare_manifest as prepare_read_aloud_manifest
@@ -1034,6 +1035,18 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 self._send_json({"error": "repo not found"}, 404)
                 return
             rel_norm = str(source.relative_to(info["root"])).replace("\\", "/")
+            mode = (qs.get("mode") or ["text"])[0]
+            if mode not in ("text", "comments"):
+                self._send_json({"error": "modo de lectura inválido"}, 400)
+                return
+            if mode == "comments":
+                annotations = load_annotations(repo, rel_norm)
+                if "error" in annotations:
+                    self._send_json(annotations, 400)
+                    return
+                source = comment_audio_source(source, annotations.get("annotations", []))
+                # NUL is impossible in a real path: no collision with existing book caches.
+                rel_norm += "\0comments"
             payload = generate_read_aloud_part(BASE_REPO, repo, rel_norm, source, part)
             if "error" in payload:
                 message = str(payload.get("error") or "")
@@ -1074,6 +1087,18 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 self._send_json({"error": "repo not found"}, 404)
                 return
             rel_norm = str(source.relative_to(info["root"])).replace("\\", "/")
+            mode = (qs.get("mode") or ["text"])[0]
+            if mode not in ("text", "comments"):
+                self._send_json({"error": "modo de lectura inválido"}, 400)
+                return
+            if mode == "comments":
+                annotations = load_annotations(repo, rel_norm)
+                if "error" in annotations:
+                    self._send_json(annotations, 400)
+                    return
+                source = comment_audio_source(source, annotations.get("annotations", []))
+                # NUL is impossible in a real path: no collision with existing book caches.
+                rel_norm += "\0comments"
             payload = generate_read_aloud_alignment(BASE_REPO, repo, rel_norm, source, part)
             status = 200 if "error" not in payload else 502
             self._send_json(payload, status)
@@ -1189,9 +1214,23 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 self._send_json({"error": "repo not found"}, 404)
                 return
             rel_norm = str(source.relative_to(info["root"])).replace("\\", "/")
+            mode = body.get("mode", "text")
+            if mode not in ("text", "comments"):
+                self._send_json({"error": "modo de lectura inválido"}, 400)
+                return
+            if mode == "comments":
+                annotations = load_annotations(repo, rel_norm)
+                if "error" in annotations:
+                    self._send_json(annotations, 400)
+                    return
+                source = comment_audio_source(source, annotations.get("annotations", []))
+                # NUL is impossible in a real path: no collision with existing book caches.
+                rel_norm += "\0comments"
             payload = prepare_read_aloud_manifest(BASE_REPO, repo, rel_norm, source)
             status = 200 if "error" not in payload else 400
-            self._send_json(public_read_aloud_manifest(payload, BASE_REPO, source), status)
+            result = public_read_aloud_manifest(payload, BASE_REPO, source)
+            result["mode"] = mode
+            self._send_json(result, status)
             return
 
         if path in {"/api/study-question", "/api/study-guide-question", "/api/study-evaluate", "/api/study-hint", "/api/study-human-review", "/api/study-transcribe", "/api/bookmarks", "/api/super-guide-generate", "/api/super-guide-oral"}:

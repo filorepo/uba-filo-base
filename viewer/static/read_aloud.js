@@ -18,7 +18,7 @@
     const savedRate = Number(localStorage.getItem('uba-read-aloud-speed'));
     if (playbackRates.includes(savedRate)) playbackRate = savedRate;
   } catch (_) { /* Playback remains available without browser storage. */ }
-  const excluded = "script,style,button,textarea,input,.ocr-page,.katex-html,[data-reader-ui],[data-concept-ui],[aria-hidden='true']";
+  const excluded = "script,style,button,textarea,input,.ocr-page,.katex-html,[data-reader-ui]:not([data-reader-ui=comments]),[data-concept-ui],[aria-hidden='true']";
   const blockSelector = "p,li,h1,h2,h3,h4,h5,h6,td,th,pre,blockquote";
 
   function collect(reader) {
@@ -84,8 +84,8 @@
     ui.toggle.disabled = !context;
     ui.toggle.setAttribute("aria-pressed", String(active));
     ui.toggle.classList.toggle("is-loading", Boolean(s?.loading));
-    ui.toggle.setAttribute("aria-label", active ? "Detener y ocultar lectura del Markdown" : "Iniciar lectura del Markdown con voz generada por IA");
-    ui.toggle.title = active ? "Detener y ocultar lectura" : "Leer en voz alta";
+    ui.toggle.title = active ? "Detener y ocultar lectura" : context?.mode === "comments" ? "Leer comentarios en voz alta (voz IA)" : "Leer texto en voz alta (voz IA)";
+    ui.toggle.setAttribute("aria-label", ui.toggle.title);
     ui.player.hidden = !active;
     ui.practicePrompt.hidden = !s?.practiceHold;
     ui.recall.setAttribute('aria-pressed', String(Boolean(s?.recallEnabled)));
@@ -93,9 +93,9 @@
     const hold = s?.recallHold || s?.practiceHold;
     if (hold && hold !== shownHold) expandControls(true);
     shownHold = hold;
-    ui.practice.disabled = Boolean(s?.recallEnabled);
-    ui.practiceFrequency.disabled = Boolean(s?.recallEnabled);
-    ui.recall.disabled = !s?.manifest || s.context.repoId === 'base';
+    ui.practice.disabled = context?.mode === "comments" || Boolean(s?.recallEnabled);
+    ui.practiceFrequency.disabled = context?.mode === "comments" || Boolean(s?.recallEnabled);
+    ui.recall.disabled = context?.mode === 'comments' || !s?.manifest || s.context.repoId === 'base';
     const count = s?.recallWindow?.count || 3, seconds = s?.recallWindow?.seconds || 300;
     const cadence = `${count} párrafos o ${format(seconds)} min, al terminar el párrafo`;
     ui.recall.title = `Comprensión oral: ${cadence}. Tres preguntas por ronda · consume API`;
@@ -200,7 +200,7 @@
 
   function fetchPart(s, part) {
     if (s.parts.has(part)) return s.parts.get(part);
-    const params = new URLSearchParams({repo:s.context.repoId, path:s.context.path, part:String(part)});
+    const params = new URLSearchParams({repo:s.context.repoId, path:s.context.path, mode:s.context.mode || "text", part:String(part)});
     const promise = Promise.all([
       fetch(`/api/read-aloud-audio?${params}`, {signal:s.abort.signal}).then(async response => {
         if (!response.ok) await responseJson(response);
@@ -279,7 +279,7 @@
         clearHighlight();
         if (s.recallEnabled) recallTick(s, true);
         if (s.recallHold) return;
-        if (!s.recallEnabled && s.intent && s.practiceEligible && ui.practice.checked && !s.practiced.has(part) &&
+        if (!s.recallEnabled && s.intent && s.practiceEligible && ui.practice.checked && s.context.mode !== "comments" && !s.practiced.has(part) &&
             ((part + 1) % Number(ui.practiceFrequency.value) === 0 || part + 1 === s.manifest.parts)) {
           s.intent = false; s.practiced.add(part); s.practiceHold = {part};
           status("Pausa de recuperación. Generar una pregunta consume API; continuar no."); sync(); return;
@@ -342,8 +342,11 @@
     s.observer.observe(reader, {childList:true, characterData:true, subtree:true});
     try {
       const manifest = await fetch("/api/read-aloud", {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({repo:context.repoId,path:context.path}), signal:s.abort.signal}).then(responseJson);
+        body:JSON.stringify({repo:s.context.repoId,path:s.context.path,mode:s.context.mode || "text"}), signal:s.abort.signal}).then(responseJson);
       if (session !== s) return;
+      if (s.context.mode === "comments" && manifest.mode !== "comments") {
+        throw new Error("Reiniciá el servidor del visor para habilitar el audio de comentarios.");
+      }
       s.manifest = manifest;
       s.paragraphs = window.AudioRecall.paragraphs(manifest);
       s.recallWindow = new window.AudioRecall.Window(s.paragraphs, s.recallConfig?.paragraphs || 3, s.recallConfig?.seconds || 300);
@@ -551,7 +554,7 @@
     get('expand').addEventListener('click', () => expandControls(get('details').hidden));
     ui.recall.addEventListener('click', () => {
       const s=session;
-      if (!s?.manifest) return;
+      if (!s?.manifest || s.context.mode === "comments") return;
       if (!s.paragraphs?.length) { status('No se pueden verificar los párrafos de este audio antiguo frente al Markdown actual. Se conserva el caché y no se activan pausas automáticas.', true); return; }
       s.recallEnabled=!s.recallEnabled;
       cancelRecall(s); resetRecall(s);
@@ -609,7 +612,7 @@
     sync();
   }
   window.ReadAloud = {
-    setContext(repoId, path) { stop(false); context = {repoId,path}; sync(); },
+    setContext(repoId, path, mode = "text") { stop(false); context = {repoId,path,mode}; sync(); },
     stop() { stop(false); },
     resumePractice,
   };

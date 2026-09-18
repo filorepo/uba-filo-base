@@ -1489,6 +1489,23 @@
   let commentsContent = null;
   let commentsScroll = 0;
   let commentsReady = false;
+  const commentsPositions = new Map();
+
+  function commentsPositionKey() {
+    return `uba-comments-scroll:${JSON.stringify([state.repoId, state.path])}`;
+  }
+
+  function rememberCommentsScroll(viewport) {
+    const key = commentsPositionKey();
+    commentsPositions.set(key, viewport.scrollTop);
+    try { sessionStorage.setItem(key, String(viewport.scrollTop)); } catch { /* Memory fallback. */ }
+  }
+
+  function recalledCommentsScroll() {
+    const key = commentsPositionKey();
+    if (commentsPositions.has(key)) return commentsPositions.get(key);
+    try { return Math.max(0, Number(sessionStorage.getItem(key)) || 0); } catch { return 0; }
+  }
 
   function syncCommentsToggle() {
     const button = document.getElementById("comments-view-toggle");
@@ -1501,7 +1518,7 @@
     button.setAttribute("aria-label", label);
   }
 
-  function setCommentsView(on) {
+  function setCommentsView(on, alignComment = true) {
     const reader = state.reader;
     if (!reader || (on && !commentsReady) || Boolean(commentsContent) === on) return;
     const viewport = document.getElementById("viewport");
@@ -1532,6 +1549,7 @@
       comments.forEach(({ann}, index) => {
         const segment = document.createElement("section");
         segment.className = "comments-summary-segment";
+        segment.dataset.annId = ann.id;
         const heading = document.createElement("h2");
         heading.textContent = `Comentario ${index + 1}`;
         const body = document.createElement("div");
@@ -1540,19 +1558,34 @@
         summary.append(segment);
       });
       reader.append(summary);
-      viewport.scrollTop = 0;
+      window.ReadAloud?.setContext(state.repoId, state.path, "comments");
+      viewport.scrollTop = recalledCommentsScroll();
     } else {
+      rememberCommentsScroll(viewport);
+      const top = viewport.getBoundingClientRect().top + viewport.clientTop;
+      const segments = [...reader.querySelectorAll(".comments-summary-segment")];
+      const current = segments.find(segment => segment.getBoundingClientRect().bottom > top)
+        || segments.at(-1);
+      const commentId = current?.dataset.annId;
       reader.replaceChildren(commentsContent);
       commentsContent = null;
       viewport.scrollTop = commentsScroll;
-      window.ReadAloud?.setContext(state.repoId, state.path);
+      if (alignComment && commentId) {
+        const mark = [...reader.querySelectorAll("mark.md-ann-comment[data-ann-id]")]
+          .find(node => node.dataset.annId === commentId);
+        const passage = mark?.closest("p, li, blockquote, h1, h2, h3, h4, h5, h6, td, th") || mark;
+        if (passage) viewport.scrollTop += passage.getBoundingClientRect().top - top;
+      }
+      if (alignComment) window.ReadAloud?.setContext(state.repoId, state.path);
+      else window.ReadAloud?.stop();
     }
     syncConceptToggle();
     syncCommentsToggle();
+    document.dispatchEvent(new CustomEvent("viewer:reading-view-changed", {detail: {reader}}));
   }
 
   function detach() {
-    setCommentsView(false);
+    setCommentsView(false, false);
     commentsReady = false;
     clearTimeout(state.conceptClickTimer);
     clearTimeout(state.conceptKeyTimer);
@@ -1830,6 +1863,9 @@
     const viewport = document.getElementById("viewport");
     if (viewport) {
       viewport.addEventListener("scroll", handleReaderScroll);
+      viewport.addEventListener("scroll", () => {
+        if (commentsContent) rememberCommentsScroll(viewport);
+      }, { passive: true });
     }
     window.addEventListener("resize", () => {
       hideMenu();
