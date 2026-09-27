@@ -12,7 +12,7 @@
     const items = data.manifest?.items ?? fragments.map(f => ({path:f.path,title:f.title,group:'Materiales del parcial'}));
     host.dataset.readerUi = 'true'; host.className = 'reading-list';
     const intro = document.createElement('p');
-    intro.textContent = `${items.length} materiales · Por leer → Iniciado → Leído → Aprendido → Incorporado. Estados personales, no certificación de dominio.`;
+    intro.textContent = `${items.length} materiales · Por leer → Iniciado → Leído → Aprendido → Incorporado · Omitido. Estados personales, no certificación de dominio.`;
     host.append(intro);
     if (data.manifest?.note) { const p=document.createElement('p'); p.className='muted'; p.textContent=data.manifest.note; host.append(p); }
     let group;

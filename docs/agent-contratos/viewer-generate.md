@@ -1,58 +1,14 @@
-# Contrato — Prompts de generación del viewer
+# Contrato — Generar sobre una selección del viewer
 
-El viewer (`python3 viewer/serve.py`) permite, al seleccionar texto en un `.md`, generar Markdown con OpenAI a partir de **6 prompts de la materia**.
+Al seleccionar texto de un Markdown, el menú **Generar** ofrece exactamente cuatro acciones, en este orden y con los mismos IDs en todas las materias: **Traducir**, **Explicación Extendida**, **Simplificar** y **Contrapunto**. Viven en `<repo>/prompts/viewer_generate.json`; la plantilla canónica es [`TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json). No agregar «Tesis vs. objeción» ni «Para el práctico» como subopciones.
 
-## Archivo (obligatorio en cada materia)
+Cada ítem tiene `id`, `title` y `prompt`. `{{selection}}` inserta el fragmento marcado; `{{source}}`, opcional, el bloque de documento abierto. El servidor añade materia, ruta, autor cuando se infiere con seguridad, título y sección cercana. No inventar edición, páginas, citas, fuentes o URL externas. El resultado es Markdown editable que puede copiarse o agregarse como comentario.
 
-```text
-uba-<código>-…/prompts/viewer_generate.json
-```
-
-Plantilla: [`templates/TEMPLATE_VIEWER_GENERATE.json`](../../templates/TEMPLATE_VIEWER_GENERATE.json).
-
-Forma:
-
-```json
-{
-  "version": 1,
-  "items": [
-    { "id": "slug", "title": "Título del menú", "prompt": "… {{selection}} …" }
-  ]
-}
-```
-
-| Campo | Regla |
+| Acción | Forma de salida |
 | --- | --- |
-| `items` | **Exactamente 6** (el viewer toma como máximo 6) |
-| `id` | slug corto, único |
-| `title` | lo que se ve en el menú contextual (no se embebe en el Markdown generado ni en el comentario) |
-| `prompt` | instrucciones al modelo; `{{selection}}` se reemplaza por el texto marcado. Si no está, el viewer concatena el pasaje al final. `{{source}}` (opcional) se reemplaza por el bloque de documento abierto |
+| Traducir | Español académico claro; conservar párrafos, citas, listas, tablas, énfasis, fórmulas, referencias y jerarquía de títulos del Markdown original. Sin prefacio ni conclusión. Si ya está en español, indicarlo brevemente sin parafrasear. Marcar `[ilegible]` donde corresponda; no completar por conjetura. |
+| Explicación Extendida | Seguir el formato de comentario de [`enriquecer-fuente.md`](enriquecer-fuente.md): desarrollo interpretativo detallado pero contenido, con `## Idea central` y `## Cómo funciona` (o sección equivalente), y `## Para recordar` solo si suma. Tabla, mapa mínimo o flechas cuando aclaren una relación. No insertar imagen externa sin URL verificada provista por el pasaje o documento. |
+| Simplificar | Explicación muy simple, accesible y didáctica: idea en una frase, dos o tres pasos y definiciones cotidianas; ejemplo breve solo si ayuda y señalado como analogía cuando no viene de la fuente. |
+| Contrapunto | Identificar la tesis y hasta dos opiniones contrarias **reconocidas**, con autor/corriente solo si se conoce con seguridad; distinguir objeción explícita del documento de postura externa. Si no hay contrapunto confiable, expresar una tensión sin atribuciones inventadas. |
 
-No embeber estos prompts en `AGENTS.md`. Filo-base (carrera) no tiene el archivo: el botón no aparece.
-
-## Contexto del documento abierto
-
-El POST `/api/generate` manda `path` (el `.md` que se está leyendo). El server arma un bloque **Documento abierto** y lo pega al prompt:
-
-- materia (label del repo)
-- ruta relativa
-- autor si la ruta pasa por `externos/<autor>/`
-- título (primer heading o `## Resumen — …`)
-- sección cercana al pasaje (último heading antes de la selección, si aparece en el archivo)
-- unidad / fecha de clase si se infieren de la ruta
-
-No hace falta un formulario extra: la referencia sale del archivo. El modelo no debe inventar edición ni páginas que no figuren en ese bloque o en el pasaje.
-
-## Flujo
-
-1. Selección en un `.md` → menú Resaltar / Comentar / **Generar** (spark de colores).
-2. Generar abre los 6 títulos, incluido «Explicación extendida» (desarrollo académico y didáctico del pasaje).
-3. El server arma `prompt + selección + documento abierto`, llama a OpenAI (`OPENAI_API_KEY` en el entorno del viewer) y muestra **solo el cuerpo** (sin encabezados `#` / títulos genéricos). Se puede **copiar** o **agregar como comentario** sobre el pasaje (sidecar `.meta/`), sin repetir el título del menú.
-
-Si se usan fórmulas, deben ser KaTeX delimitado: `$...$` en línea o `$$...$$` en bloque. Nunca dejar comandos TeX (`\Rightarrow`, `\text`, etc.) fuera de esos delimitadores.
-
-Modelo: `SK_LLM_MODEL` o `VIEWER_LLM_MODEL`, default `gpt-5-mini`.
-
-## Al onboardar
-
-Copiar la plantilla a `prompts/viewer_generate.json` y adaptar títulos/prompts al perfil de la materia (`logica` vs `filosofia`). Skill `uba-filo-materia-onboard`.
+El servidor preserva títulos Markdown útiles y elimina únicamente un encabezado redundante que repita la acción. Traducir conserva intacta la jerarquía de títulos. Fórmulas en KaTeX: `$...$` o `$$...$$`, nunca comandos TeX sueltos. Modelo: `SK_LLM_MODEL` o `VIEWER_LLM_MODEL`, por defecto `gpt-5-mini`.

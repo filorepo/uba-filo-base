@@ -5,6 +5,7 @@
 .reading-row[data-reading-state="2"] { --reading-background: #dbf1d9; --reading-ink: #19391d; --reading-border: #98bf96; }
 .reading-row[data-reading-state="3"] { --reading-background: #205638; --reading-ink: #f3fff5; --reading-border: #4e8565; }
 .reading-row[data-reading-state="4"] { --reading-background: linear-gradient(110deg, #f7dede, #f9e7cb, #f4f0c8, #d8ecd8, #d8e8f4, #e4dcf2); --reading-ink: #252332; --reading-border: #aea0bd; }
+.reading-row[data-reading-state="5"] { --reading-background: #e5e5e5; --reading-ink: #444444; --reading-border: #aaaaaa; }
 /* Keep explicit ink independent of reader/zen link overrides. Color is supplemental:
    the selected state remains visible in text, including for color-blind readers. */
 body .reader .reading-row > a, body.zen-mode .reader .reading-row > a { color: var(--reading-ink); text-decoration: underline; text-underline-offset: .18em; }
@@ -13,8 +14,10 @@ body .reader .reading-row > a, body.zen-mode .reader .reading-row > a { color: v
 body[data-theme="dark"] .reading-row[data-reading-state="0"] { --reading-background: #482b30; --reading-ink: #ffe9e9; --reading-border: #87535b; }
 body[data-theme="dark"] .reading-row[data-reading-state="1"] { --reading-background: #493e20; --reading-ink: #fff3cc; --reading-border: #8f7a3d; }
 body[data-theme="dark"] .reading-row[data-reading-state="2"] { --reading-background: #c7e5c5; --reading-ink: #19391d; --reading-border: #90b88d; }
+body[data-theme="dark"] .reading-row[data-reading-state="5"] { --reading-background: #36393c; --reading-ink: #dedede; --reading-border: #74797d; }
 body.zen-mode .reading-row[data-reading-state="0"] { --reading-background: #fbe5e5; --reading-ink: #3c2020; --reading-border: #d9a3a3; }
 body.zen-mode .reading-row[data-reading-state="1"] { --reading-background: #fff0bd; --reading-ink: #40320d; --reading-border: #c9ae56; }
+body.zen-mode .reading-row[data-reading-state="5"] { --reading-background: #e5e5e5; --reading-ink: #444444; --reading-border: #aaaaaa; }
 .reading-row > a, .reading-row > span { min-width: 0; overflow-wrap: anywhere; }
 .reading-controls { display: grid; grid-template-columns: repeat(2, minmax(9rem, 1fr)); gap: .65rem; }
 .reading-controls .learning-select-field { min-width: 0; font-size: .8rem; }

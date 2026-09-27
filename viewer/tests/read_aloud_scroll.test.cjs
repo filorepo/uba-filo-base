@@ -59,3 +59,31 @@ test('does not restart smooth movement every frame or at a nearby period',()=>{
   assert.equal(run(600,{session:{scrolledPoint:'0:1'}}).length,0);
   assert.equal(run(600,{session:{scrollUntil:1500}}).length,0);
 });
+
+
+test('comments without periods advance before the spoken line leaves the usable area',()=>{
+  const session={context:{mode:'comments'},followPointEnd:null,followWordEnd:2};
+  assert.equal(run(600,{session}).length,0);
+  assert.equal(run(700,{session:{...session,followWordEnd:3}}).length,0);
+  assert.equal(run(700,{session}).length,1);
+  assert.equal(run(700,{session:{...session,context:{mode:'text'}}}).length,0);
+});
+
+test('comment block endings trigger following after the threshold; normal text still waits for periods',()=>{
+  const track=source.slice(source.indexOf('  function track('),source.indexOf('  function tick('));
+  function boundary(mode, endsBlock, endsAtPoint=false) {
+    const node={isConnected:true};
+    const word={endsBlock,endsAtPoint,range:{start:node,end:node,from:0,to:4}};
+    const s={context:{mode},audio:{currentTime:1},timing:[{expected:0,end:2}],domMap:[0],domWords:[word]};
+    const scope={session:s,refreshDocument:()=>{},scrollToRange:()=>{},clearHighlight:()=>{},
+      A:{atTime:()=>0},document:{createRange:()=>({setStart(){},setEnd(){}})},window:{}};
+    vm.createContext(scope);
+    vm.runInContext(track+'\ntrack(session);',scope);
+    assert.equal(s.followWordEnd,2);
+    return s.followPointEnd;
+  }
+  assert.equal(boundary('comments',true),2);
+  assert.equal(boundary('comments',false),null);
+  assert.equal(boundary('text',true),null);
+  assert.equal(boundary('text',false,true),2);
+});

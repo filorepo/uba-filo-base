@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 PROMPTS_REL = "prompts/viewer_generate.json"
 SELECTION_PLACEHOLDER = "{{selection}}"
 SOURCE_PLACEHOLDER = "{{source}}"
-MAX_ITEMS = 6
+MAX_ITEMS = 4
 MAX_SELECTION = 24_000
 MAX_SOURCE_BYTES = 2_500_000
 OPENAI_URL = "https://api.openai.com/v1/responses"
@@ -23,18 +23,14 @@ DEFAULT_MODEL = os.environ.get("SK_LLM_MODEL") or os.environ.get(
 )
 
 SYSTEM = (
-    "Sos tutor de una materia de Filosofía (FI UBA). "
-    "Respondé SIEMPRE en Markdown de nota: cuerpo continuo, **negrita** en términos clave, "
-    "cursiva, listas, tablas si hay una distinción, flechas ASCII (→) si ordenan un movimiento, "
-    "KaTeX ($...$ / $$...$$) para fórmulas: cada comando TeX (por ejemplo, "
-    "\\Rightarrow, \\text o \\infty) debe quedar íntegramente dentro de esos "
-    "delimitadores; nunca escribas comandos TeX sueltos. "
-    "PROHIBIDO: encabezados Markdown (# ## ###), títulos genéricos "
-    "('Explicar el pasaje', 'Observación sobre el pasaje', 'Nota', 'Respuesta', 'Comentario'), "
-    "preámbulo ('acá va el resumen'), fences ``` alrededor de todo el texto, mermaid. "
-    "Empezá directo por el contenido: el título de la acción ya está en la interfaz. "
-    "Si el mensaje trae 'Documento abierto', usá autor/obra/sección de ahí; "
-    "no inventes edición, páginas ni Stephanus si no aparecen en el pasaje o en ese bloque."
+    "Sos tutor de una materia de Filosofía (FI UBA). Respondé en Markdown claro y fiel "
+    "al pasaje, aprovechando párrafos, subtítulos, listas o tablas cuando mejoren la lectura. "
+    "Las fórmulas usan KaTeX ($...$ o $$...$$); nunca dejes comandos TeX sueltos. "
+    "No agregues un encabezado que repita el nombre de la acción ni fences alrededor de toda la respuesta. "
+    "Si el mensaje trae 'Documento abierto', usá autor, obra y sección de ahí; "
+    "no inventes edición, páginas ni referencias. "
+    "En traducciones conservá la estructura Markdown del original. "
+    "No inventes URLs de imágenes externas."
 )
 
 ATX_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
@@ -124,7 +120,7 @@ def _is_chrome_heading(text: str, menu_title: str = "") -> bool:
 
 
 def demote_headings(text: str, menu_title: str = "") -> str:
-    """Drop chrome titles; turn remaining ATX headings into bold (no H1–H6)."""
+    """Drop redundant action titles while preserving useful Markdown headings."""
     lines = (text or "").splitlines()
     out: list[str] = []
     leading = True
@@ -143,7 +139,7 @@ def demote_headings(text: str, menu_title: str = "") -> str:
             heading = atx.group(2).strip()
             if _is_chrome_heading(heading, menu_title):
                 continue
-            out.append(f"**{heading}**")
+            out.append(line)
             continue
         out.append(line)
     return "\n".join(out).strip()
@@ -562,7 +558,8 @@ def generate_markdown(
     source = build_source(repo_root, rel_path, selection, course_label)
     user = compose_user_prompt(chosen["prompt"], selection, source.get("block") or "")
     try:
-        markdown = demote_headings(_call_openai(SYSTEM, user), chosen["title"])
+        raw = _call_openai(SYSTEM, user)
+        markdown = raw.strip() if chosen["id"] == "traducir" else demote_headings(raw, chosen["title"])
     except RuntimeError as exc:
         return {"error": str(exc)}
     out: dict[str, Any] = {

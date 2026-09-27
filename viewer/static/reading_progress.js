@@ -7,7 +7,7 @@
   const chips = document.createElement('div');
   chips.className = 'reading-progress-chips';
   chips.hidden = true;
-  chips.innerHTML = '<span class="reading-progress-chip" data-reading-minutes></span><span class="reading-progress-chip" data-reading-percent></span>';
+  chips.innerHTML = '<span class="reading-progress-chip" data-reading-time aria-label="Tiempo de lectura restante"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-reading-minutes></span></span><span class="reading-progress-chip" data-reading-completion aria-label="Progreso de lectura"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg><span data-reading-percent></span></span>';
   const zen = chips.cloneNode(true);
   zen.classList.add('reading-progress-zen');
   document.querySelector('.topbar').insertBefore(chips, document.querySelector('.topbar-actions'));
@@ -32,12 +32,15 @@
     const fraction = extent ? (extent - viewport.scrollTop <= 1 ? 1 : Math.max(0, Math.min(1, viewport.scrollTop / extent))) : 0;
     const percent = Math.floor(fraction * 100);
     const minutes = Math.ceil(words * (1 - fraction) / WORDS_PER_MINUTE);
-    const remainingMinutes = minutes > 60 ? minutes % 60 : minutes;
-    const duration = `${minutes > 60 ? `${Math.floor(minutes / 60)} hs ` : ''}${remainingMinutes} ${remainingMinutes === 1 ? 'minuto' : 'minutos'}`;
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    const duration = hours ? `${hours} h${remainingMinutes ? ` ${remainingMinutes} min` : ''}` : `${minutes} min`;
     for (const el of [chips, zen]) {
       el.hidden = false;
-      el.querySelector('[data-reading-minutes]').textContent = `≈ ${duration} restantes`;
+      el.querySelector('[data-reading-minutes]').textContent = `≈ ${duration}`;
       el.querySelector('[data-reading-percent]').textContent = `${percent}%`;
+      el.querySelector('[data-reading-time]').setAttribute('aria-label', `Tiempo de lectura restante: aproximadamente ${duration}`);
+      el.querySelector('[data-reading-completion]').setAttribute('aria-label', `Progreso de lectura: ${percent}%`);
       el.title = `Lectura estimada a ${WORDS_PER_MINUTE} palabras/minuto. Progreso según posición en la página.`;
     }
   }

@@ -19,7 +19,7 @@ class ReadingListTests(unittest.TestCase):
             reading.update(self.root, {'path':'book.md', 'state':state})
         reading.update(self.root, {'path':'book.md', 'priority':'★★★'})
         item = reading.catalog(self.root, 'final')['progress']['book.md']
-        self.assertEqual(item, {'state':'Incorporado', 'priority':'★★★'})
+        self.assertEqual(item, {'state':'Omitido', 'priority':'★★★'})
         self.assertEqual((self.root / 'book.md').read_text(), 'Source')
 
     def test_reject_invalid(self):

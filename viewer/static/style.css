@@ -5056,19 +5056,31 @@ body[data-theme="dark"] .study-score.is-high {
 .reading-progress-chips { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .reading-progress-chips[hidden] { display: none; }
 .reading-progress-chip {
-  padding: 4px 9px; border: 1px solid currentColor; border-radius: 999px;
-  font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 8px; border: 1px solid currentColor; border-radius: 999px;
+  font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
+.reading-progress-chip svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .reading-progress-zen { display: none; }
 body.zen-mode .reading-progress-zen:not([hidden]) {
-  display: flex; position: fixed; top: 16px; right: 20px; z-index: 70;
-  color: #202020; background: #fff1e5; border-radius: 24px;
+  display: flex; position: fixed; top: 12px; right: 16px; z-index: 70;
+  color: #4b403a; background: #fff1e5; border-radius: 24px;
 }
-body.zen-mode .reading-progress-zen .reading-progress-chip { font-size: 17px; padding: 8px 14px; }
+body.zen-mode .reading-progress-zen .reading-progress-chip { font-size: 12px; padding: 5px 8px; }
 @media (max-width: 600px) {
   .topbar > .reading-progress-chips { gap: 3px; }
-  .topbar > .reading-progress-chips .reading-progress-chip { font-size: 10px; padding: 3px 5px; }
+  .topbar > .reading-progress-chips .reading-progress-chip { font-size: 10px; padding: 3px 5px; gap: 3px; }
+  .topbar > .reading-progress-chips .reading-progress-chip svg { width: 12px; height: 12px; }
   body.zen-mode .reading-progress-zen { top: 8px; right: 8px; }
-  body.zen-mode .reading-progress-zen .reading-progress-chip { font-size: 14px; }
 }
 @media print { .reading-progress-chips { display: none !important; } }
+
+/* Las imágenes verificadas de comentarios Markdown no deben desbordar el popup. */
+.ann-hover-body img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  height: auto;
+  object-fit: contain;
+  margin: 0.65rem auto;
+}

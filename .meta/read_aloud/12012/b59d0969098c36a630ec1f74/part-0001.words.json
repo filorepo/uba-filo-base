@@ -1,0 +1,2691 @@
+{
+  "version": 1,
+  "repo": "12012",
+  "path": "bibliografia/practica/turing_los_aparatos_de_computacion_y_la_inteligencia_ojo_de_la_mente.md",
+  "part": 0,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-09-26T15:55:15.198527+00:00",
+  "duration": 204.32,
+  "words": [
+    {
+      "word": "Los",
+      "start": 0.0,
+      "end": 0.2
+    },
+    {
+      "word": "aparatos",
+      "start": 0.2,
+      "end": 0.76
+    },
+    {
+      "word": "de",
+      "start": 0.76,
+      "end": 0.84
+    },
+    {
+      "word": "computación",
+      "start": 0.84,
+      "end": 1.46
+    },
+    {
+      "word": "y",
+      "start": 1.46,
+      "end": 1.8
+    },
+    {
+      "word": "la",
+      "start": 1.8,
+      "end": 1.9
+    },
+    {
+      "word": "inteligencia",
+      "start": 1.9,
+      "end": 2.56
+    },
+    {
+      "word": "IMTutin,",
+      "start": 2.56,
+      "end": 3.42
+    },
+    {
+      "word": "transcripción",
+      "start": 4.0,
+      "end": 4.64
+    },
+    {
+      "word": "revisada",
+      "start": 4.64,
+      "end": 5.18
+    },
+    {
+      "word": "de",
+      "start": 5.18,
+      "end": 5.34
+    },
+    {
+      "word": "la",
+      "start": 5.34,
+      "end": 5.44
+    },
+    {
+      "word": "edición",
+      "start": 5.44,
+      "end": 5.76
+    },
+    {
+      "word": "de",
+      "start": 5.76,
+      "end": 5.96
+    },
+    {
+      "word": "El",
+      "start": 5.96,
+      "end": 6.08
+    },
+    {
+      "word": "Ofo",
+      "start": 6.08,
+      "end": 6.26
+    },
+    {
+      "word": "de",
+      "start": 6.26,
+      "end": 6.4
+    },
+    {
+      "word": "la",
+      "start": 6.4,
+      "end": 6.48
+    },
+    {
+      "word": "Mente,",
+      "start": 6.48,
+      "end": 6.76
+    },
+    {
+      "word": "fuente,",
+      "start": 7.36,
+      "end": 7.8
+    },
+    {
+      "word": "Computing",
+      "start": 8.2,
+      "end": 8.7
+    },
+    {
+      "word": "Machinery",
+      "start": 8.7,
+      "end": 9.06
+    },
+    {
+      "word": "and",
+      "start": 9.06,
+      "end": 9.34
+    },
+    {
+      "word": "Intelligence,",
+      "start": 9.34,
+      "end": 9.78
+    },
+    {
+      "word": "Mind,",
+      "start": 10.38,
+      "end": 10.64
+    },
+    {
+      "word": "Volumen",
+      "start": 11.0,
+      "end": 11.42
+    },
+    {
+      "word": "LEX,",
+      "start": 11.42,
+      "end": 12.12
+    },
+    {
+      "word": "número",
+      "start": 12.54,
+      "end": 12.78
+    },
+    {
+      "word": "236,",
+      "start": 12.78,
+      "end": 13.9
+    },
+    {
+      "word": "1950.",
+      "start": 14.18,
+      "end": 14.7
+    },
+    {
+      "word": "El",
+      "start": 15.82,
+      "end": 16.04
+    },
+    {
+      "word": "juego",
+      "start": 16.04,
+      "end": 16.26
+    },
+    {
+      "word": "de",
+      "start": 16.26,
+      "end": 16.46
+    },
+    {
+      "word": "la",
+      "start": 16.46,
+      "end": 16.56
+    },
+    {
+      "word": "initación.",
+      "start": 16.56,
+      "end": 17.04
+    },
+    {
+      "word": "Me",
+      "start": 17.64,
+      "end": 17.92
+    },
+    {
+      "word": "propongo",
+      "start": 17.92,
+      "end": 18.32
+    },
+    {
+      "word": "considerar",
+      "start": 18.32,
+      "end": 18.94
+    },
+    {
+      "word": "la",
+      "start": 18.94,
+      "end": 19.08
+    },
+    {
+      "word": "pregunta",
+      "start": 19.08,
+      "end": 19.36
+    },
+    {
+      "word": "siguiente.",
+      "start": 19.36,
+      "end": 19.7
+    },
+    {
+      "word": "¿Saben",
+      "start": 20.38,
+      "end": 20.74
+    },
+    {
+      "word": "pensar",
+      "start": 20.74,
+      "end": 21.1
+    },
+    {
+      "word": "las",
+      "start": 21.1,
+      "end": 21.36
+    },
+    {
+      "word": "máquinas?",
+      "start": 21.36,
+      "end": 21.72
+    },
+    {
+      "word": "Correspondería",
+      "start": 22.48,
+      "end": 23.2
+    },
+    {
+      "word": "comenzar",
+      "start": 23.2,
+      "end": 23.66
+    },
+    {
+      "word": "por",
+      "start": 23.66,
+      "end": 23.82
+    },
+    {
+      "word": "definiciones",
+      "start": 23.82,
+      "end": 24.32
+    },
+    {
+      "word": "de",
+      "start": 24.32,
+      "end": 24.54
+    },
+    {
+      "word": "los",
+      "start": 24.54,
+      "end": 24.66
+    },
+    {
+      "word": "términos",
+      "start": 24.66,
+      "end": 25.06
+    },
+    {
+      "word": "máquina",
+      "start": 25.06,
+      "end": 25.38
+    },
+    {
+      "word": "y",
+      "start": 25.38,
+      "end": 25.74
+    },
+    {
+      "word": "pensar.",
+      "start": 25.74,
+      "end": 26.08
+    },
+    {
+      "word": "Las",
+      "start": 26.58,
+      "end": 26.9
+    },
+    {
+      "word": "definiciones",
+      "start": 26.9,
+      "end": 27.48
+    },
+    {
+      "word": "podrían",
+      "start": 27.48,
+      "end": 27.98
+    },
+    {
+      "word": "formularse",
+      "start": 27.98,
+      "end": 28.62
+    },
+    {
+      "word": "de",
+      "start": 28.62,
+      "end": 28.72
+    },
+    {
+      "word": "manera",
+      "start": 28.72,
+      "end": 28.94
+    },
+    {
+      "word": "tal",
+      "start": 28.94,
+      "end": 29.28
+    },
+    {
+      "word": "que",
+      "start": 29.28,
+      "end": 29.8
+    },
+    {
+      "word": "reflejen",
+      "start": 29.8,
+      "end": 30.28
+    },
+    {
+      "word": "en",
+      "start": 30.28,
+      "end": 30.4
+    },
+    {
+      "word": "la",
+      "start": 30.4,
+      "end": 30.5
+    },
+    {
+      "word": "mayor",
+      "start": 30.5,
+      "end": 30.78
+    },
+    {
+      "word": "medida",
+      "start": 30.78,
+      "end": 31.06
+    },
+    {
+      "word": "posible",
+      "start": 31.06,
+      "end": 31.56
+    },
+    {
+      "word": "el",
+      "start": 31.56,
+      "end": 32.12
+    },
+    {
+      "word": "uso",
+      "start": 32.12,
+      "end": 32.32
+    },
+    {
+      "word": "normal",
+      "start": 32.32,
+      "end": 32.64
+    },
+    {
+      "word": "de",
+      "start": 32.64,
+      "end": 32.8
+    },
+    {
+      "word": "las",
+      "start": 32.8,
+      "end": 32.94
+    },
+    {
+      "word": "palabras,",
+      "start": 32.94,
+      "end": 33.26
+    },
+    {
+      "word": "pero",
+      "start": 33.82,
+      "end": 34.06
+    },
+    {
+      "word": "tal",
+      "start": 34.06,
+      "end": 34.26
+    },
+    {
+      "word": "actitud",
+      "start": 34.26,
+      "end": 34.62
+    },
+    {
+      "word": "es",
+      "start": 34.62,
+      "end": 34.8
+    },
+    {
+      "word": "peligrosa.",
+      "start": 34.8,
+      "end": 35.34
+    },
+    {
+      "word": "Si",
+      "start": 35.96,
+      "end": 36.16
+    },
+    {
+      "word": "el",
+      "start": 36.16,
+      "end": 36.28
+    },
+    {
+      "word": "significado",
+      "start": 36.28,
+      "end": 36.82
+    },
+    {
+      "word": "de",
+      "start": 36.82,
+      "end": 36.94
+    },
+    {
+      "word": "las",
+      "start": 36.94,
+      "end": 37.06
+    },
+    {
+      "word": "palabras",
+      "start": 37.06,
+      "end": 37.4
+    },
+    {
+      "word": "máquina",
+      "start": 37.4,
+      "end": 37.84
+    },
+    {
+      "word": "y",
+      "start": 37.84,
+      "end": 38.28
+    },
+    {
+      "word": "pensar",
+      "start": 38.28,
+      "end": 38.58
+    },
+    {
+      "word": "ha",
+      "start": 38.58,
+      "end": 39.22
+    },
+    {
+      "word": "de",
+      "start": 39.22,
+      "end": 39.34
+    },
+    {
+      "word": "determinarse",
+      "start": 39.34,
+      "end": 40.04
+    },
+    {
+      "word": "mediante",
+      "start": 40.04,
+      "end": 40.36
+    },
+    {
+      "word": "el",
+      "start": 40.36,
+      "end": 40.5
+    },
+    {
+      "word": "análisis",
+      "start": 40.5,
+      "end": 40.88
+    },
+    {
+      "word": "de",
+      "start": 40.88,
+      "end": 41.02
+    },
+    {
+      "word": "la",
+      "start": 41.02,
+      "end": 41.12
+    },
+    {
+      "word": "forma",
+      "start": 41.12,
+      "end": 41.4
+    },
+    {
+      "word": "en",
+      "start": 41.4,
+      "end": 41.68
+    },
+    {
+      "word": "que",
+      "start": 41.68,
+      "end": 41.78
+    },
+    {
+      "word": "se",
+      "start": 41.78,
+      "end": 41.94
+    },
+    {
+      "word": "usan",
+      "start": 41.94,
+      "end": 42.22
+    },
+    {
+      "word": "comúnmente,",
+      "start": 42.22,
+      "end": 42.82
+    },
+    {
+      "word": "resulta",
+      "start": 43.34,
+      "end": 43.9
+    },
+    {
+      "word": "difícil",
+      "start": 43.9,
+      "end": 44.18
+    },
+    {
+      "word": "escapar",
+      "start": 44.18,
+      "end": 44.72
+    },
+    {
+      "word": "a",
+      "start": 44.72,
+      "end": 44.92
+    },
+    {
+      "word": "la",
+      "start": 44.92,
+      "end": 45.0
+    },
+    {
+      "word": "conclusión",
+      "start": 45.0,
+      "end": 45.62
+    },
+    {
+      "word": "de",
+      "start": 45.62,
+      "end": 46.1
+    },
+    {
+      "word": "que",
+      "start": 46.1,
+      "end": 46.2
+    },
+    {
+      "word": "el",
+      "start": 46.2,
+      "end": 46.3
+    },
+    {
+      "word": "significado",
+      "start": 46.3,
+      "end": 46.9
+    },
+    {
+      "word": "y",
+      "start": 46.9,
+      "end": 47.04
+    },
+    {
+      "word": "la",
+      "start": 47.04,
+      "end": 47.12
+    },
+    {
+      "word": "respuesta",
+      "start": 47.12,
+      "end": 47.46
+    },
+    {
+      "word": "a",
+      "start": 47.46,
+      "end": 47.68
+    },
+    {
+      "word": "la",
+      "start": 47.68,
+      "end": 47.74
+    },
+    {
+      "word": "pregunta",
+      "start": 47.74,
+      "end": 48.1
+    },
+    {
+      "word": "saben",
+      "start": 48.1,
+      "end": 48.9
+    },
+    {
+      "word": "pensar",
+      "start": 48.9,
+      "end": 49.38
+    },
+    {
+      "word": "las",
+      "start": 49.38,
+      "end": 49.78
+    },
+    {
+      "word": "máquinas.",
+      "start": 49.78,
+      "end": 50.22
+    },
+    {
+      "word": "Debe",
+      "start": 50.68,
+      "end": 51.0
+    },
+    {
+      "word": "buscarse",
+      "start": 51.0,
+      "end": 51.52
+    },
+    {
+      "word": "en",
+      "start": 51.52,
+      "end": 51.6
+    },
+    {
+      "word": "una",
+      "start": 51.6,
+      "end": 51.7
+    },
+    {
+      "word": "encuesta",
+      "start": 51.7,
+      "end": 52.0
+    },
+    {
+      "word": "estadística",
+      "start": 52.0,
+      "end": 52.74
+    },
+    {
+      "word": "como",
+      "start": 52.74,
+      "end": 53.26
+    },
+    {
+      "word": "las",
+      "start": 53.26,
+      "end": 53.44
+    },
+    {
+      "word": "que",
+      "start": 53.44,
+      "end": 53.58
+    },
+    {
+      "word": "hace",
+      "start": 53.58,
+      "end": 53.76
+    },
+    {
+      "word": "Gallup.",
+      "start": 53.76,
+      "end": 54.1
+    },
+    {
+      "word": "Esto",
+      "start": 54.699999999999996,
+      "end": 54.98
+    },
+    {
+      "word": "es",
+      "start": 54.98,
+      "end": 55.18
+    },
+    {
+      "word": "absurdo.",
+      "start": 55.18,
+      "end": 55.66
+    },
+    {
+      "word": "En",
+      "start": 56.28,
+      "end": 56.48
+    },
+    {
+      "word": "lugar",
+      "start": 56.48,
+      "end": 56.7
+    },
+    {
+      "word": "de",
+      "start": 56.7,
+      "end": 56.88
+    },
+    {
+      "word": "intentar",
+      "start": 56.88,
+      "end": 57.24
+    },
+    {
+      "word": "tal",
+      "start": 57.24,
+      "end": 57.54
+    },
+    {
+      "word": "definición,",
+      "start": 57.54,
+      "end": 58.08
+    },
+    {
+      "word": "reemplazaré",
+      "start": 58.58,
+      "end": 59.12
+    },
+    {
+      "word": "la",
+      "start": 59.12,
+      "end": 59.24
+    },
+    {
+      "word": "pregunta",
+      "start": 59.24,
+      "end": 59.52
+    },
+    {
+      "word": "por",
+      "start": 59.52,
+      "end": 59.84
+    },
+    {
+      "word": "otra,",
+      "start": 59.84,
+      "end": 60.06
+    },
+    {
+      "word": "estrechamente",
+      "start": 60.48,
+      "end": 61.12
+    },
+    {
+      "word": "relacionada",
+      "start": 61.12,
+      "end": 61.78
+    },
+    {
+      "word": "con",
+      "start": 61.78,
+      "end": 61.94
+    },
+    {
+      "word": "la",
+      "start": 61.94,
+      "end": 62.06
+    },
+    {
+      "word": "primera",
+      "start": 62.06,
+      "end": 62.34
+    },
+    {
+      "word": "y",
+      "start": 62.34,
+      "end": 62.88
+    },
+    {
+      "word": "expresada",
+      "start": 62.88,
+      "end": 63.42
+    },
+    {
+      "word": "en",
+      "start": 63.42,
+      "end": 63.58
+    },
+    {
+      "word": "términos",
+      "start": 63.58,
+      "end": 63.96
+    },
+    {
+      "word": "de",
+      "start": 63.96,
+      "end": 64.06
+    },
+    {
+      "word": "relativa",
+      "start": 64.06,
+      "end": 64.48
+    },
+    {
+      "word": "ambigüedad.",
+      "start": 64.48,
+      "end": 65.08
+    },
+    {
+      "word": "La",
+      "start": 65.9,
+      "end": 66.08
+    },
+    {
+      "word": "nueva",
+      "start": 66.08,
+      "end": 66.28
+    },
+    {
+      "word": "forma",
+      "start": 66.28,
+      "end": 66.62
+    },
+    {
+      "word": "del",
+      "start": 66.62,
+      "end": 66.84
+    },
+    {
+      "word": "problema",
+      "start": 66.84,
+      "end": 67.24
+    },
+    {
+      "word": "puede",
+      "start": 67.24,
+      "end": 67.88
+    },
+    {
+      "word": "describirse",
+      "start": 67.88,
+      "end": 68.56
+    },
+    {
+      "word": "en",
+      "start": 68.56,
+      "end": 68.68
+    },
+    {
+      "word": "términos",
+      "start": 68.68,
+      "end": 69.08
+    },
+    {
+      "word": "de",
+      "start": 69.08,
+      "end": 69.18
+    },
+    {
+      "word": "un",
+      "start": 69.18,
+      "end": 69.3
+    },
+    {
+      "word": "juego",
+      "start": 69.3,
+      "end": 69.5
+    },
+    {
+      "word": "que",
+      "start": 69.5,
+      "end": 69.7
+    },
+    {
+      "word": "llamaremos",
+      "start": 69.7,
+      "end": 70.16
+    },
+    {
+      "word": "juego",
+      "start": 70.16,
+      "end": 70.84
+    },
+    {
+      "word": "de",
+      "start": 70.84,
+      "end": 71.06
+    },
+    {
+      "word": "la",
+      "start": 71.06,
+      "end": 71.18
+    },
+    {
+      "word": "imitación.",
+      "start": 71.18,
+      "end": 71.64
+    },
+    {
+      "word": "En",
+      "start": 72.46,
+      "end": 72.66
+    },
+    {
+      "word": "él",
+      "start": 72.66,
+      "end": 72.76
+    },
+    {
+      "word": "participan",
+      "start": 72.76,
+      "end": 73.36
+    },
+    {
+      "word": "tres",
+      "start": 73.36,
+      "end": 73.6
+    },
+    {
+      "word": "personas,",
+      "start": 73.6,
+      "end": 74.04
+    },
+    {
+      "word": "un",
+      "start": 74.6,
+      "end": 74.78
+    },
+    {
+      "word": "hombre",
+      "start": 74.78,
+      "end": 75.02
+    },
+    {
+      "word": "A,",
+      "start": 75.02,
+      "end": 75.3
+    },
+    {
+      "word": "una",
+      "start": 75.72,
+      "end": 75.82
+    },
+    {
+      "word": "mujer",
+      "start": 75.82,
+      "end": 76.1
+    },
+    {
+      "word": "B",
+      "start": 76.1,
+      "end": 76.32
+    },
+    {
+      "word": "y",
+      "start": 76.32,
+      "end": 76.82
+    },
+    {
+      "word": "un",
+      "start": 76.82,
+      "end": 76.92
+    },
+    {
+      "word": "interrogador",
+      "start": 76.92,
+      "end": 77.44
+    },
+    {
+      "word": "C,",
+      "start": 77.44,
+      "end": 77.72
+    },
+    {
+      "word": "que",
+      "start": 78.12,
+      "end": 78.2
+    },
+    {
+      "word": "puede",
+      "start": 78.2,
+      "end": 78.4
+    },
+    {
+      "word": "ser",
+      "start": 78.4,
+      "end": 78.62
+    },
+    {
+      "word": "hombre",
+      "start": 78.62,
+      "end": 78.86
+    },
+    {
+      "word": "o",
+      "start": 78.86,
+      "end": 79.14
+    },
+    {
+      "word": "mujer.",
+      "start": 79.14,
+      "end": 79.4
+    },
+    {
+      "word": "El",
+      "start": 80.08,
+      "end": 80.56
+    },
+    {
+      "word": "interrogador",
+      "start": 80.56,
+      "end": 81.04
+    },
+    {
+      "word": "permanece",
+      "start": 81.04,
+      "end": 81.56
+    },
+    {
+      "word": "en",
+      "start": 81.56,
+      "end": 81.68
+    },
+    {
+      "word": "un",
+      "start": 81.68,
+      "end": 81.78
+    },
+    {
+      "word": "cuarto,",
+      "start": 81.78,
+      "end": 82.08
+    },
+    {
+      "word": "separado",
+      "start": 82.42,
+      "end": 82.98
+    },
+    {
+      "word": "de",
+      "start": 82.98,
+      "end": 83.14
+    },
+    {
+      "word": "las",
+      "start": 83.14,
+      "end": 83.28
+    },
+    {
+      "word": "otras",
+      "start": 83.28,
+      "end": 83.52
+    },
+    {
+      "word": "dos",
+      "start": 83.52,
+      "end": 83.7
+    },
+    {
+      "word": "personas.",
+      "start": 83.7,
+      "end": 84.14
+    },
+    {
+      "word": "El",
+      "start": 84.8,
+      "end": 84.96
+    },
+    {
+      "word": "objeto",
+      "start": 84.96,
+      "end": 85.26
+    },
+    {
+      "word": "del",
+      "start": 85.26,
+      "end": 85.46
+    },
+    {
+      "word": "juego",
+      "start": 85.46,
+      "end": 85.66
+    },
+    {
+      "word": "para",
+      "start": 85.66,
+      "end": 85.9
+    },
+    {
+      "word": "el",
+      "start": 85.9,
+      "end": 86.02
+    },
+    {
+      "word": "interrogador",
+      "start": 86.02,
+      "end": 86.68
+    },
+    {
+      "word": "es",
+      "start": 86.68,
+      "end": 87.12
+    },
+    {
+      "word": "determinar",
+      "start": 87.12,
+      "end": 87.6
+    },
+    {
+      "word": "cuál",
+      "start": 87.6,
+      "end": 87.9
+    },
+    {
+      "word": "de",
+      "start": 87.9,
+      "end": 88.06
+    },
+    {
+      "word": "los",
+      "start": 88.06,
+      "end": 88.16
+    },
+    {
+      "word": "otros",
+      "start": 88.16,
+      "end": 88.36
+    },
+    {
+      "word": "dos",
+      "start": 88.36,
+      "end": 88.64
+    },
+    {
+      "word": "es",
+      "start": 88.64,
+      "end": 89.16
+    },
+    {
+      "word": "el",
+      "start": 89.16,
+      "end": 89.32
+    },
+    {
+      "word": "hombre",
+      "start": 89.32,
+      "end": 89.52
+    },
+    {
+      "word": "y",
+      "start": 89.52,
+      "end": 89.82
+    },
+    {
+      "word": "cuál",
+      "start": 89.82,
+      "end": 89.94
+    },
+    {
+      "word": "la",
+      "start": 89.94,
+      "end": 90.1
+    },
+    {
+      "word": "mujer.",
+      "start": 90.1,
+      "end": 90.32
+    },
+    {
+      "word": "Los",
+      "start": 91.02,
+      "end": 91.32
+    },
+    {
+      "word": "conoce",
+      "start": 91.32,
+      "end": 91.72
+    },
+    {
+      "word": "por",
+      "start": 91.72,
+      "end": 91.88
+    },
+    {
+      "word": "los",
+      "start": 91.88,
+      "end": 92.02
+    },
+    {
+      "word": "róculos",
+      "start": 92.02,
+      "end": 92.38
+    },
+    {
+      "word": "X",
+      "start": 92.38,
+      "end": 92.8
+    },
+    {
+      "word": "y",
+      "start": 92.8,
+      "end": 93.16
+    },
+    {
+      "word": "Y,",
+      "start": 93.16,
+      "end": 93.36
+    },
+    {
+      "word": "y",
+      "start": 93.9,
+      "end": 94.12
+    },
+    {
+      "word": "al",
+      "start": 94.12,
+      "end": 94.22
+    },
+    {
+      "word": "final",
+      "start": 94.22,
+      "end": 94.44
+    },
+    {
+      "word": "del",
+      "start": 94.44,
+      "end": 94.64
+    },
+    {
+      "word": "juego",
+      "start": 94.64,
+      "end": 94.96
+    },
+    {
+      "word": "debe",
+      "start": 94.96,
+      "end": 95.5
+    },
+    {
+      "word": "decir",
+      "start": 95.5,
+      "end": 95.82
+    },
+    {
+      "word": "que",
+      "start": 95.82,
+      "end": 96.0
+    },
+    {
+      "word": "X",
+      "start": 96.0,
+      "end": 96.32
+    },
+    {
+      "word": "es",
+      "start": 96.32,
+      "end": 96.54
+    },
+    {
+      "word": "A",
+      "start": 96.54,
+      "end": 96.72
+    },
+    {
+      "word": "o",
+      "start": 96.72,
+      "end": 97.18
+    },
+    {
+      "word": "Y",
+      "start": 97.18,
+      "end": 97.32
+    },
+    {
+      "word": "es",
+      "start": 97.32,
+      "end": 97.72
+    },
+    {
+      "word": "B,",
+      "start": 97.72,
+      "end": 97.88
+    },
+    {
+      "word": "o",
+      "start": 98.3,
+      "end": 98.42
+    },
+    {
+      "word": "bien",
+      "start": 98.42,
+      "end": 98.56
+    },
+    {
+      "word": "que",
+      "start": 98.56,
+      "end": 98.7
+    },
+    {
+      "word": "X",
+      "start": 98.7,
+      "end": 98.94
+    },
+    {
+      "word": "es",
+      "start": 98.94,
+      "end": 99.14
+    },
+    {
+      "word": "B",
+      "start": 99.14,
+      "end": 99.3
+    },
+    {
+      "word": "e",
+      "start": 99.3,
+      "end": 99.76
+    },
+    {
+      "word": "Y",
+      "start": 99.76,
+      "end": 99.9
+    },
+    {
+      "word": "es",
+      "start": 99.9,
+      "end": 100.3
+    },
+    {
+      "word": "A.",
+      "start": 100.3,
+      "end": 100.46
+    },
+    {
+      "word": "Se",
+      "start": 101.06,
+      "end": 101.3
+    },
+    {
+      "word": "permite",
+      "start": 101.3,
+      "end": 101.6
+    },
+    {
+      "word": "al",
+      "start": 101.6,
+      "end": 101.76
+    },
+    {
+      "word": "interrogador",
+      "start": 101.76,
+      "end": 102.34
+    },
+    {
+      "word": "formular",
+      "start": 102.34,
+      "end": 102.8
+    },
+    {
+      "word": "a",
+      "start": 102.8,
+      "end": 103.1
+    },
+    {
+      "word": "y",
+      "start": 103.1,
+      "end": 103.28
+    },
+    {
+      "word": "b",
+      "start": 103.28,
+      "end": 103.4
+    },
+    {
+      "word": "preguntas",
+      "start": 103.4,
+      "end": 103.9
+    },
+    {
+      "word": "como",
+      "start": 103.9,
+      "end": 104.22
+    },
+    {
+      "word": "las",
+      "start": 104.22,
+      "end": 104.36
+    },
+    {
+      "word": "siguientes.",
+      "start": 104.36,
+      "end": 104.8
+    },
+    {
+      "word": "¿Puede",
+      "start": 105.56,
+      "end": 105.78
+    },
+    {
+      "word": "decirme",
+      "start": 105.78,
+      "end": 106.24
+    },
+    {
+      "word": "X",
+      "start": 106.24,
+      "end": 106.56
+    },
+    {
+      "word": "de",
+      "start": 106.56,
+      "end": 106.82
+    },
+    {
+      "word": "que",
+      "start": 106.82,
+      "end": 106.92
+    },
+    {
+      "word": "largo",
+      "start": 106.92,
+      "end": 107.12
+    },
+    {
+      "word": "tiene",
+      "start": 107.12,
+      "end": 107.42
+    },
+    {
+      "word": "el",
+      "start": 107.42,
+      "end": 107.6
+    },
+    {
+      "word": "pelo?",
+      "start": 107.6,
+      "end": 107.74
+    },
+    {
+      "word": "Ahora",
+      "start": 107.74,
+      "end": 108.7
+    },
+    {
+      "word": "supongamos",
+      "start": 108.7,
+      "end": 109.3
+    },
+    {
+      "word": "que",
+      "start": 109.3,
+      "end": 109.54
+    },
+    {
+      "word": "X",
+      "start": 109.54,
+      "end": 109.84
+    },
+    {
+      "word": "es",
+      "start": 109.84,
+      "end": 110.08
+    },
+    {
+      "word": "en",
+      "start": 110.08,
+      "end": 110.2
+    },
+    {
+      "word": "realidad",
+      "start": 110.2,
+      "end": 110.48
+    },
+    {
+      "word": "A.",
+      "start": 110.48,
+      "end": 110.86
+    },
+    {
+      "word": "A",
+      "start": 111.32,
+      "end": 111.74
+    },
+    {
+      "word": "debe",
+      "start": 111.74,
+      "end": 111.9
+    },
+    {
+      "word": "responder.",
+      "start": 111.9,
+      "end": 112.34
+    },
+    {
+      "word": "El",
+      "start": 113.06,
+      "end": 113.26
+    },
+    {
+      "word": "objeto",
+      "start": 113.26,
+      "end": 113.56
+    },
+    {
+      "word": "de",
+      "start": 113.56,
+      "end": 113.76
+    },
+    {
+      "word": "A",
+      "start": 113.76,
+      "end": 113.88
+    },
+    {
+      "word": "en",
+      "start": 113.88,
+      "end": 113.96
+    },
+    {
+      "word": "el",
+      "start": 113.96,
+      "end": 114.08
+    },
+    {
+      "word": "juego",
+      "start": 114.08,
+      "end": 114.36
+    },
+    {
+      "word": "es",
+      "start": 114.36,
+      "end": 114.94
+    },
+    {
+      "word": "tratar",
+      "start": 114.94,
+      "end": 115.16
+    },
+    {
+      "word": "de",
+      "start": 115.16,
+      "end": 115.38
+    },
+    {
+      "word": "inducir",
+      "start": 115.38,
+      "end": 115.74
+    },
+    {
+      "word": "a",
+      "start": 115.74,
+      "end": 115.84
+    },
+    {
+      "word": "C",
+      "start": 115.84,
+      "end": 116.02
+    },
+    {
+      "word": "a",
+      "start": 116.02,
+      "end": 116.46
+    },
+    {
+      "word": "hacer",
+      "start": 116.46,
+      "end": 116.68
+    },
+    {
+      "word": "una",
+      "start": 116.68,
+      "end": 116.84
+    },
+    {
+      "word": "identificación",
+      "start": 116.84,
+      "end": 117.48
+    },
+    {
+      "word": "equivocada.",
+      "start": 117.48,
+      "end": 118.1
+    },
+    {
+      "word": "Por",
+      "start": 118.82,
+      "end": 119.02
+    },
+    {
+      "word": "consiguiente",
+      "start": 119.02,
+      "end": 119.56
+    },
+    {
+      "word": "su",
+      "start": 119.56,
+      "end": 119.74
+    },
+    {
+      "word": "respuesta",
+      "start": 119.74,
+      "end": 120.18
+    },
+    {
+      "word": "podría",
+      "start": 120.18,
+      "end": 120.52
+    },
+    {
+      "word": "ser",
+      "start": 120.52,
+      "end": 120.78
+    },
+    {
+      "word": "por",
+      "start": 120.78,
+      "end": 120.96
+    },
+    {
+      "word": "ejemplo,",
+      "start": 120.96,
+      "end": 121.28
+    },
+    {
+      "word": "tengo",
+      "start": 121.86,
+      "end": 122.08
+    },
+    {
+      "word": "corte",
+      "start": 122.08,
+      "end": 122.52
+    },
+    {
+      "word": "de",
+      "start": 122.52,
+      "end": 122.58
+    },
+    {
+      "word": "pelo",
+      "start": 122.58,
+      "end": 122.8
+    },
+    {
+      "word": "escalonado,",
+      "start": 122.8,
+      "end": 123.38
+    },
+    {
+      "word": "y",
+      "start": 123.72,
+      "end": 123.94
+    },
+    {
+      "word": "los",
+      "start": 123.94,
+      "end": 124.08
+    },
+    {
+      "word": "mechones",
+      "start": 124.08,
+      "end": 124.38
+    },
+    {
+      "word": "más",
+      "start": 124.38,
+      "end": 124.62
+    },
+    {
+      "word": "largos",
+      "start": 124.62,
+      "end": 125.06
+    },
+    {
+      "word": "tienen",
+      "start": 125.06,
+      "end": 125.56
+    },
+    {
+      "word": "unos",
+      "start": 125.56,
+      "end": 125.78
+    },
+    {
+      "word": "23",
+      "start": 125.78,
+      "end": 126.22
+    },
+    {
+      "word": "centímetros.",
+      "start": 126.22,
+      "end": 126.86
+    },
+    {
+      "word": "Para",
+      "start": 127.72,
+      "end": 127.96
+    },
+    {
+      "word": "que",
+      "start": 127.96,
+      "end": 128.1
+    },
+    {
+      "word": "el",
+      "start": 128.1,
+      "end": 128.2
+    },
+    {
+      "word": "interrogador",
+      "start": 128.2,
+      "end": 128.74
+    },
+    {
+      "word": "no",
+      "start": 128.74,
+      "end": 128.96
+    },
+    {
+      "word": "reciba",
+      "start": 128.96,
+      "end": 129.32
+    },
+    {
+      "word": "indicios",
+      "start": 129.32,
+      "end": 129.8
+    },
+    {
+      "word": "por",
+      "start": 129.8,
+      "end": 130.0
+    },
+    {
+      "word": "los",
+      "start": 130.0,
+      "end": 130.16
+    },
+    {
+      "word": "tonos",
+      "start": 130.16,
+      "end": 130.46
+    },
+    {
+      "word": "de",
+      "start": 130.46,
+      "end": 130.56
+    },
+    {
+      "word": "voz,",
+      "start": 130.56,
+      "end": 130.76
+    },
+    {
+      "word": "las",
+      "start": 131.22,
+      "end": 131.36
+    },
+    {
+      "word": "respuestas",
+      "start": 131.36,
+      "end": 131.82
+    },
+    {
+      "word": "se",
+      "start": 131.82,
+      "end": 132.04
+    },
+    {
+      "word": "dan",
+      "start": 132.04,
+      "end": 132.16
+    },
+    {
+      "word": "por",
+      "start": 132.16,
+      "end": 132.32
+    },
+    {
+      "word": "escrito,",
+      "start": 132.32,
+      "end": 132.64
+    },
+    {
+      "word": "o",
+      "start": 133.04,
+      "end": 133.26
+    },
+    {
+      "word": "mejor",
+      "start": 133.26,
+      "end": 133.48
+    },
+    {
+      "word": "aún,",
+      "start": 133.48,
+      "end": 133.72
+    },
+    {
+      "word": "escritas",
+      "start": 134.06,
+      "end": 134.5
+    },
+    {
+      "word": "a",
+      "start": 134.5,
+      "end": 134.6
+    },
+    {
+      "word": "máquina.",
+      "start": 134.6,
+      "end": 134.82
+    },
+    {
+      "word": "Lo",
+      "start": 135.42000000000002,
+      "end": 135.9
+    },
+    {
+      "word": "ideal",
+      "start": 135.9,
+      "end": 136.18
+    },
+    {
+      "word": "es",
+      "start": 136.18,
+      "end": 136.38
+    },
+    {
+      "word": "tener",
+      "start": 136.38,
+      "end": 136.54
+    },
+    {
+      "word": "un",
+      "start": 136.54,
+      "end": 136.74
+    },
+    {
+      "word": "tele",
+      "start": 136.74,
+      "end": 136.94
+    },
+    {
+      "word": "impresor",
+      "start": 136.94,
+      "end": 137.44
+    },
+    {
+      "word": "que",
+      "start": 137.44,
+      "end": 137.84
+    },
+    {
+      "word": "comunique",
+      "start": 137.84,
+      "end": 138.3
+    },
+    {
+      "word": "los",
+      "start": 138.3,
+      "end": 138.46
+    },
+    {
+      "word": "dos",
+      "start": 138.46,
+      "end": 138.62
+    },
+    {
+      "word": "cuartos.",
+      "start": 138.62,
+      "end": 139.08
+    },
+    {
+      "word": "En",
+      "start": 139.72,
+      "end": 139.92
+    },
+    {
+      "word": "forma",
+      "start": 139.92,
+      "end": 140.16
+    },
+    {
+      "word": "alternativa",
+      "start": 140.16,
+      "end": 140.8
+    },
+    {
+      "word": "pueden",
+      "start": 140.8,
+      "end": 141.42
+    },
+    {
+      "word": "repetirse",
+      "start": 141.42,
+      "end": 142.0
+    },
+    {
+      "word": "preguntas",
+      "start": 142.0,
+      "end": 142.36
+    },
+    {
+      "word": "y",
+      "start": 142.36,
+      "end": 142.64
+    },
+    {
+      "word": "respuestas",
+      "start": 142.64,
+      "end": 143.08
+    },
+    {
+      "word": "con",
+      "start": 143.08,
+      "end": 143.3
+    },
+    {
+      "word": "la",
+      "start": 143.3,
+      "end": 143.44
+    },
+    {
+      "word": "ayuda",
+      "start": 143.44,
+      "end": 143.68
+    },
+    {
+      "word": "de",
+      "start": 143.68,
+      "end": 143.84
+    },
+    {
+      "word": "un",
+      "start": 143.84,
+      "end": 143.94
+    },
+    {
+      "word": "intermediario.",
+      "start": 143.94,
+      "end": 144.56
+    },
+    {
+      "word": "El",
+      "start": 145.34,
+      "end": 145.5
+    },
+    {
+      "word": "objeto",
+      "start": 145.5,
+      "end": 145.8
+    },
+    {
+      "word": "del",
+      "start": 145.8,
+      "end": 146.0
+    },
+    {
+      "word": "juego",
+      "start": 146.0,
+      "end": 146.22
+    },
+    {
+      "word": "para",
+      "start": 146.22,
+      "end": 146.46
+    },
+    {
+      "word": "el",
+      "start": 146.46,
+      "end": 146.58
+    },
+    {
+      "word": "tercer",
+      "start": 146.58,
+      "end": 146.76
+    },
+    {
+      "word": "jugador,",
+      "start": 146.76,
+      "end": 147.26
+    },
+    {
+      "word": "B,",
+      "start": 147.66,
+      "end": 147.88
+    },
+    {
+      "word": "es",
+      "start": 148.28,
+      "end": 148.44
+    },
+    {
+      "word": "ayudar",
+      "start": 148.44,
+      "end": 148.76
+    },
+    {
+      "word": "al",
+      "start": 148.76,
+      "end": 148.94
+    },
+    {
+      "word": "interrogador.",
+      "start": 148.94,
+      "end": 149.5
+    },
+    {
+      "word": "La",
+      "start": 150.2,
+      "end": 150.42
+    },
+    {
+      "word": "mejor",
+      "start": 150.42,
+      "end": 150.66
+    },
+    {
+      "word": "estrategia",
+      "start": 150.66,
+      "end": 151.22
+    },
+    {
+      "word": "para",
+      "start": 151.22,
+      "end": 151.4
+    },
+    {
+      "word": "ella",
+      "start": 151.4,
+      "end": 151.64
+    },
+    {
+      "word": "es",
+      "start": 151.64,
+      "end": 151.96
+    },
+    {
+      "word": "dar",
+      "start": 151.96,
+      "end": 152.1
+    },
+    {
+      "word": "probablemente",
+      "start": 152.1,
+      "end": 152.94
+    },
+    {
+      "word": "respuestas",
+      "start": 152.94,
+      "end": 153.78
+    },
+    {
+      "word": "veraces.",
+      "start": 153.78,
+      "end": 154.2
+    },
+    {
+      "word": "Puede",
+      "start": 154.78,
+      "end": 155.12
+    },
+    {
+      "word": "agregar",
+      "start": 155.12,
+      "end": 155.52
+    },
+    {
+      "word": "cosas",
+      "start": 155.52,
+      "end": 155.76
+    },
+    {
+      "word": "como",
+      "start": 155.76,
+      "end": 156.1
+    },
+    {
+      "word": "yo",
+      "start": 156.1,
+      "end": 156.66
+    },
+    {
+      "word": "soy",
+      "start": 156.66,
+      "end": 156.84
+    },
+    {
+      "word": "la",
+      "start": 156.84,
+      "end": 156.96
+    },
+    {
+      "word": "mujer,",
+      "start": 156.96,
+      "end": 157.2
+    },
+    {
+      "word": "no",
+      "start": 157.66,
+      "end": 157.76
+    },
+    {
+      "word": "le",
+      "start": 157.76,
+      "end": 157.88
+    },
+    {
+      "word": "hagas",
+      "start": 157.88,
+      "end": 158.08
+    },
+    {
+      "word": "caso",
+      "start": 158.08,
+      "end": 158.28
+    },
+    {
+      "word": "a",
+      "start": 158.28,
+      "end": 158.42
+    },
+    {
+      "word": "él,",
+      "start": 158.42,
+      "end": 158.56
+    },
+    {
+      "word": "a",
+      "start": 158.86,
+      "end": 158.96
+    },
+    {
+      "word": "sus",
+      "start": 158.96,
+      "end": 159.1
+    },
+    {
+      "word": "respuestas.",
+      "start": 159.1,
+      "end": 159.54
+    },
+    {
+      "word": "Pero",
+      "start": 160.04,
+      "end": 160.32
+    },
+    {
+      "word": "no",
+      "start": 160.32,
+      "end": 160.5
+    },
+    {
+      "word": "tendrá",
+      "start": 160.5,
+      "end": 160.8
+    },
+    {
+      "word": "utilidad",
+      "start": 160.8,
+      "end": 161.22
+    },
+    {
+      "word": "alguna,",
+      "start": 161.22,
+      "end": 161.6
+    },
+    {
+      "word": "puesto",
+      "start": 162.06,
+      "end": 162.28
+    },
+    {
+      "word": "que",
+      "start": 162.28,
+      "end": 162.5
+    },
+    {
+      "word": "el",
+      "start": 162.5,
+      "end": 162.6
+    },
+    {
+      "word": "hombre",
+      "start": 162.6,
+      "end": 162.78
+    },
+    {
+      "word": "puede",
+      "start": 162.78,
+      "end": 163.06
+    },
+    {
+      "word": "hacer",
+      "start": 163.06,
+      "end": 163.32
+    },
+    {
+      "word": "idénticos",
+      "start": 163.32,
+      "end": 163.84
+    },
+    {
+      "word": "comentarios.",
+      "start": 163.84,
+      "end": 164.3
+    },
+    {
+      "word": "Ahora",
+      "start": 165.24,
+      "end": 165.52
+    },
+    {
+      "word": "formulamos",
+      "start": 165.52,
+      "end": 166.08
+    },
+    {
+      "word": "la",
+      "start": 166.08,
+      "end": 166.26
+    },
+    {
+      "word": "pregunta",
+      "start": 166.26,
+      "end": 166.48
+    },
+    {
+      "word": "siguiente.",
+      "start": 166.48,
+      "end": 166.92
+    },
+    {
+      "word": "¿Qué",
+      "start": 167.7,
+      "end": 167.76
+    },
+    {
+      "word": "sucederá",
+      "start": 167.76,
+      "end": 168.28
+    },
+    {
+      "word": "cuando",
+      "start": 168.28,
+      "end": 168.44
+    },
+    {
+      "word": "una",
+      "start": 168.44,
+      "end": 168.74
+    },
+    {
+      "word": "máquina",
+      "start": 168.74,
+      "end": 169.06
+    },
+    {
+      "word": "tome",
+      "start": 169.06,
+      "end": 169.38
+    },
+    {
+      "word": "la",
+      "start": 169.38,
+      "end": 169.5
+    },
+    {
+      "word": "parte",
+      "start": 169.5,
+      "end": 169.74
+    },
+    {
+      "word": "de",
+      "start": 169.74,
+      "end": 169.94
+    },
+    {
+      "word": "A",
+      "start": 169.94,
+      "end": 170.1
+    },
+    {
+      "word": "en",
+      "start": 170.1,
+      "end": 170.6
+    },
+    {
+      "word": "el",
+      "start": 170.6,
+      "end": 170.72
+    },
+    {
+      "word": "juego?",
+      "start": 170.72,
+      "end": 170.9
+    },
+    {
+      "word": "¿Decidirá",
+      "start": 171.18,
+      "end": 171.74
+    },
+    {
+      "word": "equivocadamente",
+      "start": 171.74,
+      "end": 172.54
+    },
+    {
+      "word": "el",
+      "start": 172.54,
+      "end": 172.8
+    },
+    {
+      "word": "interrogador",
+      "start": 172.8,
+      "end": 173.38
+    },
+    {
+      "word": "con",
+      "start": 173.38,
+      "end": 173.6
+    },
+    {
+      "word": "la",
+      "start": 173.6,
+      "end": 173.72
+    },
+    {
+      "word": "misma",
+      "start": 173.72,
+      "end": 173.94
+    },
+    {
+      "word": "frecuencia",
+      "start": 173.94,
+      "end": 174.54
+    },
+    {
+      "word": "cuando",
+      "start": 174.54,
+      "end": 175.14
+    },
+    {
+      "word": "se",
+      "start": 175.14,
+      "end": 175.38
+    },
+    {
+      "word": "juega",
+      "start": 175.38,
+      "end": 175.68
+    },
+    {
+      "word": "así",
+      "start": 175.68,
+      "end": 175.9
+    },
+    {
+      "word": "el",
+      "start": 175.9,
+      "end": 176.06
+    },
+    {
+      "word": "juego,",
+      "start": 176.06,
+      "end": 176.34
+    },
+    {
+      "word": "como",
+      "start": 176.76,
+      "end": 176.96
+    },
+    {
+      "word": "ocurre",
+      "start": 176.96,
+      "end": 177.36
+    },
+    {
+      "word": "cuando",
+      "start": 177.36,
+      "end": 177.56
+    },
+    {
+      "word": "en",
+      "start": 177.56,
+      "end": 177.78
+    },
+    {
+      "word": "él",
+      "start": 177.78,
+      "end": 177.88
+    },
+    {
+      "word": "participan",
+      "start": 177.88,
+      "end": 178.54
+    },
+    {
+      "word": "un",
+      "start": 178.54,
+      "end": 178.8
+    },
+    {
+      "word": "hombre",
+      "start": 178.8,
+      "end": 179.06
+    },
+    {
+      "word": "y",
+      "start": 179.06,
+      "end": 179.3
+    },
+    {
+      "word": "una",
+      "start": 179.3,
+      "end": 179.46
+    },
+    {
+      "word": "mujer?",
+      "start": 179.46,
+      "end": 179.76
+    },
+    {
+      "word": "Con",
+      "start": 180.52,
+      "end": 180.76
+    },
+    {
+      "word": "estas",
+      "start": 180.76,
+      "end": 180.98
+    },
+    {
+      "word": "preguntas,",
+      "start": 180.98,
+      "end": 181.48
+    },
+    {
+      "word": "reemplazamos",
+      "start": 182.0,
+      "end": 182.54
+    },
+    {
+      "word": "la",
+      "start": 182.54,
+      "end": 182.72
+    },
+    {
+      "word": "nuestra",
+      "start": 182.72,
+      "end": 182.96
+    },
+    {
+      "word": "original.",
+      "start": 182.96,
+      "end": 183.44
+    },
+    {
+      "word": "¿Saben",
+      "start": 184.08,
+      "end": 184.4
+    },
+    {
+      "word": "pensar",
+      "start": 184.4,
+      "end": 184.8
+    },
+    {
+      "word": "las",
+      "start": 184.8,
+      "end": 185.06
+    },
+    {
+      "word": "máquinas?",
+      "start": 185.06,
+      "end": 185.46
+    },
+    {
+      "word": "Crítica",
+      "start": 186.22,
+      "end": 186.7
+    },
+    {
+      "word": "del",
+      "start": 186.7,
+      "end": 186.86
+    },
+    {
+      "word": "nuevo",
+      "start": 186.86,
+      "end": 187.04
+    },
+    {
+      "word": "problema.",
+      "start": 187.04,
+      "end": 187.52
+    },
+    {
+      "word": "Además",
+      "start": 188.13,
+      "end": 188.5
+    },
+    {
+      "word": "de",
+      "start": 188.5,
+      "end": 188.76
+    },
+    {
+      "word": "preguntar",
+      "start": 188.76,
+      "end": 189.28
+    },
+    {
+      "word": "cuál",
+      "start": 189.28,
+      "end": 189.9
+    },
+    {
+      "word": "es",
+      "start": 189.9,
+      "end": 190.08
+    },
+    {
+      "word": "la",
+      "start": 190.08,
+      "end": 190.18
+    },
+    {
+      "word": "respuesta",
+      "start": 190.18,
+      "end": 190.54
+    },
+    {
+      "word": "a",
+      "start": 190.54,
+      "end": 190.92
+    },
+    {
+      "word": "esta",
+      "start": 190.92,
+      "end": 191.12
+    },
+    {
+      "word": "nueva",
+      "start": 191.12,
+      "end": 191.32
+    },
+    {
+      "word": "formulación",
+      "start": 191.32,
+      "end": 192.0
+    },
+    {
+      "word": "de",
+      "start": 192.0,
+      "end": 192.08
+    },
+    {
+      "word": "la",
+      "start": 192.08,
+      "end": 192.2
+    },
+    {
+      "word": "pregunta,",
+      "start": 192.2,
+      "end": 192.46
+    },
+    {
+      "word": "cabe",
+      "start": 193.22,
+      "end": 193.52
+    },
+    {
+      "word": "añadir.",
+      "start": 193.52,
+      "end": 194.06
+    },
+    {
+      "word": "¿Merece",
+      "start": 194.66,
+      "end": 195.02
+    },
+    {
+      "word": "la",
+      "start": 195.02,
+      "end": 195.14
+    },
+    {
+      "word": "pena",
+      "start": 195.14,
+      "end": 195.3
+    },
+    {
+      "word": "investigar",
+      "start": 195.3,
+      "end": 195.94
+    },
+    {
+      "word": "esta",
+      "start": 195.94,
+      "end": 196.12
+    },
+    {
+      "word": "nueva",
+      "start": 196.12,
+      "end": 196.34
+    },
+    {
+      "word": "pregunta?",
+      "start": 196.34,
+      "end": 196.76
+    },
+    {
+      "word": "Decidimos",
+      "start": 197.6,
+      "end": 198.2
+    },
+    {
+      "word": "investigarla",
+      "start": 198.2,
+      "end": 198.96
+    },
+    {
+      "word": "sin",
+      "start": 198.96,
+      "end": 199.48
+    },
+    {
+      "word": "mayores",
+      "start": 199.48,
+      "end": 199.9
+    },
+    {
+      "word": "titubeos",
+      "start": 199.9,
+      "end": 200.48
+    },
+    {
+      "word": "y",
+      "start": 200.48,
+      "end": 200.96
+    },
+    {
+      "word": "con",
+      "start": 200.96,
+      "end": 201.12
+    },
+    {
+      "word": "ello",
+      "start": 201.12,
+      "end": 201.32
+    },
+    {
+      "word": "cortamos",
+      "start": 201.32,
+      "end": 202.12
+    },
+    {
+      "word": "por",
+      "start": 202.12,
+      "end": 202.34
+    },
+    {
+      "word": "lo",
+      "start": 202.34,
+      "end": 202.46
+    },
+    {
+      "word": "sano",
+      "start": 202.46,
+      "end": 202.72
+    },
+    {
+      "word": "un",
+      "start": 202.72,
+      "end": 203.22
+    },
+    {
+      "word": "infinito",
+      "start": 203.22,
+      "end": 203.7
+    },
+    {
+      "word": "retroceso.",
+      "start": 203.7,
+      "end": 204.32
+    }
+  ]
+}

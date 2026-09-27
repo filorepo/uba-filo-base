@@ -168,6 +168,11 @@
   function markShown(repoId, path) {
     state.shownRepoId = repoId;
     state.shownPath = path || null;
+    // Markdown y packs conservan su restauración específica (página OCR / expandibles).
+    // Las demás rutas restauran el desplazamiento del viewport una vez montadas.
+    if (path == null || (!String(path).endsWith(".md") && !String(path).startsWith("__tag__/"))) {
+      restoreMdPos(repoId, path || "__home__", null);
+    }
     window.dispatchEvent(
       new CustomEvent("viewer:context-changed", {
         detail: { repoId, path: path || null },
@@ -1338,7 +1343,8 @@
     if (state.restoringPos) return;
     clearTimeout(state.posTimer);
     if (state.shownRepoId !== state.repoId || state.shownPath !== state.path) return;
-    if (!state.repoId || !state.path || (extOf(state.path) !== ".md" && !state.path.startsWith("__tag__/"))) return;
+    if (!state.repoId) return;
+    const path = state.path || "__home__";
     const vp = els.viewport;
     if (!vp) return;
     const rec = {
@@ -1346,11 +1352,11 @@
       scrollHeight: vp.scrollHeight,
       ratio: vp.scrollHeight > 0 ? vp.scrollTop / vp.scrollHeight : 0,
       page: visibleOcrPage(),
-      expanded: state.path.startsWith("__tag__/")
+      expanded: path.startsWith("__tag__/")
         ? [...vp.querySelectorAll(".tag-frag.is-open, .tag-frag-summary.is-open")].map(el => el.id) : undefined,
     };
     try {
-      localStorage.setItem(posStorageKey(state.repoId, state.path), JSON.stringify(rec));
+      localStorage.setItem(posStorageKey(state.repoId, path), JSON.stringify(rec));
     } catch {
       /* ignore quota */
     }
@@ -1379,7 +1385,7 @@
     }
 
     const apply = () => {
-      if (state.fileGen && (state.repoId !== repoId || state.path !== path)) return;
+      if (state.repoId !== repoId || (state.path || "__home__") !== path) return;
       const vp = els.viewport;
       state.restoringPos = true;
       let done = false;
@@ -1394,7 +1400,7 @@
         }
       }
       if (!done) {
-        if (tagView && typeof rec.scrollTop === "number") {
+        if (typeof rec.scrollTop === "number" && (tagView || !path.endsWith(".md"))) {
           vp.scrollTop = rec.scrollTop;
         } else if (typeof rec.ratio === "number" && vp.scrollHeight > 0) {
           vp.scrollTop = rec.ratio * vp.scrollHeight;
@@ -2428,6 +2434,7 @@
       const readingData = await api(`/api/reading-list?repo=${encodeURIComponent(repoId)}&tag=${encodeURIComponent(tagId)}`);
       if (gen !== state.fileGen) return;
       const listedPaths = readingData.manifest ? new Set(readingData.manifest.items.map(item => item.path)) : null;
+      const listedTitles = new Map((readingData.manifest?.items || []).filter(item => item.path).map(item => [item.path, item.title]));
       const frags = (data.fragments || []).filter(f => !listedPaths || listedPaths.has(f.path));
       wrap.innerHTML = `
         <header class="tag-pack-head">
@@ -2449,7 +2456,7 @@
             section.id
           )}" title="Expandir / colapsar">
             <span class="tag-frag-chevron" aria-hidden="true"></span>
-            <span class="tag-frag-title">${escapeHtml(f.title)}</span>
+            <span class="tag-frag-title">${escapeHtml(listedTitles.get(f.path) || f.title)}</span>
           </button>
           <p class="muted tag-frag-meta">Páginas: ${escapeHtml(f.ranges_label)} ·
             <a href="${escapeHtml(hashFor(repoId, f.path))}">${escapeHtml(f.path)}</a></p>`;

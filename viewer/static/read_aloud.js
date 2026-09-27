@@ -37,6 +37,7 @@
     const words = A.tokens(text);
     for (let i = 0; i < words.length; i++) {
       const gap = text.slice(words[i].end, words[i + 1]?.start ?? text.length);
+      words[i].endsBlock = gap.includes("\n") || i === words.length - 1;
       words[i].endsAtPoint = gap.includes(".") && !(gap === "." && /\d$/.test(words[i].text) && /^\d/.test(words[i + 1]?.text || ""));
     }
     let cursor = 0;
@@ -140,7 +141,11 @@
     const wordCenter = rect.top + rect.height / 2;
     if (!force) {
       if (wordCenter >= top + (bottom - top) * 0.7) s.scrollPending = true;
-      if (!s.scrollPending || s.followPointEnd == null || s.audio.currentTime < s.followPointEnd) return;
+      // Comments often contain lists/tables or long blocks without periods.
+      // Keep the spoken line above the player even without a sentence boundary.
+      const lastVisibleLine = s.context?.mode === "comments" && wordCenter >= bottom - rect.height;
+      const boundaryEnd = lastVisibleLine ? s.followWordEnd : s.followPointEnd;
+      if (!s.scrollPending || boundaryEnd == null || s.audio.currentTime < boundaryEnd) return;
       if (s.scrolledPoint === s.followPoint || performance.now() < (s.scrollUntil || 0)) return;
     }
     const delta = wordCenter - center;
@@ -163,7 +168,7 @@
     const word = s.domWords[domIndex];
     if (!word?.range || !word.range.start.isConnected || !word.range.end.isConnected) {
       clearHighlight(); s.highlight = null;
-      if (item) { s.followRange = null; s.followPointEnd = null; }
+      if (item) { s.followRange = null; s.followPointEnd = null; s.followWordEnd = null; }
       return;
     }
     if (s.highlight === word && !force) return;
@@ -174,7 +179,9 @@
     else r.start.parentElement?.closest(blockSelector)?.classList.add("read-aloud-current-block");
     s.highlight = word;
     s.followRange = range;
-    s.followPointEnd = word.endsAtPoint ? item.end : null;
+    s.followWordEnd = item.end;
+    const boundary = word.endsAtPoint || (s.context?.mode === "comments" && word.endsBlock);
+    s.followPointEnd = boundary ? item.end : null;
     s.followPoint = `${s.part}:${index}`;
     if (force) scrollToRange(s, range, true);
   }

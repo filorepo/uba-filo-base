@@ -29,7 +29,7 @@ async page => {
     check(await page.locator('.topbar [data-reading-minutes]').textContent()!==initial,'Remaining minutes decrease with scroll');
     await page.evaluate(()=>{const v=document.getElementById('viewport');v.scrollTop=v.scrollHeight;});
     await page.waitForFunction(()=>document.querySelector('[data-reading-percent]').textContent==='100%');
-    check(await page.locator('.topbar [data-reading-minutes]').textContent()==='≈ 0 minutos restantes','End is 100%, zero remaining');
+    check(await page.locator('.topbar [data-reading-minutes]').textContent()==='≈ 0 min','End is 100%, zero remaining');
     await page.locator('#read-aloud-toggle').dispatchEvent('click');
     await page.waitForFunction(()=>document.querySelector('#read-aloud-status').textContent!=='Preparando lectura…');
     await page.waitForTimeout(800);
@@ -46,9 +46,12 @@ async page => {
     await page.waitForTimeout(300);
     check(requests.filter(r=>r.kind==='manifest').at(-1).mode==='text','Returning to book selects original audio');
     await page.evaluate(()=>window.ReadAloud.stop());
+    await page.evaluate(()=>{document.getElementById('viewport').scrollTop=0;});
     await page.keyboard.press('z');
     check(await page.locator('.reading-progress-zen').isVisible(),'Zen chips visible');
     check(await page.locator('.reading-progress-zen').evaluate(el=>getComputedStyle(el).position==='fixed'),'Zen chips fixed at upper right');
+    check(await page.locator('.reading-progress-zen svg').count()===2,'Zen indicators have clock and progress icons');
+    check(await page.locator('.reading-progress-zen').evaluate(el=>el.getBoundingClientRect().bottom < document.querySelector('#viewport > .reader').getBoundingClientRect().top + parseFloat(getComputedStyle(document.querySelector('#viewport > .reader')).paddingTop)),'Zen indicators clear the first text line');
     await page.keyboard.press('z');
     await page.screenshot({path:'output/playwright/reading-progress.png'});
     return {checks,requests};

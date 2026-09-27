@@ -2,34 +2,24 @@
   "version": 1,
   "items": [
     {
-      "id": "two_liner",
-      "title": "Explicar en dos líneas",
-      "prompt": "Explicá el pasaje en dos líneas: de qué se trata y cuál es la tesis o el movimiento argumental. Sin jerga innecesaria.\n\nPasaje:\n{{selection}}"
+      "id": "traducir",
+      "title": "Traducir",
+      "prompt": "Traducí fielmente el pasaje al español rioplatense académico claro. Si ya está en español, no lo reescribas: indicá brevemente que ya está en español y conservá los términos de otras lenguas que aparezcan. Formato estándar de traducción Markdown: conservá párrafos, citas, listas, tablas, énfasis, fórmulas, referencias y jerarquía de títulos del original; no agregues prefacios ni conclusiones; marcá [ilegible] donde no se pueda leer y dejá el término original entre paréntesis solo cuando la decisión terminológica sea relevante. No inventes texto ausente.\n\nPasaje:\n{{selection}}"
     },
     {
       "id": "explicacion_extendida",
-      "title": "Explicación extendida",
-      "prompt": "Elaborá una explicación extensa, académica y didáctica del pasaje. Reconstruí su tesis, conceptos técnicos, razones y consecuencias; definí los términos en contexto y usá un ejemplo solo si está autorizado por el pasaje o el documento abierto. Escribí varios párrafos articulados y, si aclara una relación, una tabla o secuencia breve. No inventes citas, páginas ni datos externos.\n\nPasaje:\n{{selection}}"
+      "title": "Explicación Extendida",
+      "prompt": "Escribí una explicación interpretativa del pasaje con la forma de un comentario de enriquecimiento: amplia y detallada pero contenida (aproximadamente 200–450 palabras, según la complejidad). Usá Markdown legible con ## Idea central, ## Cómo funciona y, si aporta valor, ## Para recordar. Situá problema, tesis, razones, términos técnicos y alcance; separá dato textual de inferencia. Una tabla compacta, secuencia de flechas o mini mapa solo si aclara una relación real; no llenes por rutina. No repitas el pasaje, no inventes citas, páginas, interlocutores ni contexto. No insertes imágenes externas sin una URL verificable ya provista en el documento o pasaje.\n\nPasaje:\n{{selection}}"
     },
     {
-      "id": "distinguir",
-      "title": "No confundir",
-      "prompt": "A partir del pasaje, armá una tabla «No confundir»: pares de nociones que el texto invita a mezclar, y en una frase por qué no son lo mismo.\n\nPasaje:\n{{selection}}"
+      "id": "simplificar",
+      "title": "Simplificar",
+      "prompt": "Explicá el pasaje de la manera más sencilla y accesible posible, en español claro y sin perder la idea central. Empezá con una frase directa y seguí con 2 o 3 pasos breves; explicá cada término técnico indispensable con palabras cotidianas. Usá un ejemplo pequeño solo si ayuda y dejá claro que es una analogía cuando no proviene del texto. No atribuyas al autor ideas no presentes.\n\nPasaje:\n{{selection}}"
     },
     {
-      "id": "recorrido",
-      "title": "Recorrido del argumento",
-      "prompt": "Reconstruí el recorrido del pasaje: problema que abre, afirmación central, objeción o tensión, y qué queda pendiente. Prosa breve; tabla solo si ordena el movimiento.\n\nPasaje:\n{{selection}}"
-    },
-    {
-      "id": "pregunta",
-      "title": "Pregunta de examen",
-      "prompt": "Escribí una pregunta de parcial o práctico anclada al pasaje (una consigna, no un cuestionario). Después, pistas de respuesta en viñetas — no redactes un ensayo.\n\nPasaje:\n{{selection}}"
-    },
-    {
-      "id": "glosa",
-      "title": "Glosa tutor",
-      "prompt": "Hacé una glosa tutor del pasaje: qué hay que ver acá para la cursada, qué trampa típica evitar, y un cruce posible con otra lectura de la materia (sin inventar citas ni páginas).\n\nPasaje:\n{{selection}}"
+      "id": "contrapunto",
+      "title": "Contrapunto",
+      "prompt": "Presentá opiniones contrarias reconocidas a la idea del pasaje. Primero formulá con precisión la tesis que se cuestiona; después ofrecé hasta dos contrapuntos identificando autor, corriente o argumento ampliamente documentado, y explicá en qué discrepan y qué respondería razonablemente el texto si hay base para ello. Diferenciá objeciones explícitas en el documento de contrapuntos externos. Si no podés identificar con confianza una postura reconocida, decilo y exponé una tensión conceptual sin atribución inventada. Markdown con subtítulos breves y, si ayuda, tabla de posiciones. Sin citas textuales ni referencias bibliográficas inventadas.\n\nPasaje:\n{{selection}}"
     }
   ]
 }

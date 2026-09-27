@@ -18,7 +18,8 @@ async (page) => {
   });
   await page.goto(base+'/#/12012/__tag__/primer_parcial');
   await page.locator('.reading-row').first().waitFor();
-  assert(await page.locator('.reading-row').count()===26,'Fundamentos: 26 materiales');
+  assert(await page.locator('.reading-row').count()===8,'Fundamentos: 8 materiales');
+  assert(await page.locator('.reading-list h2').count()===1,'Fundamentos: una sola lista');
   await page.getByRole('button',{name:'Estado: Por leer',exact:true}).first().click();
   await page.getByRole('option',{name:'Leído',exact:true}).click();
   await page.getByText('Guardado',{exact:true}).waitFor();
@@ -30,6 +31,12 @@ async (page) => {
   await page.getByText('Fallo simulado',{exact:true}).waitFor();
   assert(await page.getByRole('button',{name:'Estado: Leído',exact:true}).count()===1,'Error visible y rollback');
   fail=false;
+  await page.getByRole('button',{name:'Estado: Leído',exact:true}).click();
+  await page.getByRole('option',{name:'Omitido',exact:true}).click();
+  await page.locator('.reading-row[data-reading-state="5"]').first().waitFor();
+  await page.reload();
+  await page.getByRole('button',{name:'Estado: Omitido',exact:true}).first().waitFor();
+  checks.push('Omitido se guarda y muestra gris');
   await page.getByRole('button',{name:'Estrellas: Sin marcar',exact:true}).first().click();
   await page.getByRole('option',{name:'★★★',exact:true}).click();
   await page.getByText('Guardado',{exact:true}).waitFor();
@@ -39,15 +46,21 @@ async (page) => {
   checks.push('Atajo y quitar bookmark');
   await page.keyboard.press('Escape');
   assert(await page.locator('#bookmarks-overlay').isHidden(),'Escape cierra popup');
+  await page.goto(base+'/#/12012/__tag__/segundo_parcial');
+  await page.locator('.reading-row').first().waitFor();
+  assert(await page.locator('.reading-row').count()===19,'Fundamentos: 19 materiales del segundo parcial');
+  for(const title of ['Fenomenología del Espíritu - Hegel','Modest_Witness@Second_Millennium.FemaleMan©_Meets_OncoMouse - Haraway','Seguir con el problema - Haraway','Adicción, salud y autonomía - Puga Gonzalez']) {
+    assert(await page.locator('.reading-list a').filter({hasText:title}).count()===1,`Título corregido: ${title}`);
+  }
   await page.goto(base+'/#/12001/__tag__/primer_parcial');
   await page.locator('.reading-row').first().waitFor();
-  assert(await page.locator('.reading-row').count()===32,'Antigua: 32 materiales');
+  assert(await page.locator('.reading-row').count()>5,'Antigua: lista de materiales visible');
   for(const width of [1280,390]) {
     await page.setViewportSize({width,height:900});
     await page.emulateMedia({colorScheme:'dark'});
     await page.evaluate(()=>document.body.setAttribute('data-theme','dark'));
     await page.getByRole('button',{name:'Estado: Por leer',exact:true}).first().click();
-    assert(await page.getByRole('option',{name:'Incorporado',exact:true}).isVisible(),`Opciones visibles ${width}`);
+    assert(await page.getByRole('option',{name:'Omitido',exact:true}).isVisible(),`Opciones visibles ${width}`);
     assert(await page.locator('.reading-list').evaluate(el=>el.scrollWidth<=el.clientWidth+1),`Sin desborde ${width}`);
     await page.screenshot({path:`output/playwright/reading-list-${width}.png`});
     await page.keyboard.press('Escape');

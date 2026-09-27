@@ -41,6 +41,7 @@ No volver a insertar el controlador de audio en `app.js`. No sumar frameworks, b
 ## UX y accesibilidad
 
 - Las listas de parcial (`__tag__/…`) conservan posición exacta del viewport y fragmentos expandidos al salir y volver. Restaurar después del montaje, sin usar marcas OCR de documentos embebidos como posición de la lista. No guardar posiciones durante la carga de otra ruta. Regresión: `tag_scroll.test.cjs`.
+- HOME, PROGRESO, CURSADA, EXÁMENES, TODO, Super Guía, carpetas y otras vistas también conservan el scroll propio del viewport al volver con el navegador. Cada ruta usa su propia clave; la restauración ocurre tras montar el contenido y nunca mueve una ruta distinta por una carga tardía. Markdown conserva su restauración por página OCR y las listas de parcial sus fragmentos expandidos. Regresión: `tag_scroll.test.cjs`.
 
 - Al volver a la ventana/pestaña o cambiar tamaño/fullscreen, si el audio sigue reproduciéndose y el seguimiento está habilitado, cancelar el RAF pendiente, reiniciar un único ciclo y reanclar a `currentTime`. No esperar un punto que pudo quedar atrás mientras el navegador suspendía frames. Diferir la recuperación mientras haya un modal; no reactivar seguimiento deshabilitado por scroll manual. Un clic en el fondo del lector no es scroll manual. Regresión: `read_aloud_focus.test.cjs`.
 
@@ -108,3 +109,5 @@ Regresión de encabezados y tablas (sin audio ni IA): abrir Playwright CLI desde
 ## Lectura de comentarios y progreso
 
 `reading_progress.js` calcula chips de posición/minutos sobre la vista activa (200 palabras/minuto); mantiene una copia visible en zen. No persiste progreso académico. `read_aloud.js` envía `mode: text|comments` en manifiesto, audio y alineación. `comment_audio.py` construye Markdown de comentarios sin modificar fuentes ni sidecars. El sufijo interno NUL + `comments` separa cachés sin cambiar las claves históricas. Cambiar de vista cancela la sesión anterior; el DOM de comentarios participa en alineación TTS aunque esté excluido del mapa de anotaciones. La práctica del libro queda deshabilitada para comentarios para no evaluar con el caché equivocado. Validar separación de cachés con fixtures temporales y solicitudes mock, nunca generando voz paga durante QA.
+
+En audio de comentarios, el umbral del 70% también acepta el final hablado de un párrafo/ítem/celda sin punto. Si un bloque largo carece de puntuación, recentrar al terminar la palabra de la última línea útil antes del reproductor. Mantener timestamps reales, suspensión por scroll manual y un solo movimiento; el texto normal conserva la espera por punto. Regresión: `read_aloud_scroll.test.cjs`.

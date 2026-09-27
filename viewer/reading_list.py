@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 from storage import atomic_json, file_lock
 
-STATES = ["Por leer", "Iniciado", "Leído", "Aprendido", "Incorporado"]
+STATES = ["Por leer", "Iniciado", "Leído", "Aprendido", "Incorporado", "Omitido"]
 PRIORITIES = ["Sin marcar", "★", "★★", "★★★"]
 
 

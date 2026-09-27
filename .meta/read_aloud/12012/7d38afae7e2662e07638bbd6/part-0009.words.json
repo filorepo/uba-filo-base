@@ -1,0 +1,2426 @@
+{
+  "version": 1,
+  "repo": "12012",
+  "path": "bibliografia/practica/dennett_can_machines_think.md",
+  "part": 8,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-09-27T01:13:16.226804+00:00",
+  "duration": 160.46,
+  "words": [
+    {
+      "word": "To",
+      "start": 0.0,
+      "end": 0.14
+    },
+    {
+      "word": "my",
+      "start": 0.14,
+      "end": 0.28
+    },
+    {
+      "word": "knowledge,",
+      "start": 0.28,
+      "end": 0.66
+    },
+    {
+      "word": "the",
+      "start": 1.14,
+      "end": 1.26
+    },
+    {
+      "word": "only",
+      "start": 1.26,
+      "end": 1.44
+    },
+    {
+      "word": "serious",
+      "start": 1.44,
+      "end": 1.94
+    },
+    {
+      "word": "and",
+      "start": 1.94,
+      "end": 2.1
+    },
+    {
+      "word": "interesting",
+      "start": 2.1,
+      "end": 2.38
+    },
+    {
+      "word": "attempt",
+      "start": 2.38,
+      "end": 2.74
+    },
+    {
+      "word": "by",
+      "start": 2.74,
+      "end": 3.0
+    },
+    {
+      "word": "any",
+      "start": 3.0,
+      "end": 3.24
+    },
+    {
+      "word": "program",
+      "start": 3.24,
+      "end": 3.56
+    },
+    {
+      "word": "designer",
+      "start": 3.56,
+      "end": 3.98
+    },
+    {
+      "word": "to",
+      "start": 3.98,
+      "end": 4.56
+    },
+    {
+      "word": "win",
+      "start": 4.56,
+      "end": 4.78
+    },
+    {
+      "word": "even",
+      "start": 4.78,
+      "end": 5.1
+    },
+    {
+      "word": "a",
+      "start": 5.1,
+      "end": 5.28
+    },
+    {
+      "word": "severely",
+      "start": 5.28,
+      "end": 5.66
+    },
+    {
+      "word": "modified",
+      "start": 5.66,
+      "end": 6.5
+    },
+    {
+      "word": "Turing",
+      "start": 6.5,
+      "end": 7.0
+    },
+    {
+      "word": "test",
+      "start": 7.0,
+      "end": 7.36
+    },
+    {
+      "word": "has",
+      "start": 7.36,
+      "end": 7.98
+    },
+    {
+      "word": "been",
+      "start": 7.98,
+      "end": 8.16
+    },
+    {
+      "word": "Kenneth",
+      "start": 8.16,
+      "end": 8.44
+    },
+    {
+      "word": "Colby's.",
+      "start": 8.44,
+      "end": 9.0
+    },
+    {
+      "word": "Colby",
+      "start": 9.64,
+      "end": 10.1
+    },
+    {
+      "word": "is",
+      "start": 10.1,
+      "end": 10.26
+    },
+    {
+      "word": "a",
+      "start": 10.26,
+      "end": 10.38
+    },
+    {
+      "word": "psychiatrist",
+      "start": 10.38,
+      "end": 10.88
+    },
+    {
+      "word": "and",
+      "start": 10.88,
+      "end": 11.48
+    },
+    {
+      "word": "intelligence",
+      "start": 11.48,
+      "end": 11.88
+    },
+    {
+      "word": "artificer",
+      "start": 11.88,
+      "end": 12.52
+    },
+    {
+      "word": "at",
+      "start": 12.52,
+      "end": 12.66
+    },
+    {
+      "word": "UCLA.",
+      "start": 12.66,
+      "end": 13.06
+    },
+    {
+      "word": "He",
+      "start": 13.88,
+      "end": 14.16
+    },
+    {
+      "word": "has",
+      "start": 14.16,
+      "end": 14.32
+    },
+    {
+      "word": "a",
+      "start": 14.32,
+      "end": 14.4
+    },
+    {
+      "word": "program",
+      "start": 14.4,
+      "end": 14.72
+    },
+    {
+      "word": "called",
+      "start": 14.72,
+      "end": 14.98
+    },
+    {
+      "word": "PERI,",
+      "start": 14.98,
+      "end": 15.46
+    },
+    {
+      "word": "which",
+      "start": 15.86,
+      "end": 16.02
+    },
+    {
+      "word": "is",
+      "start": 16.02,
+      "end": 16.12
+    },
+    {
+      "word": "a",
+      "start": 16.12,
+      "end": 16.22
+    },
+    {
+      "word": "computer",
+      "start": 16.22,
+      "end": 16.52
+    },
+    {
+      "word": "simulation",
+      "start": 16.52,
+      "end": 17.0
+    },
+    {
+      "word": "of",
+      "start": 17.0,
+      "end": 17.6
+    },
+    {
+      "word": "a",
+      "start": 17.6,
+      "end": 17.7
+    },
+    {
+      "word": "paranoid",
+      "start": 17.7,
+      "end": 18.02
+    },
+    {
+      "word": "patient",
+      "start": 18.02,
+      "end": 18.5
+    },
+    {
+      "word": "who",
+      "start": 18.5,
+      "end": 19.02
+    },
+    {
+      "word": "has",
+      "start": 19.02,
+      "end": 19.12
+    },
+    {
+      "word": "delusions",
+      "start": 19.12,
+      "end": 19.52
+    },
+    {
+      "word": "about",
+      "start": 19.52,
+      "end": 19.8
+    },
+    {
+      "word": "the",
+      "start": 19.8,
+      "end": 19.96
+    },
+    {
+      "word": "mafia",
+      "start": 19.96,
+      "end": 20.28
+    },
+    {
+      "word": "being",
+      "start": 20.28,
+      "end": 20.86
+    },
+    {
+      "word": "out",
+      "start": 20.86,
+      "end": 21.0
+    },
+    {
+      "word": "to",
+      "start": 21.0,
+      "end": 21.14
+    },
+    {
+      "word": "get",
+      "start": 21.14,
+      "end": 21.3
+    },
+    {
+      "word": "him.",
+      "start": 21.3,
+      "end": 21.42
+    },
+    {
+      "word": "As",
+      "start": 22.02,
+      "end": 22.24
+    },
+    {
+      "word": "you",
+      "start": 22.24,
+      "end": 22.32
+    },
+    {
+      "word": "do",
+      "start": 22.32,
+      "end": 22.44
+    },
+    {
+      "word": "with",
+      "start": 22.44,
+      "end": 22.62
+    },
+    {
+      "word": "other",
+      "start": 22.62,
+      "end": 22.76
+    },
+    {
+      "word": "conversational",
+      "start": 22.76,
+      "end": 23.36
+    },
+    {
+      "word": "programs,",
+      "start": 23.36,
+      "end": 23.8
+    },
+    {
+      "word": "you",
+      "start": 24.26,
+      "end": 24.48
+    },
+    {
+      "word": "interact",
+      "start": 24.48,
+      "end": 24.82
+    },
+    {
+      "word": "with",
+      "start": 24.82,
+      "end": 25.04
+    },
+    {
+      "word": "it",
+      "start": 25.04,
+      "end": 25.18
+    },
+    {
+      "word": "by",
+      "start": 25.18,
+      "end": 25.56
+    },
+    {
+      "word": "sitting",
+      "start": 25.56,
+      "end": 25.8
+    },
+    {
+      "word": "at",
+      "start": 25.8,
+      "end": 25.96
+    },
+    {
+      "word": "a",
+      "start": 25.96,
+      "end": 26.04
+    },
+    {
+      "word": "terminal",
+      "start": 26.04,
+      "end": 26.32
+    },
+    {
+      "word": "and",
+      "start": 26.32,
+      "end": 26.86
+    },
+    {
+      "word": "typing",
+      "start": 26.86,
+      "end": 27.12
+    },
+    {
+      "word": "questions",
+      "start": 27.12,
+      "end": 27.46
+    },
+    {
+      "word": "and",
+      "start": 27.46,
+      "end": 27.74
+    },
+    {
+      "word": "answers",
+      "start": 27.74,
+      "end": 28.0
+    },
+    {
+      "word": "back",
+      "start": 28.0,
+      "end": 28.26
+    },
+    {
+      "word": "and",
+      "start": 28.26,
+      "end": 28.4
+    },
+    {
+      "word": "forth.",
+      "start": 28.4,
+      "end": 28.64
+    },
+    {
+      "word": "A",
+      "start": 29.380000000000003,
+      "end": 29.66
+    },
+    {
+      "word": "number",
+      "start": 29.66,
+      "end": 29.9
+    },
+    {
+      "word": "of",
+      "start": 29.9,
+      "end": 30.04
+    },
+    {
+      "word": "years",
+      "start": 30.04,
+      "end": 30.18
+    },
+    {
+      "word": "ago,",
+      "start": 30.18,
+      "end": 30.48
+    },
+    {
+      "word": "Colby",
+      "start": 30.96,
+      "end": 31.26
+    },
+    {
+      "word": "put",
+      "start": 31.26,
+      "end": 31.5
+    },
+    {
+      "word": "PERI",
+      "start": 31.5,
+      "end": 31.86
+    },
+    {
+      "word": "to",
+      "start": 31.86,
+      "end": 32.02
+    },
+    {
+      "word": "a",
+      "start": 32.02,
+      "end": 32.18
+    },
+    {
+      "word": "very",
+      "start": 32.18,
+      "end": 32.38
+    },
+    {
+      "word": "restricted",
+      "start": 32.38,
+      "end": 32.78
+    },
+    {
+      "word": "test.",
+      "start": 32.78,
+      "end": 33.18
+    },
+    {
+      "word": "He",
+      "start": 33.88,
+      "end": 34.0
+    },
+    {
+      "word": "had",
+      "start": 34.0,
+      "end": 34.16
+    },
+    {
+      "word": "genuine",
+      "start": 34.16,
+      "end": 34.5
+    },
+    {
+      "word": "psychiatrists",
+      "start": 34.5,
+      "end": 35.3
+    },
+    {
+      "word": "interview",
+      "start": 35.3,
+      "end": 35.62
+    },
+    {
+      "word": "PERI.",
+      "start": 35.62,
+      "end": 36.04
+    },
+    {
+      "word": "He",
+      "start": 36.58,
+      "end": 36.8
+    },
+    {
+      "word": "did",
+      "start": 36.8,
+      "end": 36.94
+    },
+    {
+      "word": "not",
+      "start": 36.94,
+      "end": 37.1
+    },
+    {
+      "word": "suggest",
+      "start": 37.1,
+      "end": 37.38
+    },
+    {
+      "word": "to",
+      "start": 37.38,
+      "end": 37.64
+    },
+    {
+      "word": "them",
+      "start": 37.64,
+      "end": 37.78
+    },
+    {
+      "word": "that",
+      "start": 37.78,
+      "end": 38.22
+    },
+    {
+      "word": "they",
+      "start": 38.22,
+      "end": 38.34
+    },
+    {
+      "word": "might",
+      "start": 38.34,
+      "end": 38.48
+    },
+    {
+      "word": "be",
+      "start": 38.48,
+      "end": 38.62
+    },
+    {
+      "word": "talking",
+      "start": 38.62,
+      "end": 38.9
+    },
+    {
+      "word": "or",
+      "start": 38.9,
+      "end": 39.16
+    },
+    {
+      "word": "typing",
+      "start": 39.16,
+      "end": 39.4
+    },
+    {
+      "word": "to",
+      "start": 39.4,
+      "end": 39.62
+    },
+    {
+      "word": "a",
+      "start": 39.62,
+      "end": 39.72
+    },
+    {
+      "word": "computer.",
+      "start": 39.72,
+      "end": 40.04
+    },
+    {
+      "word": "Rather,",
+      "start": 40.72,
+      "end": 41.02
+    },
+    {
+      "word": "he",
+      "start": 41.46,
+      "end": 41.62
+    },
+    {
+      "word": "made",
+      "start": 41.62,
+      "end": 41.78
+    },
+    {
+      "word": "up",
+      "start": 41.78,
+      "end": 41.92
+    },
+    {
+      "word": "some",
+      "start": 41.92,
+      "end": 42.08
+    },
+    {
+      "word": "plausible",
+      "start": 42.08,
+      "end": 42.44
+    },
+    {
+      "word": "story",
+      "start": 42.44,
+      "end": 42.9
+    },
+    {
+      "word": "about",
+      "start": 42.9,
+      "end": 43.4
+    },
+    {
+      "word": "why",
+      "start": 43.4,
+      "end": 43.64
+    },
+    {
+      "word": "they",
+      "start": 43.64,
+      "end": 43.78
+    },
+    {
+      "word": "were",
+      "start": 43.78,
+      "end": 43.88
+    },
+    {
+      "word": "communicating",
+      "start": 43.88,
+      "end": 44.3
+    },
+    {
+      "word": "with",
+      "start": 44.3,
+      "end": 44.6
+    },
+    {
+      "word": "a",
+      "start": 44.6,
+      "end": 44.74
+    },
+    {
+      "word": "real",
+      "start": 44.74,
+      "end": 44.96
+    },
+    {
+      "word": "live",
+      "start": 44.96,
+      "end": 45.2
+    },
+    {
+      "word": "patient",
+      "start": 45.2,
+      "end": 45.6
+    },
+    {
+      "word": "by",
+      "start": 45.6,
+      "end": 46.02
+    },
+    {
+      "word": "teletype.",
+      "start": 46.02,
+      "end": 46.54
+    },
+    {
+      "word": "He",
+      "start": 47.28,
+      "end": 47.6
+    },
+    {
+      "word": "also",
+      "start": 47.6,
+      "end": 47.78
+    },
+    {
+      "word": "had",
+      "start": 47.78,
+      "end": 47.96
+    },
+    {
+      "word": "the",
+      "start": 47.96,
+      "end": 48.06
+    },
+    {
+      "word": "psychiatrists",
+      "start": 48.06,
+      "end": 48.7
+    },
+    {
+      "word": "interview",
+      "start": 48.7,
+      "end": 49.02
+    },
+    {
+      "word": "real",
+      "start": 49.02,
+      "end": 49.6
+    },
+    {
+      "word": "human",
+      "start": 49.6,
+      "end": 50.12
+    },
+    {
+      "word": "paranoid",
+      "start": 50.12,
+      "end": 50.52
+    },
+    {
+      "word": "via",
+      "start": 50.52,
+      "end": 50.84
+    },
+    {
+      "word": "teletype.",
+      "start": 50.84,
+      "end": 51.38
+    },
+    {
+      "word": "Then",
+      "start": 51.94,
+      "end": 52.3
+    },
+    {
+      "word": "he",
+      "start": 52.3,
+      "end": 52.42
+    },
+    {
+      "word": "took",
+      "start": 52.42,
+      "end": 52.56
+    },
+    {
+      "word": "a",
+      "start": 52.56,
+      "end": 52.7
+    },
+    {
+      "word": "PERI",
+      "start": 52.7,
+      "end": 52.96
+    },
+    {
+      "word": "transcript,",
+      "start": 52.96,
+      "end": 53.36
+    },
+    {
+      "word": "inserted",
+      "start": 53.84,
+      "end": 54.14
+    },
+    {
+      "word": "it",
+      "start": 54.14,
+      "end": 54.38
+    },
+    {
+      "word": "in",
+      "start": 54.38,
+      "end": 54.52
+    },
+    {
+      "word": "a",
+      "start": 54.52,
+      "end": 54.6
+    },
+    {
+      "word": "group",
+      "start": 54.6,
+      "end": 54.78
+    },
+    {
+      "word": "of",
+      "start": 54.78,
+      "end": 54.94
+    },
+    {
+      "word": "teletype",
+      "start": 54.94,
+      "end": 55.36
+    },
+    {
+      "word": "transcript",
+      "start": 55.36,
+      "end": 55.72
+    },
+    {
+      "word": "from",
+      "start": 55.72,
+      "end": 56.04
+    },
+    {
+      "word": "real",
+      "start": 56.04,
+      "end": 56.22
+    },
+    {
+      "word": "patients,",
+      "start": 56.22,
+      "end": 56.62
+    },
+    {
+      "word": "gave",
+      "start": 57.22,
+      "end": 57.48
+    },
+    {
+      "word": "them",
+      "start": 57.48,
+      "end": 57.68
+    },
+    {
+      "word": "to",
+      "start": 57.68,
+      "end": 57.78
+    },
+    {
+      "word": "another",
+      "start": 57.78,
+      "end": 58.0
+    },
+    {
+      "word": "group",
+      "start": 58.0,
+      "end": 58.22
+    },
+    {
+      "word": "of",
+      "start": 58.22,
+      "end": 58.34
+    },
+    {
+      "word": "experts,",
+      "start": 58.34,
+      "end": 58.68
+    },
+    {
+      "word": "more",
+      "start": 59.18,
+      "end": 59.36
+    },
+    {
+      "word": "psychiatrists,",
+      "start": 59.36,
+      "end": 60.08
+    },
+    {
+      "word": "and",
+      "start": 60.5,
+      "end": 60.6
+    },
+    {
+      "word": "said,",
+      "start": 60.6,
+      "end": 60.8
+    },
+    {
+      "word": "one",
+      "start": 61.38,
+      "end": 61.4
+    },
+    {
+      "word": "of",
+      "start": 61.4,
+      "end": 61.52
+    },
+    {
+      "word": "these",
+      "start": 61.52,
+      "end": 61.66
+    },
+    {
+      "word": "was",
+      "start": 61.66,
+      "end": 61.82
+    },
+    {
+      "word": "a",
+      "start": 61.82,
+      "end": 61.92
+    },
+    {
+      "word": "conversation",
+      "start": 61.92,
+      "end": 62.4
+    },
+    {
+      "word": "with",
+      "start": 62.4,
+      "end": 62.74
+    },
+    {
+      "word": "a",
+      "start": 62.74,
+      "end": 62.9
+    },
+    {
+      "word": "computer.",
+      "start": 62.9,
+      "end": 63.22
+    },
+    {
+      "word": "Can",
+      "start": 63.82,
+      "end": 64.1
+    },
+    {
+      "word": "you",
+      "start": 64.1,
+      "end": 64.22
+    },
+    {
+      "word": "figure",
+      "start": 64.22,
+      "end": 64.44
+    },
+    {
+      "word": "out",
+      "start": 64.44,
+      "end": 64.64
+    },
+    {
+      "word": "which",
+      "start": 64.64,
+      "end": 64.8
+    },
+    {
+      "word": "one",
+      "start": 64.8,
+      "end": 64.96
+    },
+    {
+      "word": "it",
+      "start": 64.96,
+      "end": 65.06
+    },
+    {
+      "word": "was?",
+      "start": 65.06,
+      "end": 65.22
+    },
+    {
+      "word": "They",
+      "start": 66.18,
+      "end": 66.34
+    },
+    {
+      "word": "couldn't.",
+      "start": 66.34,
+      "end": 66.66
+    },
+    {
+      "word": "They",
+      "start": 67.04,
+      "end": 67.18
+    },
+    {
+      "word": "didn't",
+      "start": 67.18,
+      "end": 67.38
+    },
+    {
+      "word": "do",
+      "start": 67.38,
+      "end": 67.5
+    },
+    {
+      "word": "better",
+      "start": 67.5,
+      "end": 67.68
+    },
+    {
+      "word": "than",
+      "start": 67.68,
+      "end": 67.84
+    },
+    {
+      "word": "chance.",
+      "start": 67.84,
+      "end": 68.16
+    },
+    {
+      "word": "Colby",
+      "start": 69.04,
+      "end": 69.32
+    },
+    {
+      "word": "presented",
+      "start": 69.32,
+      "end": 69.64
+    },
+    {
+      "word": "this",
+      "start": 69.64,
+      "end": 69.92
+    },
+    {
+      "word": "with",
+      "start": 69.92,
+      "end": 70.06
+    },
+    {
+      "word": "some",
+      "start": 70.06,
+      "end": 70.24
+    },
+    {
+      "word": "hazzah,",
+      "start": 70.24,
+      "end": 70.64
+    },
+    {
+      "word": "but",
+      "start": 71.04,
+      "end": 71.2
+    },
+    {
+      "word": "critics",
+      "start": 71.2,
+      "end": 71.46
+    },
+    {
+      "word": "scoffed",
+      "start": 71.46,
+      "end": 71.92
+    },
+    {
+      "word": "at",
+      "start": 71.92,
+      "end": 71.98
+    },
+    {
+      "word": "the",
+      "start": 71.98,
+      "end": 72.06
+    },
+    {
+      "word": "suggestions",
+      "start": 72.06,
+      "end": 72.44
+    },
+    {
+      "word": "that",
+      "start": 72.44,
+      "end": 72.98
+    },
+    {
+      "word": "this",
+      "start": 72.98,
+      "end": 73.14
+    },
+    {
+      "word": "was",
+      "start": 73.14,
+      "end": 73.28
+    },
+    {
+      "word": "a",
+      "start": 73.28,
+      "end": 73.38
+    },
+    {
+      "word": "legitimate",
+      "start": 73.38,
+      "end": 73.66
+    },
+    {
+      "word": "Turing",
+      "start": 73.66,
+      "end": 74.04
+    },
+    {
+      "word": "test.",
+      "start": 74.04,
+      "end": 74.36
+    },
+    {
+      "word": "My",
+      "start": 75.28,
+      "end": 75.48
+    },
+    {
+      "word": "favorite",
+      "start": 75.48,
+      "end": 75.74
+    },
+    {
+      "word": "commentary",
+      "start": 75.74,
+      "end": 76.1
+    },
+    {
+      "word": "on",
+      "start": 76.1,
+      "end": 76.44
+    },
+    {
+      "word": "it",
+      "start": 76.44,
+      "end": 76.58
+    },
+    {
+      "word": "was",
+      "start": 76.58,
+      "end": 76.92
+    },
+    {
+      "word": "Joseph",
+      "start": 76.92,
+      "end": 77.24
+    },
+    {
+      "word": "Weisenbaum's",
+      "start": 77.24,
+      "end": 78.28
+    },
+    {
+      "word": "in",
+      "start": 78.28,
+      "end": 78.52
+    },
+    {
+      "word": "a",
+      "start": 78.52,
+      "end": 78.64
+    },
+    {
+      "word": "letter",
+      "start": 78.64,
+      "end": 78.76
+    },
+    {
+      "word": "to",
+      "start": 78.76,
+      "end": 78.94
+    },
+    {
+      "word": "the",
+      "start": 78.94,
+      "end": 79.02
+    },
+    {
+      "word": "Communications",
+      "start": 79.02,
+      "end": 79.48
+    },
+    {
+      "word": "of",
+      "start": 79.48,
+      "end": 79.8
+    },
+    {
+      "word": "the",
+      "start": 79.8,
+      "end": 79.88
+    },
+    {
+      "word": "Association",
+      "start": 79.88,
+      "end": 80.34
+    },
+    {
+      "word": "of",
+      "start": 80.34,
+      "end": 80.6
+    },
+    {
+      "word": "Computing",
+      "start": 80.6,
+      "end": 81.0
+    },
+    {
+      "word": "Machinery",
+      "start": 81.0,
+      "end": 81.36
+    },
+    {
+      "word": "10",
+      "start": 81.36,
+      "end": 82.16
+    },
+    {
+      "word": ".543.",
+      "start": 82.16,
+      "end": 83.4
+    },
+    {
+      "word": "He",
+      "start": 83.96000000000001,
+      "end": 84.2
+    },
+    {
+      "word": "said",
+      "start": 84.2,
+      "end": 84.4
+    },
+    {
+      "word": "that,",
+      "start": 84.4,
+      "end": 84.58
+    },
+    {
+      "word": "inspired",
+      "start": 84.88,
+      "end": 85.22
+    },
+    {
+      "word": "by",
+      "start": 85.22,
+      "end": 85.48
+    },
+    {
+      "word": "Colby,",
+      "start": 85.48,
+      "end": 85.8
+    },
+    {
+      "word": "he",
+      "start": 86.22,
+      "end": 86.32
+    },
+    {
+      "word": "has",
+      "start": 86.32,
+      "end": 86.42
+    },
+    {
+      "word": "designed",
+      "start": 86.42,
+      "end": 86.8
+    },
+    {
+      "word": "an",
+      "start": 86.8,
+      "end": 86.96
+    },
+    {
+      "word": "even",
+      "start": 86.96,
+      "end": 87.18
+    },
+    {
+      "word": "better",
+      "start": 87.18,
+      "end": 87.42
+    },
+    {
+      "word": "program,",
+      "start": 87.42,
+      "end": 87.84
+    },
+    {
+      "word": "which",
+      "start": 88.28,
+      "end": 88.42
+    },
+    {
+      "word": "passed",
+      "start": 88.42,
+      "end": 88.7
+    },
+    {
+      "word": "the",
+      "start": 88.7,
+      "end": 88.9
+    },
+    {
+      "word": "same",
+      "start": 88.9,
+      "end": 89.1
+    },
+    {
+      "word": "test.",
+      "start": 89.1,
+      "end": 89.42
+    },
+    {
+      "word": "His",
+      "start": 90.2,
+      "end": 90.32
+    },
+    {
+      "word": "also",
+      "start": 90.32,
+      "end": 90.6
+    },
+    {
+      "word": "had",
+      "start": 90.6,
+      "end": 90.78
+    },
+    {
+      "word": "the",
+      "start": 90.78,
+      "end": 90.86
+    },
+    {
+      "word": "virtue",
+      "start": 90.86,
+      "end": 91.08
+    },
+    {
+      "word": "of",
+      "start": 91.08,
+      "end": 91.26
+    },
+    {
+      "word": "being",
+      "start": 91.26,
+      "end": 91.42
+    },
+    {
+      "word": "a",
+      "start": 91.42,
+      "end": 91.56
+    },
+    {
+      "word": "very",
+      "start": 91.56,
+      "end": 91.82
+    },
+    {
+      "word": "inexpensive",
+      "start": 91.82,
+      "end": 92.26
+    },
+    {
+      "word": "program",
+      "start": 92.26,
+      "end": 92.84
+    },
+    {
+      "word": "in",
+      "start": 92.84,
+      "end": 93.38
+    },
+    {
+      "word": "these",
+      "start": 93.38,
+      "end": 93.52
+    },
+    {
+      "word": "times",
+      "start": 93.52,
+      "end": 93.76
+    },
+    {
+      "word": "of",
+      "start": 93.76,
+      "end": 93.9
+    },
+    {
+      "word": "tight",
+      "start": 93.9,
+      "end": 94.08
+    },
+    {
+      "word": "money.",
+      "start": 94.08,
+      "end": 94.32
+    },
+    {
+      "word": "In",
+      "start": 95.3,
+      "end": 95.48
+    },
+    {
+      "word": "fact,",
+      "start": 95.48,
+      "end": 95.66
+    },
+    {
+      "word": "you",
+      "start": 95.74,
+      "end": 95.82
+    },
+    {
+      "word": "didn't",
+      "start": 95.82,
+      "end": 95.94
+    },
+    {
+      "word": "even",
+      "start": 95.94,
+      "end": 96.08
+    },
+    {
+      "word": "need",
+      "start": 96.08,
+      "end": 96.26
+    },
+    {
+      "word": "a",
+      "start": 96.26,
+      "end": 96.34
+    },
+    {
+      "word": "computer",
+      "start": 96.34,
+      "end": 96.62
+    },
+    {
+      "word": "for",
+      "start": 96.62,
+      "end": 96.86
+    },
+    {
+      "word": "it.",
+      "start": 96.86,
+      "end": 97.02
+    },
+    {
+      "word": "All",
+      "start": 97.58,
+      "end": 97.8
+    },
+    {
+      "word": "you",
+      "start": 97.8,
+      "end": 97.94
+    },
+    {
+      "word": "needed",
+      "start": 97.94,
+      "end": 98.1
+    },
+    {
+      "word": "was",
+      "start": 98.1,
+      "end": 98.28
+    },
+    {
+      "word": "an",
+      "start": 98.28,
+      "end": 98.4
+    },
+    {
+      "word": "electric",
+      "start": 98.4,
+      "end": 98.68
+    },
+    {
+      "word": "typewriter.",
+      "start": 98.68,
+      "end": 99.24
+    },
+    {
+      "word": "His",
+      "start": 99.94,
+      "end": 100.14
+    },
+    {
+      "word": "program",
+      "start": 100.14,
+      "end": 100.5
+    },
+    {
+      "word": "modeled",
+      "start": 100.5,
+      "end": 100.92
+    },
+    {
+      "word": "infant",
+      "start": 100.92,
+      "end": 101.3
+    },
+    {
+      "word": "autism.",
+      "start": 101.3,
+      "end": 101.82
+    },
+    {
+      "word": "And",
+      "start": 102.58,
+      "end": 102.86
+    },
+    {
+      "word": "the",
+      "start": 102.86,
+      "end": 102.96
+    },
+    {
+      "word": "transcripts",
+      "start": 102.96,
+      "end": 103.56
+    },
+    {
+      "word": "you",
+      "start": 103.56,
+      "end": 104.02
+    },
+    {
+      "word": "type",
+      "start": 104.02,
+      "end": 104.26
+    },
+    {
+      "word": "in",
+      "start": 104.26,
+      "end": 104.4
+    },
+    {
+      "word": "your",
+      "start": 104.4,
+      "end": 104.48
+    },
+    {
+      "word": "questions",
+      "start": 104.48,
+      "end": 104.82
+    },
+    {
+      "word": "and",
+      "start": 104.82,
+      "end": 105.06
+    },
+    {
+      "word": "the",
+      "start": 105.06,
+      "end": 105.16
+    },
+    {
+      "word": "thing",
+      "start": 105.16,
+      "end": 105.32
+    },
+    {
+      "word": "just",
+      "start": 105.32,
+      "end": 105.52
+    },
+    {
+      "word": "sits",
+      "start": 105.52,
+      "end": 105.72
+    },
+    {
+      "word": "there",
+      "start": 105.72,
+      "end": 105.94
+    },
+    {
+      "word": "in",
+      "start": 105.94,
+      "end": 106.04
+    },
+    {
+      "word": "hums,",
+      "start": 106.04,
+      "end": 106.52
+    },
+    {
+      "word": "cannot",
+      "start": 106.66,
+      "end": 107.14
+    },
+    {
+      "word": "be",
+      "start": 107.14,
+      "end": 107.42
+    },
+    {
+      "word": "distinguished",
+      "start": 107.42,
+      "end": 107.78
+    },
+    {
+      "word": "by",
+      "start": 107.78,
+      "end": 108.08
+    },
+    {
+      "word": "experts",
+      "start": 108.08,
+      "end": 108.48
+    },
+    {
+      "word": "from",
+      "start": 108.48,
+      "end": 108.98
+    },
+    {
+      "word": "transcripts",
+      "start": 108.98,
+      "end": 109.52
+    },
+    {
+      "word": "of",
+      "start": 109.52,
+      "end": 109.6
+    },
+    {
+      "word": "real",
+      "start": 109.6,
+      "end": 109.8
+    },
+    {
+      "word": "conversations",
+      "start": 109.8,
+      "end": 110.3
+    },
+    {
+      "word": "with",
+      "start": 110.3,
+      "end": 110.92
+    },
+    {
+      "word": "infantile",
+      "start": 110.92,
+      "end": 111.42
+    },
+    {
+      "word": "autistic",
+      "start": 111.42,
+      "end": 111.68
+    },
+    {
+      "word": "patients.",
+      "start": 111.68,
+      "end": 112.14
+    },
+    {
+      "word": "What",
+      "start": 112.67999999999999,
+      "end": 113.16
+    },
+    {
+      "word": "was",
+      "start": 113.16,
+      "end": 113.32
+    },
+    {
+      "word": "wrong,",
+      "start": 113.32,
+      "end": 113.54
+    },
+    {
+      "word": "of",
+      "start": 113.62,
+      "end": 113.72
+    },
+    {
+      "word": "course,",
+      "start": 113.72,
+      "end": 113.94
+    },
+    {
+      "word": "with",
+      "start": 114.24,
+      "end": 114.42
+    },
+    {
+      "word": "Colby's",
+      "start": 114.42,
+      "end": 114.84
+    },
+    {
+      "word": "test,",
+      "start": 114.84,
+      "end": 115.06
+    },
+    {
+      "word": "was",
+      "start": 115.5,
+      "end": 115.66
+    },
+    {
+      "word": "that",
+      "start": 115.66,
+      "end": 115.78
+    },
+    {
+      "word": "the",
+      "start": 115.78,
+      "end": 115.88
+    },
+    {
+      "word": "unsuspecting",
+      "start": 115.88,
+      "end": 116.54
+    },
+    {
+      "word": "interviewers",
+      "start": 116.54,
+      "end": 117.16
+    },
+    {
+      "word": "had",
+      "start": 117.16,
+      "end": 117.56
+    },
+    {
+      "word": "no",
+      "start": 117.56,
+      "end": 117.82
+    },
+    {
+      "word": "motivation",
+      "start": 117.82,
+      "end": 118.24
+    },
+    {
+      "word": "at",
+      "start": 118.24,
+      "end": 118.44
+    },
+    {
+      "word": "all",
+      "start": 118.44,
+      "end": 118.66
+    },
+    {
+      "word": "to",
+      "start": 118.66,
+      "end": 119.1
+    },
+    {
+      "word": "try",
+      "start": 119.1,
+      "end": 119.34
+    },
+    {
+      "word": "out",
+      "start": 119.34,
+      "end": 119.5
+    },
+    {
+      "word": "any",
+      "start": 119.5,
+      "end": 119.76
+    },
+    {
+      "word": "of",
+      "start": 119.76,
+      "end": 119.88
+    },
+    {
+      "word": "the",
+      "start": 119.88,
+      "end": 119.94
+    },
+    {
+      "word": "sorts",
+      "start": 119.94,
+      "end": 120.08
+    },
+    {
+      "word": "of",
+      "start": 120.08,
+      "end": 120.24
+    },
+    {
+      "word": "questions",
+      "start": 120.24,
+      "end": 120.56
+    },
+    {
+      "word": "that",
+      "start": 120.56,
+      "end": 121.12
+    },
+    {
+      "word": "easily",
+      "start": 121.12,
+      "end": 121.52
+    },
+    {
+      "word": "would",
+      "start": 121.52,
+      "end": 121.72
+    },
+    {
+      "word": "have",
+      "start": 121.72,
+      "end": 121.82
+    },
+    {
+      "word": "unmasked",
+      "start": 121.82,
+      "end": 122.32
+    },
+    {
+      "word": "Perry.",
+      "start": 122.32,
+      "end": 122.58
+    },
+    {
+      "word": "Colby",
+      "start": 123.34,
+      "end": 123.78
+    },
+    {
+      "word": "was",
+      "start": 123.78,
+      "end": 123.94
+    },
+    {
+      "word": "undaunted,",
+      "start": 123.94,
+      "end": 124.42
+    },
+    {
+      "word": "and",
+      "start": 124.84,
+      "end": 125.02
+    },
+    {
+      "word": "after",
+      "start": 125.02,
+      "end": 125.24
+    },
+    {
+      "word": "his",
+      "start": 125.24,
+      "end": 125.38
+    },
+    {
+      "word": "team",
+      "start": 125.38,
+      "end": 125.62
+    },
+    {
+      "word": "had",
+      "start": 125.62,
+      "end": 125.74
+    },
+    {
+      "word": "improved",
+      "start": 125.74,
+      "end": 126.04
+    },
+    {
+      "word": "Perry,",
+      "start": 126.04,
+      "end": 126.42
+    },
+    {
+      "word": "he",
+      "start": 126.88,
+      "end": 126.98
+    },
+    {
+      "word": "put",
+      "start": 126.98,
+      "end": 127.12
+    },
+    {
+      "word": "it",
+      "start": 127.12,
+      "end": 127.24
+    },
+    {
+      "word": "to",
+      "start": 127.24,
+      "end": 127.34
+    },
+    {
+      "word": "a",
+      "start": 127.34,
+      "end": 127.46
+    },
+    {
+      "word": "much",
+      "start": 127.46,
+      "end": 127.68
+    },
+    {
+      "word": "more",
+      "start": 127.68,
+      "end": 127.86
+    },
+    {
+      "word": "severe",
+      "start": 127.86,
+      "end": 128.12
+    },
+    {
+      "word": "test,",
+      "start": 128.12,
+      "end": 128.48
+    },
+    {
+      "word": "a",
+      "start": 129.02,
+      "end": 129.16
+    },
+    {
+      "word": "surprisingly",
+      "start": 129.16,
+      "end": 129.6
+    },
+    {
+      "word": "severe",
+      "start": 129.6,
+      "end": 129.96
+    },
+    {
+      "word": "test.",
+      "start": 129.96,
+      "end": 130.36
+    },
+    {
+      "word": "This",
+      "start": 131.02,
+      "end": 131.28
+    },
+    {
+      "word": "time,",
+      "start": 131.28,
+      "end": 131.56
+    },
+    {
+      "word": "the",
+      "start": 131.9,
+      "end": 132.0
+    },
+    {
+      "word": "interviewers,",
+      "start": 132.0,
+      "end": 132.62
+    },
+    {
+      "word": "again,",
+      "start": 132.9,
+      "end": 133.2
+    },
+    {
+      "word": "psychiatrists,",
+      "start": 133.38,
+      "end": 134.02
+    },
+    {
+      "word": "were",
+      "start": 134.42,
+      "end": 134.54
+    },
+    {
+      "word": "given",
+      "start": 134.54,
+      "end": 134.7
+    },
+    {
+      "word": "the",
+      "start": 134.7,
+      "end": 134.86
+    },
+    {
+      "word": "task",
+      "start": 134.86,
+      "end": 135.16
+    },
+    {
+      "word": "at",
+      "start": 135.16,
+      "end": 135.3
+    },
+    {
+      "word": "the",
+      "start": 135.3,
+      "end": 135.38
+    },
+    {
+      "word": "outset",
+      "start": 135.38,
+      "end": 135.7
+    },
+    {
+      "word": "of",
+      "start": 135.7,
+      "end": 136.16
+    },
+    {
+      "word": "telling",
+      "start": 136.16,
+      "end": 136.38
+    },
+    {
+      "word": "the",
+      "start": 136.38,
+      "end": 136.54
+    },
+    {
+      "word": "computer",
+      "start": 136.54,
+      "end": 136.9
+    },
+    {
+      "word": "from",
+      "start": 136.9,
+      "end": 137.14
+    },
+    {
+      "word": "the",
+      "start": 137.14,
+      "end": 137.22
+    },
+    {
+      "word": "real",
+      "start": 137.22,
+      "end": 137.4
+    },
+    {
+      "word": "patient.",
+      "start": 137.4,
+      "end": 137.74
+    },
+    {
+      "word": "They",
+      "start": 138.32,
+      "end": 138.76
+    },
+    {
+      "word": "were",
+      "start": 138.76,
+      "end": 138.88
+    },
+    {
+      "word": "set",
+      "start": 138.88,
+      "end": 139.06
+    },
+    {
+      "word": "up",
+      "start": 139.06,
+      "end": 139.2
+    },
+    {
+      "word": "in",
+      "start": 139.2,
+      "end": 139.28
+    },
+    {
+      "word": "a",
+      "start": 139.28,
+      "end": 139.38
+    },
+    {
+      "word": "classic",
+      "start": 139.38,
+      "end": 139.66
+    },
+    {
+      "word": "Turing",
+      "start": 139.66,
+      "end": 139.98
+    },
+    {
+      "word": "machine",
+      "start": 139.98,
+      "end": 140.2
+    },
+    {
+      "word": "test,",
+      "start": 140.2,
+      "end": 140.6
+    },
+    {
+      "word": "the",
+      "start": 140.6,
+      "end": 141.18
+    },
+    {
+      "word": "patient",
+      "start": 141.18,
+      "end": 141.46
+    },
+    {
+      "word": "in",
+      "start": 141.46,
+      "end": 141.64
+    },
+    {
+      "word": "one",
+      "start": 141.64,
+      "end": 141.82
+    },
+    {
+      "word": "room,",
+      "start": 141.82,
+      "end": 142.04
+    },
+    {
+      "word": "the",
+      "start": 142.42,
+      "end": 142.52
+    },
+    {
+      "word": "computer",
+      "start": 142.52,
+      "end": 142.82
+    },
+    {
+      "word": "Perry",
+      "start": 142.82,
+      "end": 143.14
+    },
+    {
+      "word": "in",
+      "start": 143.14,
+      "end": 143.28
+    },
+    {
+      "word": "the",
+      "start": 143.28,
+      "end": 143.38
+    },
+    {
+      "word": "other",
+      "start": 143.38,
+      "end": 143.52
+    },
+    {
+      "word": "room,",
+      "start": 143.52,
+      "end": 143.78
+    },
+    {
+      "word": "with",
+      "start": 144.1,
+      "end": 144.26
+    },
+    {
+      "word": "the",
+      "start": 144.26,
+      "end": 144.38
+    },
+    {
+      "word": "judges",
+      "start": 144.38,
+      "end": 144.58
+    },
+    {
+      "word": "conducting",
+      "start": 144.58,
+      "end": 144.92
+    },
+    {
+      "word": "interviews",
+      "start": 144.92,
+      "end": 145.48
+    },
+    {
+      "word": "with",
+      "start": 145.48,
+      "end": 145.98
+    },
+    {
+      "word": "both",
+      "start": 145.98,
+      "end": 146.18
+    },
+    {
+      "word": "of",
+      "start": 146.18,
+      "end": 146.32
+    },
+    {
+      "word": "them",
+      "start": 146.32,
+      "end": 146.5
+    },
+    {
+      "word": "on",
+      "start": 146.5,
+      "end": 146.98
+    },
+    {
+      "word": "successive",
+      "start": 146.98,
+      "end": 147.32
+    },
+    {
+      "word": "days.",
+      "start": 147.32,
+      "end": 147.68
+    },
+    {
+      "word": "The",
+      "start": 148.64,
+      "end": 148.78
+    },
+    {
+      "word": "judges'",
+      "start": 148.78,
+      "end": 148.98
+    },
+    {
+      "word": "task",
+      "start": 149.2,
+      "end": 149.34
+    },
+    {
+      "word": "was",
+      "start": 149.34,
+      "end": 149.54
+    },
+    {
+      "word": "to",
+      "start": 149.54,
+      "end": 149.66
+    },
+    {
+      "word": "find",
+      "start": 149.66,
+      "end": 149.84
+    },
+    {
+      "word": "out",
+      "start": 149.84,
+      "end": 150.0
+    },
+    {
+      "word": "which",
+      "start": 150.0,
+      "end": 150.18
+    },
+    {
+      "word": "one",
+      "start": 150.18,
+      "end": 150.38
+    },
+    {
+      "word": "was",
+      "start": 150.38,
+      "end": 150.52
+    },
+    {
+      "word": "the",
+      "start": 150.52,
+      "end": 150.62
+    },
+    {
+      "word": "computer",
+      "start": 150.62,
+      "end": 150.92
+    },
+    {
+      "word": "and",
+      "start": 150.92,
+      "end": 151.48
+    },
+    {
+      "word": "which",
+      "start": 151.48,
+      "end": 151.66
+    },
+    {
+      "word": "one",
+      "start": 151.66,
+      "end": 151.82
+    },
+    {
+      "word": "was",
+      "start": 151.82,
+      "end": 151.96
+    },
+    {
+      "word": "the",
+      "start": 151.96,
+      "end": 152.08
+    },
+    {
+      "word": "real",
+      "start": 152.08,
+      "end": 152.24
+    },
+    {
+      "word": "patient.",
+      "start": 152.24,
+      "end": 152.6
+    },
+    {
+      "word": "Amazingly,",
+      "start": 153.64,
+      "end": 154.04
+    },
+    {
+      "word": "they",
+      "start": 154.04,
+      "end": 154.16
+    },
+    {
+      "word": "didn't",
+      "start": 154.16,
+      "end": 154.4
+    },
+    {
+      "word": "do",
+      "start": 154.4,
+      "end": 154.5
+    },
+    {
+      "word": "much",
+      "start": 154.5,
+      "end": 154.66
+    },
+    {
+      "word": "better,",
+      "start": 154.66,
+      "end": 154.86
+    },
+    {
+      "word": "which",
+      "start": 155.24,
+      "end": 155.48
+    },
+    {
+      "word": "leads",
+      "start": 155.48,
+      "end": 155.64
+    },
+    {
+      "word": "some",
+      "start": 155.64,
+      "end": 155.88
+    },
+    {
+      "word": "people",
+      "start": 155.88,
+      "end": 156.08
+    },
+    {
+      "word": "to",
+      "start": 156.08,
+      "end": 156.22
+    },
+    {
+      "word": "say,",
+      "start": 156.22,
+      "end": 156.44
+    },
+    {
+      "word": "well,",
+      "start": 156.94,
+      "end": 157.08
+    },
+    {
+      "word": "that",
+      "start": 157.24,
+      "end": 157.28
+    },
+    {
+      "word": "just",
+      "start": 157.28,
+      "end": 157.44
+    },
+    {
+      "word": "confirms",
+      "start": 157.44,
+      "end": 157.84
+    },
+    {
+      "word": "my",
+      "start": 157.84,
+      "end": 158.08
+    },
+    {
+      "word": "impression",
+      "start": 158.08,
+      "end": 158.44
+    },
+    {
+      "word": "of",
+      "start": 158.44,
+      "end": 159.02
+    },
+    {
+      "word": "the",
+      "start": 159.02,
+      "end": 159.12
+    },
+    {
+      "word": "intelligence",
+      "start": 159.12,
+      "end": 159.52
+    },
+    {
+      "word": "of",
+      "start": 159.52,
+      "end": 159.76
+    },
+    {
+      "word": "psychiatrists.",
+      "start": 159.76,
+      "end": 160.46
+    }
+  ]
+}

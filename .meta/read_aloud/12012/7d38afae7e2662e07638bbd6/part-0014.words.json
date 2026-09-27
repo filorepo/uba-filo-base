@@ -1,0 +1,2626 @@
+{
+  "version": 1,
+  "repo": "12012",
+  "path": "bibliografia/practica/dennett_can_machines_think.md",
+  "part": 13,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-09-27T01:28:24.492662+00:00",
+  "duration": 171.22,
+  "words": [
+    {
+      "word": "Part",
+      "start": 0.0,
+      "end": 0.2
+    },
+    {
+      "word": "of",
+      "start": 0.2,
+      "end": 0.42
+    },
+    {
+      "word": "the",
+      "start": 0.42,
+      "end": 0.54
+    },
+    {
+      "word": "solution",
+      "start": 0.54,
+      "end": 0.88
+    },
+    {
+      "word": "to",
+      "start": 0.88,
+      "end": 1.08
+    },
+    {
+      "word": "this",
+      "start": 1.08,
+      "end": 1.2
+    },
+    {
+      "word": "problem",
+      "start": 1.2,
+      "end": 1.58
+    },
+    {
+      "word": "is",
+      "start": 1.58,
+      "end": 2.0
+    },
+    {
+      "word": "to",
+      "start": 2.0,
+      "end": 2.12
+    },
+    {
+      "word": "teach",
+      "start": 2.12,
+      "end": 2.3
+    },
+    {
+      "word": "all",
+      "start": 2.3,
+      "end": 2.58
+    },
+    {
+      "word": "users",
+      "start": 2.58,
+      "end": 2.88
+    },
+    {
+      "word": "of",
+      "start": 2.88,
+      "end": 3.04
+    },
+    {
+      "word": "computers,",
+      "start": 3.04,
+      "end": 3.42
+    },
+    {
+      "word": "especially",
+      "start": 3.84,
+      "end": 4.32
+    },
+    {
+      "word": "users",
+      "start": 4.32,
+      "end": 4.7
+    },
+    {
+      "word": "of",
+      "start": 4.7,
+      "end": 4.9
+    },
+    {
+      "word": "expert",
+      "start": 4.9,
+      "end": 5.16
+    },
+    {
+      "word": "systems,",
+      "start": 5.16,
+      "end": 5.54
+    },
+    {
+      "word": "how",
+      "start": 6.02,
+      "end": 6.24
+    },
+    {
+      "word": "to",
+      "start": 6.24,
+      "end": 6.4
+    },
+    {
+      "word": "probe",
+      "start": 6.4,
+      "end": 6.76
+    },
+    {
+      "word": "their",
+      "start": 6.76,
+      "end": 6.98
+    },
+    {
+      "word": "systems",
+      "start": 6.98,
+      "end": 7.36
+    },
+    {
+      "word": "before",
+      "start": 7.36,
+      "end": 7.7
+    },
+    {
+      "word": "they",
+      "start": 7.7,
+      "end": 7.92
+    },
+    {
+      "word": "rely",
+      "start": 7.92,
+      "end": 8.16
+    },
+    {
+      "word": "on",
+      "start": 8.16,
+      "end": 8.4
+    },
+    {
+      "word": "them,",
+      "start": 8.4,
+      "end": 8.58
+    },
+    {
+      "word": "how",
+      "start": 8.94,
+      "end": 9.16
+    },
+    {
+      "word": "to",
+      "start": 9.16,
+      "end": 9.24
+    },
+    {
+      "word": "search",
+      "start": 9.24,
+      "end": 9.54
+    },
+    {
+      "word": "out",
+      "start": 9.54,
+      "end": 9.8
+    },
+    {
+      "word": "and",
+      "start": 9.8,
+      "end": 9.92
+    },
+    {
+      "word": "explore",
+      "start": 9.92,
+      "end": 10.32
+    },
+    {
+      "word": "the",
+      "start": 10.32,
+      "end": 10.54
+    },
+    {
+      "word": "boundaries",
+      "start": 10.54,
+      "end": 10.94
+    },
+    {
+      "word": "of",
+      "start": 10.94,
+      "end": 11.14
+    },
+    {
+      "word": "the",
+      "start": 11.14,
+      "end": 11.24
+    },
+    {
+      "word": "facade.",
+      "start": 11.24,
+      "end": 11.56
+    },
+    {
+      "word": "This",
+      "start": 12.36,
+      "end": 12.62
+    },
+    {
+      "word": "is",
+      "start": 12.62,
+      "end": 12.78
+    },
+    {
+      "word": "an",
+      "start": 12.78,
+      "end": 12.9
+    },
+    {
+      "word": "exercise",
+      "start": 12.9,
+      "end": 13.2
+    },
+    {
+      "word": "that",
+      "start": 13.2,
+      "end": 13.48
+    },
+    {
+      "word": "calls",
+      "start": 13.48,
+      "end": 13.72
+    },
+    {
+      "word": "not",
+      "start": 13.72,
+      "end": 13.94
+    },
+    {
+      "word": "only",
+      "start": 13.94,
+      "end": 14.14
+    },
+    {
+      "word": "for",
+      "start": 14.14,
+      "end": 14.32
+    },
+    {
+      "word": "intelligence",
+      "start": 14.32,
+      "end": 14.8
+    },
+    {
+      "word": "and",
+      "start": 14.8,
+      "end": 15.04
+    },
+    {
+      "word": "imagination,",
+      "start": 15.04,
+      "end": 15.52
+    },
+    {
+      "word": "but",
+      "start": 15.98,
+      "end": 16.24
+    },
+    {
+      "word": "also",
+      "start": 16.24,
+      "end": 16.48
+    },
+    {
+      "word": "a",
+      "start": 16.48,
+      "end": 16.64
+    },
+    {
+      "word": "bit",
+      "start": 16.64,
+      "end": 16.72
+    },
+    {
+      "word": "of",
+      "start": 16.72,
+      "end": 16.84
+    },
+    {
+      "word": "special",
+      "start": 16.84,
+      "end": 17.2
+    },
+    {
+      "word": "understanding",
+      "start": 17.2,
+      "end": 17.84
+    },
+    {
+      "word": "about",
+      "start": 17.84,
+      "end": 18.36
+    },
+    {
+      "word": "the",
+      "start": 18.36,
+      "end": 18.52
+    },
+    {
+      "word": "limitations",
+      "start": 18.52,
+      "end": 18.96
+    },
+    {
+      "word": "and",
+      "start": 18.96,
+      "end": 19.62
+    },
+    {
+      "word": "actual",
+      "start": 19.62,
+      "end": 20.02
+    },
+    {
+      "word": "structure",
+      "start": 20.02,
+      "end": 20.46
+    },
+    {
+      "word": "of",
+      "start": 20.46,
+      "end": 20.62
+    },
+    {
+      "word": "computer",
+      "start": 20.62,
+      "end": 20.92
+    },
+    {
+      "word": "programs.",
+      "start": 20.92,
+      "end": 21.42
+    },
+    {
+      "word": "It",
+      "start": 22.12,
+      "end": 22.26
+    },
+    {
+      "word": "would",
+      "start": 22.26,
+      "end": 22.38
+    },
+    {
+      "word": "help,",
+      "start": 22.38,
+      "end": 22.58
+    },
+    {
+      "word": "of",
+      "start": 22.66,
+      "end": 22.76
+    },
+    {
+      "word": "course,",
+      "start": 22.76,
+      "end": 22.96
+    },
+    {
+      "word": "if",
+      "start": 23.34,
+      "end": 23.44
+    },
+    {
+      "word": "we",
+      "start": 23.44,
+      "end": 23.54
+    },
+    {
+      "word": "had",
+      "start": 23.54,
+      "end": 23.66
+    },
+    {
+      "word": "standards",
+      "start": 23.66,
+      "end": 24.04
+    },
+    {
+      "word": "of",
+      "start": 24.04,
+      "end": 24.22
+    },
+    {
+      "word": "truth",
+      "start": 24.22,
+      "end": 24.5
+    },
+    {
+      "word": "in",
+      "start": 24.5,
+      "end": 24.68
+    },
+    {
+      "word": "advertising,",
+      "start": 24.68,
+      "end": 25.18
+    },
+    {
+      "word": "in",
+      "start": 25.62,
+      "end": 25.78
+    },
+    {
+      "word": "effect,",
+      "start": 25.78,
+      "end": 26.02
+    },
+    {
+      "word": "for",
+      "start": 26.38,
+      "end": 26.5
+    },
+    {
+      "word": "expert",
+      "start": 26.5,
+      "end": 26.82
+    },
+    {
+      "word": "systems.",
+      "start": 26.82,
+      "end": 27.2
+    },
+    {
+      "word": "For",
+      "start": 27.88,
+      "end": 28.16
+    },
+    {
+      "word": "instance,",
+      "start": 28.16,
+      "end": 28.38
+    },
+    {
+      "word": "each",
+      "start": 28.82,
+      "end": 29.1
+    },
+    {
+      "word": "such",
+      "start": 29.1,
+      "end": 29.34
+    },
+    {
+      "word": "system",
+      "start": 29.34,
+      "end": 29.74
+    },
+    {
+      "word": "should",
+      "start": 29.74,
+      "end": 30.1
+    },
+    {
+      "word": "come",
+      "start": 30.1,
+      "end": 30.3
+    },
+    {
+      "word": "with",
+      "start": 30.3,
+      "end": 30.44
+    },
+    {
+      "word": "a",
+      "start": 30.44,
+      "end": 30.54
+    },
+    {
+      "word": "special",
+      "start": 30.54,
+      "end": 30.86
+    },
+    {
+      "word": "demonstration",
+      "start": 30.86,
+      "end": 31.48
+    },
+    {
+      "word": "routine",
+      "start": 31.48,
+      "end": 31.86
+    },
+    {
+      "word": "that",
+      "start": 31.86,
+      "end": 32.5
+    },
+    {
+      "word": "exhibits",
+      "start": 32.5,
+      "end": 32.8
+    },
+    {
+      "word": "the",
+      "start": 32.8,
+      "end": 33.06
+    },
+    {
+      "word": "sorts",
+      "start": 33.06,
+      "end": 33.3
+    },
+    {
+      "word": "of",
+      "start": 33.3,
+      "end": 33.44
+    },
+    {
+      "word": "shortcomings",
+      "start": 33.44,
+      "end": 33.94
+    },
+    {
+      "word": "and",
+      "start": 33.94,
+      "end": 34.2
+    },
+    {
+      "word": "failures",
+      "start": 34.2,
+      "end": 34.52
+    },
+    {
+      "word": "that",
+      "start": 34.52,
+      "end": 35.14
+    },
+    {
+      "word": "the",
+      "start": 35.14,
+      "end": 35.26
+    },
+    {
+      "word": "designer",
+      "start": 35.26,
+      "end": 35.58
+    },
+    {
+      "word": "knows",
+      "start": 35.58,
+      "end": 35.92
+    },
+    {
+      "word": "the",
+      "start": 35.92,
+      "end": 36.16
+    },
+    {
+      "word": "system",
+      "start": 36.16,
+      "end": 36.4
+    },
+    {
+      "word": "to",
+      "start": 36.4,
+      "end": 36.58
+    },
+    {
+      "word": "have.",
+      "start": 36.58,
+      "end": 36.82
+    },
+    {
+      "word": "This",
+      "start": 37.56,
+      "end": 37.92
+    },
+    {
+      "word": "would",
+      "start": 37.92,
+      "end": 38.04
+    },
+    {
+      "word": "not",
+      "start": 38.04,
+      "end": 38.2
+    },
+    {
+      "word": "be",
+      "start": 38.2,
+      "end": 38.34
+    },
+    {
+      "word": "a",
+      "start": 38.34,
+      "end": 38.44
+    },
+    {
+      "word": "substitute,",
+      "start": 38.44,
+      "end": 38.82
+    },
+    {
+      "word": "however,",
+      "start": 39.0,
+      "end": 39.24
+    },
+    {
+      "word": "for",
+      "start": 39.66,
+      "end": 39.82
+    },
+    {
+      "word": "an",
+      "start": 39.82,
+      "end": 39.9
+    },
+    {
+      "word": "attitude",
+      "start": 39.9,
+      "end": 40.26
+    },
+    {
+      "word": "of",
+      "start": 40.26,
+      "end": 40.46
+    },
+    {
+      "word": "cautious,",
+      "start": 40.46,
+      "end": 40.84
+    },
+    {
+      "word": "almost",
+      "start": 41.3,
+      "end": 41.5
+    },
+    {
+      "word": "obsessive",
+      "start": 41.5,
+      "end": 42.14
+    },
+    {
+      "word": "skepticism",
+      "start": 42.14,
+      "end": 42.72
+    },
+    {
+      "word": "on",
+      "start": 42.72,
+      "end": 43.18
+    },
+    {
+      "word": "the",
+      "start": 43.18,
+      "end": 43.26
+    },
+    {
+      "word": "part",
+      "start": 43.26,
+      "end": 43.46
+    },
+    {
+      "word": "of",
+      "start": 43.46,
+      "end": 43.56
+    },
+    {
+      "word": "the",
+      "start": 43.56,
+      "end": 43.64
+    },
+    {
+      "word": "users.",
+      "start": 43.64,
+      "end": 43.88
+    },
+    {
+      "word": "For",
+      "start": 44.64,
+      "end": 44.86
+    },
+    {
+      "word": "designers",
+      "start": 44.86,
+      "end": 45.18
+    },
+    {
+      "word": "are",
+      "start": 45.18,
+      "end": 45.4
+    },
+    {
+      "word": "often,",
+      "start": 45.4,
+      "end": 45.72
+    },
+    {
+      "word": "if",
+      "start": 46.0,
+      "end": 46.12
+    },
+    {
+      "word": "not",
+      "start": 46.12,
+      "end": 46.24
+    },
+    {
+      "word": "always,",
+      "start": 46.24,
+      "end": 46.56
+    },
+    {
+      "word": "unaware",
+      "start": 46.94,
+      "end": 47.22
+    },
+    {
+      "word": "of",
+      "start": 47.22,
+      "end": 47.52
+    },
+    {
+      "word": "the",
+      "start": 47.52,
+      "end": 47.6
+    },
+    {
+      "word": "subtler",
+      "start": 47.6,
+      "end": 47.96
+    },
+    {
+      "word": "flaws",
+      "start": 47.96,
+      "end": 48.26
+    },
+    {
+      "word": "in",
+      "start": 48.26,
+      "end": 48.46
+    },
+    {
+      "word": "the",
+      "start": 48.46,
+      "end": 48.54
+    },
+    {
+      "word": "products",
+      "start": 48.54,
+      "end": 48.82
+    },
+    {
+      "word": "they",
+      "start": 48.82,
+      "end": 48.98
+    },
+    {
+      "word": "produce.",
+      "start": 48.98,
+      "end": 49.3
+    },
+    {
+      "word": "That",
+      "start": 50.12,
+      "end": 50.42
+    },
+    {
+      "word": "is",
+      "start": 50.42,
+      "end": 50.58
+    },
+    {
+      "word": "inevitable",
+      "start": 50.58,
+      "end": 50.94
+    },
+    {
+      "word": "and",
+      "start": 50.94,
+      "end": 51.24
+    },
+    {
+      "word": "natural,",
+      "start": 51.24,
+      "end": 51.64
+    },
+    {
+      "word": "given",
+      "start": 52.04,
+      "end": 52.22
+    },
+    {
+      "word": "the",
+      "start": 52.22,
+      "end": 52.36
+    },
+    {
+      "word": "way",
+      "start": 52.36,
+      "end": 52.5
+    },
+    {
+      "word": "system",
+      "start": 52.5,
+      "end": 52.8
+    },
+    {
+      "word": "designers",
+      "start": 52.8,
+      "end": 53.18
+    },
+    {
+      "word": "must",
+      "start": 53.18,
+      "end": 53.42
+    },
+    {
+      "word": "think.",
+      "start": 53.42,
+      "end": 53.72
+    },
+    {
+      "word": "They",
+      "start": 54.26,
+      "end": 54.5
+    },
+    {
+      "word": "are",
+      "start": 54.5,
+      "end": 54.6
+    },
+    {
+      "word": "trained",
+      "start": 54.6,
+      "end": 54.86
+    },
+    {
+      "word": "to",
+      "start": 54.86,
+      "end": 55.06
+    },
+    {
+      "word": "think",
+      "start": 55.06,
+      "end": 55.22
+    },
+    {
+      "word": "positively,",
+      "start": 55.22,
+      "end": 55.78
+    },
+    {
+      "word": "constructively,",
+      "start": 56.22,
+      "end": 56.92
+    },
+    {
+      "word": "one",
+      "start": 56.96,
+      "end": 57.08
+    },
+    {
+      "word": "might",
+      "start": 57.08,
+      "end": 57.24
+    },
+    {
+      "word": "say,",
+      "start": 57.24,
+      "end": 57.48
+    },
+    {
+      "word": "about",
+      "start": 58.04,
+      "end": 58.28
+    },
+    {
+      "word": "the",
+      "start": 58.28,
+      "end": 58.46
+    },
+    {
+      "word": "designs",
+      "start": 58.46,
+      "end": 58.86
+    },
+    {
+      "word": "that",
+      "start": 58.86,
+      "end": 59.06
+    },
+    {
+      "word": "they",
+      "start": 59.06,
+      "end": 59.2
+    },
+    {
+      "word": "are",
+      "start": 59.2,
+      "end": 59.3
+    },
+    {
+      "word": "constructing.",
+      "start": 59.3,
+      "end": 59.78
+    },
+    {
+      "word": "I",
+      "start": 61.14,
+      "end": 61.62
+    },
+    {
+      "word": "come",
+      "start": 61.62,
+      "end": 61.82
+    },
+    {
+      "word": "then",
+      "start": 61.82,
+      "end": 62.04
+    },
+    {
+      "word": "to",
+      "start": 62.04,
+      "end": 62.22
+    },
+    {
+      "word": "my",
+      "start": 62.22,
+      "end": 62.36
+    },
+    {
+      "word": "conclusions.",
+      "start": 62.36,
+      "end": 62.68
+    },
+    {
+      "word": "First,",
+      "start": 63.42,
+      "end": 63.66
+    },
+    {
+      "word": "a",
+      "start": 64.16,
+      "end": 64.28
+    },
+    {
+      "word": "philosophical",
+      "start": 64.28,
+      "end": 64.76
+    },
+    {
+      "word": "or",
+      "start": 64.76,
+      "end": 65.16
+    },
+    {
+      "word": "theoretical",
+      "start": 65.16,
+      "end": 65.5
+    },
+    {
+      "word": "conclusion.",
+      "start": 65.5,
+      "end": 66.1
+    },
+    {
+      "word": "The",
+      "start": 66.86,
+      "end": 66.96
+    },
+    {
+      "word": "Turing",
+      "start": 66.96,
+      "end": 67.18
+    },
+    {
+      "word": "test",
+      "start": 67.18,
+      "end": 67.4
+    },
+    {
+      "word": "in",
+      "start": 67.4,
+      "end": 67.64
+    },
+    {
+      "word": "unadulterated,",
+      "start": 67.64,
+      "end": 68.38
+    },
+    {
+      "word": "unrestricted",
+      "start": 68.58,
+      "end": 69.12
+    },
+    {
+      "word": "from,",
+      "start": 69.12,
+      "end": 69.36
+    },
+    {
+      "word": "as",
+      "start": 69.8,
+      "end": 69.94
+    },
+    {
+      "word": "Turing",
+      "start": 69.94,
+      "end": 70.18
+    },
+    {
+      "word": "presented",
+      "start": 70.18,
+      "end": 70.48
+    },
+    {
+      "word": "it,",
+      "start": 70.48,
+      "end": 70.78
+    },
+    {
+      "word": "is",
+      "start": 71.1,
+      "end": 71.24
+    },
+    {
+      "word": "plenty",
+      "start": 71.24,
+      "end": 71.5
+    },
+    {
+      "word": "strong",
+      "start": 71.5,
+      "end": 71.9
+    },
+    {
+      "word": "if",
+      "start": 71.9,
+      "end": 72.12
+    },
+    {
+      "word": "well",
+      "start": 72.12,
+      "end": 72.3
+    },
+    {
+      "word": "used.",
+      "start": 72.3,
+      "end": 72.62
+    },
+    {
+      "word": "I",
+      "start": 73.5,
+      "end": 73.7
+    },
+    {
+      "word": "am",
+      "start": 73.7,
+      "end": 73.8
+    },
+    {
+      "word": "confident",
+      "start": 73.8,
+      "end": 74.18
+    },
+    {
+      "word": "that",
+      "start": 74.18,
+      "end": 74.4
+    },
+    {
+      "word": "no",
+      "start": 74.4,
+      "end": 74.6
+    },
+    {
+      "word": "computer",
+      "start": 74.6,
+      "end": 74.98
+    },
+    {
+      "word": "in",
+      "start": 74.98,
+      "end": 75.18
+    },
+    {
+      "word": "the",
+      "start": 75.18,
+      "end": 75.24
+    },
+    {
+      "word": "next",
+      "start": 75.24,
+      "end": 75.42
+    },
+    {
+      "word": "20",
+      "start": 75.42,
+      "end": 75.68
+    },
+    {
+      "word": "years",
+      "start": 75.68,
+      "end": 75.98
+    },
+    {
+      "word": "is",
+      "start": 75.98,
+      "end": 76.12
+    },
+    {
+      "word": "going",
+      "start": 76.12,
+      "end": 76.26
+    },
+    {
+      "word": "to",
+      "start": 76.26,
+      "end": 76.38
+    },
+    {
+      "word": "pass",
+      "start": 76.38,
+      "end": 76.62
+    },
+    {
+      "word": "an",
+      "start": 76.62,
+      "end": 76.82
+    },
+    {
+      "word": "unrestricted",
+      "start": 76.82,
+      "end": 77.48
+    },
+    {
+      "word": "Turing",
+      "start": 77.48,
+      "end": 77.7
+    },
+    {
+      "word": "test.",
+      "start": 77.7,
+      "end": 78.04
+    },
+    {
+      "word": "They",
+      "start": 78.96,
+      "end": 79.44
+    },
+    {
+      "word": "may",
+      "start": 79.44,
+      "end": 79.58
+    },
+    {
+      "word": "well",
+      "start": 79.58,
+      "end": 79.86
+    },
+    {
+      "word": "win",
+      "start": 79.86,
+      "end": 80.06
+    },
+    {
+      "word": "the",
+      "start": 80.06,
+      "end": 80.2
+    },
+    {
+      "word": "World",
+      "start": 80.2,
+      "end": 80.36
+    },
+    {
+      "word": "Chest",
+      "start": 80.36,
+      "end": 80.6
+    },
+    {
+      "word": "Championship",
+      "start": 80.6,
+      "end": 81.1
+    },
+    {
+      "word": "or",
+      "start": 81.1,
+      "end": 81.7
+    },
+    {
+      "word": "even",
+      "start": 81.7,
+      "end": 81.88
+    },
+    {
+      "word": "a",
+      "start": 81.88,
+      "end": 81.96
+    },
+    {
+      "word": "Nobel",
+      "start": 81.96,
+      "end": 82.18
+    },
+    {
+      "word": "Prize",
+      "start": 82.18,
+      "end": 82.56
+    },
+    {
+      "word": "in",
+      "start": 82.56,
+      "end": 82.72
+    },
+    {
+      "word": "Physics,",
+      "start": 82.72,
+      "end": 82.96
+    },
+    {
+      "word": "but",
+      "start": 83.44,
+      "end": 83.7
+    },
+    {
+      "word": "the",
+      "start": 83.7,
+      "end": 83.7
+    },
+    {
+      "word": "they",
+      "start": 83.7,
+      "end": 83.82
+    },
+    {
+      "word": "won't",
+      "start": 83.82,
+      "end": 84.08
+    },
+    {
+      "word": "pass",
+      "start": 84.08,
+      "end": 84.32
+    },
+    {
+      "word": "the",
+      "start": 84.32,
+      "end": 84.5
+    },
+    {
+      "word": "unrestricted",
+      "start": 84.5,
+      "end": 85.16
+    },
+    {
+      "word": "Turing",
+      "start": 85.16,
+      "end": 85.34
+    },
+    {
+      "word": "test.",
+      "start": 85.34,
+      "end": 85.66
+    },
+    {
+      "word": "Nevertheless,",
+      "start": 86.41999999999999,
+      "end": 86.94
+    },
+    {
+      "word": "it",
+      "start": 87.46,
+      "end": 87.62
+    },
+    {
+      "word": "is",
+      "start": 87.62,
+      "end": 87.74
+    },
+    {
+      "word": "not,",
+      "start": 87.74,
+      "end": 87.94
+    },
+    {
+      "word": "I",
+      "start": 88.0,
+      "end": 88.08
+    },
+    {
+      "word": "think,",
+      "start": 88.08,
+      "end": 88.24
+    },
+    {
+      "word": "impossible",
+      "start": 88.82,
+      "end": 88.82
+    },
+    {
+      "word": "in",
+      "start": 88.82,
+      "end": 88.98
+    },
+    {
+      "word": "principle",
+      "start": 88.98,
+      "end": 89.3
+    },
+    {
+      "word": "for",
+      "start": 89.3,
+      "end": 89.8
+    },
+    {
+      "word": "a",
+      "start": 89.8,
+      "end": 89.9
+    },
+    {
+      "word": "computer",
+      "start": 89.9,
+      "end": 90.18
+    },
+    {
+      "word": "to",
+      "start": 90.18,
+      "end": 90.36
+    },
+    {
+      "word": "pass",
+      "start": 90.36,
+      "end": 90.6
+    },
+    {
+      "word": "the",
+      "start": 90.6,
+      "end": 90.76
+    },
+    {
+      "word": "test",
+      "start": 90.76,
+      "end": 91.08
+    },
+    {
+      "word": "fair",
+      "start": 91.08,
+      "end": 91.56
+    },
+    {
+      "word": "and",
+      "start": 91.56,
+      "end": 91.72
+    },
+    {
+      "word": "square.",
+      "start": 91.72,
+      "end": 91.98
+    },
+    {
+      "word": "I'm",
+      "start": 92.7,
+      "end": 92.98
+    },
+    {
+      "word": "not",
+      "start": 92.98,
+      "end": 93.12
+    },
+    {
+      "word": "running",
+      "start": 93.12,
+      "end": 93.32
+    },
+    {
+      "word": "one",
+      "start": 93.32,
+      "end": 93.48
+    },
+    {
+      "word": "of",
+      "start": 93.48,
+      "end": 93.58
+    },
+    {
+      "word": "those",
+      "start": 93.58,
+      "end": 93.74
+    },
+    {
+      "word": "a",
+      "start": 93.74,
+      "end": 93.96
+    },
+    {
+      "word": "priori",
+      "start": 93.96,
+      "end": 94.54
+    },
+    {
+      "word": "computers",
+      "start": 94.54,
+      "end": 94.88
+    },
+    {
+      "word": "can't",
+      "start": 94.88,
+      "end": 95.36
+    },
+    {
+      "word": "think",
+      "start": 95.36,
+      "end": 95.44
+    },
+    {
+      "word": "arguments.",
+      "start": 95.44,
+      "end": 95.78
+    },
+    {
+      "word": "I",
+      "start": 96.54,
+      "end": 96.72
+    },
+    {
+      "word": "stand",
+      "start": 96.72,
+      "end": 96.98
+    },
+    {
+      "word": "unabashedly",
+      "start": 96.98,
+      "end": 97.7
+    },
+    {
+      "word": "ready,",
+      "start": 97.7,
+      "end": 97.9
+    },
+    {
+      "word": "moreover,",
+      "start": 98.16,
+      "end": 98.56
+    },
+    {
+      "word": "to",
+      "start": 98.88,
+      "end": 98.98
+    },
+    {
+      "word": "declare",
+      "start": 98.98,
+      "end": 99.22
+    },
+    {
+      "word": "that",
+      "start": 99.22,
+      "end": 99.4
+    },
+    {
+      "word": "any",
+      "start": 99.4,
+      "end": 99.64
+    },
+    {
+      "word": "computer",
+      "start": 99.64,
+      "end": 100.02
+    },
+    {
+      "word": "that",
+      "start": 100.02,
+      "end": 100.5
+    },
+    {
+      "word": "actually",
+      "start": 100.5,
+      "end": 100.9
+    },
+    {
+      "word": "passes",
+      "start": 100.9,
+      "end": 101.24
+    },
+    {
+      "word": "the",
+      "start": 101.24,
+      "end": 101.44
+    },
+    {
+      "word": "unrestricted",
+      "start": 101.44,
+      "end": 102.1
+    },
+    {
+      "word": "Turing",
+      "start": 102.1,
+      "end": 102.28
+    },
+    {
+      "word": "test",
+      "start": 102.28,
+      "end": 102.66
+    },
+    {
+      "word": "will",
+      "start": 102.66,
+      "end": 103.1
+    },
+    {
+      "word": "be",
+      "start": 103.1,
+      "end": 103.26
+    },
+    {
+      "word": "in",
+      "start": 103.26,
+      "end": 103.36
+    },
+    {
+      "word": "every",
+      "start": 103.36,
+      "end": 103.66
+    },
+    {
+      "word": "theoretically",
+      "start": 103.66,
+      "end": 104.04
+    },
+    {
+      "word": "interesting",
+      "start": 104.04,
+      "end": 104.5
+    },
+    {
+      "word": "sense",
+      "start": 104.5,
+      "end": 104.98
+    },
+    {
+      "word": "a",
+      "start": 104.98,
+      "end": 105.4
+    },
+    {
+      "word": "thinking",
+      "start": 105.4,
+      "end": 105.66
+    },
+    {
+      "word": "thing.",
+      "start": 105.66,
+      "end": 105.96
+    },
+    {
+      "word": "But",
+      "start": 106.62,
+      "end": 107.06
+    },
+    {
+      "word": "remembering",
+      "start": 107.06,
+      "end": 107.32
+    },
+    {
+      "word": "how",
+      "start": 107.32,
+      "end": 107.66
+    },
+    {
+      "word": "very",
+      "start": 107.66,
+      "end": 107.9
+    },
+    {
+      "word": "strong",
+      "start": 107.9,
+      "end": 108.26
+    },
+    {
+      "word": "the",
+      "start": 108.26,
+      "end": 108.44
+    },
+    {
+      "word": "Turing",
+      "start": 108.44,
+      "end": 108.64
+    },
+    {
+      "word": "test",
+      "start": 108.64,
+      "end": 108.9
+    },
+    {
+      "word": "is,",
+      "start": 108.9,
+      "end": 109.18
+    },
+    {
+      "word": "we",
+      "start": 109.54,
+      "end": 109.7
+    },
+    {
+      "word": "must",
+      "start": 109.7,
+      "end": 109.84
+    },
+    {
+      "word": "also",
+      "start": 109.84,
+      "end": 110.1
+    },
+    {
+      "word": "recognize",
+      "start": 110.1,
+      "end": 110.5
+    },
+    {
+      "word": "that",
+      "start": 110.5,
+      "end": 111.08
+    },
+    {
+      "word": "there",
+      "start": 111.08,
+      "end": 111.2
+    },
+    {
+      "word": "may",
+      "start": 111.2,
+      "end": 111.34
+    },
+    {
+      "word": "also",
+      "start": 111.34,
+      "end": 111.54
+    },
+    {
+      "word": "be",
+      "start": 111.54,
+      "end": 111.72
+    },
+    {
+      "word": "interesting",
+      "start": 111.72,
+      "end": 112.08
+    },
+    {
+      "word": "varieties",
+      "start": 112.08,
+      "end": 112.52
+    },
+    {
+      "word": "of",
+      "start": 112.52,
+      "end": 112.78
+    },
+    {
+      "word": "thinking",
+      "start": 112.78,
+      "end": 113.02
+    },
+    {
+      "word": "or",
+      "start": 113.02,
+      "end": 113.32
+    },
+    {
+      "word": "intelligence",
+      "start": 113.32,
+      "end": 113.76
+    },
+    {
+      "word": "that",
+      "start": 113.76,
+      "end": 114.3
+    },
+    {
+      "word": "are",
+      "start": 114.3,
+      "end": 114.42
+    },
+    {
+      "word": "not",
+      "start": 114.42,
+      "end": 114.56
+    },
+    {
+      "word": "well",
+      "start": 114.56,
+      "end": 114.76
+    },
+    {
+      "word": "poised",
+      "start": 114.76,
+      "end": 115.14
+    },
+    {
+      "word": "to",
+      "start": 115.14,
+      "end": 115.28
+    },
+    {
+      "word": "play",
+      "start": 115.28,
+      "end": 115.5
+    },
+    {
+      "word": "and",
+      "start": 115.5,
+      "end": 115.98
+    },
+    {
+      "word": "win",
+      "start": 115.98,
+      "end": 116.16
+    },
+    {
+      "word": "the",
+      "start": 116.16,
+      "end": 116.3
+    },
+    {
+      "word": "imitation",
+      "start": 116.3,
+      "end": 116.66
+    },
+    {
+      "word": "game.",
+      "start": 116.66,
+      "end": 116.98
+    },
+    {
+      "word": "That",
+      "start": 117.88,
+      "end": 118.1
+    },
+    {
+      "word": "no",
+      "start": 118.1,
+      "end": 118.34
+    },
+    {
+      "word": "non",
+      "start": 118.34,
+      "end": 118.58
+    },
+    {
+      "word": "-human",
+      "start": 118.58,
+      "end": 118.84
+    },
+    {
+      "word": "Turing",
+      "start": 118.84,
+      "end": 119.16
+    },
+    {
+      "word": "test",
+      "start": 119.16,
+      "end": 119.34
+    },
+    {
+      "word": "winners",
+      "start": 119.34,
+      "end": 119.62
+    },
+    {
+      "word": "are",
+      "start": 119.62,
+      "end": 119.84
+    },
+    {
+      "word": "yet",
+      "start": 119.84,
+      "end": 120.04
+    },
+    {
+      "word": "visible",
+      "start": 120.04,
+      "end": 120.34
+    },
+    {
+      "word": "on",
+      "start": 120.34,
+      "end": 120.54
+    },
+    {
+      "word": "the",
+      "start": 120.54,
+      "end": 120.62
+    },
+    {
+      "word": "horizon,",
+      "start": 120.62,
+      "end": 121.0
+    },
+    {
+      "word": "docks",
+      "start": 121.48,
+      "end": 121.68
+    },
+    {
+      "word": "not",
+      "start": 121.68,
+      "end": 121.84
+    },
+    {
+      "word": "mean",
+      "start": 121.84,
+      "end": 122.04
+    },
+    {
+      "word": "that",
+      "start": 122.04,
+      "end": 122.22
+    },
+    {
+      "word": "there",
+      "start": 122.22,
+      "end": 122.32
+    },
+    {
+      "word": "aren't",
+      "start": 122.32,
+      "end": 122.58
+    },
+    {
+      "word": "machines",
+      "start": 122.58,
+      "end": 122.94
+    },
+    {
+      "word": "that",
+      "start": 122.94,
+      "end": 123.36
+    },
+    {
+      "word": "already",
+      "start": 123.36,
+      "end": 123.74
+    },
+    {
+      "word": "exhibit",
+      "start": 123.74,
+      "end": 124.1
+    },
+    {
+      "word": "some",
+      "start": 124.1,
+      "end": 124.32
+    },
+    {
+      "word": "of",
+      "start": 124.32,
+      "end": 124.44
+    },
+    {
+      "word": "the",
+      "start": 124.44,
+      "end": 124.52
+    },
+    {
+      "word": "important",
+      "start": 124.52,
+      "end": 124.84
+    },
+    {
+      "word": "features",
+      "start": 124.84,
+      "end": 125.18
+    },
+    {
+      "word": "of",
+      "start": 125.18,
+      "end": 125.38
+    },
+    {
+      "word": "thought.",
+      "start": 125.38,
+      "end": 125.62
+    },
+    {
+      "word": "About",
+      "start": 126.56,
+      "end": 126.92
+    },
+    {
+      "word": "them,",
+      "start": 126.92,
+      "end": 127.14
+    },
+    {
+      "word": "it",
+      "start": 127.48,
+      "end": 127.58
+    },
+    {
+      "word": "is",
+      "start": 127.58,
+      "end": 127.7
+    },
+    {
+      "word": "probably",
+      "start": 127.7,
+      "end": 127.98
+    },
+    {
+      "word": "futile",
+      "start": 127.98,
+      "end": 128.52
+    },
+    {
+      "word": "to",
+      "start": 128.52,
+      "end": 128.68
+    },
+    {
+      "word": "ask",
+      "start": 128.68,
+      "end": 128.88
+    },
+    {
+      "word": "my",
+      "start": 128.88,
+      "end": 129.04
+    },
+    {
+      "word": "title",
+      "start": 129.04,
+      "end": 129.28
+    },
+    {
+      "word": "question,",
+      "start": 129.28,
+      "end": 129.62
+    },
+    {
+      "word": "do",
+      "start": 130.06,
+      "end": 130.14
+    },
+    {
+      "word": "they",
+      "start": 130.14,
+      "end": 130.3
+    },
+    {
+      "word": "think,",
+      "start": 130.3,
+      "end": 130.54
+    },
+    {
+      "word": "do",
+      "start": 130.94,
+      "end": 131.08
+    },
+    {
+      "word": "they",
+      "start": 131.08,
+      "end": 131.2
+    },
+    {
+      "word": "really",
+      "start": 131.2,
+      "end": 131.42
+    },
+    {
+      "word": "think?",
+      "start": 131.42,
+      "end": 131.7
+    },
+    {
+      "word": "In",
+      "start": 132.24,
+      "end": 132.44
+    },
+    {
+      "word": "some",
+      "start": 132.44,
+      "end": 132.64
+    },
+    {
+      "word": "regards",
+      "start": 132.64,
+      "end": 132.88
+    },
+    {
+      "word": "they",
+      "start": 132.88,
+      "end": 133.12
+    },
+    {
+      "word": "do,",
+      "start": 133.12,
+      "end": 133.32
+    },
+    {
+      "word": "and",
+      "start": 133.72,
+      "end": 133.88
+    },
+    {
+      "word": "in",
+      "start": 133.88,
+      "end": 134.0
+    },
+    {
+      "word": "some",
+      "start": 134.0,
+      "end": 134.18
+    },
+    {
+      "word": "regards",
+      "start": 134.18,
+      "end": 134.46
+    },
+    {
+      "word": "they",
+      "start": 134.46,
+      "end": 134.66
+    },
+    {
+      "word": "don't.",
+      "start": 134.66,
+      "end": 134.94
+    },
+    {
+      "word": "Only",
+      "start": 135.58,
+      "end": 135.9
+    },
+    {
+      "word": "a",
+      "start": 135.9,
+      "end": 136.06
+    },
+    {
+      "word": "detailed",
+      "start": 136.06,
+      "end": 136.32
+    },
+    {
+      "word": "look",
+      "start": 136.32,
+      "end": 136.58
+    },
+    {
+      "word": "at",
+      "start": 136.58,
+      "end": 136.72
+    },
+    {
+      "word": "what",
+      "start": 136.72,
+      "end": 136.84
+    },
+    {
+      "word": "they",
+      "start": 136.84,
+      "end": 136.98
+    },
+    {
+      "word": "do",
+      "start": 136.98,
+      "end": 137.22
+    },
+    {
+      "word": "and",
+      "start": 137.22,
+      "end": 137.68
+    },
+    {
+      "word": "how",
+      "start": 137.68,
+      "end": 137.88
+    },
+    {
+      "word": "they",
+      "start": 137.88,
+      "end": 138.02
+    },
+    {
+      "word": "are",
+      "start": 138.02,
+      "end": 138.1
+    },
+    {
+      "word": "structured",
+      "start": 138.1,
+      "end": 138.44
+    },
+    {
+      "word": "will",
+      "start": 138.44,
+      "end": 139.0
+    },
+    {
+      "word": "reveal",
+      "start": 139.0,
+      "end": 139.28
+    },
+    {
+      "word": "what",
+      "start": 139.28,
+      "end": 139.48
+    },
+    {
+      "word": "is",
+      "start": 139.48,
+      "end": 139.58
+    },
+    {
+      "word": "interesting",
+      "start": 139.58,
+      "end": 139.9
+    },
+    {
+      "word": "about",
+      "start": 139.9,
+      "end": 140.14
+    },
+    {
+      "word": "them.",
+      "start": 140.14,
+      "end": 140.36
+    },
+    {
+      "word": "The",
+      "start": 141.0,
+      "end": 141.5
+    },
+    {
+      "word": "Turing",
+      "start": 141.5,
+      "end": 141.7
+    },
+    {
+      "word": "test,",
+      "start": 141.7,
+      "end": 141.98
+    },
+    {
+      "word": "not",
+      "start": 142.38,
+      "end": 142.52
+    },
+    {
+      "word": "being",
+      "start": 142.52,
+      "end": 142.72
+    },
+    {
+      "word": "a",
+      "start": 142.72,
+      "end": 142.88
+    },
+    {
+      "word": "scientific",
+      "start": 142.88,
+      "end": 143.16
+    },
+    {
+      "word": "test,",
+      "start": 143.16,
+      "end": 143.56
+    },
+    {
+      "word": "is",
+      "start": 143.72,
+      "end": 143.82
+    },
+    {
+      "word": "of",
+      "start": 143.82,
+      "end": 143.92
+    },
+    {
+      "word": "scant",
+      "start": 143.92,
+      "end": 144.2
+    },
+    {
+      "word": "help",
+      "start": 144.2,
+      "end": 144.44
+    },
+    {
+      "word": "on",
+      "start": 144.44,
+      "end": 144.6
+    },
+    {
+      "word": "that",
+      "start": 144.6,
+      "end": 144.74
+    },
+    {
+      "word": "task.",
+      "start": 144.74,
+      "end": 145.06
+    },
+    {
+      "word": "Vertics",
+      "start": 145.7,
+      "end": 146.14
+    },
+    {
+      "word": "on",
+      "start": 146.14,
+      "end": 146.34
+    },
+    {
+      "word": "their",
+      "start": 146.34,
+      "end": 146.5
+    },
+    {
+      "word": "intelligence",
+      "start": 146.5,
+      "end": 146.94
+    },
+    {
+      "word": "or",
+      "start": 146.94,
+      "end": 147.22
+    },
+    {
+      "word": "capacity",
+      "start": 147.22,
+      "end": 147.64
+    },
+    {
+      "word": "for",
+      "start": 147.64,
+      "end": 147.9
+    },
+    {
+      "word": "thought",
+      "start": 147.9,
+      "end": 148.18
+    },
+    {
+      "word": "or",
+      "start": 148.18,
+      "end": 148.34
+    },
+    {
+      "word": "consciousness",
+      "start": 148.34,
+      "end": 148.76
+    },
+    {
+      "word": "would",
+      "start": 148.76,
+      "end": 149.42
+    },
+    {
+      "word": "be",
+      "start": 149.42,
+      "end": 149.54
+    },
+    {
+      "word": "only",
+      "start": 149.54,
+      "end": 149.86
+    },
+    {
+      "word": "as",
+      "start": 149.86,
+      "end": 150.06
+    },
+    {
+      "word": "informative",
+      "start": 150.06,
+      "end": 150.46
+    },
+    {
+      "word": "and",
+      "start": 150.46,
+      "end": 151.0
+    },
+    {
+      "word": "persuasive",
+      "start": 151.0,
+      "end": 151.56
+    },
+    {
+      "word": "as",
+      "start": 151.56,
+      "end": 152.08
+    },
+    {
+      "word": "the",
+      "start": 152.08,
+      "end": 152.2
+    },
+    {
+      "word": "theories",
+      "start": 152.2,
+      "end": 152.48
+    },
+    {
+      "word": "of",
+      "start": 152.48,
+      "end": 152.68
+    },
+    {
+      "word": "intelligence",
+      "start": 152.68,
+      "end": 153.08
+    },
+    {
+      "word": "or",
+      "start": 153.08,
+      "end": 153.62
+    },
+    {
+      "word": "thought",
+      "start": 153.62,
+      "end": 153.94
+    },
+    {
+      "word": "or",
+      "start": 153.94,
+      "end": 154.28
+    },
+    {
+      "word": "consciousness",
+      "start": 154.28,
+      "end": 154.7
+    },
+    {
+      "word": "the",
+      "start": 154.7,
+      "end": 155.26
+    },
+    {
+      "word": "verdicts",
+      "start": 155.26,
+      "end": 155.6
+    },
+    {
+      "word": "are",
+      "start": 155.6,
+      "end": 155.66
+    },
+    {
+      "word": "based",
+      "start": 155.66,
+      "end": 155.84
+    },
+    {
+      "word": "on.",
+      "start": 155.84,
+      "end": 156.1
+    },
+    {
+      "word": "And",
+      "start": 156.62,
+      "end": 156.86
+    },
+    {
+      "word": "since",
+      "start": 156.86,
+      "end": 157.0
+    },
+    {
+      "word": "our",
+      "start": 157.0,
+      "end": 157.14
+    },
+    {
+      "word": "task",
+      "start": 157.14,
+      "end": 157.44
+    },
+    {
+      "word": "is",
+      "start": 157.44,
+      "end": 157.62
+    },
+    {
+      "word": "to",
+      "start": 157.62,
+      "end": 157.72
+    },
+    {
+      "word": "create",
+      "start": 157.72,
+      "end": 157.98
+    },
+    {
+      "word": "such",
+      "start": 157.98,
+      "end": 158.18
+    },
+    {
+      "word": "theories,",
+      "start": 158.18,
+      "end": 158.5
+    },
+    {
+      "word": "we",
+      "start": 158.96,
+      "end": 159.2
+    },
+    {
+      "word": "should",
+      "start": 159.2,
+      "end": 159.32
+    },
+    {
+      "word": "get",
+      "start": 159.32,
+      "end": 159.44
+    },
+    {
+      "word": "on",
+      "start": 159.44,
+      "end": 159.6
+    },
+    {
+      "word": "with",
+      "start": 159.6,
+      "end": 159.76
+    },
+    {
+      "word": "it",
+      "start": 159.76,
+      "end": 159.92
+    },
+    {
+      "word": "and",
+      "start": 159.92,
+      "end": 160.4
+    },
+    {
+      "word": "leave",
+      "start": 160.4,
+      "end": 160.6
+    },
+    {
+      "word": "the",
+      "start": 160.6,
+      "end": 160.74
+    },
+    {
+      "word": "big",
+      "start": 160.74,
+      "end": 160.96
+    },
+    {
+      "word": "verdict",
+      "start": 160.96,
+      "end": 161.2
+    },
+    {
+      "word": "for",
+      "start": 161.2,
+      "end": 161.74
+    },
+    {
+      "word": "another",
+      "start": 161.74,
+      "end": 161.96
+    },
+    {
+      "word": "occasion.",
+      "start": 161.96,
+      "end": 162.36
+    },
+    {
+      "word": "In",
+      "start": 163.08,
+      "end": 163.5
+    },
+    {
+      "word": "the",
+      "start": 163.5,
+      "end": 163.58
+    },
+    {
+      "word": "meantime,",
+      "start": 163.58,
+      "end": 163.9
+    },
+    {
+      "word": "should",
+      "start": 164.3,
+      "end": 164.52
+    },
+    {
+      "word": "anyone",
+      "start": 164.52,
+      "end": 164.82
+    },
+    {
+      "word": "want",
+      "start": 164.82,
+      "end": 165.1
+    },
+    {
+      "word": "a",
+      "start": 165.1,
+      "end": 165.24
+    },
+    {
+      "word": "sure",
+      "start": 165.24,
+      "end": 165.44
+    },
+    {
+      "word": "fire",
+      "start": 165.44,
+      "end": 165.72
+    },
+    {
+      "word": "almost",
+      "start": 165.72,
+      "end": 166.32
+    },
+    {
+      "word": "guaranteed",
+      "start": 166.32,
+      "end": 166.8
+    },
+    {
+      "word": "to",
+      "start": 166.8,
+      "end": 167.08
+    },
+    {
+      "word": "be",
+      "start": 167.08,
+      "end": 167.2
+    },
+    {
+      "word": "fail",
+      "start": 167.2,
+      "end": 167.46
+    },
+    {
+      "word": "safe",
+      "start": 167.46,
+      "end": 167.64
+    },
+    {
+      "word": "test",
+      "start": 167.64,
+      "end": 167.98
+    },
+    {
+      "word": "of",
+      "start": 167.98,
+      "end": 168.16
+    },
+    {
+      "word": "thinking",
+      "start": 168.16,
+      "end": 168.38
+    },
+    {
+      "word": "by",
+      "start": 168.38,
+      "end": 168.66
+    },
+    {
+      "word": "a",
+      "start": 168.66,
+      "end": 168.74
+    },
+    {
+      "word": "computer,",
+      "start": 168.74,
+      "end": 169.04
+    },
+    {
+      "word": "the",
+      "start": 169.6,
+      "end": 169.8
+    },
+    {
+      "word": "Turing",
+      "start": 169.8,
+      "end": 170.06
+    },
+    {
+      "word": "test",
+      "start": 170.06,
+      "end": 170.32
+    },
+    {
+      "word": "will",
+      "start": 170.32,
+      "end": 170.52
+    },
+    {
+      "word": "do",
+      "start": 170.52,
+      "end": 170.66
+    },
+    {
+      "word": "very",
+      "start": 170.66,
+      "end": 170.92
+    },
+    {
+      "word": "nicely.",
+      "start": 170.92,
+      "end": 171.22
+    }
+  ]
+}
