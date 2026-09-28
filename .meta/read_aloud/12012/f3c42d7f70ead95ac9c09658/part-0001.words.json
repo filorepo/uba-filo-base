@@ -1,0 +1,2531 @@
+{
+  "version": 1,
+  "repo": "12012",
+  "path": "bibliografia/practica/hofstadter_godel_escher_bach_cap_xii.md",
+  "part": 0,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-09-28T00:54:17.570735+00:00",
+  "duration": 254.42,
+  "words": [
+    {
+      "word": "Sweet",
+      "start": 0.0,
+      "end": 0.38
+    },
+    {
+      "word": "Anglo",
+      "start": 0.38,
+      "end": 0.78
+    },
+    {
+      "word": "-Franco",
+      "start": 0.78,
+      "end": 1.22
+    },
+    {
+      "word": "Germanico",
+      "start": 1.22,
+      "end": 1.96
+    },
+    {
+      "word": "Espanola",
+      "start": 1.96,
+      "end": 2.58
+    },
+    {
+      "word": "by",
+      "start": 2.58,
+      "end": 3.22
+    },
+    {
+      "word": "Lewis",
+      "start": 3.22,
+      "end": 3.52
+    },
+    {
+      "word": "Carroll,",
+      "start": 3.52,
+      "end": 3.9
+    },
+    {
+      "word": "one",
+      "start": 4.4,
+      "end": 4.78
+    },
+    {
+      "word": "at",
+      "start": 4.78,
+      "end": 5.54
+    },
+    {
+      "word": "Frank",
+      "start": 5.54,
+      "end": 5.82
+    },
+    {
+      "word": "L.",
+      "start": 5.82,
+      "end": 6.08
+    },
+    {
+      "word": "Waring,",
+      "start": 6.2,
+      "end": 6.38
+    },
+    {
+      "word": "two",
+      "start": 6.92,
+      "end": 7.24
+    },
+    {
+      "word": "and",
+      "start": 7.24,
+      "end": 8.08
+    },
+    {
+      "word": "Robert",
+      "start": 8.08,
+      "end": 8.36
+    },
+    {
+      "word": "Scott,",
+      "start": 8.36,
+      "end": 8.66
+    },
+    {
+      "word": "three",
+      "start": 9.24,
+      "end": 9.62
+    },
+    {
+      "word": "and",
+      "start": 9.62,
+      "end": 10.34
+    },
+    {
+      "word": "Jaime",
+      "start": 10.34,
+      "end": 10.62
+    },
+    {
+      "word": "de",
+      "start": 10.62,
+      "end": 10.84
+    },
+    {
+      "word": "Ojeda,",
+      "start": 10.84,
+      "end": 11.18
+    },
+    {
+      "word": "four,",
+      "start": 12.06,
+      "end": 12.34
+    },
+    {
+      "word": "T",
+      "start": 12.9,
+      "end": 13.0
+    },
+    {
+      "word": "'was",
+      "start": 13.0,
+      "end": 13.12
+    },
+    {
+      "word": "Brilig",
+      "start": 13.12,
+      "end": 13.52
+    },
+    {
+      "word": "and",
+      "start": 13.52,
+      "end": 14.02
+    },
+    {
+      "word": "the",
+      "start": 14.02,
+      "end": 14.12
+    },
+    {
+      "word": "Slydy",
+      "start": 14.12,
+      "end": 14.52
+    },
+    {
+      "word": "Toves",
+      "start": 14.52,
+      "end": 14.84
+    },
+    {
+      "word": "did",
+      "start": 14.84,
+      "end": 15.02
+    },
+    {
+      "word": "Geyer",
+      "start": 15.02,
+      "end": 15.48
+    },
+    {
+      "word": "and",
+      "start": 15.48,
+      "end": 15.62
+    },
+    {
+      "word": "Gimble",
+      "start": 15.62,
+      "end": 15.98
+    },
+    {
+      "word": "in",
+      "start": 15.98,
+      "end": 16.14
+    },
+    {
+      "word": "the",
+      "start": 16.14,
+      "end": 16.22
+    },
+    {
+      "word": "Wabe,",
+      "start": 16.22,
+      "end": 16.48
+    },
+    {
+      "word": "all",
+      "start": 17.1,
+      "end": 17.3
+    },
+    {
+      "word": "Mimsy",
+      "start": 17.3,
+      "end": 17.68
+    },
+    {
+      "word": "were",
+      "start": 17.68,
+      "end": 17.86
+    },
+    {
+      "word": "the",
+      "start": 17.86,
+      "end": 17.96
+    },
+    {
+      "word": "Borogoves",
+      "start": 17.96,
+      "end": 18.62
+    },
+    {
+      "word": "and",
+      "start": 18.62,
+      "end": 19.14
+    },
+    {
+      "word": "the",
+      "start": 19.14,
+      "end": 19.24
+    },
+    {
+      "word": "Momeraths",
+      "start": 19.24,
+      "end": 19.78
+    },
+    {
+      "word": "outgrabe.",
+      "start": 19.78,
+      "end": 20.3
+    },
+    {
+      "word": "Ill",
+      "start": 21.1,
+      "end": 21.3
+    },
+    {
+      "word": "Brilke,",
+      "start": 21.3,
+      "end": 21.7
+    },
+    {
+      "word": "Les",
+      "start": 22.12,
+      "end": 22.28
+    },
+    {
+      "word": "Toves",
+      "start": 22.28,
+      "end": 22.68
+    },
+    {
+      "word": "Lubricile,",
+      "start": 22.68,
+      "end": 23.28
+    },
+    {
+      "word": "se",
+      "start": 23.58,
+      "end": 23.84
+    },
+    {
+      "word": "girent",
+      "start": 23.84,
+      "end": 24.2
+    },
+    {
+      "word": "Vriland",
+      "start": 24.2,
+      "end": 24.6
+    },
+    {
+      "word": "dans",
+      "start": 24.6,
+      "end": 24.74
+    },
+    {
+      "word": "le",
+      "start": 24.74,
+      "end": 24.84
+    },
+    {
+      "word": "Goivre.",
+      "start": 24.84,
+      "end": 25.2
+    },
+    {
+      "word": "Ennime",
+      "start": 26.1,
+      "end": 26.42
+    },
+    {
+      "word": "sont",
+      "start": 26.42,
+      "end": 26.68
+    },
+    {
+      "word": "les",
+      "start": 26.68,
+      "end": 26.82
+    },
+    {
+      "word": "Gubosqueux",
+      "start": 26.82,
+      "end": 27.7
+    },
+    {
+      "word": "et",
+      "start": 27.7,
+      "end": 27.82
+    },
+    {
+      "word": "le",
+      "start": 27.82,
+      "end": 27.94
+    },
+    {
+      "word": "Momérade",
+      "start": 27.94,
+      "end": 28.4
+    },
+    {
+      "word": "hors",
+      "start": 28.4,
+      "end": 28.64
+    },
+    {
+      "word": "Grave.",
+      "start": 28.64,
+      "end": 29.02
+    },
+    {
+      "word": "Es",
+      "start": 29.48,
+      "end": 29.82
+    },
+    {
+      "word": "Brilig",
+      "start": 29.82,
+      "end": 30.22
+    },
+    {
+      "word": "war.",
+      "start": 30.22,
+      "end": 30.44
+    },
+    {
+      "word": "Die",
+      "start": 31.12,
+      "end": 31.2
+    },
+    {
+      "word": "Schlichten",
+      "start": 31.2,
+      "end": 31.7
+    },
+    {
+      "word": "Toven",
+      "start": 31.7,
+      "end": 32.0
+    },
+    {
+      "word": "wirten",
+      "start": 32.0,
+      "end": 32.4
+    },
+    {
+      "word": "und",
+      "start": 32.4,
+      "end": 32.88
+    },
+    {
+      "word": "Wimmelten",
+      "start": 32.88,
+      "end": 33.3
+    },
+    {
+      "word": "im",
+      "start": 33.3,
+      "end": 33.48
+    },
+    {
+      "word": "Waben.",
+      "start": 33.48,
+      "end": 33.8
+    },
+    {
+      "word": "Und",
+      "start": 34.52,
+      "end": 34.6
+    },
+    {
+      "word": "aller",
+      "start": 34.6,
+      "end": 34.86
+    },
+    {
+      "word": "Mimsy",
+      "start": 34.86,
+      "end": 35.24
+    },
+    {
+      "word": "geburgoven",
+      "start": 35.24,
+      "end": 35.92
+    },
+    {
+      "word": "die",
+      "start": 35.92,
+      "end": 36.36
+    },
+    {
+      "word": "Momenred",
+      "start": 36.36,
+      "end": 36.88
+    },
+    {
+      "word": "ausgraben.",
+      "start": 36.88,
+      "end": 37.54
+    },
+    {
+      "word": "Brilaba,",
+      "start": 38.18,
+      "end": 38.64
+    },
+    {
+      "word": "Brumeando",
+      "start": 38.86,
+      "end": 39.32
+    },
+    {
+      "word": "Negro,",
+      "start": 39.32,
+      "end": 39.66
+    },
+    {
+      "word": "Esol,",
+      "start": 39.84,
+      "end": 40.14
+    },
+    {
+      "word": "Agilis",
+      "start": 40.68,
+      "end": 41.06
+    },
+    {
+      "word": "Kosos,",
+      "start": 41.06,
+      "end": 41.4
+    },
+    {
+      "word": "Gioros",
+      "start": 41.52,
+      "end": 41.78
+    },
+    {
+      "word": "Caban",
+      "start": 41.78,
+      "end": 42.08
+    },
+    {
+      "word": "los",
+      "start": 42.08,
+      "end": 42.24
+    },
+    {
+      "word": "Limazones,",
+      "start": 42.24,
+      "end": 42.88
+    },
+    {
+      "word": "Bane",
+      "start": 43.26,
+      "end": 43.5
+    },
+    {
+      "word": "Rando,",
+      "start": 43.5,
+      "end": 43.82
+    },
+    {
+      "word": "Polas",
+      "start": 43.96,
+      "end": 44.2
+    },
+    {
+      "word": "Vábaras",
+      "start": 44.2,
+      "end": 44.68
+    },
+    {
+      "word": "lechanas.",
+      "start": 44.68,
+      "end": 45.24
+    },
+    {
+      "word": "Mimosos",
+      "start": 46.04,
+      "end": 46.4
+    },
+    {
+      "word": "se",
+      "start": 46.4,
+      "end": 46.64
+    },
+    {
+      "word": "froncian",
+      "start": 46.64,
+      "end": 47.12
+    },
+    {
+      "word": "los",
+      "start": 47.12,
+      "end": 47.24
+    },
+    {
+      "word": "Morogobios,",
+      "start": 47.24,
+      "end": 47.96
+    },
+    {
+      "word": "Mientas",
+      "start": 48.44,
+      "end": 48.74
+    },
+    {
+      "word": "el",
+      "start": 48.74,
+      "end": 48.94
+    },
+    {
+      "word": "Momio",
+      "start": 48.94,
+      "end": 49.3
+    },
+    {
+      "word": "Rantas",
+      "start": 49.3,
+      "end": 49.62
+    },
+    {
+      "word": "Murgiflaba.",
+      "start": 49.62,
+      "end": 50.38
+    },
+    {
+      "word": "Beware",
+      "start": 51.26,
+      "end": 51.76
+    },
+    {
+      "word": "the",
+      "start": 51.76,
+      "end": 51.9
+    },
+    {
+      "word": "Jabberwock,",
+      "start": 51.9,
+      "end": 52.4
+    },
+    {
+      "word": "my",
+      "start": 52.52,
+      "end": 52.6
+    },
+    {
+      "word": "son,",
+      "start": 52.6,
+      "end": 52.86
+    },
+    {
+      "word": "the",
+      "start": 53.46,
+      "end": 53.58
+    },
+    {
+      "word": "jaws",
+      "start": 53.58,
+      "end": 53.84
+    },
+    {
+      "word": "that",
+      "start": 53.84,
+      "end": 54.06
+    },
+    {
+      "word": "bite,",
+      "start": 54.06,
+      "end": 54.28
+    },
+    {
+      "word": "the",
+      "start": 54.78,
+      "end": 54.86
+    },
+    {
+      "word": "claws",
+      "start": 54.86,
+      "end": 55.14
+    },
+    {
+      "word": "that",
+      "start": 55.14,
+      "end": 55.36
+    },
+    {
+      "word": "catch,",
+      "start": 55.36,
+      "end": 55.68
+    },
+    {
+      "word": "beware",
+      "start": 55.68,
+      "end": 56.32
+    },
+    {
+      "word": "the",
+      "start": 56.32,
+      "end": 56.48
+    },
+    {
+      "word": "Jabberwock",
+      "start": 56.48,
+      "end": 56.88
+    },
+    {
+      "word": "and",
+      "start": 56.88,
+      "end": 57.64
+    },
+    {
+      "word": "shun",
+      "start": 57.64,
+      "end": 57.98
+    },
+    {
+      "word": "the",
+      "start": 57.98,
+      "end": 58.16
+    },
+    {
+      "word": "Froomeus",
+      "start": 58.16,
+      "end": 58.56
+    },
+    {
+      "word": "Bandersnatch.",
+      "start": 58.56,
+      "end": 59.2
+    },
+    {
+      "word": "Gardet",
+      "start": 59.98,
+      "end": 60.54
+    },
+    {
+      "word": "-toi",
+      "start": 60.54,
+      "end": 60.68
+    },
+    {
+      "word": "du",
+      "start": 60.68,
+      "end": 60.82
+    },
+    {
+      "word": "Jazzerock,",
+      "start": 60.82,
+      "end": 61.36
+    },
+    {
+      "word": "mon",
+      "start": 61.48,
+      "end": 61.6
+    },
+    {
+      "word": "fils.",
+      "start": 61.6,
+      "end": 61.78
+    },
+    {
+      "word": "La",
+      "start": 62.8,
+      "end": 62.92
+    },
+    {
+      "word": "gueule",
+      "start": 62.92,
+      "end": 63.14
+    },
+    {
+      "word": "qui",
+      "start": 63.14,
+      "end": 63.28
+    },
+    {
+      "word": "mort,",
+      "start": 63.28,
+      "end": 63.56
+    },
+    {
+      "word": "la",
+      "start": 63.96,
+      "end": 64.04
+    },
+    {
+      "word": "griffe",
+      "start": 64.04,
+      "end": 64.26
+    },
+    {
+      "word": "qui",
+      "start": 64.26,
+      "end": 64.4
+    },
+    {
+      "word": "prend,",
+      "start": 64.4,
+      "end": 64.62
+    },
+    {
+      "word": "Gardet",
+      "start": 65.04,
+      "end": 65.34
+    },
+    {
+      "word": "-toi",
+      "start": 65.34,
+      "end": 65.48
+    },
+    {
+      "word": "de",
+      "start": 65.48,
+      "end": 65.6
+    },
+    {
+      "word": "l",
+      "start": 65.6,
+      "end": 65.7
+    },
+    {
+      "word": "'oiseau",
+      "start": 65.7,
+      "end": 65.9
+    },
+    {
+      "word": "jube,",
+      "start": 65.9,
+      "end": 66.22
+    },
+    {
+      "word": "et",
+      "start": 66.7,
+      "end": 66.78
+    },
+    {
+      "word": "vite",
+      "start": 66.78,
+      "end": 66.98
+    },
+    {
+      "word": "le",
+      "start": 66.98,
+      "end": 67.16
+    },
+    {
+      "word": "frumieu",
+      "start": 67.16,
+      "end": 67.46
+    },
+    {
+      "word": "bandaprend.",
+      "start": 67.46,
+      "end": 68.0
+    },
+    {
+      "word": "Beware",
+      "start": 68.96,
+      "end": 69.52
+    },
+    {
+      "word": "d",
+      "start": 69.52,
+      "end": 69.72
+    },
+    {
+      "word": "'or",
+      "start": 69.72,
+      "end": 69.84
+    },
+    {
+      "word": "for",
+      "start": 69.84,
+      "end": 70.0
+    },
+    {
+      "word": "Jamarvor,",
+      "start": 70.0,
+      "end": 70.56
+    },
+    {
+      "word": "dit",
+      "start": 71.1,
+      "end": 71.22
+    },
+    {
+      "word": "Seine",
+      "start": 71.22,
+      "end": 71.5
+    },
+    {
+      "word": "Knirchen,",
+      "start": 71.5,
+      "end": 72.02
+    },
+    {
+      "word": "Kallen",
+      "start": 72.46,
+      "end": 72.7
+    },
+    {
+      "word": "Kratzen,",
+      "start": 72.7,
+      "end": 73.18
+    },
+    {
+      "word": "beware",
+      "start": 73.66,
+      "end": 74.02
+    },
+    {
+      "word": "for",
+      "start": 74.02,
+      "end": 74.28
+    },
+    {
+      "word": "Jubjub",
+      "start": 74.28,
+      "end": 74.66
+    },
+    {
+      "word": "Vogel,",
+      "start": 74.66,
+      "end": 75.16
+    },
+    {
+      "word": "for",
+      "start": 75.52,
+      "end": 75.64
+    },
+    {
+      "word": "Frumieu's",
+      "start": 75.64,
+      "end": 76.2
+    },
+    {
+      "word": "in",
+      "start": 76.2,
+      "end": 76.3
+    },
+    {
+      "word": "Bandersnetsien.",
+      "start": 76.3,
+      "end": 77.08
+    },
+    {
+      "word": "Cuidate",
+      "start": 78.1,
+      "end": 78.6
+    },
+    {
+      "word": "del",
+      "start": 78.6,
+      "end": 78.82
+    },
+    {
+      "word": "Gallimatazo,",
+      "start": 78.82,
+      "end": 79.56
+    },
+    {
+      "word": "ifo",
+      "start": 79.68,
+      "end": 79.92
+    },
+    {
+      "word": "mio.",
+      "start": 79.92,
+      "end": 80.08
+    },
+    {
+      "word": "Guardate",
+      "start": 80.66,
+      "end": 81.12
+    },
+    {
+      "word": "de",
+      "start": 81.12,
+      "end": 81.32
+    },
+    {
+      "word": "los",
+      "start": 81.32,
+      "end": 81.44
+    },
+    {
+      "word": "dientes",
+      "start": 81.44,
+      "end": 81.74
+    },
+    {
+      "word": "que",
+      "start": 81.74,
+      "end": 82.0
+    },
+    {
+      "word": "fituran,",
+      "start": 82.0,
+      "end": 82.48
+    },
+    {
+      "word": "I",
+      "start": 82.88,
+      "end": 82.94
+    },
+    {
+      "word": "de",
+      "start": 82.94,
+      "end": 83.02
+    },
+    {
+      "word": "la",
+      "start": 83.02,
+      "end": 83.14
+    },
+    {
+      "word": "Sarbastke",
+      "start": 83.14,
+      "end": 83.72
+    },
+    {
+      "word": "des",
+      "start": 83.72,
+      "end": 83.84
+    },
+    {
+      "word": "Garan.",
+      "start": 83.84,
+      "end": 84.22
+    },
+    {
+      "word": "Cuidate",
+      "start": 84.22,
+      "end": 85.24
+    },
+    {
+      "word": "del",
+      "start": 85.24,
+      "end": 85.46
+    },
+    {
+      "word": "Bacharro",
+      "start": 85.46,
+      "end": 85.92
+    },
+    {
+      "word": "Jubjubo,",
+      "start": 85.92,
+      "end": 86.88
+    },
+    {
+      "word": "I",
+      "start": 87.02,
+      "end": 87.06
+    },
+    {
+      "word": "que",
+      "start": 87.06,
+      "end": 87.16
+    },
+    {
+      "word": "note",
+      "start": 87.16,
+      "end": 87.36
+    },
+    {
+      "word": "agarre",
+      "start": 87.36,
+      "end": 87.86
+    },
+    {
+      "word": "el",
+      "start": 87.86,
+      "end": 88.0
+    },
+    {
+      "word": "Frumioso",
+      "start": 88.0,
+      "end": 88.42
+    },
+    {
+      "word": "Zamarraho.",
+      "start": 88.42,
+      "end": 89.1
+    },
+    {
+      "word": "He",
+      "start": 89.9,
+      "end": 90.46
+    },
+    {
+      "word": "took",
+      "start": 90.46,
+      "end": 90.64
+    },
+    {
+      "word": "his",
+      "start": 90.64,
+      "end": 90.84
+    },
+    {
+      "word": "Vorpal",
+      "start": 90.84,
+      "end": 91.16
+    },
+    {
+      "word": "sword",
+      "start": 91.16,
+      "end": 91.44
+    },
+    {
+      "word": "in",
+      "start": 91.44,
+      "end": 91.6
+    },
+    {
+      "word": "hand.",
+      "start": 91.6,
+      "end": 91.92
+    },
+    {
+      "word": "Long",
+      "start": 92.66,
+      "end": 92.96
+    },
+    {
+      "word": "time",
+      "start": 92.96,
+      "end": 93.26
+    },
+    {
+      "word": "the",
+      "start": 93.26,
+      "end": 93.42
+    },
+    {
+      "word": "Manxum",
+      "start": 93.42,
+      "end": 93.8
+    },
+    {
+      "word": "foe",
+      "start": 93.8,
+      "end": 94.08
+    },
+    {
+      "word": "he",
+      "start": 94.08,
+      "end": 94.18
+    },
+    {
+      "word": "sought,",
+      "start": 94.18,
+      "end": 94.46
+    },
+    {
+      "word": "so",
+      "start": 95.08,
+      "end": 95.2
+    },
+    {
+      "word": "rested",
+      "start": 95.2,
+      "end": 95.52
+    },
+    {
+      "word": "he",
+      "start": 95.52,
+      "end": 95.72
+    },
+    {
+      "word": "by",
+      "start": 95.72,
+      "end": 95.88
+    },
+    {
+      "word": "the",
+      "start": 95.88,
+      "end": 96.0
+    },
+    {
+      "word": "tum",
+      "start": 96.0,
+      "end": 96.2
+    },
+    {
+      "word": "tum",
+      "start": 96.2,
+      "end": 96.4
+    },
+    {
+      "word": "tree,",
+      "start": 96.4,
+      "end": 96.7
+    },
+    {
+      "word": "and",
+      "start": 97.28,
+      "end": 97.34
+    },
+    {
+      "word": "stood",
+      "start": 97.34,
+      "end": 97.56
+    },
+    {
+      "word": "awhile",
+      "start": 97.56,
+      "end": 97.9
+    },
+    {
+      "word": "in",
+      "start": 97.9,
+      "end": 98.16
+    },
+    {
+      "word": "thought.",
+      "start": 98.16,
+      "end": 98.4
+    },
+    {
+      "word": "Son",
+      "start": 99.6,
+      "end": 99.94
+    },
+    {
+      "word": "glaive",
+      "start": 99.94,
+      "end": 100.28
+    },
+    {
+      "word": "vore",
+      "start": 100.28,
+      "end": 100.44
+    },
+    {
+      "word": "pas",
+      "start": 100.44,
+      "end": 100.64
+    },
+    {
+      "word": "l",
+      "start": 100.64,
+      "end": 100.74
+    },
+    {
+      "word": "'omain,",
+      "start": 100.74,
+      "end": 101.0
+    },
+    {
+      "word": "il",
+      "start": 101.44,
+      "end": 101.5
+    },
+    {
+      "word": "va",
+      "start": 101.5,
+      "end": 101.68
+    },
+    {
+      "word": "ta",
+      "start": 101.68,
+      "end": 101.9
+    },
+    {
+      "word": "la",
+      "start": 101.9,
+      "end": 102.02
+    },
+    {
+      "word": "recherche",
+      "start": 102.02,
+      "end": 102.36
+    },
+    {
+      "word": "du",
+      "start": 102.36,
+      "end": 102.62
+    },
+    {
+      "word": "fove",
+      "start": 102.62,
+      "end": 102.94
+    },
+    {
+      "word": "moscant,",
+      "start": 102.94,
+      "end": 103.38
+    },
+    {
+      "word": "puis",
+      "start": 103.9,
+      "end": 104.12
+    },
+    {
+      "word": "arrivé",
+      "start": 104.12,
+      "end": 104.52
+    },
+    {
+      "word": "à",
+      "start": 104.52,
+      "end": 104.7
+    },
+    {
+      "word": "l",
+      "start": 104.7,
+      "end": 104.82
+    },
+    {
+      "word": "'arbre",
+      "start": 104.82,
+      "end": 105.02
+    },
+    {
+      "word": "tété,",
+      "start": 105.02,
+      "end": 105.52
+    },
+    {
+      "word": "il",
+      "start": 105.98,
+      "end": 106.02
+    },
+    {
+      "word": "y",
+      "start": 106.02,
+      "end": 106.16
+    },
+    {
+      "word": "reste",
+      "start": 106.16,
+      "end": 106.44
+    },
+    {
+      "word": "réfléchissant.",
+      "start": 106.44,
+      "end": 107.24
+    },
+    {
+      "word": "Er",
+      "start": 108.14,
+      "end": 108.3
+    },
+    {
+      "word": "griffe",
+      "start": 108.3,
+      "end": 108.6
+    },
+    {
+      "word": "sa",
+      "start": 108.6,
+      "end": 108.78
+    },
+    {
+      "word": "fourpal",
+      "start": 108.78,
+      "end": 109.24
+    },
+    {
+      "word": "schvertien",
+      "start": 109.24,
+      "end": 109.72
+    },
+    {
+      "word": "sous,",
+      "start": 109.72,
+      "end": 109.96
+    },
+    {
+      "word": "Er",
+      "start": 109.96,
+      "end": 110.7
+    },
+    {
+      "word": "zur",
+      "start": 110.7,
+      "end": 110.92
+    },
+    {
+      "word": "te",
+      "start": 110.92,
+      "end": 111.1
+    },
+    {
+      "word": "l",
+      "start": 111.1,
+      "end": 111.28
+    },
+    {
+      "word": "'enck",
+      "start": 111.28,
+      "end": 111.44
+    },
+    {
+      "word": "das",
+      "start": 111.44,
+      "end": 111.7
+    },
+    {
+      "word": "manch",
+      "start": 111.7,
+      "end": 112.08
+    },
+    {
+      "word": "samding,",
+      "start": 112.08,
+      "end": 112.46
+    },
+    {
+      "word": "Dan",
+      "start": 113.02,
+      "end": 113.42
+    },
+    {
+      "word": "steand",
+      "start": 113.42,
+      "end": 113.9
+    },
+    {
+      "word": "unter",
+      "start": 113.9,
+      "end": 114.16
+    },
+    {
+      "word": "tum",
+      "start": 114.16,
+      "end": 114.5
+    },
+    {
+      "word": "tum",
+      "start": 114.5,
+      "end": 114.66
+    },
+    {
+      "word": "baum,",
+      "start": 114.66,
+      "end": 115.06
+    },
+    {
+      "word": "Er",
+      "start": 115.42,
+      "end": 115.54
+    },
+    {
+      "word": "ansu",
+      "start": 115.54,
+      "end": 115.96
+    },
+    {
+      "word": "denken",
+      "start": 115.96,
+      "end": 116.24
+    },
+    {
+      "word": "thing.",
+      "start": 116.24,
+      "end": 116.46
+    },
+    {
+      "word": "And",
+      "start": 128.62,
+      "end": 129.18
+    },
+    {
+      "word": "as",
+      "start": 129.18,
+      "end": 129.74
+    },
+    {
+      "word": "in",
+      "start": 129.74,
+      "end": 129.9
+    },
+    {
+      "word": "a",
+      "start": 129.9,
+      "end": 130.04
+    },
+    {
+      "word": "fish",
+      "start": 130.04,
+      "end": 130.24
+    },
+    {
+      "word": "thought",
+      "start": 130.24,
+      "end": 130.46
+    },
+    {
+      "word": "he",
+      "start": 130.46,
+      "end": 130.66
+    },
+    {
+      "word": "stood,",
+      "start": 130.66,
+      "end": 130.9
+    },
+    {
+      "word": "the",
+      "start": 131.54,
+      "end": 131.64
+    },
+    {
+      "word": "Jabberwock",
+      "start": 131.64,
+      "end": 132.24
+    },
+    {
+      "word": "with",
+      "start": 132.24,
+      "end": 132.5
+    },
+    {
+      "word": "eyes",
+      "start": 132.5,
+      "end": 132.82
+    },
+    {
+      "word": "aflame",
+      "start": 132.82,
+      "end": 133.3
+    },
+    {
+      "word": "came",
+      "start": 133.3,
+      "end": 133.92
+    },
+    {
+      "word": "whiffling",
+      "start": 133.92,
+      "end": 134.38
+    },
+    {
+      "word": "through",
+      "start": 134.38,
+      "end": 134.54
+    },
+    {
+      "word": "the",
+      "start": 134.54,
+      "end": 134.68
+    },
+    {
+      "word": "tulji",
+      "start": 134.68,
+      "end": 135.02
+    },
+    {
+      "word": "wood,",
+      "start": 135.02,
+      "end": 135.3
+    },
+    {
+      "word": "and",
+      "start": 135.84,
+      "end": 135.92
+    },
+    {
+      "word": "burbled",
+      "start": 135.92,
+      "end": 136.3
+    },
+    {
+      "word": "as",
+      "start": 136.3,
+      "end": 136.52
+    },
+    {
+      "word": "it",
+      "start": 136.52,
+      "end": 136.64
+    },
+    {
+      "word": "came.",
+      "start": 136.64,
+      "end": 136.86
+    },
+    {
+      "word": "Pendant",
+      "start": 137.88,
+      "end": 138.48
+    },
+    {
+      "word": "qu",
+      "start": 138.48,
+      "end": 138.64
+    },
+    {
+      "word": "'il",
+      "start": 138.64,
+      "end": 138.7
+    },
+    {
+      "word": "pense",
+      "start": 138.7,
+      "end": 138.94
+    },
+    {
+      "word": "tout",
+      "start": 138.94,
+      "end": 139.2
+    },
+    {
+      "word": "au",
+      "start": 139.2,
+      "end": 139.36
+    },
+    {
+      "word": "fouset,",
+      "start": 139.36,
+      "end": 139.7
+    },
+    {
+      "word": "le",
+      "start": 140.16,
+      "end": 140.26
+    },
+    {
+      "word": "Jabberwock",
+      "start": 140.26,
+      "end": 140.8
+    },
+    {
+      "word": "a",
+      "start": 140.8,
+      "end": 141.0
+    },
+    {
+      "word": "l",
+      "start": 141.0,
+      "end": 141.12
+    },
+    {
+      "word": "'oeil",
+      "start": 141.12,
+      "end": 141.24
+    },
+    {
+      "word": "flambant,",
+      "start": 141.24,
+      "end": 141.74
+    },
+    {
+      "word": "vient",
+      "start": 142.02,
+      "end": 142.26
+    },
+    {
+      "word": "si",
+      "start": 142.26,
+      "end": 142.48
+    },
+    {
+      "word": "blanc",
+      "start": 142.48,
+      "end": 142.66
+    },
+    {
+      "word": "par",
+      "start": 142.66,
+      "end": 142.88
+    },
+    {
+      "word": "le",
+      "start": 142.88,
+      "end": 143.0
+    },
+    {
+      "word": "bois",
+      "start": 143.0,
+      "end": 143.18
+    },
+    {
+      "word": "tout",
+      "start": 143.18,
+      "end": 143.32
+    },
+    {
+      "word": "le",
+      "start": 143.32,
+      "end": 143.46
+    },
+    {
+      "word": "geé,",
+      "start": 143.46,
+      "end": 143.78
+    },
+    {
+      "word": "et",
+      "start": 144.14,
+      "end": 144.28
+    },
+    {
+      "word": "burbule",
+      "start": 144.28,
+      "end": 144.72
+    },
+    {
+      "word": "revenant.",
+      "start": 144.72,
+      "end": 145.18
+    },
+    {
+      "word": "Als",
+      "start": 146.32,
+      "end": 146.58
+    },
+    {
+      "word": "standertief",
+      "start": 146.58,
+      "end": 147.3
+    },
+    {
+      "word": "in",
+      "start": 147.3,
+      "end": 147.44
+    },
+    {
+      "word": "andartauf,",
+      "start": 147.44,
+      "end": 148.12
+    },
+    {
+      "word": "des",
+      "start": 148.54,
+      "end": 148.68
+    },
+    {
+      "word": "Jamarwockens",
+      "start": 148.68,
+      "end": 149.38
+    },
+    {
+      "word": "Augenfeuer,",
+      "start": 149.38,
+      "end": 150.08
+    },
+    {
+      "word": "der",
+      "start": 150.5,
+      "end": 150.56
+    },
+    {
+      "word": "Turgenwald",
+      "start": 150.56,
+      "end": 151.28
+    },
+    {
+      "word": "mit",
+      "start": 151.28,
+      "end": 151.52
+    },
+    {
+      "word": "wie",
+      "start": 151.52,
+      "end": 151.72
+    },
+    {
+      "word": "fe",
+      "start": 151.72,
+      "end": 151.86
+    },
+    {
+      "word": "kam,",
+      "start": 151.86,
+      "end": 152.22
+    },
+    {
+      "word": "ein",
+      "start": 152.6,
+      "end": 152.76
+    },
+    {
+      "word": "Burbent",
+      "start": 152.76,
+      "end": 153.2
+    },
+    {
+      "word": "Ungerheuer.",
+      "start": 153.2,
+      "end": 153.88
+    },
+    {
+      "word": "Y",
+      "start": 154.92,
+      "end": 155.22
+    },
+    {
+      "word": "as",
+      "start": 155.22,
+      "end": 155.38
+    },
+    {
+      "word": "in",
+      "start": 155.38,
+      "end": 155.56
+    },
+    {
+      "word": "etras",
+      "start": 155.56,
+      "end": 155.82
+    },
+    {
+      "word": "cavila",
+      "start": 155.82,
+      "end": 156.24
+    },
+    {
+      "word": "bafir",
+      "start": 156.24,
+      "end": 156.62
+    },
+    {
+      "word": "suto,",
+      "start": 156.62,
+      "end": 156.94
+    },
+    {
+      "word": "ette",
+      "start": 157.46,
+      "end": 157.7
+    },
+    {
+      "word": "al",
+      "start": 157.7,
+      "end": 157.86
+    },
+    {
+      "word": "galimatazo,",
+      "start": 157.86,
+      "end": 158.58
+    },
+    {
+      "word": "Fueibwen",
+      "start": 159.04,
+      "end": 159.38
+    },
+    {
+      "word": "los",
+      "start": 159.38,
+      "end": 159.58
+    },
+    {
+      "word": "horos,",
+      "start": 159.58,
+      "end": 160.0
+    },
+    {
+      "word": "que",
+      "start": 160.42,
+      "end": 160.46
+    },
+    {
+      "word": "sur",
+      "start": 160.46,
+      "end": 160.76
+    },
+    {
+      "word": "Edderoso",
+      "start": 160.76,
+      "end": 161.44
+    },
+    {
+      "word": "del",
+      "start": 161.44,
+      "end": 161.66
+    },
+    {
+      "word": "Bosque",
+      "start": 161.66,
+      "end": 162.02
+    },
+    {
+      "word": "Turgal,",
+      "start": 162.02,
+      "end": 162.54
+    },
+    {
+      "word": "isse",
+      "start": 163.1,
+      "end": 163.36
+    },
+    {
+      "word": "a",
+      "start": 163.36,
+      "end": 163.44
+    },
+    {
+      "word": "cerca",
+      "start": 163.44,
+      "end": 163.66
+    },
+    {
+      "word": "Raudo",
+      "start": 163.66,
+      "end": 164.22
+    },
+    {
+      "word": "i",
+      "start": 164.22,
+      "end": 164.44
+    },
+    {
+      "word": "Borkejondo.",
+      "start": 164.44,
+      "end": 165.06
+    },
+    {
+      "word": "One",
+      "start": 165.84,
+      "end": 166.4
+    },
+    {
+      "word": "two,",
+      "start": 166.4,
+      "end": 166.72
+    },
+    {
+      "word": "one",
+      "start": 167.12,
+      "end": 167.4
+    },
+    {
+      "word": "two,",
+      "start": 167.4,
+      "end": 167.72
+    },
+    {
+      "word": "and",
+      "start": 167.9,
+      "end": 167.98
+    },
+    {
+      "word": "through",
+      "start": 167.98,
+      "end": 168.18
+    },
+    {
+      "word": "and",
+      "start": 168.18,
+      "end": 168.3
+    },
+    {
+      "word": "through",
+      "start": 168.3,
+      "end": 168.5
+    },
+    {
+      "word": "the",
+      "start": 168.5,
+      "end": 168.66
+    },
+    {
+      "word": "Vorpal",
+      "start": 168.66,
+      "end": 168.98
+    },
+    {
+      "word": "blade",
+      "start": 168.98,
+      "end": 169.24
+    },
+    {
+      "word": "when",
+      "start": 169.24,
+      "end": 169.42
+    },
+    {
+      "word": "Snickersnack,",
+      "start": 169.42,
+      "end": 170.12
+    },
+    {
+      "word": "he",
+      "start": 170.6,
+      "end": 170.78
+    },
+    {
+      "word": "left",
+      "start": 170.78,
+      "end": 170.98
+    },
+    {
+      "word": "it",
+      "start": 170.98,
+      "end": 171.1
+    },
+    {
+      "word": "dead,",
+      "start": 171.1,
+      "end": 171.36
+    },
+    {
+      "word": "and",
+      "start": 171.76,
+      "end": 171.9
+    },
+    {
+      "word": "with",
+      "start": 171.9,
+      "end": 172.06
+    },
+    {
+      "word": "its",
+      "start": 172.06,
+      "end": 172.24
+    },
+    {
+      "word": "head",
+      "start": 172.24,
+      "end": 172.46
+    },
+    {
+      "word": "he",
+      "start": 172.46,
+      "end": 172.58
+    },
+    {
+      "word": "went",
+      "start": 172.58,
+      "end": 172.74
+    },
+    {
+      "word": "glumthing",
+      "start": 172.74,
+      "end": 173.2
+    },
+    {
+      "word": "back.",
+      "start": 173.2,
+      "end": 173.5
+    },
+    {
+      "word": "Eins",
+      "start": 183.18,
+      "end": 183.38
+    },
+    {
+      "word": "zwei,",
+      "start": 183.38,
+      "end": 183.78
+    },
+    {
+      "word": "eins",
+      "start": 184.14,
+      "end": 184.38
+    },
+    {
+      "word": "zwei,",
+      "start": 184.38,
+      "end": 184.8
+    },
+    {
+      "word": "und",
+      "start": 185.34,
+      "end": 185.44
+    },
+    {
+      "word": "dos",
+      "start": 185.44,
+      "end": 185.66
+    },
+    {
+      "word": "und",
+      "start": 185.66,
+      "end": 185.82
+    },
+    {
+      "word": "dos,",
+      "start": 185.82,
+      "end": 186.1
+    },
+    {
+      "word": "Sein",
+      "start": 186.44,
+      "end": 186.72
+    },
+    {
+      "word": "Vorpal",
+      "start": 186.72,
+      "end": 187.1
+    },
+    {
+      "word": "Schwerze",
+      "start": 187.1,
+      "end": 187.54
+    },
+    {
+      "word": "schnieferschnuck,",
+      "start": 187.54,
+      "end": 188.34
+    },
+    {
+      "word": "da",
+      "start": 188.8,
+      "end": 188.9
+    },
+    {
+      "word": "blieb",
+      "start": 188.9,
+      "end": 189.14
+    },
+    {
+      "word": "pestoht,",
+      "start": 189.14,
+      "end": 189.6
+    },
+    {
+      "word": "Er,",
+      "start": 190.22,
+      "end": 190.46
+    },
+    {
+      "word": "Kopf",
+      "start": 190.8,
+      "end": 190.94
+    },
+    {
+      "word": "in",
+      "start": 190.94,
+      "end": 191.12
+    },
+    {
+      "word": "hand,",
+      "start": 191.12,
+      "end": 191.4
+    },
+    {
+      "word": "geleumfig",
+      "start": 191.86,
+      "end": 192.32
+    },
+    {
+      "word": "zog",
+      "start": 192.32,
+      "end": 192.62
+    },
+    {
+      "word": "zurück.",
+      "start": 192.62,
+      "end": 192.94
+    },
+    {
+      "word": "Y",
+      "start": 195.06,
+      "end": 195.06
+    },
+    {
+      "word": "as",
+      "start": 195.06,
+      "end": 195.12
+    },
+    {
+      "word": "un",
+      "start": 195.12,
+      "end": 195.82
+    },
+    {
+      "word": "aiotraves,",
+      "start": 195.82,
+      "end": 196.48
+    },
+    {
+      "word": "zarandéo",
+      "start": 196.8,
+      "end": 197.5
+    },
+    {
+      "word": "typhere",
+      "start": 197.5,
+      "end": 197.82
+    },
+    {
+      "word": "t",
+      "start": 197.82,
+      "end": 198.0
+    },
+    {
+      "word": "'endo",
+      "start": 198.0,
+      "end": 198.24
+    },
+    {
+      "word": "el",
+      "start": 198.24,
+      "end": 198.44
+    },
+    {
+      "word": "gladió",
+      "start": 198.44,
+      "end": 198.8
+    },
+    {
+      "word": "Vorpal,",
+      "start": 198.8,
+      "end": 199.22
+    },
+    {
+      "word": "bien",
+      "start": 199.78,
+      "end": 200.0
+    },
+    {
+      "word": "muerto",
+      "start": 200.0,
+      "end": 200.4
+    },
+    {
+      "word": "de",
+      "start": 200.4,
+      "end": 200.58
+    },
+    {
+      "word": "froyal",
+      "start": 200.58,
+      "end": 200.88
+    },
+    {
+      "word": "monstro,",
+      "start": 200.88,
+      "end": 201.24
+    },
+    {
+      "word": "y",
+      "start": 201.72,
+      "end": 201.76
+    },
+    {
+      "word": "con",
+      "start": 201.76,
+      "end": 201.9
+    },
+    {
+      "word": "soutesta,",
+      "start": 201.9,
+      "end": 202.4
+    },
+    {
+      "word": "volevio",
+      "start": 202.82,
+      "end": 203.2
+    },
+    {
+      "word": "se",
+      "start": 203.2,
+      "end": 203.4
+    },
+    {
+      "word": "triomfante",
+      "start": 203.4,
+      "end": 204.02
+    },
+    {
+      "word": "galompando.",
+      "start": 204.02,
+      "end": 204.72
+    },
+    {
+      "word": "And",
+      "start": 205.18,
+      "end": 205.56
+    },
+    {
+      "word": "has",
+      "start": 205.56,
+      "end": 205.84
+    },
+    {
+      "word": "thou",
+      "start": 205.84,
+      "end": 206.02
+    },
+    {
+      "word": "slain",
+      "start": 206.02,
+      "end": 206.44
+    },
+    {
+      "word": "the",
+      "start": 206.44,
+      "end": 206.62
+    },
+    {
+      "word": "Jabberwock?",
+      "start": 206.62,
+      "end": 207.1
+    },
+    {
+      "word": "Come",
+      "start": 207.72,
+      "end": 207.88
+    },
+    {
+      "word": "to",
+      "start": 207.88,
+      "end": 208.02
+    },
+    {
+      "word": "my",
+      "start": 208.02,
+      "end": 208.18
+    },
+    {
+      "word": "arms,",
+      "start": 208.18,
+      "end": 208.52
+    },
+    {
+      "word": "my",
+      "start": 208.68,
+      "end": 208.76
+    },
+    {
+      "word": "beamish",
+      "start": 208.76,
+      "end": 209.12
+    },
+    {
+      "word": "boy.",
+      "start": 209.12,
+      "end": 209.34
+    },
+    {
+      "word": "O",
+      "start": 210.02,
+      "end": 210.14
+    },
+    {
+      "word": "Frabjist",
+      "start": 210.14,
+      "end": 210.74
+    },
+    {
+      "word": "day,",
+      "start": 210.74,
+      "end": 210.98
+    },
+    {
+      "word": "kalawu,",
+      "start": 211.44,
+      "end": 211.92
+    },
+    {
+      "word": "kalei,",
+      "start": 212.22,
+      "end": 212.8
+    },
+    {
+      "word": "he",
+      "start": 213.14,
+      "end": 213.22
+    },
+    {
+      "word": "troidled",
+      "start": 213.22,
+      "end": 213.68
+    },
+    {
+      "word": "in",
+      "start": 213.68,
+      "end": 213.8
+    },
+    {
+      "word": "his",
+      "start": 213.8,
+      "end": 213.92
+    },
+    {
+      "word": "joy.",
+      "start": 213.92,
+      "end": 214.18
+    },
+    {
+      "word": "Y",
+      "start": 233.16,
+      "end": 233.88
+    },
+    {
+      "word": "as",
+      "start": 233.88,
+      "end": 234.6
+    },
+    {
+      "word": "l",
+      "start": 234.6,
+      "end": 234.7
+    },
+    {
+      "word": "'omberto,",
+      "start": 234.7,
+      "end": 235.2
+    },
+    {
+      "word": "al",
+      "start": 235.52,
+      "end": 235.82
+    },
+    {
+      "word": "galimatazo,",
+      "start": 235.82,
+      "end": 236.54
+    },
+    {
+      "word": "bienzani",
+      "start": 237.18,
+      "end": 237.56
+    },
+    {
+      "word": "s",
+      "start": 237.56,
+      "end": 237.7
+    },
+    {
+      "word": "'braso,",
+      "start": 237.7,
+      "end": 238.08
+    },
+    {
+      "word": "mansebo",
+      "start": 238.52,
+      "end": 238.98
+    },
+    {
+      "word": "san",
+      "start": 238.98,
+      "end": 239.18
+    },
+    {
+      "word": "risor,",
+      "start": 239.18,
+      "end": 239.66
+    },
+    {
+      "word": "ke",
+      "start": 240.04,
+      "end": 240.14
+    },
+    {
+      "word": "frag",
+      "start": 240.14,
+      "end": 240.36
+    },
+    {
+      "word": "grantedia,",
+      "start": 240.36,
+      "end": 241.02
+    },
+    {
+      "word": "juju",
+      "start": 241.58,
+      "end": 241.86
+    },
+    {
+      "word": "ruju,",
+      "start": 241.86,
+      "end": 242.16
+    },
+    {
+      "word": "jj,",
+      "start": 242.76,
+      "end": 243.28
+    },
+    {
+      "word": "karkageo,",
+      "start": 243.82,
+      "end": 244.68
+    },
+    {
+      "word": "anegado",
+      "start": 245.06,
+      "end": 245.58
+    },
+    {
+      "word": "de",
+      "start": 245.58,
+      "end": 245.72
+    },
+    {
+      "word": "alegria.",
+      "start": 245.72,
+      "end": 246.12
+    },
+    {
+      "word": "Twas",
+      "start": 247.1,
+      "end": 247.6
+    },
+    {
+      "word": "brilig,",
+      "start": 247.6,
+      "end": 248.0
+    },
+    {
+      "word": "and",
+      "start": 248.32,
+      "end": 248.48
+    },
+    {
+      "word": "the",
+      "start": 248.48,
+      "end": 248.58
+    },
+    {
+      "word": "slighly",
+      "start": 248.58,
+      "end": 248.98
+    },
+    {
+      "word": "toves",
+      "start": 248.98,
+      "end": 249.32
+    },
+    {
+      "word": "dip",
+      "start": 249.32,
+      "end": 249.5
+    },
+    {
+      "word": "gyre",
+      "start": 249.5,
+      "end": 249.9
+    },
+    {
+      "word": "and",
+      "start": 249.9,
+      "end": 250.08
+    },
+    {
+      "word": "gimbal",
+      "start": 250.08,
+      "end": 250.32
+    },
+    {
+      "word": "in",
+      "start": 250.32,
+      "end": 250.58
+    },
+    {
+      "word": "the",
+      "start": 250.58,
+      "end": 250.66
+    },
+    {
+      "word": "web,",
+      "start": 250.66,
+      "end": 250.9
+    },
+    {
+      "word": "all",
+      "start": 251.52,
+      "end": 251.66
+    },
+    {
+      "word": "mimsy",
+      "start": 251.66,
+      "end": 252.0
+    },
+    {
+      "word": "where",
+      "start": 252.0,
+      "end": 252.18
+    },
+    {
+      "word": "the",
+      "start": 252.18,
+      "end": 252.26
+    },
+    {
+      "word": "borah",
+      "start": 252.26,
+      "end": 252.56
+    },
+    {
+      "word": "goes,",
+      "start": 252.56,
+      "end": 252.74
+    },
+    {
+      "word": "and",
+      "start": 253.34,
+      "end": 253.44
+    },
+    {
+      "word": "the",
+      "start": 253.44,
+      "end": 253.52
+    },
+    {
+      "word": "momerass",
+      "start": 253.52,
+      "end": 254.0
+    },
+    {
+      "word": "outcrab.",
+      "start": 254.0,
+      "end": 254.42
+    }
+  ]
+}

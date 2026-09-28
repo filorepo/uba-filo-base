@@ -1,0 +1,2761 @@
+{
+  "version": 1,
+  "repo": "12012",
+  "path": "bibliografia/practica/antony_thinking_traduccion.md",
+  "part": 24,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-09-27T23:05:52.054206+00:00",
+  "duration": 284.22,
+  "words": [
+    {
+      "word": "16.",
+      "start": 0.0,
+      "end": 0.56
+    },
+    {
+      "word": "Debo",
+      "start": 1.16,
+      "end": 1.48
+    },
+    {
+      "word": "señalar",
+      "start": 1.48,
+      "end": 1.9
+    },
+    {
+      "word": "que,",
+      "start": 1.9,
+      "end": 2.1
+    },
+    {
+      "word": "aunque",
+      "start": 2.56,
+      "end": 2.78
+    },
+    {
+      "word": "muchos",
+      "start": 2.78,
+      "end": 3.1
+    },
+    {
+      "word": "filósofos",
+      "start": 3.1,
+      "end": 3.78
+    },
+    {
+      "word": "de",
+      "start": 3.78,
+      "end": 4.22
+    },
+    {
+      "word": "la",
+      "start": 4.22,
+      "end": 4.32
+    },
+    {
+      "word": "mente",
+      "start": 4.32,
+      "end": 4.6
+    },
+    {
+      "word": "están",
+      "start": 4.6,
+      "end": 4.94
+    },
+    {
+      "word": "de",
+      "start": 4.94,
+      "end": 5.1
+    },
+    {
+      "word": "acuerdo",
+      "start": 5.1,
+      "end": 5.44
+    },
+    {
+      "word": "en",
+      "start": 5.44,
+      "end": 6.0
+    },
+    {
+      "word": "que",
+      "start": 6.0,
+      "end": 6.1
+    },
+    {
+      "word": "la",
+      "start": 6.1,
+      "end": 6.2
+    },
+    {
+      "word": "intencionalidad",
+      "start": 6.2,
+      "end": 6.9
+    },
+    {
+      "word": "original",
+      "start": 6.9,
+      "end": 7.36
+    },
+    {
+      "word": "implica",
+      "start": 7.36,
+      "end": 8.26
+    },
+    {
+      "word": "el",
+      "start": 8.26,
+      "end": 8.5
+    },
+    {
+      "word": "significado",
+      "start": 8.5,
+      "end": 9.1
+    },
+    {
+      "word": "natural",
+      "start": 9.1,
+      "end": 9.54
+    },
+    {
+      "word": "de",
+      "start": 9.54,
+      "end": 10.02
+    },
+    {
+      "word": "un",
+      "start": 10.02,
+      "end": 10.2
+    },
+    {
+      "word": "modo",
+      "start": 10.2,
+      "end": 10.4
+    },
+    {
+      "word": "u",
+      "start": 10.4,
+      "end": 10.56
+    },
+    {
+      "word": "otro,",
+      "start": 10.56,
+      "end": 10.8
+    },
+    {
+      "word": "discrepan",
+      "start": 11.3,
+      "end": 11.92
+    },
+    {
+      "word": "violentamente",
+      "start": 11.92,
+      "end": 12.64
+    },
+    {
+      "word": "sobre",
+      "start": 12.64,
+      "end": 12.92
+    },
+    {
+      "word": "cuál",
+      "start": 12.92,
+      "end": 13.16
+    },
+    {
+      "word": "es",
+      "start": 13.16,
+      "end": 13.4
+    },
+    {
+      "word": "precisamente",
+      "start": 13.4,
+      "end": 13.9
+    },
+    {
+      "word": "ese",
+      "start": 13.9,
+      "end": 14.2
+    },
+    {
+      "word": "modo.",
+      "start": 14.2,
+      "end": 14.46
+    },
+    {
+      "word": "Fodor",
+      "start": 15.32,
+      "end": 15.62
+    },
+    {
+      "word": "piensa",
+      "start": 15.62,
+      "end": 16.06
+    },
+    {
+      "word": "que",
+      "start": 16.06,
+      "end": 16.6
+    },
+    {
+      "word": "basta",
+      "start": 16.6,
+      "end": 16.82
+    },
+    {
+      "word": "con",
+      "start": 16.82,
+      "end": 17.1
+    },
+    {
+      "word": "un",
+      "start": 17.1,
+      "end": 17.22
+    },
+    {
+      "word": "patrón",
+      "start": 17.22,
+      "end": 17.54
+    },
+    {
+      "word": "distintivo",
+      "start": 17.54,
+      "end": 18.12
+    },
+    {
+      "word": "de",
+      "start": 18.12,
+      "end": 18.28
+    },
+    {
+      "word": "covarianza",
+      "start": 18.28,
+      "end": 18.88
+    },
+    {
+      "word": "entre",
+      "start": 18.88,
+      "end": 19.5
+    },
+    {
+      "word": "el",
+      "start": 19.5,
+      "end": 19.68
+    },
+    {
+      "word": "símbolo",
+      "start": 19.68,
+      "end": 20.16
+    },
+    {
+      "word": "y",
+      "start": 20.16,
+      "end": 20.32
+    },
+    {
+      "word": "el",
+      "start": 20.32,
+      "end": 20.44
+    },
+    {
+      "word": "mundo,",
+      "start": 20.44,
+      "end": 20.68
+    },
+    {
+      "word": "y",
+      "start": 21.26,
+      "end": 21.42
+    },
+    {
+      "word": "considera",
+      "start": 21.42,
+      "end": 21.94
+    },
+    {
+      "word": "que",
+      "start": 21.94,
+      "end": 22.02
+    },
+    {
+      "word": "el",
+      "start": 22.02,
+      "end": 22.12
+    },
+    {
+      "word": "papel",
+      "start": 22.12,
+      "end": 22.34
+    },
+    {
+      "word": "conceptual",
+      "start": 22.34,
+      "end": 22.88
+    },
+    {
+      "word": "del",
+      "start": 22.88,
+      "end": 23.12
+    },
+    {
+      "word": "símbolo",
+      "start": 23.12,
+      "end": 23.82
+    },
+    {
+      "word": "es",
+      "start": 23.82,
+      "end": 24.12
+    },
+    {
+      "word": "simplemente",
+      "start": 24.12,
+      "end": 24.54
+    },
+    {
+      "word": "una",
+      "start": 24.54,
+      "end": 24.86
+    },
+    {
+      "word": "forma",
+      "start": 24.86,
+      "end": 25.22
+    },
+    {
+      "word": "de",
+      "start": 25.22,
+      "end": 25.74
+    },
+    {
+      "word": "que",
+      "start": 25.74,
+      "end": 25.84
+    },
+    {
+      "word": "la",
+      "start": 25.84,
+      "end": 25.94
+    },
+    {
+      "word": "covarianza",
+      "start": 25.94,
+      "end": 26.52
+    },
+    {
+      "word": "pueda",
+      "start": 26.52,
+      "end": 26.76
+    },
+    {
+      "word": "sostenerse",
+      "start": 26.76,
+      "end": 27.38
+    },
+    {
+      "word": "causalmente.",
+      "start": 27.38,
+      "end": 28.04
+    },
+    {
+      "word": "1987.",
+      "start": 28.64,
+      "end": 29.36
+    },
+    {
+      "word": "Harman,",
+      "start": 30.92,
+      "end": 31.64
+    },
+    {
+      "word": "1982,",
+      "start": 31.64,
+      "end": 32.36
+    },
+    {
+      "word": "y",
+      "start": 33.08,
+      "end": 33.26
+    },
+    {
+      "word": "Block,",
+      "start": 33.26,
+      "end": 33.46
+    },
+    {
+      "word": "1986,",
+      "start": 33.96,
+      "end": 34.72
+    },
+    {
+      "word": "sostienen",
+      "start": 35.66,
+      "end": 36.06
+    },
+    {
+      "word": "que",
+      "start": 36.06,
+      "end": 36.26
+    },
+    {
+      "word": "es",
+      "start": 36.26,
+      "end": 36.4
+    },
+    {
+      "word": "el",
+      "start": 36.4,
+      "end": 36.5
+    },
+    {
+      "word": "propio",
+      "start": 36.5,
+      "end": 36.74
+    },
+    {
+      "word": "papel",
+      "start": 36.74,
+      "end": 37.02
+    },
+    {
+      "word": "conceptual",
+      "start": 37.02,
+      "end": 37.56
+    },
+    {
+      "word": "el",
+      "start": 37.56,
+      "end": 38.1
+    },
+    {
+      "word": "que",
+      "start": 38.1,
+      "end": 38.22
+    },
+    {
+      "word": "constituye",
+      "start": 38.22,
+      "end": 38.82
+    },
+    {
+      "word": "el",
+      "start": 38.82,
+      "end": 38.94
+    },
+    {
+      "word": "significado",
+      "start": 38.94,
+      "end": 39.48
+    },
+    {
+      "word": "de",
+      "start": 39.48,
+      "end": 39.62
+    },
+    {
+      "word": "un",
+      "start": 39.62,
+      "end": 39.72
+    },
+    {
+      "word": "símbolo.",
+      "start": 39.72,
+      "end": 40.2
+    },
+    {
+      "word": "Tanto",
+      "start": 40.6,
+      "end": 41.02
+    },
+    {
+      "word": "Millikan",
+      "start": 41.02,
+      "end": 41.42
+    },
+    {
+      "word": "como",
+      "start": 41.42,
+      "end": 41.9
+    },
+    {
+      "word": "Dretske,",
+      "start": 41.9,
+      "end": 42.32
+    },
+    {
+      "word": "piensan",
+      "start": 42.68,
+      "end": 43.04
+    },
+    {
+      "word": "que",
+      "start": 43.04,
+      "end": 43.14
+    },
+    {
+      "word": "el",
+      "start": 43.14,
+      "end": 43.24
+    },
+    {
+      "word": "significado",
+      "start": 43.24,
+      "end": 43.82
+    },
+    {
+      "word": "de",
+      "start": 43.82,
+      "end": 43.96
+    },
+    {
+      "word": "un",
+      "start": 43.96,
+      "end": 44.06
+    },
+    {
+      "word": "símbolo",
+      "start": 44.06,
+      "end": 44.62
+    },
+    {
+      "word": "viene",
+      "start": 44.62,
+      "end": 44.94
+    },
+    {
+      "word": "determinado",
+      "start": 44.94,
+      "end": 45.58
+    },
+    {
+      "word": "por",
+      "start": 45.58,
+      "end": 45.74
+    },
+    {
+      "word": "su",
+      "start": 45.74,
+      "end": 45.88
+    },
+    {
+      "word": "función,",
+      "start": 45.88,
+      "end": 46.24
+    },
+    {
+      "word": "pero",
+      "start": 46.74,
+      "end": 47.0
+    },
+    {
+      "word": "difieren",
+      "start": 47.0,
+      "end": 47.38
+    },
+    {
+      "word": "en",
+      "start": 47.38,
+      "end": 47.58
+    },
+    {
+      "word": "cuanto",
+      "start": 47.58,
+      "end": 47.74
+    },
+    {
+      "word": "a",
+      "start": 47.74,
+      "end": 47.94
+    },
+    {
+      "word": "lo",
+      "start": 47.94,
+      "end": 48.04
+    },
+    {
+      "word": "que",
+      "start": 48.04,
+      "end": 48.14
+    },
+    {
+      "word": "determina",
+      "start": 48.14,
+      "end": 48.6
+    },
+    {
+      "word": "la",
+      "start": 48.6,
+      "end": 48.72
+    },
+    {
+      "word": "función",
+      "start": 48.72,
+      "end": 49.0
+    },
+    {
+      "word": "de",
+      "start": 49.0,
+      "end": 49.28
+    },
+    {
+      "word": "un",
+      "start": 49.28,
+      "end": 49.42
+    },
+    {
+      "word": "símbolo.",
+      "start": 49.42,
+      "end": 49.88
+    },
+    {
+      "word": "Millikan,",
+      "start": 50.32,
+      "end": 50.8
+    },
+    {
+      "word": "1984,",
+      "start": 50.86,
+      "end": 51.66
+    },
+    {
+      "word": "Dretske,",
+      "start": 52.66,
+      "end": 53.02
+    },
+    {
+      "word": "1988.",
+      "start": 53.08,
+      "end": 53.84
+    },
+    {
+      "word": "17.",
+      "start": 55.02,
+      "end": 55.46
+    },
+    {
+      "word": "Muchos",
+      "start": 56.1,
+      "end": 56.42
+    },
+    {
+      "word": "filósofos",
+      "start": 56.42,
+      "end": 56.98
+    },
+    {
+      "word": "no",
+      "start": 56.98,
+      "end": 57.14
+    },
+    {
+      "word": "están",
+      "start": 57.14,
+      "end": 57.36
+    },
+    {
+      "word": "de",
+      "start": 57.36,
+      "end": 57.5
+    },
+    {
+      "word": "acuerdo",
+      "start": 57.5,
+      "end": 57.82
+    },
+    {
+      "word": "en",
+      "start": 57.82,
+      "end": 58.34
+    },
+    {
+      "word": "que",
+      "start": 58.34,
+      "end": 58.42
+    },
+    {
+      "word": "las",
+      "start": 58.42,
+      "end": 58.58
+    },
+    {
+      "word": "consideraciones",
+      "start": 58.58,
+      "end": 59.24
+    },
+    {
+      "word": "que",
+      "start": 59.24,
+      "end": 59.46
+    },
+    {
+      "word": "cita",
+      "start": 59.46,
+      "end": 59.74
+    },
+    {
+      "word": "Fodor",
+      "start": 59.74,
+      "end": 60.02
+    },
+    {
+      "word": "sean",
+      "start": 60.02,
+      "end": 60.66
+    },
+    {
+      "word": "realmente",
+      "start": 60.66,
+      "end": 61.08
+    },
+    {
+      "word": "favorables",
+      "start": 61.08,
+      "end": 61.76
+    },
+    {
+      "word": "al",
+      "start": 61.76,
+      "end": 62.04
+    },
+    {
+      "word": "solipsismo",
+      "start": 62.04,
+      "end": 62.62
+    },
+    {
+      "word": "metodológico,",
+      "start": 62.62,
+      "end": 63.32
+    },
+    {
+      "word": "y",
+      "start": 63.76,
+      "end": 64.02
+    },
+    {
+      "word": "sostienen",
+      "start": 64.02,
+      "end": 64.44
+    },
+    {
+      "word": "que",
+      "start": 64.44,
+      "end": 64.94
+    },
+    {
+      "word": "las",
+      "start": 64.94,
+      "end": 65.1
+    },
+    {
+      "word": "propiedades",
+      "start": 65.1,
+      "end": 65.64
+    },
+    {
+      "word": "relacionales,",
+      "start": 65.64,
+      "end": 66.66
+    },
+    {
+      "word": "como",
+      "start": 66.66,
+      "end": 66.94
+    },
+    {
+      "word": "las",
+      "start": 66.94,
+      "end": 67.1
+    },
+    {
+      "word": "semánticas,",
+      "start": 67.1,
+      "end": 67.62
+    },
+    {
+      "word": "pueden",
+      "start": 68.06,
+      "end": 68.26
+    },
+    {
+      "word": "ser",
+      "start": 68.26,
+      "end": 68.54
+    },
+    {
+      "word": "causalmente",
+      "start": 68.54,
+      "end": 69.24
+    },
+    {
+      "word": "eficaces.",
+      "start": 69.24,
+      "end": 69.72
+    },
+    {
+      "word": "Para",
+      "start": 70.38,
+      "end": 70.62
+    },
+    {
+      "word": "más",
+      "start": 70.62,
+      "end": 70.78
+    },
+    {
+      "word": "información,",
+      "start": 70.78,
+      "end": 71.28
+    },
+    {
+      "word": "véanse",
+      "start": 71.84,
+      "end": 72.1
+    },
+    {
+      "word": "los",
+      "start": 72.1,
+      "end": 72.3
+    },
+    {
+      "word": "artículos",
+      "start": 72.3,
+      "end": 72.72
+    },
+    {
+      "word": "de",
+      "start": 72.72,
+      "end": 72.94
+    },
+    {
+      "word": "Heil",
+      "start": 72.94,
+      "end": 73.18
+    },
+    {
+      "word": "y",
+      "start": 73.18,
+      "end": 73.44
+    },
+    {
+      "word": "Mele,",
+      "start": 73.44,
+      "end": 73.64
+    },
+    {
+      "word": "1993.",
+      "start": 74.02,
+      "end": 74.74
+    },
+    {
+      "word": "Otros",
+      "start": 75.78,
+      "end": 76.02
+    },
+    {
+      "word": "filósofos,",
+      "start": 76.02,
+      "end": 76.68
+    },
+    {
+      "word": "como",
+      "start": 76.9,
+      "end": 77.16
+    },
+    {
+      "word": "Tyler",
+      "start": 77.16,
+      "end": 77.44
+    },
+    {
+      "word": "Burge,",
+      "start": 77.44,
+      "end": 77.9
+    },
+    {
+      "word": "no",
+      "start": 77.9,
+      "end": 78.38
+    },
+    {
+      "word": "están",
+      "start": 78.38,
+      "end": 78.62
+    },
+    {
+      "word": "de",
+      "start": 78.62,
+      "end": 78.78
+    },
+    {
+      "word": "acuerdo",
+      "start": 78.78,
+      "end": 79.1
+    },
+    {
+      "word": "en",
+      "start": 79.1,
+      "end": 79.6
+    },
+    {
+      "word": "que",
+      "start": 79.6,
+      "end": 79.7
+    },
+    {
+      "word": "los",
+      "start": 79.7,
+      "end": 79.84
+    },
+    {
+      "word": "estados",
+      "start": 79.84,
+      "end": 80.16
+    },
+    {
+      "word": "mentales",
+      "start": 80.16,
+      "end": 80.62
+    },
+    {
+      "word": "puedan",
+      "start": 80.62,
+      "end": 80.94
+    },
+    {
+      "word": "ser",
+      "start": 80.94,
+      "end": 81.18
+    },
+    {
+      "word": "individuados",
+      "start": 81.18,
+      "end": 81.76
+    },
+    {
+      "word": "sin",
+      "start": 81.76,
+      "end": 82.3
+    },
+    {
+      "word": "referencia",
+      "start": 82.3,
+      "end": 82.84
+    },
+    {
+      "word": "a",
+      "start": 82.84,
+      "end": 83.0
+    },
+    {
+      "word": "sus",
+      "start": 83.0,
+      "end": 83.1
+    },
+    {
+      "word": "contenidos",
+      "start": 83.1,
+      "end": 83.56
+    },
+    {
+      "word": "intencionales.",
+      "start": 83.56,
+      "end": 84.4
+    },
+    {
+      "word": "Burge,",
+      "start": 84.74,
+      "end": 85.16
+    },
+    {
+      "word": "1986,",
+      "start": 85.4,
+      "end": 86.34
+    },
+    {
+      "word": "para",
+      "start": 87.2,
+      "end": 87.28
+    },
+    {
+      "word": "la",
+      "start": 87.28,
+      "end": 87.4
+    },
+    {
+      "word": "discusión",
+      "start": 87.4,
+      "end": 87.86
+    },
+    {
+      "word": "véase",
+      "start": 87.86,
+      "end": 88.2
+    },
+    {
+      "word": "Egan",
+      "start": 88.2,
+      "end": 88.58
+    },
+    {
+      "word": "1991.",
+      "start": 88.58,
+      "end": 89.4
+    },
+    {
+      "word": "Referencias.",
+      "start": 90.5,
+      "end": 91.3
+    },
+    {
+      "word": "Antonielle,",
+      "start": 91.76,
+      "end": 92.48
+    },
+    {
+      "word": "1997,",
+      "start": 92.78,
+      "end": 93.64
+    },
+    {
+      "word": "Feeling",
+      "start": 94.36,
+      "end": 94.66
+    },
+    {
+      "word": "Fine",
+      "start": 94.66,
+      "end": 94.94
+    },
+    {
+      "word": "About",
+      "start": 94.94,
+      "end": 95.16
+    },
+    {
+      "word": "the",
+      "start": 95.16,
+      "end": 95.36
+    },
+    {
+      "word": "Mind,",
+      "start": 95.36,
+      "end": 95.58
+    },
+    {
+      "word": "Philosophy",
+      "start": 95.98,
+      "end": 96.46
+    },
+    {
+      "word": "and",
+      "start": 96.46,
+      "end": 96.74
+    },
+    {
+      "word": "Phenomenological",
+      "start": 96.74,
+      "end": 97.38
+    },
+    {
+      "word": "Research,",
+      "start": 97.38,
+      "end": 97.82
+    },
+    {
+      "word": "57,",
+      "start": 98.3,
+      "end": 98.7
+    },
+    {
+      "word": "1",
+      "start": 99.36,
+      "end": 99.62
+    },
+    {
+      "word": "a",
+      "start": 99.62,
+      "end": 99.82
+    },
+    {
+      "word": "8.",
+      "start": 99.82,
+      "end": 100.04
+    },
+    {
+      "word": "Block,",
+      "start": 100.6,
+      "end": 100.92
+    },
+    {
+      "word": "N,",
+      "start": 101.16,
+      "end": 101.42
+    },
+    {
+      "word": "1978,",
+      "start": 101.88,
+      "end": 102.6
+    },
+    {
+      "word": "Troubles",
+      "start": 103.6,
+      "end": 103.86
+    },
+    {
+      "word": "with",
+      "start": 103.86,
+      "end": 104.06
+    },
+    {
+      "word": "Functionalism,",
+      "start": 104.06,
+      "end": 104.74
+    },
+    {
+      "word": "Minnesota",
+      "start": 104.74,
+      "end": 105.58
+    },
+    {
+      "word": "Studies",
+      "start": 105.58,
+      "end": 105.98
+    },
+    {
+      "word": "in",
+      "start": 105.98,
+      "end": 106.2
+    },
+    {
+      "word": "the",
+      "start": 106.2,
+      "end": 106.3
+    },
+    {
+      "word": "Philosophy",
+      "start": 106.3,
+      "end": 106.54
+    },
+    {
+      "word": "of",
+      "start": 106.54,
+      "end": 106.82
+    },
+    {
+      "word": "Science,",
+      "start": 106.82,
+      "end": 107.1
+    },
+    {
+      "word": "9,",
+      "start": 107.6,
+      "end": 107.78
+    },
+    {
+      "word": "261,",
+      "start": 108.2,
+      "end": 109.26
+    },
+    {
+      "word": "325.",
+      "start": 109.72,
+      "end": 110.38
+    },
+    {
+      "word": "Igual,",
+      "start": 111.44,
+      "end": 112.08
+    },
+    {
+      "word": "1986,",
+      "start": 112.6,
+      "end": 113.38
+    },
+    {
+      "word": "Advertisement",
+      "start": 114.24,
+      "end": 115.0
+    },
+    {
+      "word": "for",
+      "start": 115.0,
+      "end": 115.2
+    },
+    {
+      "word": "a",
+      "start": 115.2,
+      "end": 115.32
+    },
+    {
+      "word": "Semantics",
+      "start": 115.32,
+      "end": 115.66
+    },
+    {
+      "word": "for",
+      "start": 115.66,
+      "end": 115.86
+    },
+    {
+      "word": "Psychology,",
+      "start": 115.86,
+      "end": 116.36
+    },
+    {
+      "word": "Midwest",
+      "start": 116.76,
+      "end": 117.1
+    },
+    {
+      "word": "Studies",
+      "start": 117.1,
+      "end": 117.46
+    },
+    {
+      "word": "in",
+      "start": 117.46,
+      "end": 117.66
+    },
+    {
+      "word": "Philosophy,",
+      "start": 117.66,
+      "end": 118.04
+    },
+    {
+      "word": "15615,",
+      "start": 118.6,
+      "end": 119.48
+    },
+    {
+      "word": "78.",
+      "start": 119.68,
+      "end": 120.0
+    },
+    {
+      "word": "Igual,",
+      "start": 120.84,
+      "end": 121.2
+    },
+    {
+      "word": "1995,",
+      "start": 122.04,
+      "end": 122.34
+    },
+    {
+      "word": "The",
+      "start": 123.44,
+      "end": 123.52
+    },
+    {
+      "word": "Computer",
+      "start": 123.52,
+      "end": 123.84
+    },
+    {
+      "word": "Model",
+      "start": 123.84,
+      "end": 124.14
+    },
+    {
+      "word": "of",
+      "start": 124.14,
+      "end": 124.34
+    },
+    {
+      "word": "Mind",
+      "start": 124.34,
+      "end": 124.58
+    },
+    {
+      "word": "in",
+      "start": 124.58,
+      "end": 125.14
+    },
+    {
+      "word": "DNA",
+      "start": 125.14,
+      "end": 125.5
+    },
+    {
+      "word": "Alsturson",
+      "start": 125.5,
+      "end": 126.06
+    },
+    {
+      "word": "and",
+      "start": 126.06,
+      "end": 126.2
+    },
+    {
+      "word": "EA",
+      "start": 126.2,
+      "end": 126.48
+    },
+    {
+      "word": "Smith,",
+      "start": 126.48,
+      "end": 126.76
+    },
+    {
+      "word": "An",
+      "start": 127.32,
+      "end": 127.44
+    },
+    {
+      "word": "Invitation",
+      "start": 127.44,
+      "end": 127.86
+    },
+    {
+      "word": "to",
+      "start": 127.86,
+      "end": 128.12
+    },
+    {
+      "word": "Cognitive",
+      "start": 128.12,
+      "end": 128.46
+    },
+    {
+      "word": "Science,",
+      "start": 128.46,
+      "end": 128.78
+    },
+    {
+      "word": "3's",
+      "start": 129.28,
+      "end": 129.66
+    },
+    {
+      "word": "Thinking,",
+      "start": 129.66,
+      "end": 129.86
+    },
+    {
+      "word": "Cambridge",
+      "start": 129.86,
+      "end": 130.62
+    },
+    {
+      "word": "Mass,",
+      "start": 130.62,
+      "end": 130.98
+    },
+    {
+      "word": "MIT",
+      "start": 131.32,
+      "end": 131.82
+    },
+    {
+      "word": "Press,",
+      "start": 131.82,
+      "end": 132.18
+    },
+    {
+      "word": "24789,",
+      "start": 132.66,
+      "end": 134.3
+    },
+    {
+      "word": "Brentano",
+      "start": 135.06,
+      "end": 135.54
+    },
+    {
+      "word": "F,",
+      "start": 135.54,
+      "end": 135.86
+    },
+    {
+      "word": "1874,",
+      "start": 136.28,
+      "end": 137.46
+    },
+    {
+      "word": "1973,",
+      "start": 137.98,
+      "end": 138.58
+    },
+    {
+      "word": "Psychology",
+      "start": 139.54,
+      "end": 139.98
+    },
+    {
+      "word": "from",
+      "start": 139.98,
+      "end": 140.34
+    },
+    {
+      "word": "an",
+      "start": 140.34,
+      "end": 140.44
+    },
+    {
+      "word": "Empirical",
+      "start": 140.44,
+      "end": 140.84
+    },
+    {
+      "word": "Standpoint,",
+      "start": 140.84,
+      "end": 141.34
+    },
+    {
+      "word": "LL",
+      "start": 141.8,
+      "end": 142.18
+    },
+    {
+      "word": "McAllister,",
+      "start": 142.18,
+      "end": 142.72
+    },
+    {
+      "word": "Translated",
+      "start": 143.12,
+      "end": 143.68
+    },
+    {
+      "word": "as",
+      "start": 143.68,
+      "end": 143.98
+    },
+    {
+      "word": "C.",
+      "start": 143.98,
+      "end": 144.16
+    },
+    {
+      "word": "Rankarello,",
+      "start": 144.26,
+      "end": 144.74
+    },
+    {
+      "word": "DB",
+      "start": 145.12,
+      "end": 145.3
+    },
+    {
+      "word": "Terrell,",
+      "start": 145.3,
+      "end": 145.74
+    },
+    {
+      "word": "and",
+      "start": 146.06,
+      "end": 146.14
+    },
+    {
+      "word": "LL",
+      "start": 146.14,
+      "end": 146.58
+    },
+    {
+      "word": "McAllister,",
+      "start": 146.58,
+      "end": 147.16
+    },
+    {
+      "word": "London,",
+      "start": 147.52,
+      "end": 147.84
+    },
+    {
+      "word": "Routledge",
+      "start": 148.28,
+      "end": 148.64
+    },
+    {
+      "word": "and",
+      "start": 148.64,
+      "end": 148.8
+    },
+    {
+      "word": "Kagan",
+      "start": 148.8,
+      "end": 149.08
+    },
+    {
+      "word": "Paul.",
+      "start": 149.08,
+      "end": 149.3
+    },
+    {
+      "word": "Burge,",
+      "start": 150.0,
+      "end": 150.42
+    },
+    {
+      "word": "T,",
+      "start": 150.54,
+      "end": 150.7
+    },
+    {
+      "word": "1986,",
+      "start": 151.12,
+      "end": 151.92
+    },
+    {
+      "word": "Individualism",
+      "start": 152.88,
+      "end": 153.58
+    },
+    {
+      "word": "and",
+      "start": 153.58,
+      "end": 153.72
+    },
+    {
+      "word": "Psychology,",
+      "start": 153.72,
+      "end": 154.1
+    },
+    {
+      "word": "Philosophical",
+      "start": 154.1,
+      "end": 155.14
+    },
+    {
+      "word": "Review,",
+      "start": 155.14,
+      "end": 155.48
+    },
+    {
+      "word": "95,",
+      "start": 155.82,
+      "end": 156.22
+    },
+    {
+      "word": "3",
+      "start": 156.74,
+      "end": 156.94
+    },
+    {
+      "word": "a",
+      "start": 156.94,
+      "end": 157.1
+    },
+    {
+      "word": "45.",
+      "start": 157.1,
+      "end": 157.54
+    },
+    {
+      "word": "Kerry,",
+      "start": 158.48,
+      "end": 158.66
+    },
+    {
+      "word": "S,",
+      "start": 158.74,
+      "end": 159.0
+    },
+    {
+      "word": "and",
+      "start": 159.14,
+      "end": 159.34
+    },
+    {
+      "word": "Spelky,",
+      "start": 159.34,
+      "end": 159.74
+    },
+    {
+      "word": "E,",
+      "start": 159.88,
+      "end": 159.98
+    },
+    {
+      "word": "1994,",
+      "start": 160.46,
+      "end": 161.12
+    },
+    {
+      "word": "Knowledge",
+      "start": 162.16,
+      "end": 162.38
+    },
+    {
+      "word": "Acquisition,",
+      "start": 162.38,
+      "end": 162.98
+    },
+    {
+      "word": "Enrichment",
+      "start": 163.38,
+      "end": 163.8
+    },
+    {
+      "word": "or",
+      "start": 163.8,
+      "end": 164.02
+    },
+    {
+      "word": "Conceptual",
+      "start": 164.02,
+      "end": 164.52
+    },
+    {
+      "word": "Change,",
+      "start": 164.52,
+      "end": 164.82
+    },
+    {
+      "word": "NS",
+      "start": 165.2,
+      "end": 165.48
+    },
+    {
+      "word": "Kerry",
+      "start": 165.48,
+      "end": 165.82
+    },
+    {
+      "word": "and",
+      "start": 165.82,
+      "end": 165.98
+    },
+    {
+      "word": "Argelman",
+      "start": 165.98,
+      "end": 166.5
+    },
+    {
+      "word": "Edits,",
+      "start": 166.5,
+      "end": 166.84
+    },
+    {
+      "word": "The",
+      "start": 167.32,
+      "end": 167.46
+    },
+    {
+      "word": "Epigenesis",
+      "start": 167.46,
+      "end": 167.96
+    },
+    {
+      "word": "of",
+      "start": 167.96,
+      "end": 168.16
+    },
+    {
+      "word": "Mind,",
+      "start": 168.16,
+      "end": 168.4
+    },
+    {
+      "word": "S's",
+      "start": 168.88,
+      "end": 169.18
+    },
+    {
+      "word": "in",
+      "start": 169.18,
+      "end": 169.3
+    },
+    {
+      "word": "Biology",
+      "start": 169.3,
+      "end": 169.6
+    },
+    {
+      "word": "and",
+      "start": 169.6,
+      "end": 169.86
+    },
+    {
+      "word": "Cognition,",
+      "start": 169.86,
+      "end": 170.26
+    },
+    {
+      "word": "Hillsdale",
+      "start": 170.74,
+      "end": 171.1
+    },
+    {
+      "word": "and",
+      "start": 171.1,
+      "end": 171.36
+    },
+    {
+      "word": "J,",
+      "start": 171.36,
+      "end": 171.58
+    },
+    {
+      "word": "Elbaum,",
+      "start": 171.94,
+      "end": 172.26
+    },
+    {
+      "word": "25791,",
+      "start": 172.74,
+      "end": 174.06
+    },
+    {
+      "word": "Cheney",
+      "start": 174.66,
+      "end": 174.96
+    },
+    {
+      "word": "DL",
+      "start": 174.96,
+      "end": 175.32
+    },
+    {
+      "word": "and",
+      "start": 175.32,
+      "end": 175.64
+    },
+    {
+      "word": "Saifarth,",
+      "start": 175.64,
+      "end": 176.06
+    },
+    {
+      "word": "R",
+      "start": 176.3,
+      "end": 176.44
+    },
+    {
+      "word": ".M,",
+      "start": 176.44,
+      "end": 176.6
+    },
+    {
+      "word": "1990,",
+      "start": 177.04,
+      "end": 177.44
+    },
+    {
+      "word": "How",
+      "start": 178.44,
+      "end": 178.6
+    },
+    {
+      "word": "Monkeys",
+      "start": 178.6,
+      "end": 178.96
+    },
+    {
+      "word": "See",
+      "start": 178.96,
+      "end": 179.14
+    },
+    {
+      "word": "the",
+      "start": 179.14,
+      "end": 179.26
+    },
+    {
+      "word": "World,",
+      "start": 179.26,
+      "end": 179.48
+    },
+    {
+      "word": "Inside",
+      "start": 179.88,
+      "end": 180.14
+    },
+    {
+      "word": "the",
+      "start": 180.14,
+      "end": 180.42
+    },
+    {
+      "word": "Mind",
+      "start": 180.42,
+      "end": 180.56
+    },
+    {
+      "word": "of",
+      "start": 180.56,
+      "end": 180.7
+    },
+    {
+      "word": "another",
+      "start": 180.7,
+      "end": 180.92
+    },
+    {
+      "word": "Species,",
+      "start": 180.92,
+      "end": 181.34
+    },
+    {
+      "word": "Chicago",
+      "start": 181.76,
+      "end": 182.08
+    },
+    {
+      "word": "and",
+      "start": 182.08,
+      "end": 182.34
+    },
+    {
+      "word": "I,",
+      "start": 182.34,
+      "end": 182.48
+    },
+    {
+      "word": "University",
+      "start": 182.92,
+      "end": 183.16
+    },
+    {
+      "word": "of",
+      "start": 183.16,
+      "end": 183.52
+    },
+    {
+      "word": "Chicago",
+      "start": 183.52,
+      "end": 183.8
+    },
+    {
+      "word": "Press,",
+      "start": 183.8,
+      "end": 184.16
+    },
+    {
+      "word": "Jomsky",
+      "start": 184.5,
+      "end": 185.04
+    },
+    {
+      "word": "N,",
+      "start": 185.04,
+      "end": 185.32
+    },
+    {
+      "word": "1975,",
+      "start": 185.7,
+      "end": 186.52
+    },
+    {
+      "word": "Reflections",
+      "start": 187.32,
+      "end": 187.94
+    },
+    {
+      "word": "on",
+      "start": 187.94,
+      "end": 188.12
+    },
+    {
+      "word": "Language,",
+      "start": 188.12,
+      "end": 188.42
+    },
+    {
+      "word": "New",
+      "start": 188.88,
+      "end": 189.0
+    },
+    {
+      "word": "York,",
+      "start": 189.0,
+      "end": 189.26
+    },
+    {
+      "word": "Pantheon,",
+      "start": 189.48,
+      "end": 189.94
+    },
+    {
+      "word": "Crane",
+      "start": 190.36,
+      "end": 190.66
+    },
+    {
+      "word": "T,",
+      "start": 190.66,
+      "end": 191.02
+    },
+    {
+      "word": "2001,",
+      "start": 191.44,
+      "end": 191.78
+    },
+    {
+      "word": "Elements",
+      "start": 192.44,
+      "end": 192.72
+    },
+    {
+      "word": "of",
+      "start": 192.72,
+      "end": 192.88
+    },
+    {
+      "word": "Mind,",
+      "start": 192.88,
+      "end": 193.14
+    },
+    {
+      "word": "An",
+      "start": 193.54,
+      "end": 193.66
+    },
+    {
+      "word": "Introduction",
+      "start": 193.66,
+      "end": 194.14
+    },
+    {
+      "word": "to",
+      "start": 194.14,
+      "end": 194.32
+    },
+    {
+      "word": "the",
+      "start": 194.32,
+      "end": 194.44
+    },
+    {
+      "word": "Philosophy",
+      "start": 194.44,
+      "end": 194.78
+    },
+    {
+      "word": "of",
+      "start": 194.78,
+      "end": 195.0
+    },
+    {
+      "word": "Mind,",
+      "start": 195.0,
+      "end": 195.22
+    },
+    {
+      "word": "Oxford,",
+      "start": 195.68,
+      "end": 195.96
+    },
+    {
+      "word": "Oxford",
+      "start": 196.2,
+      "end": 196.44
+    },
+    {
+      "word": "University",
+      "start": 196.44,
+      "end": 196.74
+    },
+    {
+      "word": "Press,",
+      "start": 196.74,
+      "end": 197.26
+    },
+    {
+      "word": "Discourse",
+      "start": 197.7,
+      "end": 198.2
+    },
+    {
+      "word": "on",
+      "start": 198.2,
+      "end": 198.46
+    },
+    {
+      "word": "Method,",
+      "start": 198.46,
+      "end": 198.72
+    },
+    {
+      "word": "Trans",
+      "start": 199.5,
+      "end": 199.82
+    },
+    {
+      "word": "I.",
+      "start": 199.82,
+      "end": 200.12
+    },
+    {
+      "word": "Johnston,",
+      "start": 200.28,
+      "end": 200.6
+    },
+    {
+      "word": "Access",
+      "start": 200.96,
+      "end": 201.28
+    },
+    {
+      "word": "2008,",
+      "start": 201.28,
+      "end": 202.02
+    },
+    {
+      "word": "1641,",
+      "start": 203.3,
+      "end": 204.14
+    },
+    {
+      "word": "1901,",
+      "start": 204.58,
+      "end": 205.14
+    },
+    {
+      "word": "Meditation",
+      "start": 205.74,
+      "end": 206.08
+    },
+    {
+      "word": "6,",
+      "start": 206.08,
+      "end": 206.48
+    },
+    {
+      "word": "Section",
+      "start": 206.96,
+      "end": 207.1
+    },
+    {
+      "word": "9,",
+      "start": 207.1,
+      "end": 207.48
+    },
+    {
+      "word": "In",
+      "start": 207.48,
+      "end": 208.02
+    },
+    {
+      "word": "Meditations",
+      "start": 208.02,
+      "end": 208.52
+    },
+    {
+      "word": "on",
+      "start": 208.52,
+      "end": 208.8
+    },
+    {
+      "word": "First",
+      "start": 208.8,
+      "end": 209.04
+    },
+    {
+      "word": "Philosophy,",
+      "start": 209.04,
+      "end": 209.52
+    },
+    {
+      "word": "Trans",
+      "start": 209.82,
+      "end": 210.22
+    },
+    {
+      "word": "John",
+      "start": 210.22,
+      "end": 210.8
+    },
+    {
+      "word": "Weich,",
+      "start": 210.8,
+      "end": 211.2
+    },
+    {
+      "word": "Access",
+      "start": 211.52,
+      "end": 211.86
+    },
+    {
+      "word": "2008,",
+      "start": 211.86,
+      "end": 212.58
+    },
+    {
+      "word": "Dvecké",
+      "start": 213.26,
+      "end": 213.78
+    },
+    {
+      "word": "Efe,",
+      "start": 213.78,
+      "end": 214.06
+    },
+    {
+      "word": "1988,",
+      "start": 214.52,
+      "end": 215.0
+    },
+    {
+      "word": "Explaining",
+      "start": 215.68,
+      "end": 216.08
+    },
+    {
+      "word": "Behavior,",
+      "start": 216.08,
+      "end": 216.4
+    },
+    {
+      "word": "Reasons",
+      "start": 217.02,
+      "end": 217.32
+    },
+    {
+      "word": "in",
+      "start": 217.32,
+      "end": 217.5
+    },
+    {
+      "word": "a",
+      "start": 217.5,
+      "end": 217.6
+    },
+    {
+      "word": "World",
+      "start": 217.6,
+      "end": 217.74
+    },
+    {
+      "word": "of",
+      "start": 217.74,
+      "end": 217.92
+    },
+    {
+      "word": "Causes,",
+      "start": 217.92,
+      "end": 218.24
+    },
+    {
+      "word": "Cambridge",
+      "start": 218.7,
+      "end": 218.96
+    },
+    {
+      "word": "Mass,",
+      "start": 218.96,
+      "end": 219.3
+    },
+    {
+      "word": "MIT",
+      "start": 219.74,
+      "end": 220.08
+    },
+    {
+      "word": "Press,",
+      "start": 220.08,
+      "end": 220.42
+    },
+    {
+      "word": "Egan",
+      "start": 221.12,
+      "end": 221.42
+    },
+    {
+      "word": "F,",
+      "start": 221.42,
+      "end": 221.68
+    },
+    {
+      "word": "1991,",
+      "start": 222.6,
+      "end": 222.6
+    },
+    {
+      "word": "Must",
+      "start": 223.24,
+      "end": 223.44
+    },
+    {
+      "word": "Psychology",
+      "start": 223.44,
+      "end": 223.78
+    },
+    {
+      "word": "be",
+      "start": 223.78,
+      "end": 224.14
+    },
+    {
+      "word": "Individualistic,",
+      "start": 224.14,
+      "end": 224.88
+    },
+    {
+      "word": "Philosophical",
+      "start": 225.4,
+      "end": 225.94
+    },
+    {
+      "word": "Review,",
+      "start": 225.94,
+      "end": 226.18
+    },
+    {
+      "word": "100,",
+      "start": 226.66,
+      "end": 227.12
+    },
+    {
+      "word": "179",
+      "start": 227.54,
+      "end": 228.4
+    },
+    {
+      "word": "to",
+      "start": 228.4,
+      "end": 228.56
+    },
+    {
+      "word": "203,",
+      "start": 228.56,
+      "end": 229.2
+    },
+    {
+      "word": "Evans",
+      "start": 229.72,
+      "end": 230.04
+    },
+    {
+      "word": "G,",
+      "start": 230.04,
+      "end": 230.46
+    },
+    {
+      "word": "1982,",
+      "start": 230.96,
+      "end": 231.64
+    },
+    {
+      "word": "Varieties",
+      "start": 232.2,
+      "end": 232.58
+    },
+    {
+      "word": "of",
+      "start": 232.58,
+      "end": 232.8
+    },
+    {
+      "word": "Reference,",
+      "start": 232.8,
+      "end": 233.12
+    },
+    {
+      "word": "Oxford,",
+      "start": 233.12,
+      "end": 233.9
+    },
+    {
+      "word": "Oxford",
+      "start": 234.26,
+      "end": 234.56
+    },
+    {
+      "word": "University",
+      "start": 234.56,
+      "end": 235.04
+    },
+    {
+      "word": "Press,",
+      "start": 235.04,
+      "end": 235.42
+    },
+    {
+      "word": "Fodor",
+      "start": 235.9,
+      "end": 236.26
+    },
+    {
+      "word": "J,",
+      "start": 236.26,
+      "end": 236.58
+    },
+    {
+      "word": "1975,",
+      "start": 237.0,
+      "end": 237.64
+    },
+    {
+      "word": "The",
+      "start": 238.48,
+      "end": 238.5
+    },
+    {
+      "word": "Language",
+      "start": 238.5,
+      "end": 238.74
+    },
+    {
+      "word": "of",
+      "start": 238.74,
+      "end": 238.94
+    },
+    {
+      "word": "Thought,",
+      "start": 238.94,
+      "end": 239.14
+    },
+    {
+      "word": "Cambridge",
+      "start": 239.58,
+      "end": 239.82
+    },
+    {
+      "word": "Mass,",
+      "start": 239.82,
+      "end": 240.16
+    },
+    {
+      "word": "Harvard",
+      "start": 240.64,
+      "end": 240.86
+    },
+    {
+      "word": "University",
+      "start": 240.86,
+      "end": 241.34
+    },
+    {
+      "word": "Press,",
+      "start": 241.34,
+      "end": 241.74
+    },
+    {
+      "word": "Doc",
+      "start": 242.56,
+      "end": 242.82
+    },
+    {
+      "word": "1787,",
+      "start": 242.82,
+      "end": 243.52
+    },
+    {
+      "word": "Psycho",
+      "start": 244.18,
+      "end": 244.46
+    },
+    {
+      "word": "-Semantics,",
+      "start": 244.46,
+      "end": 244.82
+    },
+    {
+      "word": "The",
+      "start": 245.32,
+      "end": 245.4
+    },
+    {
+      "word": "Problem",
+      "start": 245.4,
+      "end": 245.68
+    },
+    {
+      "word": "of",
+      "start": 245.68,
+      "end": 245.9
+    },
+    {
+      "word": "Meaning,",
+      "start": 245.9,
+      "end": 246.1
+    },
+    {
+      "word": "In",
+      "start": 246.54,
+      "end": 246.62
+    },
+    {
+      "word": "the",
+      "start": 246.62,
+      "end": 246.72
+    },
+    {
+      "word": "Philosophy",
+      "start": 246.72,
+      "end": 247.04
+    },
+    {
+      "word": "of",
+      "start": 247.04,
+      "end": 247.3
+    },
+    {
+      "word": "Mind,",
+      "start": 247.3,
+      "end": 247.52
+    },
+    {
+      "word": "Cambridge",
+      "start": 247.96,
+      "end": 248.24
+    },
+    {
+      "word": "Mass,",
+      "start": 248.24,
+      "end": 248.6
+    },
+    {
+      "word": "MIT",
+      "start": 249.04,
+      "end": 249.34
+    },
+    {
+      "word": "Press,",
+      "start": 249.34,
+      "end": 249.7
+    },
+    {
+      "word": "1991,",
+      "start": 250.26,
+      "end": 250.84
+    },
+    {
+      "word": "Yin",
+      "start": 251.58,
+      "end": 251.68
+    },
+    {
+      "word": "and",
+      "start": 251.68,
+      "end": 251.86
+    },
+    {
+      "word": "Yang",
+      "start": 251.86,
+      "end": 252.04
+    },
+    {
+      "word": "in",
+      "start": 252.04,
+      "end": 252.2
+    },
+    {
+      "word": "the",
+      "start": 252.2,
+      "end": 252.3
+    },
+    {
+      "word": "Chinese",
+      "start": 252.3,
+      "end": 252.52
+    },
+    {
+      "word": "Room,",
+      "start": 252.52,
+      "end": 252.88
+    },
+    {
+      "word": "In",
+      "start": 253.32,
+      "end": 253.42
+    },
+    {
+      "word": "D.",
+      "start": 253.42,
+      "end": 253.58
+    },
+    {
+      "word": "Rosenthal,",
+      "start": 253.7,
+      "end": 254.12
+    },
+    {
+      "word": "Edd,",
+      "start": 254.46,
+      "end": 254.62
+    },
+    {
+      "word": "The",
+      "start": 254.92,
+      "end": 255.24
+    },
+    {
+      "word": "Nature",
+      "start": 255.24,
+      "end": 255.44
+    },
+    {
+      "word": "of",
+      "start": 255.44,
+      "end": 255.64
+    },
+    {
+      "word": "Mind,",
+      "start": 255.64,
+      "end": 255.88
+    },
+    {
+      "word": "Oxford,",
+      "start": 256.28,
+      "end": 256.66
+    },
+    {
+      "word": "Oxford",
+      "start": 257.0,
+      "end": 257.28
+    },
+    {
+      "word": "University",
+      "start": 257.28,
+      "end": 257.64
+    },
+    {
+      "word": "Press,",
+      "start": 257.64,
+      "end": 258.14
+    },
+    {
+      "word": "524",
+      "start": 258.6,
+      "end": 259.26
+    },
+    {
+      "word": "to",
+      "start": 259.26,
+      "end": 259.66
+    },
+    {
+      "word": "5,",
+      "start": 259.66,
+      "end": 259.94
+    },
+    {
+      "word": "doc",
+      "start": 259.94,
+      "end": 260.66
+    },
+    {
+      "word": "00,",
+      "start": 260.66,
+      "end": 261.02
+    },
+    {
+      "word": "The",
+      "start": 261.54,
+      "end": 261.72
+    },
+    {
+      "word": "Revenge",
+      "start": 261.72,
+      "end": 262.02
+    },
+    {
+      "word": "of",
+      "start": 262.02,
+      "end": 262.18
+    },
+    {
+      "word": "the",
+      "start": 262.18,
+      "end": 262.28
+    },
+    {
+      "word": "Given,",
+      "start": 262.28,
+      "end": 262.46
+    },
+    {
+      "word": "in",
+      "start": 262.94,
+      "end": 263.08
+    },
+    {
+      "word": "BP",
+      "start": 263.08,
+      "end": 263.3
+    },
+    {
+      "word": "McLaughlin,",
+      "start": 263.3,
+      "end": 263.92
+    },
+    {
+      "word": "and",
+      "start": 264.26,
+      "end": 264.46
+    },
+    {
+      "word": "JD",
+      "start": 264.46,
+      "end": 264.68
+    },
+    {
+      "word": "Cohen,",
+      "start": 264.68,
+      "end": 265.02
+    },
+    {
+      "word": "edits,",
+      "start": 265.44,
+      "end": 265.66
+    },
+    {
+      "word": "Contemporary",
+      "start": 266.12,
+      "end": 266.76
+    },
+    {
+      "word": "Debates",
+      "start": 266.76,
+      "end": 267.08
+    },
+    {
+      "word": "in",
+      "start": 267.08,
+      "end": 267.24
+    },
+    {
+      "word": "Philosophy",
+      "start": 267.24,
+      "end": 267.56
+    },
+    {
+      "word": "of",
+      "start": 267.56,
+      "end": 267.82
+    },
+    {
+      "word": "Mind,",
+      "start": 267.82,
+      "end": 268.04
+    },
+    {
+      "word": "Oxford,",
+      "start": 268.42,
+      "end": 268.74
+    },
+    {
+      "word": "Blackwell,",
+      "start": 269.14,
+      "end": 269.6
+    },
+    {
+      "word": "105",
+      "start": 270.0,
+      "end": 270.7
+    },
+    {
+      "word": "to",
+      "start": 270.7,
+      "end": 270.96
+    },
+    {
+      "word": "116,",
+      "start": 270.96,
+      "end": 271.68
+    },
+    {
+      "word": "Fodor",
+      "start": 272.3,
+      "end": 272.72
+    },
+    {
+      "word": "J",
+      "start": 272.72,
+      "end": 273.02
+    },
+    {
+      "word": "and",
+      "start": 273.02,
+      "end": 273.54
+    },
+    {
+      "word": "McLaughlin",
+      "start": 273.54,
+      "end": 274.08
+    },
+    {
+      "word": "B,",
+      "start": 274.08,
+      "end": 274.24
+    },
+    {
+      "word": "1990,",
+      "start": 274.66,
+      "end": 275.12
+    },
+    {
+      "word": "Connectionism",
+      "start": 275.7,
+      "end": 276.36
+    },
+    {
+      "word": "and",
+      "start": 276.36,
+      "end": 276.82
+    },
+    {
+      "word": "the",
+      "start": 276.82,
+      "end": 276.94
+    },
+    {
+      "word": "Problem",
+      "start": 276.94,
+      "end": 277.22
+    },
+    {
+      "word": "of",
+      "start": 277.22,
+      "end": 277.44
+    },
+    {
+      "word": "Systematicity,",
+      "start": 277.44,
+      "end": 278.18
+    },
+    {
+      "word": "Weiss",
+      "start": 278.5,
+      "end": 278.84
+    },
+    {
+      "word": "Molensky's",
+      "start": 278.84,
+      "end": 279.36
+    },
+    {
+      "word": "solution",
+      "start": 279.36,
+      "end": 279.62
+    },
+    {
+      "word": "doesn't",
+      "start": 279.62,
+      "end": 280.08
+    },
+    {
+      "word": "work,",
+      "start": 280.08,
+      "end": 280.24
+    },
+    {
+      "word": "Cognition,",
+      "start": 280.66,
+      "end": 281.16
+    },
+    {
+      "word": "35,",
+      "start": 281.54,
+      "end": 282.0
+    },
+    {
+      "word": "183",
+      "start": 282.48,
+      "end": 283.36
+    },
+    {
+      "word": "to",
+      "start": 283.36,
+      "end": 283.52
+    },
+    {
+      "word": "205.",
+      "start": 283.52,
+      "end": 284.22
+    }
+  ]
+}

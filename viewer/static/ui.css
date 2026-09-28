@@ -15,8 +15,6 @@ button:disabled { cursor: default; }
 .brand-mark { font-size: 1.15rem; letter-spacing: -.025em; }
 .shortcuts button { border-radius: 9px; font-size: .87rem; font-weight: 550; padding: .4875rem .75rem; margin-bottom: .1125rem; }
 .shortcuts button.active { font-weight: 650; box-shadow: 0 2px 5px rgb(0 70 120 / .1); }
-.shortcuts button[data-path="administracion"],
-.shortcuts button[data-path="prompts"], .shortcuts button[data-path="__archivos__"] { color: var(--ink-muted); }
 .shortcuts button.active { color: var(--active-ink); }
 .shortcuts button { margin-top: 0; }
 .repo-trigger { border-width: 1px; border-radius: 10px; font-size: .92rem; }
