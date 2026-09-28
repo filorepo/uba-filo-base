@@ -164,13 +164,17 @@ def _clean_assignment(raw: dict[str, Any]) -> dict[str, Any] | None:
     if not full and not ranges:
         return None
     aid = str(raw.get("id") or "").strip() or str(uuid.uuid4())
-    return {
+    title = str(raw.get("title") or "").strip()
+    cleaned = {
         "id": aid,
         "tag_id": tag_id,
         "path": path,
         "full": full,
         "ranges": ranges,
     }
+    if title:
+        cleaned["title"] = title
+    return cleaned
 
 
 def max_ocr_page(text: str) -> int:
@@ -302,7 +306,7 @@ def assemble_tag(
         base = {
             "id": asn["id"],
             "path": rel,
-            "title": Path(rel).stem.replace("_", " "),
+            "title": asn.get("title") or Path(rel).stem.replace("_", " "),
             "ranges_label": format_ranges_label(asn["ranges"], full=asn["full"]),
             "full": asn["full"],
             "ranges": asn["ranges"],
