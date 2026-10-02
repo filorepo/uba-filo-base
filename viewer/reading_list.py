@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 from storage import atomic_json, file_lock
+from progress_scope import coverage
+from content_tags import load_store
 
 STATES = ["Por leer", "Iniciado", "Leído", "Aprendido", "Incorporado", "Omitido"]
 PRIORITIES = ["Sin marcar", "★", "★★", "★★★"]
@@ -26,7 +28,12 @@ def catalog(root, tag):
         raise ValueError("Parcial inválido")
     manifest = read_json(root / "examenes" / tag / "lecturas.json", None)
     progress = read_json(root / ".meta/reading_progress.json", {"items": {}})
-    return {"manifest": manifest, "progress": progress["items"], "states": STATES, "priorities": PRIORITIES}
+    # Tagged legacy lists also contribute to the document-state overview.
+    # This projection does not declare mandatory scope or infer learning.
+    projected=manifest
+    if manifest is None:
+        projected={'items':[{'path':a['path']} for a in load_store(root).get('assignments',[]) if a.get('tag_id')==tag]}
+    return {"manifest": manifest, "progress": progress["items"], "scopes":progress.get("scopes",{}), "coverage":coverage(projected,progress["items"],progress.get("scopes",{})), "states": STATES, "priorities": PRIORITIES}
 
 
 def update(root, body):
@@ -38,7 +45,14 @@ def update(root, body):
     target = root / ".meta/reading_progress.json"
     with file_lock(target):
         data = read_json(target, {"version": 1, "items": {}})
-        item = data["items"].setdefault(path, {"state": STATES[0], "priority": PRIORITIES[0]})
+        ident=body.get('item_id')
+        if ident:
+            tag=body.get('tag');manifest=catalog(root,tag)['manifest']
+            matches=[i for i in (manifest or {}).get('items',[]) if i.get('item_id')==ident and i.get('path')==path and i.get('scope_ref')]
+            if len(matches)!=1:raise ValueError('Alcance de lectura inválido')
+            data['version']=2
+            item=data.setdefault('scopes',{}).setdefault(ident,{'priority':PRIORITIES[0]})
+        else:item = data["items"].setdefault(path, {"state": STATES[0], "priority": PRIORITIES[0]})
         item.update(changes)
         atomic_json(target, data)
     return {"path": path, "item": item}

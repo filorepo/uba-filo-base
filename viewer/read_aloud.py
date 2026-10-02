@@ -43,28 +43,8 @@ def _now() -> str:
 
 
 def _config(base_root: Path) -> dict[str, Any]:
-    payload: dict[str, Any] = {}
-    path = base_root / CONFIG_REL
-    if path.is_file():
-        try:
-            loaded = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                payload = loaded
-        except (OSError, json.JSONDecodeError):
-            pass
-    model = str(os.environ.get("VIEWER_TTS_MODEL") or payload.get("model") or DEFAULT_MODEL).strip()
-    voice = str(os.environ.get("VIEWER_TTS_VOICE") or payload.get("voice") or DEFAULT_VOICE).strip()
-    instructions = str(payload.get("instructions") or DEFAULT_INSTRUCTIONS).strip()
-    try:
-        speed = float(os.environ.get("VIEWER_TTS_SPEED") or payload.get("speed") or 1.0)
-    except (TypeError, ValueError):
-        speed = 1.0
-    return {
-        "model": model,
-        "voice": voice,
-        "instructions": instructions,
-        "speed": min(4.0, max(0.25, speed)),
-    }
+    from audio_settings import read
+    return read(base_root)['effective']
 
 
 def _cache_dir(base_root: Path, repo_id: str, rel_path: str) -> Path:
@@ -201,7 +181,7 @@ def _prepare_manifest(base_root: Path, repo_id: str, rel_path: str, source: Path
     if manifest_path.is_file():
         try:
             payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-            if isinstance(payload, dict) and isinstance(payload.get("chunks"), list):
+            if isinstance(payload, dict) and payload.get("version",1)==1 and isinstance(payload.get("chunks"), list) and payload["chunks"] and all(isinstance(c,str) and c.strip() for c in payload["chunks"]):
                 return payload
         except (OSError, json.JSONDecodeError):
             pass
@@ -211,7 +191,8 @@ def _prepare_manifest(base_root: Path, repo_id: str, rel_path: str, source: Path
     chunks = split_speech_text(spoken)
     if not chunks:
         return {"error": "El Markdown no contiene texto legible."}
-    config = _config(base_root)
+    try:config = _config(base_root)
+    except (OSError,ValueError) as exc:return {"error":str(exc)}
     payload = {
         "version": 1,
         "repo": repo_id,
@@ -289,7 +270,8 @@ def public_manifest(payload: dict[str, Any], base_root: Path | None = None, sour
         return payload
     durations = []
     if base_root is not None:
-        cache_dir = _cache_dir(base_root, str(payload["repo"]), str(payload["path"]))
+        from audio_generations import generation_dir
+        cache_dir = generation_dir(base_root, str(payload["repo"]), str(payload["path"]),payload.get("generation_id"))
         for index in range(len(payload.get("chunks") or [])):
             audio = cache_dir / f"part-{index + 1:04d}.mp3"
             if audio.is_file():
@@ -298,6 +280,13 @@ def public_manifest(payload: dict[str, Any], base_root: Path | None = None, sour
             else:
                 durations.append(None)
     return {
+        "generation_id":payload.get("generation_id","legacy"),
+        "config_hash":payload.get("config_hash"),
+        "speech_hash":payload.get("speech_hash"),
+        "source_hash":payload.get("source_hash"),
+        "skipped_blocks":payload.get("skipped_blocks",[]),
+        "comment_ids":payload.get("comment_ids",[]),
+        "projection_hash":payload.get("projection_hash"),
         "version": payload.get("version", 1),
         "repo": payload.get("repo"),
         "path": payload.get("path"),
@@ -325,18 +314,27 @@ def generate_part(
     rel_path: str,
     source: Path,
     part: int,
+    generation_id: str | None = None,
 ) -> dict[str, Any]:
-    manifest = prepare_manifest(base_root, repo_id, rel_path, source)
+    if generation_id is None:
+        manifest = prepare_manifest(base_root, repo_id, rel_path, source)
+    else:
+        from audio_generations import read_manifest
+        try:manifest=read_manifest(base_root,repo_id,rel_path,generation_id)
+        except (OSError,ValueError) as exc:return {'error':str(exc)}
     if "error" in manifest:
         return manifest
     chunks = manifest.get("chunks") or []
     if part < 0 or part >= len(chunks):
         return {"error": "Fragmento de audio inválido."}
-    cache_dir = _cache_dir(base_root, repo_id, rel_path)
+    from audio_generations import generation_dir
+    cache_dir = generation_dir(base_root, repo_id, rel_path,generation_id)
     target = cache_dir / f"part-{part + 1:04d}.mp3"
     lock = _part_lock(target)
     with lock:
-        if not target.is_file() or target.stat().st_size == 0:
+        if not (cache_dir / "manifest.json").is_file():return {"error":"Este audio fue eliminado; iniciá una nueva lectura."}
+        if target.is_file() and target.stat().st_size==0:return {"error":"El audio almacenado está vacío; se conservó sin regenerar."}
+        if not target.is_file():
             key = (os.environ.get("OPENAI_API_KEY") or "").strip()
             if not key:
                 return {
@@ -344,7 +342,9 @@ def generate_part(
                 }
             if OpenAI is None:
                 return {"error": "Falta instalar el paquete Python openai para generar la lectura."}
-            tmp = target.with_suffix(".tmp")
+            import tempfile
+            descriptor,name=tempfile.mkstemp(prefix='.'+target.name,suffix='.tmp',dir=target.parent)
+            os.close(descriptor);tmp=Path(name)
             try:
                 client = OpenAI(api_key=key, timeout=90.0, max_retries=2)
                 with client.audio.speech.with_streaming_response.create(
@@ -358,6 +358,7 @@ def generate_part(
                     response.stream_to_file(tmp)
                 if not tmp.is_file() or tmp.stat().st_size == 0:
                     raise RuntimeError("OpenAI devolvió audio vacío.")
+                with tmp.open('rb') as stream:os.fsync(stream.fileno())
                 tmp.replace(target)
             except Exception as exc:  # SDK exceptions vary by transport/status.
                 tmp.unlink(missing_ok=True)
@@ -376,12 +377,14 @@ def generate_alignment(
     rel_path: str,
     source: Path,
     part: int,
+    generation_id: str | None = None,
 ) -> dict[str, Any]:
     """Create and persist real word timestamps locally with MLX Whisper."""
-    audio = generate_part(base_root, repo_id, rel_path, source, part)
+    audio = generate_part(base_root, repo_id, rel_path, source, part, generation_id=generation_id)
     if "error" in audio:
         return audio
-    cache_dir = _cache_dir(base_root, repo_id, rel_path)
+    from audio_generations import generation_dir
+    cache_dir = generation_dir(base_root, repo_id, rel_path,generation_id)
     target = cache_dir / f"part-{part + 1:04d}.words.json"
 
     def read_cached() -> dict[str, Any] | None:
@@ -396,6 +399,7 @@ def generate_alignment(
     cached = read_cached()
     if cached is not None:
         return cached
+    if target.exists():return {"error":"Alineación almacenada inválida; se conservó sin regenerar."}
 
     # MLX inference is fast on Apple Silicon but should run one fragment at a time.
     with _ALIGNMENT_LOCK:
@@ -435,6 +439,7 @@ def generate_alignment(
         if not words:
             return {"error": "Whisper no devolvió timestamps para este fragmento."}
         payload = {
+            "generation_id":generation_id or "legacy",
             "version": 1,
             "repo": repo_id,
             "path": rel_path,

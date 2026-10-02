@@ -3,7 +3,7 @@
 async (page) => {
   const checks = [];
   const check = (ok, label) => { if (!ok) throw new Error(label); checks.push(label); };
-  const block = route => route.request().method() === 'POST' ? route.abort() : route.continue();
+  const block = route => ['POST','PUT','DELETE'].includes(route.request().method()) ? route.abort() : route.continue();
   const size = page.viewportSize();
   await page.route('**/api/**', block);
   try {
@@ -15,6 +15,7 @@ async (page) => {
       const mark = page.locator('mark.md-ann-comment').filter({hasText:/^Ejercicio 1\.4\.1$/});
       await page.mouse.move(1,1);
       await mark.evaluate(e => e.scrollIntoView({block:'center'}));
+      await page.waitForTimeout(200); // Scroll temporarily suppresses new hover popups.
       await mark.hover({force:true, timeout:3000});
       await page.locator('#ann-hover').waitFor({state:'visible',timeout:3000});
       const actual = await page.locator('#ann-hover-body').evaluate(body => {
@@ -67,6 +68,8 @@ async (page) => {
     }
     await page.evaluate(()=>document.body.classList.remove('zen-mode'));
     await page.goto('http://127.0.0.1:8765/#/12001');
+    await page.locator('.home-annotations-table').first().waitFor({state:'attached'});
+    await page.locator('.home-annotations-table').first().evaluate(e=>{const details=e.closest('details');if(details)details.open=true;});
     await page.locator('.home-annotations-table th').first().waitFor();
     check(await page.locator('.home-annotations-table th').evaluateAll(els=>els.every(e=>getComputedStyle(e).whiteSpace==='nowrap')), 'HOME: encabezados comparten política');
     return {checks};

@@ -34,7 +34,7 @@ Actualmente la sección está habilitada para Historia de la Filosofía Antigua 
 - `questions.system` y `questions.prompt`: generan el mapa de preguntas a partir del tema, el programa y, cuando existen, exámenes reales.
 - `answers.system` y `answers.prompt`: desarrollan respuestas únicamente con los extractos locales seleccionados y producen referencias y citas estructuradas.
 
-Al mejorar un prompt, cambiar `version`. La versión y el hash completo de la configuración quedan registrados en el checkpoint y en la cabecera de la guía. Una modificación de configuración obliga a regenerar los temas para evitar una guía híbrida.
+El editor incrementa `config_version` al guardar un prompt; `version` identifica el esquema. El hash de la configuración efectiva registra también las instrucciones heredadas. Una modificación muestra desactualización y nunca dispara generación automática. Regenerar todo es explícito; regenerar un tema conserva la vigencia pendiente de los demás.
 
 Placeholders comunes: `{course}`, `{unit}`, `{unit_title}`, `{topic_code}`, `{topic_title}` y `{topic_description}`. La etapa de preguntas admite además `{minimum_questions}`, `{example_exam_paths}` y `{example_exams}`; la de respuestas, `{questions}`, `{source_paths}` y `{sources}`. Los límites de cantidad de fuentes y caracteres también se configuran en el mismo JSON.
 
@@ -76,7 +76,7 @@ Al solicitar generación explícita, un cambio de configuración o insumos reini
 
 ## Al agregar material o una materia
 
-- Nuevo examen de ejemplo: revisar qué evidencia aporta al patrón de preguntas, actualizar si corresponde `prompts/super_guia.json` y su `version`, y regenerar.
+- Nuevo examen de ejemplo: revisar qué evidencia aporta al patrón de preguntas, actualizar si corresponde `prompts/super_guia.json` mediante revisión de configuración y regenerar explícitamente.
 - Nuevo programa: verificar con `--dry-run` que el parser cubra todos los temas antes de llamar a la API.
 - Bibliografía o clase nueva relevante: regenerar para que las respuestas y referencias la puedan incorporar.
 - Materia nueva: incluir la Super Guía en el onboarding estándar salvo exclusión expresa. Copiar y adaptar `TEMPLATE_SUPER_GUIA.json`, sumar el código a las dos allowlists, asegurar un programa oficial parseable y fuentes Markdown locales, ejecutar el dry-run y recién entonces generar. Si faltan insumos, dejar el paso en `TODO.md` hasta poder producir respuestas trazables.
@@ -90,3 +90,15 @@ Al solicitar generación explícita, un cambio de configuración o insumos reini
 - El archivo puede abrirse, anotarse y navegarse desde el viewer.
 - Cada consigna ofrece grabación oral sin alterar los offsets de anotaciones; al evaluar, el intento aparece en PROGRESO como Nivel parcial y respuesta oral.
 - La guía declara programa, versión de prompts y fecha de generación.
+
+## Revisión editorial y regeneración puntual (incremento 6)
+
+La secuencia de generación es preguntas → auditoría genérica de premisas → respuestas. El bloque opcional `premises` configura instrucciones; configuraciones anteriores heredan `TEMPLATE_SUPER_GUIA.json` sin escritura. `supported` requiere cita literal presente en una fuente enviada; una premisa contradicha, incierta o sin evidencia queda pendiente. Ningún resultado automático se declara `verified`.
+
+`guide_editor.py` proyecta IDs legacy por tema/posición y respeta IDs UUID de generaciones nuevas. `.meta/guide_editorial.json` guarda consigna, respuesta, estado (`verified`, `needs_review`, `invalid`), motivo y hash del par original. Un cambio del par o de las fuentes exige revisión; un título editorial nuevo conserva el ID. Las revisiones utilizan SHA del checkpoint, sidecar y Markdown; un conflicto conserva el borrador. Vista previa no escribe. Guardar explícitamente respalda bytes previos en `.meta/.backups/guide-editorial/`, añade historial y muestra la corrección aparte del original. Restaurar historia prepara un borrador para revisar.
+
+Las claves inválidas o pendientes bloquean creación y evaluación. Intentos nuevos guardan ID/hash de clave; cambios posteriores exigen otro intento. El historial previo conserva su nota con aviso, sin recalificación. Las preguntas repetidas por texto requieren ID. Lógica se rechaza también en endpoints de práctica oral de compatibilidad.
+
+La regeneración de tema comprueba encabezado único y revisión antes de consumir API; exige impacto y confirmación. Sustituye sólo esa sección, conserva los bytes externos y checkpoint de otros temas, verifica revisión otra vez al guardar y respalda Markdown/checkpoint en `.meta/.backups/guide-generation/`. La fecha global antigua se conserva; `generated_at` por tema cambia. No promueve la vigencia global de los temas intactos. Fallar no reemplaza la guía. Anotaciones permanecen, pero anclas cuyo texto cambió requieren reparación. La generación completa rechaza checkpoint corrupto antes de sobrescribir y respalda la versión anterior.
+
+La UI conserva una sola `.reader` directamente bajo `#viewport`; buscar/paginar filtra el índice, sin retirar preguntas del mapa de anotaciones. Durante un job, sólo se actualiza el aviso; cargar la versión terminada es explícito. Todos los controles/correcciones tienen `data-reader-ui`. La [auditoría inicial](../planes/2026-10-01-evolucion-viewer/auditoria-guia-12.md) no certifica el banco completo. No regenerar audio por una revisión editorial.

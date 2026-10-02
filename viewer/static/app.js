@@ -28,13 +28,15 @@
     { emoji: "📖", label: "README", path: "README.md" },
     { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md", repos: "materia" },
     { emoji: "📝", label: "CURSADA", path: "__cursada__", repos: "materia" },
-    { emoji: "✍️", label: "TPs", path: "tps/README.md", repos: "materia" },
+    { emoji: "✍️", label: "TPs", path: "__tps__", repos: "materia" },
     { emoji: "🔢", label: "EJERCICIOS", path: "ejercicios/README.md", repos: EJERCICIOS_REPOS },
-    { emoji: "✨", label: "RESÚMENES", path: "resumenes/README.md", repos: "materia" },
+    { emoji: "✨", label: "RECURSOS", path: "__recursos__", repos: "materia" },
     { emoji: "🏅", label: "EXAMENES", path: "__examenes__" },
-    { emoji: "📚", label: "BIBLIOGRAFIA", path: "BIBLIOGRAFIA.md", repos: "materia" },
+    { emoji: "🔁", label: "REPASO", path: "__repaso__", repos: "materia" },
+    { emoji: "📚", label: "BIBLIOGRAFIA", path: "__biblioteca__", repos: "materia" },
     { emoji: "🗂️", label: "ADMINISTRACION", path: "administracion", repos: "materia" },
-    { emoji: "💬", label: "PROMPTS", path: "prompts" },
+    { emoji: "💬", label: "PROMPTS", path: "__prompts__" },
+    { emoji: "🏛️", label: "AUTORES", path: "__autores__", repos:"base" },
     { emoji: "📁", label: "ARCHIVOS", path: "__archivos__" },
   ];
 
@@ -117,6 +119,7 @@
     mdContext: null,
     shownRepoId: null,
     shownPath: null,
+    exactMdScrollRestore: null,
     treeCache: new Map(),
     searchTimer: null,
     searchRequest: 0,
@@ -152,6 +155,7 @@
     searchHint: document.getElementById("search-hint"),
     searchResults: document.getElementById("search-results"),
     openEditor: document.getElementById("open-editor"),
+    copyMd: document.getElementById("copy-md"),
     exportPdf: document.getElementById("export-pdf"),
     exportDocx: document.getElementById("export-docx"),
     superGuideRegenerate: document.getElementById("super-guide-regenerate"),
@@ -266,6 +270,7 @@
       path === "__todo__" ||
       path === "__progress__" ||
       path === "__super_guia__" ||
+      path === "__recursos__" ||
       path === "__examenes__" ||
       path === "__cursada__" ||
       path === "__archivos__" ||
@@ -439,8 +444,8 @@
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
     const label = repo ? `${meta.emoji} ${repo.label}` : repoId;
-    const screenTitles = {__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __super_guia__: "SUPER GUÍA", __examenes__: "EXÁMENES", __cursada__: "CURSADA"};
-    const title = screenTitles[path] || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
+    const screenTitles = {__autores__:"AUTORES · CARRERA FILO",__repaso__:"REPASO",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __super_guia__: "SUPER GUÍA", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: "BIBLIOGRAFÍA", __tps__: "TPs", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
+    const title = screenTitles[path] || (path?.startsWith("__biblioteca__/") ? "BIBLIOGRAFÍA" : null) || (path?.startsWith("__examenes__/") ? "EXÁMENES" : null) || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
     document.title = `${title} · ${repo?.label || "UBA Filo"}`;
     els.crumb.title = path ? `${label} · ${path}` : label;
     if (!path || path === "__home__") {
@@ -459,12 +464,16 @@
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · SUPER GUÍA`;
       return;
     }
-    if (path === "__examenes__") {
+    if (path === "__examenes__" || path?.startsWith("__examenes__/")) {
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · EXÁMENES`;
       return;
     }
     if (path === "__cursada__") {
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · CURSADA`;
+      return;
+    }
+    if (screenTitles[path] || path?.startsWith("__biblioteca__/")) {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · ${escapeHtml(title)}`;
       return;
     }
     if (path === "administracion") {
@@ -535,12 +544,12 @@
       <div class="super-guide-oral-feedback">
         <p class="study-verdict">${escapeHtml(attempt.verdict || "")}</p>
         <details><summary>Ver transcripción de mi respuesta</summary><p>${escapeHtml(attempt.transcript || attempt.answer || "")}</p></details>
-        <div class="study-review">${marked.parse(attempt.review || "")}</div>
+        <div class="study-review">${window.ViewerMarkdown.html(attempt.review || "")}</div>
         <div class="study-feedback-grid">
           ${list("Aciertos", attempt.strengths)}
           ${list("Omisiones y errores", attempt.omissions)}
         </div>
-        <details class="study-correction"><summary>Ver respuesta corregida</summary>${marked.parse(attempt.correction || "")}</details>
+        <details class="study-correction"><summary>Ver respuesta corregida</summary>${window.ViewerMarkdown.html(attempt.correction || "")}</details>
         <p class="muted">Respuesta oral y evaluación guardadas en PROGRESO como Nivel parcial.</p>
       </div>`;
     window.StudyUI?.appendLearningFeedback(panel, attempt);
@@ -997,6 +1006,11 @@
       els.openEditor.dataset.repo = "";
       els.openEditor.dataset.path = "";
     }
+    if (els.copyMd) {
+      els.copyMd.hidden = true;
+      els.copyMd.dataset.repo = "";
+      els.copyMd.dataset.path = "";
+    }
     if (els.exportPdf) {
       els.exportPdf.hidden = true;
       els.exportPdf.dataset.path = "";
@@ -1014,6 +1028,14 @@
       els.openEditor.dataset.repo = repoId;
       els.openEditor.dataset.path = path;
       els.openEditor.hidden = false;
+    }
+    if (els.copyMd) {
+      const isMarkdown = String(path || "").toLowerCase().endsWith(".md");
+      els.copyMd.hidden = !isMarkdown;
+      els.copyMd.dataset.repo = isMarkdown ? repoId : "";
+      els.copyMd.dataset.path = isMarkdown ? path : "";
+      els.copyMd.title = "Copiar Markdown completo";
+      els.copyMd.setAttribute("aria-label", "Copiar Markdown completo");
     }
     if (els.exportPdf) {
       els.exportPdf.dataset.path = path;
@@ -1040,6 +1062,38 @@
     };
     window.addEventListener("afterprint", restore);
     window.print();
+  }
+
+  async function copyMdSource() {
+    const repoId = els.copyMd?.dataset.repo;
+    const path = els.copyMd?.dataset.path;
+    if (!repoId || !path || !els.copyMd) return;
+    try {
+      const data = await api(`/api/file?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent(path)}`);
+      const text = String(data.content || "");
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.setAttribute("readonly", "");
+        field.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("El navegador no permitió copiar el Markdown.");
+      }
+      els.copyMd.title = "Markdown copiado";
+      els.copyMd.setAttribute("aria-label", "Markdown copiado");
+      setTimeout(() => {
+        if (!els.copyMd || els.copyMd.hidden) return;
+        els.copyMd.title = "Copiar Markdown completo";
+        els.copyMd.setAttribute("aria-label", "Copiar Markdown completo");
+      }, 1800);
+    } catch (err) {
+      window.alert(err.message || "No se pudo copiar el Markdown.");
+    }
   }
 
   async function exportMdDocx() {
@@ -1085,6 +1139,7 @@
 
   function notifyMdReady(repoId, path, reader) {
     state.mdContext = {repoId, path};
+    window.ViewerMarkdown.decorate(reader);
     const mark = document.getElementById("mark-open");
     mark.disabled = !reader.querySelector("p.ocr-page");
     mark.title = mark.disabled ? "Este Markdown no tiene páginas OCR para marcar" : "Marcar contenido (m)";
@@ -1093,7 +1148,11 @@
       new CustomEvent("viewer:md-ready", { detail: { repoId, path, reader } })
     );
     syncZenToggle(true);
-    restoreMdPos(repoId, path, reader);
+    const exactRestore = state.exactMdScrollRestore;
+    const exactScrollTop = exactRestore?.repoId === repoId && exactRestore?.path === path
+      ? exactRestore.scrollTop : null;
+    if (exactScrollTop != null) state.exactMdScrollRestore = null;
+    restoreMdPos(repoId, path, reader, exactScrollTop);
   }
 
   function syncZenToggle(available = Boolean(els.viewport && els.viewport.querySelector(".reader"))) {
@@ -1368,14 +1427,15 @@
     state.posTimer = setTimeout(rememberMdPos, 180);
   }
 
-  function restoreMdPos(repoId, path, reader) {
+  function restoreMdPos(repoId, path, reader, exactScrollTop = null) {
     let rec = null;
     try {
       rec = JSON.parse(localStorage.getItem(posStorageKey(repoId, path)) || "null");
     } catch {
       rec = null;
     }
-    if (!rec || !els.viewport) return;
+    if ((!rec && exactScrollTop == null) || !els.viewport) return;
+    rec ||= {};
 
     const tagView = path.startsWith("__tag__/");
     if (tagView && reader && Array.isArray(rec.expanded)) {
@@ -1389,7 +1449,10 @@
       const vp = els.viewport;
       state.restoringPos = true;
       let done = false;
-      if (!tagView && rec.page != null && reader) {
+      if (typeof exactScrollTop === "number") {
+        vp.scrollTop = exactScrollTop;
+        done = true;
+      } else if (!tagView && rec.page != null && reader) {
         const marks = reader.querySelectorAll("p.ocr-page strong");
         for (const el of marks) {
           if (parseInt(String(el.textContent || "").trim(), 10) === rec.page) {
@@ -1582,7 +1645,7 @@
     const buildReader = (content) => {
       const reader = document.createElement("article");
       reader.className = "reader super-guide-reader";
-      const html = marked.parse(stripYamlFrontmatter(content || ""));
+      const html = window.ViewerMarkdown.html(stripYamlFrontmatter(content || ""));
       reader.innerHTML = rewriteMdLinks(html, repoId, mdPath);
       const headingSlug = (value) =>
         String(value || "")
@@ -1636,7 +1699,7 @@
         written.className = "super-guide-oral-button";
         written.textContent = "✍ Practicar por escrito";
         controls.appendChild(written);
-        const practice = profile => window.StudyUI?.openStudy({repo: repoId, guide_question: question, profile_id: profile,
+        const practice = profile => window.StudyUI?.openStudy({repo: repoId, guide_question: question, profile_id: profile,guide_question_id:heading.dataset.guideId,
           answer_seen: button.dataset.answerSeen === "true"});
         button.addEventListener("click", () => practice("oral"));
         written.addEventListener("click", () => practice("written"));
@@ -1646,7 +1709,7 @@
     };
 
     const startRegeneration = async (button, statusBox = null) => {
-      if (!window.confirm("¿Regenerar toda la Super Guía con los prompts y fuentes actuales?")) return;
+      if (!window.confirm("¿Regenerar toda la Super Guía con los prompts y fuentes actuales? Consume API para preguntas, revisión de premisas y respuestas.")) return;
       const originalIcon = button.innerHTML;
       button.disabled = true;
       button.innerHTML = '<span class="study-spinner study-action-spinner" aria-hidden="true"></span>';
@@ -1671,7 +1734,7 @@
     try {
       const status = await api(`/api/super-guide?repo=${encodeURIComponent(repoId)}`);
       if (gen !== state.fileGen) return;
-      if (status.exists && status.job?.status !== "running") {
+      if (status.exists) {
         const file = await api(
           `/api/file?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent(mdPath)}`
         );
@@ -1681,10 +1744,17 @@
           const notice = document.createElement("p");
           notice.className = "muted";
           notice.dataset.readerUi = "guide-freshness";
-          notice.textContent = status.freshness === "stale" ? "Se agregaron o cambiaron fuentes desde la generación de esta guía. Revisá su vigencia antes de usarla como referencia exhaustiva." : "Guía anterior al control de vigencia de fuentes. Su cobertura actual aún no está verificada; no se regeneró automáticamente.";
+          notice.textContent = status.freshness === "stale" ? "Hay fuentes o instrucciones más recientes que esta guía." : "Esta guía fue creada antes del control de versiones de fuentes.";notice.classList.add("guide-freshness-note");
           reader.prepend(notice);
         }
+        if(status.job?.status==='running'){
+          const progress=document.createElement('p');progress.dataset.readerUi='guide-job';progress.textContent='Generación en curso. Esta versión se conserva mientras termina.';reader.prepend(progress);
+          const poll=async()=>{if(gen!==state.fileGen||!reader.isConnected)return;try{const next=await api(`/api/super-guide?repo=${encodeURIComponent(repoId)}`);if(gen!==state.fileGen||!reader.isConnected)return;if(next.job?.status==='running'){progress.textContent=next.job.message||'Generando…';setTimeout(poll,2400);}else{progress.textContent=next.job?.error||'Generación terminada. ';const load=document.createElement('button');load.textContent='Cargar versión actual';load.onclick=()=>openSuperGuide(repoId,'replace');progress.append(load);}}catch(e){progress.textContent=e.message;}};setTimeout(poll,2400);
+        }
         els.viewport.replaceChildren(reader);
+        await window.GuideUI.mount(reader,repoId,()=>gen===state.fileGen);
+        if(gen!==state.fileGen)return;
+        if(status.job?.status==='running')reader.querySelectorAll('.super-guide-oral-controls button').forEach(b=>b.disabled=true);
         renderKatex(reader);
         showOpenEditor(repoId, mdPath);
         if (els.superGuideRegenerate) {
@@ -1760,14 +1830,14 @@
       <p class="page-eyebrow">Mi espacio de estudio</p>
       <h1>${escapeHtml(data.label || "HOME")}</h1>
       <p class="home-lead">${agg}</p>
-      <section id="home-learning"></section>
+      <section id="home-continue"></section><section class="home-card" id="home-partial"></section><section class="home-card" id="home-now"></section><section class="home-card" id="home-resources"></section>
       <div class="home-grid">
         <section class="home-card" id="home-tps"></section>
         <section class="home-card" id="home-exams"></section>
         <section class="home-card" id="home-bookmarks"></section>
-        <section class="home-card" id="home-fichas"></section>
-        <section class="home-card" id="home-annotated"></section>
-        <section class="home-card" id="home-cal"></section>
+        <section class="home-card home-wide" id="home-fichas"></section>
+        <section class="home-card home-wide" id="home-annotated"></section>
+        <section class="home-card home-wide" id="home-cal"></section>
       </div>`;
     els.viewport.innerHTML = "";
     els.viewport.appendChild(wrap);
@@ -1777,8 +1847,12 @@
     renderFichasCard(wrap.querySelector("#home-fichas"), data);
     renderAnnotatedCard(wrap.querySelector("#home-annotated"), data);
     renderCalendar(wrap.querySelector("#home-cal"), data);
-    window.LearningUI?.mount(wrap.querySelector("#home-learning"), state.repoId);
-    window.HomeLayout?.mount(wrap.querySelector(".home-grid"));
+    window.Continuity?.mount(wrap.querySelector('#home-continue'),state.repoId);
+    const homeRepo=state.repoId;
+    window.OrganizationUI.api('/api/exams?repo='+encodeURIComponent(homeRepo)).then(data=>{if(wrap.isConnected)window.OrganizationUI.activePicker(wrap.querySelector('#home-partial'),homeRepo,data);}).catch(()=>{});
+    window.OrganizationUI.api('/api/task-context?repo='+encodeURIComponent(homeRepo)).then(context=>{if(!wrap.isConnected)return;const host=wrap.querySelector('#home-now');const rows=context.items.filter(i=>i.now&&i.status!=='completo');host.hidden=!rows.length;host.innerHTML='<h2>Ahora</h2>'+rows.map(i=>'<p>'+escapeHtml(i.title)+'</p>').join('')+`<a href="${hashFor(homeRepo,'__todo__')}">${rows.length?'Abrir tareas':'Elegir hasta tres tareas en TODO'}</a>`;}).catch(()=>{});
+    window.OrganizationUI.api('/api/resources?repo='+encodeURIComponent(homeRepo)).then(catalog=>{if(!wrap.isConnected)return;const host=wrap.querySelector('#home-resources');host.innerHTML='<h2>Recursos</h2>'+[...catalog.items].sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''))).slice(0,3).map(i=>`<p><a href="${hashFor(homeRepo,i.path)}">${escapeHtml(i.title)}</a></p>`).join('')+`<a href="${hashFor(homeRepo,'__recursos__')}">Ver todos</a>`;}).catch(()=>{});
+    window.HomeLayout?.disconnect();
     markShown(state.repoId, null);
   }
 
@@ -1802,6 +1876,10 @@
       const data = await api(`/api/home?repo=${encodeURIComponent(repoId)}`);
       if (gen !== state.fileGen) return;
       state.homeData = data;
+      const subjects=data.aggregate?state.repos.filter(r=>r.exists):[{id:repoId}];
+      data.todoContexts={};
+      for(const subject of subjects){const context=await api('/api/task-context?repo='+encodeURIComponent(subject.id));if(gen!==state.fileGen)return;data.todoContexts[subject.id]=context;}
+      data.todos=data.todos.map(t=>({...t,...data.todoContexts[t.repo||repoId]?.items.find(i=>i.line===t.line)}));
       renderTodosPage(data);
       showOpenEditor(repoId, "TODO.md");
     } catch (err) {
@@ -1824,9 +1902,9 @@
     let html = "";
     try {
       if (typeof marked !== "undefined" && typeof marked.parseInline === "function") {
-        html = marked.parseInline(md);
+        html = window.ViewerMarkdown.inline(md);
       } else if (typeof marked !== "undefined") {
-        html = String(marked.parse(md)).replace(/^<p>|<\/p>\n?$/g, "");
+        html = String(window.ViewerMarkdown.html(md)).replace(/^<p>|<\/p>\n?$/g, "");
       } else {
         html = escapeHtml(md);
       }
@@ -1840,7 +1918,7 @@
     if (!md) return "";
     let html = "";
     try {
-      html = typeof marked !== "undefined" ? marked.parse(md) : `<p>${escapeHtml(md)}</p>`;
+      html = typeof marked !== "undefined" ? window.ViewerMarkdown.html(md) : `<p>${escapeHtml(md)}</p>`;
     } catch {
       html = `<p>${escapeHtml(md)}</p>`;
     }
@@ -1859,7 +1937,7 @@
       <header class="todo-page-head">
         <div>
           <h1>TODO · ${escapeHtml(data.label || "")}</h1>
-          <p class="home-lead">${todos.length} ítems · ${inProg} en progreso. Se guardan en <code>TODO.md</code>.</p>
+          <p class="home-lead">${todos.filter(t=>t.status!=='completo').length} pendientes · ${inProg} en progreso · ${todos.filter(t=>t.status==='completo').length} completadas.</p>
         </div>
         <button type="button" class="ann-btn-primary" id="todo-add">Agregar</button>
       </header>
@@ -1888,9 +1966,7 @@
       return;
     }
 
-    todos.forEach((t) => {
-      list.appendChild(buildTodoItem(t, data, editor, showTodoError));
-    });
+    todos.forEach(t=>list.appendChild(buildTodoItem(t,data,editor,showTodoError)));
   }
 
   function buildTodoItem(t, data, editor, showTodoError) {
@@ -1925,7 +2001,7 @@
         closeTodoMenus();
         if (opt.value === status) return;
         await todoMutate(
-          { action: "status", repo: repoId, line: t.line, status: opt.value },
+          { action: "status", repo: repoId, line: t.line, status: opt.value,base_revision:data.todoContexts[repoId].revision },
           showTodoError
         );
       });
@@ -1958,6 +2034,8 @@
     const actions = document.createElement("div");
     actions.className = "todo-inline-actions";
 
+    const nowBtn=document.createElement('button');nowBtn.type='button';nowBtn.className='todo-inline-btn';nowBtn.textContent=t.now?'★ Prioridad de hoy':'☆ Priorizar';nowBtn.disabled=t.status==='completo';
+    nowBtn.onclick=async()=>{const context=data.todoContexts[repoId];const keys=context.items.filter(i=>i.now).map(i=>i.key);await todoMutate({repo:repoId,action:'now',base_revision:context.revision,items:t.now?keys.filter(k=>k!==t.key):[...keys,t.key]},showTodoError);};actions.append(nowBtn);
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "todo-inline-btn";
@@ -1977,7 +2055,7 @@
       closeTodoMenus();
       if (!confirm(`¿Borrar este TODO?\n\n${t.title || t.text || ""}`)) return;
       await todoMutate(
-        { action: "delete", repo: repoId, line: t.line },
+        { action: "delete", repo: repoId, line: t.line,base_revision:data.todoContexts[repoId].revision },
         showTodoError
       );
     });
@@ -2079,6 +2157,7 @@
       const repo = (repoEl && repoEl.value) || todo?.repo || data.repo;
       const payload = {
         repo,
+        base_revision:data.todoContexts[repo]?.revision,
         title,
         due: editor.querySelector("#todo-ed-due").value || "",
         description: editor.querySelector("#todo-ed-desc").value,
@@ -2104,7 +2183,7 @@
   async function todoMutate(payload, showTodoError) {
     showTodoError("");
     try {
-      const res = await fetch("/api/todo", {
+      const res = await fetch("/api/task-context", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -2235,109 +2314,28 @@
     return section;
   }
 
-  async function openExamenes(repoId, historyMode = "push") {
-    rememberMdPos();
-    const gen = ++state.fileGen;
-    state.repoId = repoId;
-    state.path = "__examenes__";
-    setHash(repoId, "__examenes__", historyMode);
-    setCrumb(repoId, "__examenes__");
-    markActive("__examenes__");
-    resetSidebarWidth();
-    hideOpenEditor();
-    notifyMdLeave();
-    els.viewport.replaceChildren();
-    const loading = document.createElement("div");
-    loading.className = "empty";
-    loading.innerHTML = "<p>Cargando EXÁMENES…</p>";
-    els.viewport.appendChild(loading);
-    try {
-      let calMd = "";
-      try {
-        const file = await api(
-          `/api/file?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent("CALIFICACIONES.md")}`
-        );
-        calMd = file.content || "";
-      } catch {
-        calMd = "";
-      }
-      let store = { tags: [] };
-      try {
-        store = await api(`/api/content-tags?repo=${encodeURIComponent(repoId)}`);
-      } catch {
-        store = { tags: [] };
-      }
-      let exampleExams = [];
-      try {
-        const catalog = await api(`/api/example-exams?repo=${encodeURIComponent(repoId)}`);
-        exampleExams = catalog.exams || [];
-      } catch {
-        exampleExams = [];
-      }
-      if (gen !== state.fileGen) return;
-      const rows = parseCalificacionesTable(calMd);
-      const wrap = document.createElement("div");
-      wrap.className = "todo-page examenes-page";
-      wrap.innerHTML = `
-        <h1>EXÁMENES · ${escapeHtml((state.repos.find((r) => r.id === repoId) || {}).label || repoId)}</h1>
-        <p class="home-lead">Notas y contenido etiquetado por instancia. Las etiquetas se administran en ⚙️ · Tags.</p>`;
-      wrap.appendChild(renderExampleExams(exampleExams));
-      if (!rows.length) {
-        wrap.innerHTML += '<p class="muted">Sin filas en <code>CALIFICACIONES.md</code>.</p>';
-      } else {
-        const table = document.createElement("table");
-        table.className = "home-ann-table examenes-table";
-        table.innerHTML = `<thead><tr>
-          <th>Instancia</th><th>Tipo</th><th>Fecha</th><th>Nota</th><th>Observaciones</th><th>Contenido</th>
-        </tr></thead>`;
-        const tbody = document.createElement("tbody");
-        rows.forEach((row) => {
-          const tag = (store.tags || []).find((t) => examTagMatches(t, row.instancia));
-          const tr = document.createElement("tr");
-          const contenido = tag
-            ? `<a href="${escapeHtml(hashFor(repoId, `__tag__/${tag.id}`))}">${escapeHtml(
-                tag.label || tag.name
-              )}</a>`
-            : '<span class="muted">—</span>';
-          tr.innerHTML = `
-            <td>${escapeHtml(row.instancia)}</td>
-            <td>${escapeHtml(row.tipo)}</td>
-            <td>${escapeHtml(row.fecha)}</td>
-            <td>${escapeHtml(row.nota)}</td>
-            <td>${escapeHtml(row.observaciones)}</td>
-            <td>${contenido}</td>`;
-          tbody.appendChild(tr);
-        });
-        table.appendChild(tbody);
-        wrap.appendChild(table);
-      }
-      const other = (store.tags || []).filter((t) => !t.examen && t.role !== "kind");
-      const kinds = (store.tags || []).filter((t) => t.role === "kind");
-      const listed = [...kinds, ...other];
-      if (listed.length) {
-        const box = document.createElement("section");
-        box.className = "home-card";
-        box.style.marginTop = "1.2rem";
-        box.innerHTML = `<h2>Contenido</h2>`;
-        const ul = document.createElement("ul");
-        ul.className = "exam-list";
-        listed.forEach((t) => {
-          const li = document.createElement("li");
-          const kind = t.role === "kind" ? " <span class=\"muted\">(tipo)</span>" : "";
-          li.innerHTML = `<a href="${escapeHtml(hashFor(repoId, `__tag__/${t.id}`))}">${escapeHtml(
-            t.label || t.name
-          )}</a>${kind}`;
-          ul.appendChild(li);
-        });
-        box.appendChild(ul);
-        wrap.appendChild(box);
-      }
-      els.viewport.replaceChildren(wrap);
-      markShown(repoId, "__examenes__");
-    } catch (err) {
-      if (gen !== state.fileGen) return;
-      showError(err.message || String(err));
-    }
+  async function openOrganization(repoId,path,historyMode,mount) {
+    rememberMdPos();const gen=++state.fileGen;state.repoId=repoId;state.path=path;
+    setHash(repoId,path,historyMode);setCrumb(repoId,path);markActive(path.startsWith('__examenes__')?'__examenes__':path.startsWith('__biblioteca__')?'__biblioteca__':path);
+    resetSidebarWidth();hideOpenEditor();notifyMdLeave();
+    const host=document.createElement('div');host.className='organization-page';host.textContent='Cargando…';els.viewport.replaceChildren(host);
+    const valid=()=>gen===state.fileGen&&host.isConnected;
+    try {host.replaceChildren();const result=await mount(host,valid);if(!valid())return;
+      if(result&&result!==path){state.path=result;setHash(repoId,result,'replace');setCrumb(repoId,result);}
+      markShown(repoId,state.path);
+    } catch(error){if(valid())showError(error.message);}
+  }
+  async function openExamenes(repoId,historyMode='push',path='__examenes__') {
+    return openOrganization(repoId,path,historyMode,(host,valid)=>window.OrganizationUI.exams(host,repoId,path,valid));
+  }
+  async function openCursada(repoId,historyMode='push') {
+    return openOrganization(repoId,'__cursada__',historyMode,(host,valid)=>window.CourseworkUI.sessions(host,repoId,valid));
+  }
+  async function openLibrary(repoId,path,historyMode='push') {
+    return openOrganization(repoId,path,historyMode,(host,valid)=>window.LibraryUI.mount(host,repoId,path,valid,next=>{if(!valid())return;rememberMdPos();state.path=next;setHash(repoId,next,'replace');state.shownPath=next;}));
+  }
+  async function openResources(repoId,historyMode='push') {
+    return openOrganization(repoId,'__recursos__',historyMode,(host,valid)=>window.OrganizationUI.resources(host,repoId,valid));
   }
 
   function setCollapsibleOpen(section, open) {
@@ -2443,7 +2441,7 @@
           <p class="home-lead">Abrí cada título para leer y anotar el documento. Los fragmentos etiquetados se conservan al pie.</p>
         </header>`;
       const readingHost = document.createElement("section");
-      window.ReadingList.render(readingHost, repoId, readingData, frags);
+      window.ReadingList.render(readingHost, repoId, {...readingData, tag: tagId}, frags);
       wrap.append(readingHost);
       frags.forEach((f, i) => {
         const section = document.createElement("section");
@@ -2474,7 +2472,7 @@
         } else {
           const html =
             typeof marked !== "undefined"
-              ? marked.parse(f.markdown || "")
+              ? window.ViewerMarkdown.html(f.markdown || "")
               : `<pre>${escapeHtml(f.markdown || "")}</pre>`;
           reader.innerHTML = rewriteMdLinks(html, repoId, f.path);
           enhanceResourceSeparators(reader);
@@ -2512,7 +2510,7 @@
           sumBody.className = "tag-frag-body";
           const sumHtml =
             typeof marked !== "undefined"
-              ? marked.parse(s.markdown || "")
+              ? window.ViewerMarkdown.html(s.markdown || "")
               : `<pre>${escapeHtml(s.markdown || "")}</pre>`;
           sumBody.innerHTML = rewriteMdLinks(sumHtml, repoId, s.path);
           enhanceResourceSeparators(sumBody);
@@ -2560,7 +2558,7 @@
       const li = document.createElement("li");
       const when = displayDate(tp.date || tp.date_raw);
       const soon =
-        typeof tp.days_until === "number" && tp.days_until >= 0 && tp.days_until <= 10
+        tp.requirement!=="optional" && typeof tp.days_until === "number" && tp.days_until >= 0 && tp.days_until <= 10
           ? " ⚠️"
           : "";
       const repo = data.aggregate ? ` · ${tp.repo_label || ""}` : "";
@@ -2795,7 +2793,7 @@
     el.appendChild(weeksWrap);
   }
 
-  async function openCursada(repoId, historyMode = "push") {
+  async function openCursadaIndex(repoId, historyMode = "push") {
     if (repoId === "base") {
       await openHome(repoId, historyMode);
       return;
@@ -2803,10 +2801,10 @@
     rememberMdPos();
     const gen = ++state.fileGen;
     state.repoId = repoId;
-    state.path = "__cursada__";
-    setHash(repoId, "__cursada__", historyMode);
-    setCrumb(repoId, "__cursada__");
-    markActive("__cursada__");
+    state.path = "__cursada_indice__";
+    setHash(repoId, "__cursada_indice__", historyMode);
+    setCrumb(repoId, "__cursada_indice__");
+    markActive("__cursada_indice__");
     resetSidebarWidth();
     hideOpenEditor();
     notifyMdLeave();
@@ -2827,7 +2825,7 @@
       wrap.className = "cursada-page";
       const reader = document.createElement("article");
       reader.className = "reader";
-      const html = marked.parse(stripYamlFrontmatter(file.content || ""));
+      const html = window.ViewerMarkdown.html(stripYamlFrontmatter(file.content || ""));
       reader.innerHTML = rewriteMdLinks(html, repoId, mdPath);
       enhanceCursadaIndex(reader);
       enhanceResourceSeparators(reader);
@@ -2840,9 +2838,9 @@
       renderKatex(reader);
       renderCalendar(cal, home);
       showOpenEditor(repoId, mdPath);
-      notifyMdReady(repoId, mdPath, reader);
-      markActive("__cursada__");
-      markShown(repoId, "__cursada__");
+
+      markActive("__cursada_indice__");
+      markShown(repoId, "__cursada_indice__");
     } catch (err) {
       if (gen !== state.fileGen) return;
       showError(err.message || String(err));
@@ -3208,7 +3206,24 @@
     els.viewport.replaceChildren(wrap);
   }
 
+  async function openAuthors(repoId, historyMode="push") {
+    rememberMdPos();const gen=++state.fileGen;state.repoId=repoId;state.path="__autores__";
+    setHash(repoId,state.path,historyMode);setCrumb(repoId,state.path);markActive(state.path);hideOpenEditor();notifyMdLeave();
+    const target=document.createElement("article");target.className="authors-page";els.viewport.replaceChildren(target);
+    try {await window.AuthorsUI.catalog(target);if(gen!==state.fileGen)return;markShown(repoId,state.path);restoreMdPos(repoId,state.path,null);}
+    catch(error){if(gen===state.fileGen)target.textContent=error.message;}
+  }
+
   async function openFile(repoId, path, historyMode = "push") {
+    if(path==='__repaso__'){await openOrganization(repoId,path,historyMode,(host,valid)=>window.ContextReviewUI.mount(host,repoId,valid));return;}
+    if(path==='__biblioteca__'||path?.startsWith('__biblioteca__/')) {await openLibrary(repoId,path,historyMode);return;}
+    if(path==='__tps__') {await openOrganization(repoId,path,historyMode,(host,valid)=>window.CourseworkUI.tps(host,repoId,valid));return;}
+    if(path==='__prompts__') {await openOrganization(repoId,path,historyMode,(host,valid)=>window.PromptConfigUI.mount(host,repoId,valid));return;}
+    if(path==='__cursada_indice__') {await openCursadaIndex(repoId,historyMode);return;}
+    if(path?.startsWith('__author__/')){const pieces=path.split('/');window.CarreraReference?.open(repoId,pieces.slice(2).join('/'),decodeURIComponent(pieces[1]));await openFile(repoId,pieces.slice(2).join('/'),historyMode);return;}
+    if(path?.startsWith('__comment__/')) {const pieces=path.split('/');const id=decodeURIComponent(pieces[1]);const source=pieces.slice(2).join('/');window.TaskUI?.open(repoId,source,id);await openFile(repoId,source,historyMode);return;}
+    if(path === '__recursos__') {await openResources(repoId,historyMode);return;}
+    if(path === "__autores__") {await openAuthors(repoId,historyMode);return;}
     if (!path || path === "__home__") {
       await openHome(repoId, historyMode);
       return;
@@ -3225,8 +3240,8 @@
       await openSuperGuide(repoId, historyMode);
       return;
     }
-    if (path === "__examenes__") {
-      await openExamenes(repoId, historyMode);
+    if (path === "__examenes__" || path?.startsWith("__examenes__/")) {
+      await openExamenes(repoId, historyMode,path);
       return;
     }
     if (path === "__cursada__" || path === "cursada/README.md") {
@@ -3267,12 +3282,10 @@
     els.viewport.replaceChildren();
 
     if (ext === ".html" || ext === ".htm") {
-      const frame = document.createElement("iframe");
-      frame.className = "html-frame";
-      frame.title = readableName(path.split("/").pop());
-      frame.src = rawUrl(repoId, path);
-      frame.style.cssText = "display:block;width:100%;height:calc(100dvh - var(--topbar-h));border:0";
-      els.viewport.replaceChildren(frame);
+      const host=document.createElement('div');host.className='resource-view';els.viewport.replaceChildren(host);
+      try {await window.OrganizationUI.html(host,repoId,path,()=>gen===state.fileGen&&host.isConnected);}
+      catch(error){if(gen===state.fileGen)showError(error.message);}
+      if(gen!==state.fileGen)return;
       markShown(repoId, path);
       return;
     }
@@ -3339,7 +3352,7 @@
         if (ext === ".md") {
           const reader = document.createElement("article");
           reader.className = "reader";
-          const html = marked.parse(stripYamlFrontmatter(data.content || ""));
+          const html = window.ViewerMarkdown.html(stripYamlFrontmatter(data.content || ""));
           reader.innerHTML = rewriteMdLinks(html, repoId, path);
           enhanceResourceSeparators(reader);
           els.viewport.replaceChildren(reader);
@@ -3397,8 +3410,8 @@
       await openSuperGuide(repoId);
     } else if (path === "__todo__") {
       await openTodos(repoId);
-    } else if (path === "__examenes__") {
-      await openExamenes(repoId);
+    } else if (path === "__examenes__" || path?.startsWith("__examenes__/")) {
+      await openExamenes(repoId,"push",path);
     } else if (path === "__cursada__" || path === "cursada/README.md") {
       await openCursada(repoId);
     } else if (path.startsWith("__tag__/")) {
@@ -3423,13 +3436,25 @@
       btn.type = "button";
       btn.dataset.path = item.path;
       btn.title = item.label;
+      btn.setAttribute("aria-label", item.label);
+      const icon = document.createElement("span");
+      icon.className = "shortcut-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = item.emoji;
+      const label = document.createElement("span");
+      label.className = "shortcut-label";
+      label.textContent = item.label;
       if (item.path === "__archivos__") {
         btn.className = "shortcut-archivos";
         btn.setAttribute("aria-expanded", state.archivosOpen ? "true" : "false");
         btn.classList.toggle("is-open", state.archivosOpen);
-        btn.innerHTML = `<span class="chev">▸</span><span>${item.emoji}  ${escapeHtml(item.label)}</span>`;
+        const chevron = document.createElement("span");
+        chevron.className = "chev";
+        chevron.setAttribute("aria-hidden", "true");
+        chevron.textContent = "▸";
+        btn.append(chevron, icon, label);
       } else {
-        btn.textContent = `${item.emoji}  ${item.label}`;
+        btn.append(icon, label);
       }
       btn.addEventListener("click", () => {
         if (item.path === "__home__") openHome(repoId);
@@ -3681,7 +3706,7 @@
     else if (path === "__progress__") await openProgress(id, "replace");
     else if (path === "__super_guia__") await openSuperGuide(id, "replace");
     else if (path === "__todo__") await openTodos(id, "replace");
-    else if (path === "__examenes__") await openExamenes(id, "replace");
+    else if (path === "__examenes__" || path?.startsWith("__examenes__/")) await openExamenes(id, "replace",path);
     else if (path === "__cursada__" || path === "cursada/README.md") await openCursada(id, "replace");
     else if (path.startsWith("__tag__/")) await openTagView(id, path.slice("__tag__/".length), "replace");
     else {
@@ -3721,6 +3746,7 @@
     els.sidebarToggle.addEventListener("click", toggleSidebar);
     bindSidebarResize();
     els.openEditor.addEventListener("click", openInEditor);
+    if (els.copyMd) els.copyMd.addEventListener("click", copyMdSource);
     if (els.exportPdf) els.exportPdf.addEventListener("click", exportMdPdf);
     if (els.exportDocx) els.exportDocx.addEventListener("click", exportMdDocx);
     if (els.zenToggle) els.zenToggle.addEventListener("click", toggleZenMode);
@@ -3912,6 +3938,17 @@
       }),
       rerunSearch: () => runSearch(els.searchInput ? els.searchInput.value : ""),
       navigate,
+      navigateToScrollPosition: async (repoId, path, scrollTop) => {
+        state.exactMdScrollRestore = { repoId, path, scrollTop };
+        try {
+          await navigate(repoId, path);
+        } finally {
+          // A failed load must not affect a later navigation.
+          if (state.exactMdScrollRestore?.repoId === repoId && state.exactMdScrollRestore?.path === path) {
+            state.exactMdScrollRestore = null;
+          }
+        }
+      },
       hashFor,
     };
 

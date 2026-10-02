@@ -9,6 +9,7 @@ import json
 import re
 import threading
 import unicodedata
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -111,8 +112,8 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
     _write_text(path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
 
 
-def load_config(repo_root: Path) -> dict[str, Any]:
-    config = _read_json(repo_root / CONFIG_REL, {})
+def load_config(repo_root: Path, candidate=None) -> dict[str, Any]:
+    config = dict(candidate) if candidate is not None else _read_json(repo_root / CONFIG_REL, {})
     required = ("questions", "answers")
     if any(not isinstance(config.get(key), dict) for key in required):
         return {"error": f"configuración inválida o ausente: {CONFIG_REL}"}
@@ -131,6 +132,10 @@ def load_config(repo_root: Path) -> dict[str, Any]:
     except (TypeError, ValueError):
         excerpt_chars = 14_000
     config["excerpt_chars_per_source"] = max(4_000, min(excerpt_chars, 24_000))
+    defaults=json.loads((Path(__file__).resolve().parents[1]/'templates/TEMPLATE_SUPER_GUIA.json').read_text())['premises']
+    premises=config.get('premises',defaults)
+    if not isinstance(premises,dict) or any(not isinstance(premises.get(k),str) or not premises[k].strip() for k in defaults):return {'error':'Control de premisas inválido'}
+    config['premises']=dict(premises)
     return config
 
 
@@ -283,6 +288,7 @@ def _prompt_block(config: dict[str, Any], key: str) -> tuple[str, str]:
 def _question_list(raw: dict[str, Any], minimum: int) -> list[dict[str, Any]]:
     questions = [item for item in raw.get("questions", []) if isinstance(item, dict)]
     questions = [item for item in questions if str(item.get("question") or "").strip()]
+    if len({re.sub(r"\s+"," ",q["question"].strip().casefold()) for q in questions})!=len(questions):raise RuntimeError("El proveedor repitió preguntas; el tema no se guardó")
     if len(questions) < minimum:
         raise RuntimeError(f"OpenAI devolvió {len(questions)} preguntas; se requieren al menos {minimum}.")
     return questions
@@ -342,10 +348,21 @@ def _generate_topic(
     source_paths, source_text, source_map = _source_context(repo_root, topic, config)
     if not source_paths:
         raise RuntimeError(f"No se encontraron fuentes locales para {topic['code']}.")
+    # A separate premise check precedes answer generation. Literal evidence is
+    # necessary but does not certify semantic correctness.
+    premise_schema = {"type":"object","additionalProperties":False,"properties":{"items":{"type":"array","items":{"type":"object","additionalProperties":False,"properties":{"number":{"type":"integer"},"status":{"type":"string","enum":["supported","contradicted","uncertain"]},"reason":{"type":"string"},"path":{"type":"string"},"quote":{"type":"string"}},"required":["number","status","reason","path","quote"]}}},"required":["items"]}
+    premise_config=config.get('premises') or json.loads((Path(__file__).resolve().parents[1]/'templates/TEMPLATE_SUPER_GUIA.json').read_text())['premises']
+    premise = call_openai_json(premise_config['system'], premise_config['prompt']+'\n'+json.dumps({"questions":questions,"sources":source_text},ensure_ascii=False),schema_name="guide_premises",schema=premise_schema,timeout=240,max_output_tokens=6000,reasoning_effort="low")
+    checks = {}
+    for row in premise.get("items",[]):
+        path,quote=row.get("path"),row.get("quote","")
+        if path in source_map and quote and re.sub(r"\s+"," ",quote) in re.sub(r"\s+"," ",source_map[path]):checks[row.get("number")]=row
+    for n,q in enumerate(questions,1):q["id"]=str(uuid.uuid4())
     a_system, a_template = _prompt_block(config, "answers")
     numbered_questions = "\n".join(
         f"{index}. {item['question']}" for index, item in enumerate(questions, 1)
     )
+    a_system += '\n'+premise_config['answer_instruction']+' Control: '+json.dumps(checks,ensure_ascii=False)
     a_user = _format(
         a_template,
         {
@@ -388,11 +405,16 @@ def _generate_topic(
             if path in allowed and text and text in haystack:
                 valid_quotes.append({"path": path, "quote": text})
         answer["quotes"] = valid_quotes
+        audit=checks.get(index,{})
+        answer["editorial_status"]="unreviewed" if audit.get("status")=="supported" else "needs_review"
+        answer["premise_reason"]=audit.get("reason") or "Premisa sin evidencia suficiente; requiere revisión editorial"
+
     return {
         **topic,
         "questions": questions,
         "answers": answers,
         "source_paths": source_paths,
+        "source_hashes": {path:hashlib.sha256((repo_root/path).read_bytes()).hexdigest() for path in source_paths},
         "generated_at": _now(),
     }
 
@@ -500,8 +522,19 @@ def generate_super_guide(
     except RuntimeError as exc:
         return {"error": str(exc)}
     exam_paths, exam_text = _example_exam_context(repo_root)
+    import guide_editor
+    from storage import atomic_bytes
     state_path = repo_root / STATE_REL
-    state = _read_json(state_path, {"version": 1, "topics": {}})
+    try:
+        state = guide_editor.read(state_path, {"version": 1, "topics": {}})
+        if state.get("version", 1) != 1 or not isinstance(state.get("topics", {}), dict):
+            raise ValueError("Checkpoint incompatible")
+        guide_editor.rows(repo_root)
+    except (ValueError, OSError) as exc:
+        return {"error": "Checkpoint inválido; se conserva la guía: " + str(exc)}
+    original_revision=guide_editor.revision(repo_root)
+    for rel in (STATE_REL,OUTPUT_REL):
+        if (repo_root/rel).exists():atomic_bytes(repo_root/'.meta/.backups/guide-generation'/original_revision/rel.name,(repo_root/rel).read_bytes())
     config_hash = hashlib.sha256(
         json.dumps(config, ensure_ascii=False, sort_keys=True).encode("utf-8")
     ).hexdigest()
@@ -603,7 +636,7 @@ def public_status(repo_root: Path) -> dict[str, Any]:
     }
 
 
-def start_generation(repo_root: Path, *, repo_id: str, course_label: str, replace: bool) -> dict[str, Any]:
+def start_generation(repo_root: Path, *, repo_id: str, course_label: str, replace: bool, selection=None) -> dict[str, Any]:
     key = str(repo_root.resolve())
     with _JOBS_LOCK:
         current = _JOBS.get(key) or {}
@@ -617,7 +650,11 @@ def start_generation(repo_root: Path, *, repo_id: str, course_label: str, replac
 
     def run() -> None:
         try:
-            result = generate_super_guide(
+            if selection:
+                import guide_editor
+                result=guide_editor.regenerate(repo_root,selection,course_label)
+            else:
+                result = generate_super_guide(
                 repo_root,
                 repo_id=repo_id,
                 course_label=course_label,

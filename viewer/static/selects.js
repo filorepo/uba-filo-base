@@ -13,6 +13,7 @@
       const name = select.getAttribute('aria-label') || [...label.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
       const field = document.createElement('div');
       field.className = 'learning-select-field';
+      if (label.id) field.id = label.id;
       field.append(...label.childNodes);
       label.replaceWith(field);
       const root = document.createElement('div');
@@ -30,7 +31,10 @@
       menu.className = 'repo-menu'; menu.id = `viewer-select-${++sequence}`;
       menu.setAttribute('role', 'listbox'); menu.setAttribute('aria-label', name); menu.hidden = true;
       trigger.setAttribute('aria-controls', menu.id);
-      const buttons = [...select.options].map(option => {
+      let buttons = [];
+      function rebuild() {
+      menu.replaceChildren();
+      buttons = [...select.options].map(option => {
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'repo-option'; button.tabIndex = -1;
         button.setAttribute('role', 'option'); button.textContent = option.textContent;
@@ -41,6 +45,10 @@
         });
         menu.append(button); return button;
       });
+      sync();
+      }
+      rebuild();
+      select.addEventListener('reading:options', rebuild);
       function sync() {
         caption.textContent = select.selectedOptions[0]?.textContent || '';
         trigger.setAttribute('aria-label', `${name}: ${caption.textContent}`);

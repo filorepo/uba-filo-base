@@ -59,6 +59,38 @@ class TrainingTests(unittest.TestCase):
         self.assertIn('error',training.audio_round(self.root,base,'12001',{**body,'end':3}))
         self.assertIn('error',training.audio_round(self.root,base,'12001',{**body,'start':-1}))
 
+    def test_audio_round_uses_exact_generation_and_supports_old_history(self):
+        import audio_generations
+        import read_aloud
+        from storage import atomic_json
+        source=self.root/'bibliografia/menon.md';base=self.root/'base';path='bibliografia/menon.md'
+        ident=str(uuid.uuid4())
+        folder=audio_generations.generation_dir(base,'12001',path,ident)
+        atomic_json(folder/'manifest.json',{'version':2,'repo':'12001','path':path,'generation_id':ident,'chunks':['Una tesis escuchada.'],'paragraphs':['Una tesis escuchada.']})
+        source.write_text('Una fuente posterior. TABLA OMITIDA.')
+        body={'round_id':str(uuid.uuid4()),'path':path,'start':0,'end':0,'generation_id':ident}
+        generated={'questions':[{**QUESTION,'question':f'Pregunta {i}'} for i in range(3)]}
+        with patch.object(study,'call_openai_json',return_value=generated) as provider:
+            result=training.audio_round(self.root,base,'12001',body)
+            self.assertNotIn('error',result)
+            prompt=provider.call_args.args[1]
+            self.assertIn('Una tesis escuchada.',prompt);self.assertNotIn('TABLA OMITIDA',prompt)
+            self.assertTrue(all(a['audio_round']['generation_id']==ident for a in study.load_progress(self.root)['attempts']))
+            other=str(uuid.uuid4());otherfolder=audio_generations.generation_dir(base,'12001',path,other)
+            atomic_json(otherfolder/'manifest.json',{'version':2,'repo':'12001','path':path,'generation_id':other,'chunks':['Una tesis escuchada.'],'paragraphs':['Una tesis escuchada.']})
+            self.assertIn('error',training.audio_round(self.root,base,'12001',{**body,'generation_id':other}))
+        read_aloud.prepare_manifest(base,'12001',path,source)
+        oldbody={'round_id':str(uuid.uuid4()),'path':path,'start':0,'end':0}
+        with patch.object(study,'call_openai_json',return_value=generated) as provider:
+            first=training.audio_round(self.root,base,'12001',oldbody)
+            progress=study.load_progress(self.root)
+            for attempt in progress['attempts']:
+                if attempt.get('audio_round',{}).get('id')==oldbody['round_id']:attempt['audio_round'].pop('generation_id',None)
+            # Use the history writer's canonical path.
+            atomic_json(study._history_path(self.root),progress)
+            again=training.audio_round(self.root,base,'12001',oldbody)
+            self.assertEqual([a['id'] for a in first['attempts']],[a['id'] for a in again['attempts']]);self.assertEqual(provider.call_count,1)
+
     def test_audio_round_incomplete_generation_does_not_save_partial_history(self):
         import read_aloud
         base=self.root/'base';source=self.root/'bibliografia/menon.md'

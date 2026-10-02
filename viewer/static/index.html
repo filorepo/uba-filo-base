@@ -10,30 +10,49 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css" />
-  <link rel="stylesheet" href="/ui.css" />
+  <link rel="stylesheet" href="/style.css?v=20261002-todo-border" />
+  <link rel="stylesheet" href="/ui.css?v=20261002-page-label" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script defer src="/vendor/marked-12.0.2.min.js?v=20261002-audio6"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="/read_aloud_alignment.js"></script>
-  <script defer src="/audio_recall.js"></script>
-  <script defer src="/icons.js"></script>
-  <script defer src="/home_layout.js"></script>
-  <script defer src="/dialogs.js"></script>
-  <script defer src="/read_aloud.js"></script>
-  <script defer src="/app.js"></script>
-  <script defer src="/annotations.js"></script>
-  <script defer src="/reading_progress.js"></script>
-  <script defer src="/content_tags.js"></script>
-  <script defer src="/study.js"></script>
-  <script defer src="/logic_check.js"></script>
-  <script defer src="/selects.js"></script>
-  <script defer src="/reading_list.js"></script>
-  <link rel="stylesheet" href="/reading_list.css" />
-  <script defer src="/learning_ui.js"></script>
-  <script defer src="/training_ui.js"></script>
-  <link rel="stylesheet" href="/learning.css" />
+  <script defer src="/vendor/purify-3.4.16.min.js?v=20261002-audio6"></script>
+  <script defer src="/renderer_markdown.js?v=20261002-audio6"></script>
+  <script defer src="/read_aloud_alignment.js?v=20261002-audio6"></script>
+  <script defer src="/audio_recall.js?v=20261002-audio6"></script>
+  <script defer src="/icons.js?v=20261002-audio6"></script>
+  <script defer src="/home_layout.js?v=20261002-audio6"></script>
+  <script defer src="/dialogs.js?v=20261002-audio6"></script>
+  <script defer src="/audio_settings.js?v=20261002-direct-20261002-audio6"></script>
+  <script defer src="/read_aloud.js?v=20261002-direct-20261002-audio6"></script>
+  <script defer src="/progress_model.js?v=20261002-audio6"></script>
+  <script defer src="/organization_ui.js?v=20261002-audio6"></script>
+  <script defer src="/study_activity.js?v=20261002-audio6"></script>
+  <script defer src="/continuity.js?v=20261002-audio6"></script>
+  <script defer src="/task_ui.js?v=20261002-audio6"></script>
+  <script defer src="/library_ui.js?v=20261002-audio6"></script>
+  <script defer src="/coursework_ui.js?v=20261002-audio6"></script>
+  <script defer src="/prompt_config_ui.js?v=20261002-prompts8"></script>
+  <script defer src="/guide_ui.js?v=20261002-audio6"></script>
+  <script defer src="/zen_notebook.js?v=20261002-index15"></script>
+  <script defer src="/context_review_ui.js?v=20261002-audio6"></script>
+  <script defer src="/app.js?v=20261002-audio6"></script>
+  <script defer src="/author_model.js?v=20261002-audio6"></script>
+  <script defer src="/authors_ui.js?v=20261002-authors17"></script>
+  <script defer src="/synthetic_annotations.js?v=20261002-comments10"></script>
+  <script defer src="/annotation_model.js?v=20261002-audio6"></script>
+  <script defer src="/annotations.js?v=20261002-comments10"></script>
+  <script defer src="/reading_progress.js?v=20261002-audio6"></script>
+  <script defer src="/content_tags.js?v=20261002-audio6"></script>
+  <script defer src="/study.js?v=20261002-audio6"></script>
+  <script defer src="/logic_check.js?v=20261002-audio6"></script>
+  <script defer src="/selects.js?v=20261002-audio6"></script>
+  <script defer src="/reading_list.js?v=20261002-audio6"></script>
+  <link rel="stylesheet" href="/reading_list.css?v=20261002-audio6" />
+  <script defer src="/learning_ui.js?v=20261002-audio6"></script>
+  <script defer src="/training_ui.js?v=20261002-audio6"></script>
+  <link rel="stylesheet" href="/learning.css?v=20261002-audio6" />
+  <link rel="stylesheet" href="/screens.css?v=20261002-settings8" />
 </head>
 <body>
   <div class="shell">
@@ -64,6 +83,10 @@
 
         <nav class="shortcuts" id="shortcuts" aria-label="Atajos"></nav>
         <nav class="sections" id="sections" aria-label="Secciones"></nav>
+      </div>
+      <div class="brand-footer" aria-label="Universidad de Buenos Aires, Filosofía">
+        <img class="brand-logo" src="/uba-logo.svg" alt="" width="36" height="36" />
+        <span class="brand-mark"><span>UBA</span><span>Filosofía</span></span>
       </div>
       <div class="sidebar-resize" id="sidebar-resize" title="Arrastrá para ensanchar"></div>
     </aside>
@@ -135,6 +158,7 @@
           </div>
         </div>
         <div id="read-aloud-details" class="read-aloud-details" hidden>
+          <button type="button" hidden id="read-aloud-versions" class="ann-btn-secondary">Voz y versiones de esta lectura</button><p id="read-aloud-identity" class="muted"></p>
           <div class="audio-practice-options">
             <span id="read-aloud-recall-label">Comprensión oral · automática · API</span>
             <label><input type="checkbox" id="read-aloud-practice" /> Pausas para practicar</label>
@@ -158,6 +182,9 @@
         </div>
       </div>
       <div class="doc-actions" id="doc-actions" hidden>
+        <button type="button" class="doc-action-btn doc-action-copy-md" id="copy-md" hidden title="Copiar Markdown completo" aria-label="Copiar Markdown completo">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg>
+        </button>
         <button type="button" class="doc-action-btn doc-action-popups-off" id="ann-popups-off" hidden title="Popups de comentarios desactivados (t para reactivar)" aria-label="Popups desactivados" aria-pressed="true">🚫</button>
         <button type="button" class="doc-action-btn" id="super-guide-regenerate" hidden title="Regenerar Super Guía" aria-label="Regenerar Super Guía"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M20 12a8 8 0 1 0-2.3 5.7"/></svg></button>
         <button type="button" class="doc-action-btn doc-action-pdf" id="export-pdf" title="Exportar a PDF" aria-label="Exportar a PDF" data-file-icon=".pdf"></button>
@@ -167,6 +194,7 @@
             <path fill="currentColor" d="M11.13 1.32a1.5 1.5 0 0 1 2.12 2.12L5.7 11l-3.18.88.88-3.18 7.73-7.38zM2 13.5h12v1.2H2z"/>
           </svg>
         </button>
+        <button type="button" class="doc-action-btn" id="audio-regenerate" hidden title="borrar narracion generada" aria-label="borrar narracion generada"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.8 8.5H3v7h3.8L11 19V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><span>borrar narracion generada</span></button>
       </div>
     </main>
   </div>
@@ -300,7 +328,8 @@
           <tr><td><kbd>Shift</kbd>+<kbd>↓</kbd></td><td>Saltar 5 páginas OCR hacia abajo</td></tr>
           <tr><td><kbd>m</kbd></td><td>Marcar rangos de página con una o más etiquetas</td></tr>
           <tr><td><kbd>8</kbd></td><td>Alternar comentarios del documento / texto Markdown</td></tr>
-          <tr><td><kbd>t</kbd></td><td>Activar / desactivar popups de comentarios al pasar el mouse</td></tr>
+          <tr><td><kbd>t</kbd></td><td>Activar / desactivar popups de notas y autores; oculta el arcoíris de autores y conserva las marcas personales</td></tr>
+          <tr><td>Autor · nombre</td><td>Los nombres subrayados abren una ficha compartida. «Autores mencionados» ofrece acceso con teclado. Editar ficha global cambia todas sus apariciones. El catálogo AUTORES está en Carrera Filo.</td></tr>
           <tr><td><kbd>w</kbd></td><td>Exportar el Markdown actual a Word (.docx)</td></tr>
           <tr><td><kbd>'</kbd></td><td>Abrir los bookmarks de esta materia</td></tr>
           <tr><td><kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
@@ -359,6 +388,8 @@
       <div class="settings-tabs">
         <button type="button" class="settings-tab is-active" data-tab="general">General</button>
         <button type="button" class="settings-tab" data-tab="tags">Tags</button>
+        <button type="button" class="settings-tab" data-tab="audio">Audio</button>
+        <button type="button" class="settings-tab" data-tab="activity">Actividad</button>
       </div>
       <div class="settings-scroll">
         <div data-tab-panel="general">
@@ -373,6 +404,41 @@
               <input type="checkbox" id="settings-dark-theme" role="switch" aria-label="Activar modo oscuro" />
             </label>
           </section>
+        </div>
+        <div data-tab-panel="activity" hidden>
+          <h3>Actividad local opcional</h3><p>Registrar aperturas, presencia aproximada y tramos reproducidos en este equipo. No prueba aprendizaje y nunca cambia el estado de lectura. Desactivada por defecto.</p>
+          <label><input id="activity-enabled" type="checkbox"> Registrar actividad local</label>
+          <p>Puede perderse el último intervalo al cerrar abruptamente. Los datos no se envían a un servicio de analítica.</p>
+          <div class="settings-activity-actions">
+            <button id="activity-export" type="button" class="ui-button">Exportar actividad de esta materia</button>
+            <button id="activity-clear" type="button" class="ui-button">Borrar actividad de esta materia</button>
+          </div>
+          <p id="activity-error" role="status"></p>
+        </div>
+        <div data-tab-panel="audio" hidden>
+          <h3>Voz para nuevas lecturas</h3>
+          <p>Los ajustes se guardan automáticamente. Las grabaciones existentes conservan sus ajustes; cambiar su voz requiere elegirlo en el popup del documento.</p>
+          <form id="audio-settings-form" class="audio-settings-form">
+            <div class="audio-voice-fields">
+              <label>Voz <select id="audio-settings-voice" aria-label="Voz de nuevas grabaciones"></select></label>
+              <label>Perfil <select id="audio-settings-profile" aria-label="Perfil de narración"></select></label>
+              <button id="audio-sample-generate" class="ann-btn-secondary" type="button">Probar voz</button>
+            </div>
+            <div id="audio-sample-results" hidden></div>
+            <p id="audio-sample-status" class="muted" role="status">Muestra de voz IA.</p>
+            <div class="audio-speed-field"><label>Velocidad de generación
+              <select id="audio-settings-speed" aria-label="Velocidad de generación"></select>
+            </label></div>
+            <label><input id="audio-settings-tables" type="checkbox"> Omitir tablas</label>
+            <label><input id="audio-settings-footnotes" type="checkbox"> Omitir notas al pie identificadas</label>
+            <label><input id="audio-settings-images" type="checkbox"> Narrar descripciones de imágenes</label>
+            <p id="audio-settings-status" role="status" class="muted"></p>
+            <div id="audio-settings-error" role="alert" hidden></div>
+            <div class="audio-settings-actions">
+              <button id="audio-settings-retry" class="ann-btn-secondary" type="button" hidden>Reintentar guardado</button>
+              <button id="audio-settings-reload" class="ann-btn-secondary" type="button">Recargar ajustes</button>
+            </div>
+          </form>
         </div>
         <div data-tab-panel="tags" hidden>
           <form id="settings-tag-form" class="settings-tag-form">
@@ -400,6 +466,7 @@
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v-2a2 2 0 0 1 .6-1.4L9 11"/><path d="m15 7-2.6-2.6A2 2 0 0 0 11 4H8L2 10v2h2l6-6"/><path d="M9 5l6 6"/></svg>
       <span>Resaltar</span>
     </button>
+    <button type="button" id="ann-remove-full" hidden>Quitar resaltado completo</button>
     <button type="button" id="ann-remove" hidden>Quitar resaltado</button>
     <button type="button" id="ann-comment">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -428,7 +495,15 @@
         <button type="button" class="icon-btn" id="ann-comment-cancel" aria-label="Cerrar">✕</button>
       </div>
       <p class="search-hint">Markdown o texto libre. ⌘/Ctrl+Enter guarda.</p>
+      <div class="ann-comment-fields">
+        <label>Título <input id="ann-comment-name" maxlength="120" placeholder="Nombre breve"></label>
+        <label>Etiquetas <input id="ann-comment-tags" placeholder="resumen, argumento"></label>
+        <label>Orden en el grupo <input id="ann-comment-order" type="number" min="0" step="1" value="0"></label>
+        <label><input id="ann-comment-pinned" type="checkbox"> Apertura del documento</label>
+      </div>
       <textarea id="ann-comment-input" class="ann-comment-input" rows="8" placeholder="Escribí el comentario…"></textarea>
+      <details class="ann-media-editor"><summary>Referencias multimedia</summary><p>Agregá enlaces revisados. Un enlace no certifica licencia ni pertinencia académica.</p><div id="ann-media-list"></div><button type="button" id="ann-media-add">Agregar referencia</button></details>
+      <div id="ann-comment-error" role="alert" class="ann-comment-error" hidden></div>
       <div class="ann-comment-actions">
         <button type="button" class="ann-btn-danger" id="ann-comment-delete" hidden>Borrar</button>
         <span class="ann-comment-spacer"></span>
@@ -513,8 +588,44 @@
   <div id="ann-hover" class="ann-hover" hidden>
     <div class="ann-hover-body" id="ann-hover-body"></div>
     <div class="ann-hover-actions">
+      <button type="button" id="ann-hover-read">Leer en modo 8</button>
+      <button type="button" id="ann-hover-add">Agregar otro</button>
+      <button type="button" id="ann-hover-task" hidden>Guardar Duda como tarea</button>
       <button type="button" id="ann-hover-edit">Editar</button>
       <button type="button" id="ann-hover-delete">Borrar</button>
+    </div>
+  </div>
+  <div id="task-capture-overlay" class="search-overlay" hidden>
+    <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="task-capture-heading">
+      <div class="search-head"><h2 id="task-capture-heading">Guardar Duda como tarea</h2><button id="task-capture-close" type="button" class="icon-btn" aria-label="Cerrar">✕</button></div>
+      <form id="task-capture-form"><label>Título<input id="task-capture-title" required maxlength="500"></label><label>Descripción<textarea id="task-capture-description" rows="5"></textarea></label><p>Se guardará un enlace estable al comentario y su documento. La nota original se conserva.</p><button id="task-capture-save" type="submit" class="ann-btn-primary">Guardar en TODO</button><p id="task-capture-error" role="alert"></p><button id="task-capture-reload" type="button">Recargar revisión conservando el borrador</button></form>
+    </div>
+  </div>
+  <div id="audio-choice-overlay" class="search-overlay" hidden>
+    <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="audio-choice-title">
+      <div class="search-head"><h2 id="audio-choice-title">Audio de este documento</h2><button id="audio-choice-close" type="button" class="icon-btn" aria-label="Cerrar">✕</button></div>
+      <p id="audio-choice-description"></p>
+      <label id="audio-choice-version-label">Versiones disponibles <select id="audio-choice-version" aria-label="Versión de audio"></select></label>
+      <label><input id="audio-choice-remember" type="checkbox"> Recordar usar existente con estos ajustes</label>
+      <details><summary>Texto previsto y omisiones para la nueva versión</summary><div id="audio-choice-preview"></div></details>
+      <details><summary>Excluir un rango OCR ambiguo (opcional)</summary><p>Offsets de caracteres del Markdown original, desde 0. No se adivinan notas ni se modifica la fuente.</p><label>Desde <input id="audio-choice-range-start" type="number" min="0" step="1"></label><label>Hasta <input id="audio-choice-range-end" type="number" min="1" step="1"></label><button id="audio-choice-range-preview" type="button">Previsualizar rango</button></details>
+      <div id="audio-choice-error" role="alert" hidden></div>
+      <div class="audio-choice-actions"><button id="audio-choice-existing" type="button" class="ann-btn-secondary">Usar audio existente</button><button id="audio-choice-generate" type="button" class="ann-btn-primary">Generar con los nuevos ajustes (consume API)</button><button id="audio-choice-cancel" type="button" class="ann-btn-secondary">Cancelar</button></div>
+    </div>
+  </div>
+
+  <div id="author-popup" class="ann-hover author-popup" hidden>
+    <div id="author-popup-body" class="ann-hover-body"></div>
+    <div class="ann-hover-actions"><button type="button" id="author-popup-edit">Editar ficha global</button><button type="button" id="author-popup-close">Cerrar</button></div>
+  </div>
+  <div id="author-overlay" class="search-overlay" hidden>
+    <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="author-title">
+      <div class="search-head"><h2 id="author-title">Ficha canónica de autor</h2><button type="button" class="icon-btn" id="author-close" aria-label="Cerrar">✕</button></div>
+      <p class="search-hint">Los cambios se comparten entre materias y apariciones. Las notas personales se conservan.</p>
+      <div class="ann-comment-fields"><label>Nombre <input id="author-name" maxlength="120"></label><label>Aliases <input id="author-aliases" placeholder="Separados por coma"></label><label><input type="checkbox" id="author-reviewed"> Ficha revisada para mostrar en libros</label></div>
+      <textarea id="author-body" class="ann-comment-input" rows="12" aria-label="Ficha del autor en Markdown"></textarea>
+      <div id="author-error" class="ann-comment-error" role="alert" hidden></div>
+      <div class="ann-comment-actions"><button type="button" id="author-save" class="ann-btn-primary">Guardar para todas las apariciones</button></div>
     </div>
   </div>
 </body>

@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "model": "gpt-4o-mini-tts-2025-12-15",
+  "voice": "ash",
+  "speed": 1,
+  "profile": "low",
+  "instructions": "Leé fielmente el texto en su idioma original. Usá un registro cómodo, bajo y sereno, con pausas naturales y articulación clara. No fuerces un timbre artificial. Conservá las negaciones y pronunciá cuidadosamente nombres y términos técnicos. No agregues, resumas ni omitas contenido.",
+  "extraction_version": 2,
+  "omissions": {
+    "tables": true,
+    "footnotes": true,
+    "image_descriptions": true
+  },
+  "profile_version": 1,
+  "config_version": 11
+}

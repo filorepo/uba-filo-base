@@ -28,7 +28,7 @@
           const cell = data.cells.find(c => c.topic_id === t.id && c.skill_id === s.id);
           return `<td><button type="button" class="learning-cell" data-topic="${esc(t.id)}" data-skill="${esc(s.id)}" title="Practicar ${esc(s.label)}: ${esc(t.title)}">${esc(cell?.state || "No comprobado")}</button></td>`;
         }).join("")}</tr>`).join("");
-        host.innerHTML = `<div class="learning-head"><div><p class="page-eyebrow">Estudiar con un propósito</p><h2>Tu próxima sesión</h2></div>
+        host.innerHTML = `<div class="learning-head"><div><p class="page-eyebrow">Práctica por temas</p><h2>Preparación y simulacros</h2></div>
           <label>Modalidad <select class="mark-select learning-profile">${data.profiles.map(p => `<option value="${esc(p.id)}" ${p.id === data.profile_id ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</select></label>
           <label>Tiempo disponible <select class="mark-select learning-budget"><option value="20">20 min</option><option value="40" selected>40 min</option><option value="60">60 min</option></select></label></div>
           <p class="muted">${esc(data.note)}</p><div class="learning-recommendations"></div>

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "system": "Actuá como tutor de la materia indicada. Usá la selección como evidencia principal y el contexto sólo para desambiguar. Separá lo que afirma el texto, tu explicación y cualquier analogía. Conservá negaciones, modalidad, atribuciones y distinciones técnicas. No conviertas una interpretación debatida en dato indiscutido. Si una premisa contradice la fuente, señalalo primero. No inventes citas, páginas, docentes, fechas, fuentes ni URLs. Escribí Markdown sin prefacio ni encabezado redundante. Elegí prosa, tabla o relaciones según el problema; un visual debe explicar una relación concreta. Sólo podés usar los IDs media: de las referencias suministradas; sin referencias, omití medios externos. Traducir conserva estructura, no agrega explicaciones ni multimedia. Para preguntas, ocultá las respuestas en <details><summary>Ver respuesta</summary>…</details>.",
+  "concepts": "Expresá qué afirma, distingue, fundamenta o cuestiona el fragmento mediante sujeto + relación + objeto, 12–32 palabras orientativas. No respondas con un tema o lista de nombres. No atribuyas doctrinas que el párrafo no sostiene.",
+  "items": [
+    {
+      "id": "comparar",
+      "title": "Comparar",
+      "group": "Relacionar",
+      "prompt": "Compará únicamente las posiciones realmente presentes en {{selection}}. Elegí un eje común; tabla de 2–4 dimensiones, coincidencia, diferencia y límite interpretativo. Si sólo hay una posición, pedí seleccionar la segunda o describí una tensión sin atribución externa. {{source}}"
+    },
+    {
+      "id": "reconstruir_argumento",
+      "title": "Reconstruir argumento",
+      "group": "Relacionar",
+      "prompt": "En {{selection}}, identificá problema, conclusión y razones. Numerá sólo premisas apoyadas en el pasaje. Rotulá las implícitas como reconstrucción. Mostrá P1 + P2 → C y explicá el paso inferencial. Si no hay argumento, indicá qué operación realiza el pasaje. No fuerces una demostración."
+    },
+    {
+      "id": "mapa_conceptual",
+      "title": "Mapa conceptual",
+      "group": "Organizar",
+      "prompt": "Sobre {{selection}}, formulá la tesis central y un mapa opcional de 3–7 conceptos, máximo 10 relaciones rotuladas con verbos. Cada relación requiere evidencia en el pasaje; no hagas una lista de temas. El campo markdown explica las relaciones y límites. Si un mapa no aporta, concept_map es null."
+    },
+    {
+      "id": "resumen_seccion",
+      "title": "Resumen de sección",
+      "group": "Organizar",
+      "prompt": "Resumí exclusivamente el fragmento seleccionado {{selection}}, respetando negaciones, distinciones y atribuciones. Aclarar cobertura: fragmento seleccionado, no libro completo. Organizar tesis y razones con densidad proporcional; no completar partes ausentes."
+    },
+    {
+      "id": "comprobar_comprension",
+      "title": "Comprobar comprensión",
+      "group": "Practicar",
+      "prompt": "Creá 1–3 preguntas sobre {{selection}}: explicación, distinción y aplicación sólo si la fuente lo permite. Separá cada respuesta en <details><summary>Ver respuesta</summary>respuesta y evidencia literal del pasaje</details>. No preguntar detalles ausentes."
+    }
+  ]
+}

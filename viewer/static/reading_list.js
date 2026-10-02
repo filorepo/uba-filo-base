@@ -12,9 +12,10 @@
     const items = data.manifest?.items ?? fragments.map(f => ({path:f.path,title:f.title,group:'Materiales del parcial'}));
     host.dataset.readerUi = 'true'; host.className = 'reading-list';
     const intro = document.createElement('p');
-    intro.textContent = `${items.length} materiales · Por leer → Iniciado → Leído → Aprendido → Incorporado · Omitido. Estados personales, no certificación de dominio.`;
+    intro.className='result-count';intro.textContent = `${items.length} textos para este parcial`;
     host.append(intro);
-    if (data.manifest?.note) { const p=document.createElement('p'); p.className='muted'; p.textContent=data.manifest.note; host.append(p); }
+
+
     let group;
     for (const item of items) {
       if (item.group !== group) { group=item.group; const h=document.createElement('h2'); h.textContent=group || 'Materiales'; host.append(h); }
@@ -26,7 +27,9 @@
       if (!item.path) { host.append(row); continue; }
       const controls=document.createElement('div'); controls.className='reading-controls';
       const message=document.createElement('span'); message.className='reading-save'; message.setAttribute('role','status');
-      const saved={state:data.states[0],priority:data.priorities[0],...data.progress[item.path]};
+      const scoped=Boolean(item.scope_ref&&item.item_id);
+      const saved={state:data.states[0],priority:data.priorities[0],...(scoped?data.scopes?.[item.item_id]:data.progress[item.path])};
+      if(item.scope_ref){const notice=document.createElement('small');notice.textContent=scoped?'Estado de este recorte: '+item.scope_ref:'Estado del documento completo; este recorte no tiene identidad propia';row.append(notice);}
       const paint = () => { row.dataset.readingState = String(Math.max(0, data.states.indexOf(saved.state))); };
       paint();
       for(const [key,label,values] of [['state','Estado',data.states],['priority','Estrellas',data.priorities]]) {
@@ -38,7 +41,7 @@
           const value=select.value; select.disabled=true;
           const trigger=select.parentElement.querySelector('.repo-trigger'); if(trigger) trigger.disabled=true;
           message.textContent='Guardando…';
-          try { await api('/api/reading-progress',{repo,path:item.path,[key]:value}); saved[key]=value; paint(); message.textContent='Guardado'; }
+          try { await api('/api/reading-progress',{repo,path:item.path,...(scoped?{item_id:item.item_id,tag:data.tag}:{}),[key]:value}); saved[key]=value; if(key==='state')window.StudyActivity?.stateChanged({repoId:repo,path:item.path},value);paint(); message.textContent='Guardado'; }
           catch(error) { select.value=saved[key]; select.dispatchEvent(new Event('reading:sync')); message.textContent=error.message; }
           finally { select.disabled=false; if(trigger) trigger.disabled=false; }
         });

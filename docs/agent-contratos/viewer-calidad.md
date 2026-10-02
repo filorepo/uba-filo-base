@@ -2,6 +2,8 @@
 
 El player compacto conserva una sola línea: cuatro controles, barra de progreso flexible con tiempos, selector de velocidad, cerebro y chevron. En dark mode el selector cerrado deja ver el fondo del player (no un bloque negro); el menú utiliza su paleta translúcida.
 
+Para extender funciones, consultar también [mantenimiento vigente](mantenimiento-viewer.md).
+
 Aplicable a cambios de interfaz, reproducción, navegación, búsqueda y persistencia. Complementa los contratos académicos: no los reemplaza y no autoriza regenerar material o borrar metadata.
 
 ## Límites de responsabilidad
@@ -111,3 +113,99 @@ Regresión de encabezados y tablas (sin audio ni IA): abrir Playwright CLI desde
 `reading_progress.js` calcula chips de posición/minutos sobre la vista activa (200 palabras/minuto); mantiene una copia visible en zen. No persiste progreso académico. `read_aloud.js` envía `mode: text|comments` en manifiesto, audio y alineación. `comment_audio.py` construye Markdown de comentarios sin modificar fuentes ni sidecars. El sufijo interno NUL + `comments` separa cachés sin cambiar las claves históricas. Cambiar de vista cancela la sesión anterior; el DOM de comentarios participa en alineación TTS aunque esté excluido del mapa de anotaciones. La práctica del libro queda deshabilitada para comentarios para no evaluar con el caché equivocado. Validar separación de cachés con fixtures temporales y solicitudes mock, nunca generando voz paga durante QA.
 
 En audio de comentarios, el umbral del 70% también acepta el final hablado de un párrafo/ítem/celda sin punto. Si un bloque largo carece de puntuación, recentrar al terminar la palabra de la última línea útil antes del reproductor. Mantener timestamps reales, suspensión por scroll manual y un solo movimiento; el texto normal conserva la espera por punto. Regresión: `read_aloud_scroll.test.cjs`.
+
+## Comentarios múltiples y revisión de anotaciones
+
+La lista plana conserva tipos `highlight`, `comment` y `concept`. El lector acepta v1/v2, proyecta grupos legacy sin escribir y guarda v2 sólo por acción explícita. `annotation_store.py` valida y conserva extensiones; `annotation_model.js` contiene búsqueda inequívoca, sustracción de intervalos y orden de comentarios. No elegir una cita repetida cuando el contexto empata.
+
+GET `/api/annotations` devuelve `revision`; PUT requiere `base_revision`. Comparar bajo `file_lock`, respaldar bytes v1 antes de migrar y reemplazar atómicamente. Una revisión vieja produce 409, un payload inválido produce 400; jamás convertir corrupción en una lista vacía. El generador CLI de conceptos usa la misma revisión. Un solo servidor escritor: los locks no coordinan varios procesos.
+
+Una marca por grupo de comentarios; agregar/editar/borrar son acciones distintas. Título, etiquetas, orden y una apertura por documento. Los conflictos conservan el editor y permiten cargar una versión actual para comparar sin sobrescribir el borrador. Evitar callbacks de guardado que actualicen el documento al que se navegó después de iniciar la operación.
+
+Quitar de la selección sustrae sólo el intervalo seleccionado de todos los highlights intersectados; una división preserva ID en el primer fragmento y `parent_id` en el segundo. Quitar completo usa un ID explícito. Nunca eliminar comentarios/conceptos por borrar un highlight.
+
+Modo 8 muestra apertura, notas ubicadas y anclas pendientes, con filtro por etiquetas. Sin desplazarse por notas, volver restaura scroll original. Audio filtrado queda deshabilitado con explicación. La proyección de audio valida los IDs ordenados al generar. Una grabación anterior puede escucharse por elección explícita conservando su texto y voz; nunca sobrescribir su caché. Audio filtrado continúa deshabilitado hasta incorporar su identidad de proyección.
+
+Regresión sin IA ni datos reales: `browser_annotation_groups.js`. El runner acepta `UBA_TEST_ORIGIN` para una instancia aislada.
+
+
+## Renderer y autores canónicos
+
+- Todo Markdown de fuentes, comentarios y conceptos pasa por `ViewerMarkdown`; DOMPurify 3.4.16 local elimina scripts, handlers, iframes y protocolos peligrosos antes de insertar HTML. KaTeX se ejecuta después. Falta de sanitizador: texto escapado. Conservar tablas, `details`, enlaces relativos y compatibilidad matemática histórica.
+- Medios manuales/fuente son referencias con procedencia; nunca inferir licencia. Video sólo enlace por acción. Imágenes reservan proporción y mantienen fallback dentro del mismo marco.
+- Mapas son datos acotados (`nodes`/`edges`); construir SVG por DOM seguro y mantener relaciones textuales. No aceptar SVG del modelo.
+- Fichas únicas en `carrera/autores/<id>.json`, versión 1 y `draft|reviewed`; sólo reviewed se inyecta. Ediciones globales con revisión, respaldo, conflicto visible y sincronización entre pestañas. No persistir anotaciones sintéticas en `.meta/` ni fuente; no repetir biografías en modo 8.
+- Matching Unicode con offsets originales: excluir código, fórmulas y UI; conservar enlaces. Personal + autor ofrece elección explícita. Arcoíris estático comparte `t`; ninguna acción quita una aparición. Acceso de teclado agrupado por autor, sin 300 tab stops.
+
+
+### Generaciones de audio y reproducción directa
+
+`audio_settings.py` guarda preferencias futuras con revisión y respaldo; guardar nunca llama TTS. `speech_document.py` extrae estructuralmente sólo para generaciones nuevas: tablas y notas inequívocas según política, números y notas ambiguas preservados. La vista previa es pura. El mapa registra bloques renderizados y offsets Unicode del texto hablado; los rangos manuales son offsets del Markdown original.
+
+`audio_generations.py` mantiene UUIDs bajo `generations/` y un índice atómico. La caché histórica es `legacy` virtual: reproducir no mueve, migra ni sobrescribe MP3, timestamps o manifiestos. Activar una versión nueva sólo tras preparar la primera parte. Reintentar utiliza el mismo request_id; configuración, fuente y comentarios quedan fijados en el manifiesto. Partes pendientes usan siempre los ajustes originales.
+
+El botón de audio reproduce la generación activa existente, aunque difieran configuración o fuente; sin caché prepara directamente una nueva generación con los ajustes actuales. No abre menú. PlaybackRate no cambia identidad. El botón «borrar narracion generada», con el mismo icono de audio en rojo, a la derecha de Cursor, aparece sólo si hay partes de audio preparadas: detiene la sesión y POST `/api/read-aloud-reset` retira exclusivamente el caché del documento y modo actual. Se comprueba la generación activa para evitar borrar cambios de otra pestaña; el caché retirado queda recuperable bajo `retired/`, fuera del lookup normal. El siguiente clic de audio genera de nuevo. Una sesión fija generation_id en manifiesto, audio, alineación y práctica; cambiar ajustes globales no la altera. La práctica usa exclusivamente el texto cacheado de la versión escuchada, incluyendo sus omisiones.
+
+El banco de muestras contiene las combinaciones Voz × Perfil a 1×, preparadas por solicitud explícita. «Probar voz» reproduce la combinación seleccionada desde el caché; si falta, ese botón permite prepararla. GET de muestra nunca genera. QA usa SDK y alineación simulados, archivos temporales y rutas de navegador interceptadas. Ejecutar `test_audio_versions.py` y `browser_audio_versions.js`; nunca generar voz paga ni ejecutar Whisper sobre bibliografía para probar estos flujos.
+
+
+### Recursos, alcance y tareas contextuales
+
+- Abrir recursos deriva un catálogo sin migrar archivos ni escribir metadata. Altas con revisión, destino validado, confirmación y sin sobrescritura. Rutas antiguas y versión Markdown permanecen accesibles.
+- HTML se sirve como proyección con CSP e iframe sin `allow-same-origin`; scripts del paquete siguen funcionando. Nunca aceptar comandos arbitrarios por postMessage: verificar contentWindow, tipo, recurso y path contra enlaces validados del servidor. POST/PUT de origen opaco se rechazan. No prometer aislamiento de cualquier navegación maliciosa ni modificar el original para obtenerlo.
+- Porcentajes sólo con requisito obligatorio, alcance confirmado y procedencia; faltantes y omitidos cuentan en el denominador. Un estado del documento no se hereda a un recorte. No modificar manifiestos académicos para producir un porcentaje.
+- Historial: diez por página, filtros reinician/clampan página, null sigue ausente. Agregados completos independientes de paginación y no inferir correspondencia de preguntas con un parcial.
+- Actividad opt-in inicialmente apagada, lotes acotados e IDs idempotentes; presencia/audio aproximados, sin cuerpos de fuentes/respuestas ni cambios automáticos de estados. Continuar funciona sin actividad. Borrar actividad sólo con acción explícita y no toca historial.
+- Duda → TODO requiere revisión y guardado explícito. Cancelar no escribe. Enlace al ID del comentario; completar conserva sublistas. Ahora hasta tres por materia, sin recomendaciones automáticas. Revisión protege TODO y selección; títulos iguales no deben cambiar la identidad de una selección al editar/borrar otra tarea.
+- QA de escrituras en temporales o interceptadas: `test_organization.py`, `progress_model.test.cjs`, `browser_organization.js`, `browser_resource_html.js`; repetir `browser_audio_versions.js` cuando cambie continuidad/reproductor.
+
+
+## Biblioteca, sesiones, TPs y configuración de prompts
+
+Catálogos locales de sólo lectura: agrupar formatos por carpeta + stem, preservar ediciones distintas, validar rutas públicas y no seguir symlinks privados. Una cubierta ausente conserva título y enlaces accesibles. Filtros multidimensionales combinan AND entre dimensiones y OR dentro de cada una; volver del libro restaura URL y vista. Alcance de un recorte no acredita el libro completo.
+
+Cursada deriva sesiones del índice, deduplica por fecha/tipo y agrupa partes de audio; no inventa sesiones vacías. Tema desconocido se informa. TPs resuelve destinos Markdown relativos al índice y rutas legacy; enunciado y desarrollo son distintos. Optativo no se transforma en obligación vencida y archivo disponible no confirma entrega. Mantener acceso a índices originales.
+
+PROMPTS muestra una tabla de dos columnas (archivo y descripción), con los JSON/Markdown reales de la materia y los compartidos. Un clic abre sólo «Volver a los prompts», el contenido completo en un único textarea y «Guardar cambios»; no exige revisar una vista previa ni elegir campos internos. Volver a la tabla conserva borradores por archivo. `prompt_files.py` limita rutas a `prompts/`, excluye archivos ocultos y symlinks, limita tamaño y compara la revisión de bytes bajo lock. JSON de funciones conocidas conserva validadores de esquema, IDs y placeholders de `prompt_config.py`; JSON adicional requiere sintaxis finita y ausencia de credenciales. Markdown se guarda como texto exacto. Respaldo de configuraciones conocidas en `.meta/.backups/prompt-config/`; otros archivos en `.meta/.backups/prompt-files/`. 409 mantiene el borrador y permite ver el contenido guardado para comparar antes de reintentar. Guardar nunca llama a IA ni regenera contenido. La API anterior de configuraciones, preview y respaldos sigue disponible para compatibilidad.
+
+QA del catálogo/editor: `test_prompt_files.py` y `browser_increment5.js`; archivos temporales o escrituras interceptadas.
+
+QA: `test_increment5.py`, `browser_increment5.js` y regresión de versiones de audio; escrituras temporales/interceptadas y proveedores simulados. Muestra paga sólo por botón explícito con consumo visible; vista previa y guardado nunca llaman al proveedor.
+
+## Integración 6/7
+
+Zen conserva el mismo lector y ofrece sólo «Índice», con el botón arriba a la izquierda y entradas como enlaces jerárquicos. No hay anillas ni opciones de papel. Escape cierra primero el índice; Z cierra el índice y sale de Zen aunque el panel esté abierto. La salida fullscreen sincroniza Zen. No reemplazar texto ni añadir trabajo por palabra de audio. `DialogManager.active()` incluye `dialog[open]` para suspender seguimiento de audio durante modales. Navegar cierra cajones y pilotos.
+
+Super Guía filtra el índice sin desmontar preguntas; jobs sólo actualizan avisos hasta carga explícita. Corregir claves conserva original y marca UI fuera del mapa de texto. Un retorno por comentario abre `details` ancestros antes de enfocar; apariciones de autor se enfocan tras anotaciones y marcas sintéticas.
+
+QA hermético en `browser_increment67.js` y `browser_annotation_groups.js`: móvil/escritorio, claro/oscuro, Zen, zoom CSS 200%, reduced-motion, teclado/fullscreen y recorrido completo con audio simulado. No confundir esta validación con reproducción acústica real ni zoom nativo del SO.
+
+### Correcciones de UX del 02/10/2026
+
+- `static/screens.css` unifica jerarquía, espaciado, botones, filtros y tarjetas de las pantallas de organización. No suplir un filtro roto con un cambio cosmético. Selectores mejorados transforman labels en `.learning-select-field`; estilizar esa estructura real. `[hidden]` debe prevalecer sobre `display` de botones.
+- Toda la app: ocultar barras con `scrollbar-width:none` y `::-webkit-scrollbar`, sin desactivar overflow ni el desplazamiento. Incluye menú, lector, tablas, diálogos y editores. Conservar teclado, trackpad y rueda.
+- HOME: título Retomar grande/negrita; fichas, anotaciones y calendario son hijos directos full width. Parcial activo separado de navegación, selección explícita persistente y default cronológico. Índices administrativos no sustituyen la lectura de Retomar.
+- Progreso: catálogos legacy por etiquetas también cuentan documentos. No mostrar 0/0 como progreso si no existe una lista. Práctica se identifica como agregada de materia; no atribuir notas al parcial sin evidencia. Conserva diez intentos por página.
+- Anotaciones: después de cada await al cargar prompts/anotaciones, validar lector vigente antes de consultar, aplicar o presentar errores. Navegar fuera nunca solicita `/api/annotations?repo=null&path=null` ni cambia estado del nuevo lector.
+- Portadas remotas curadas por autor/título y ruta exacta, fuente enlazada, carga progresiva con título visible, fallback a miniatura local. GET de miniatura permite destino imagen del mismo origen sin habilitar otros APIs a iframes/orígenes opacos.
+- Regresiones: `browser_ux_repair.js`, `test_ux_repair.py`, suites de organización, incrementos 5/6/7, audio, comentarios y HTML aislado. Los fixtures se adaptan a etiquetas/ubicaciones nuevas; no se eliminan verificaciones de persistencia, conflictos ni conservación de fuentes.
+
+### Ajustes de audio y muestras de voces
+
+Los cambios de voz, perfil, velocidad y omisiones se guardan automáticamente sin sintetizar documentos. El cliente agrupa cambios rápidos, guarda en orden con la revisión devuelta y conserva el borrador ante fallos o conflictos. «Reintentar guardado» recupera la revisión actual para guardar el borrador. «Recargar ajustes» no descarta cambios pendientes. La velocidad se elige con un dropdown compacto. No repetir la selección ni mostrar un aviso de guardado exitoso; mostrar fallos conservando el borrador.
+
+«Probar voz» reproduce una única muestra de la combinación seleccionada. El banco contiene las 13 voces × 3 perfiles a velocidad 1× y tiene identidad estable por modelo, instrucciones, versión de perfil y texto. Se almacena separado de los documentos en `.meta/read_aloud/samples/`, ruta lógica `voice-profile-bank-v1.md`. GET `/api/audio-samples` sólo informa disponibilidad; GET `/api/audio-profile-sample-audio` sólo lee caché. POST `/api/audio-profile-sample` prepara una muestra faltante por acción explícita. Preparación completa: `PYTHONPATH=viewer python3 -c 'from pathlib import Path; import audio_samples; print(audio_samples.prepare_all(Path.cwd()))'`. Repetir reutiliza los archivos existentes; un caché inválido se conserva y devuelve error. Cambiar de selección, pestaña o cerrar ajustes detiene la muestra. Los documentos usan reproducción directa y un botón separado para retirar el caché antes de regenerar.
+
+QA: `test_audio_samples.py`, `browser_audio_settings.js` y `browser_audio_versions.js`. Las pruebas del navegador interceptan escrituras para conservar las preferencias reales.
+
+### Catálogo de autores y controles de lectura
+
+Altas y actualizaciones deben seguir [el procedimiento de fichas](../../carrera/autores/README.md#agregar-o-actualizar-una-ficha), incluyendo revisión, aliases, fuentes y medios. Retrato cerrado de 230 px sin borde ni margen interno; «...» sin borde. No mostrar «Ficha revisada», el párrafo introductorio sobre extractos seleccionados, filenames o enlaces de créditos junto a la imagen; conservar fuentes/licencias al final de la ficha.
+
+Fichas de autores: Markdown canónico en `body_md`, con atribución y medios remotos cuando se importan de Wikipedia. No editar cachés o anotaciones para cambiar estas fichas. El catálogo usa vistas de 360 px de altura de contenido y «...» para expandir cada ficha independientemente; el popup del lector conserva el contenido completo. El buscador se separa 24 px de las fichas. Priorizar coincidencias en nombre/aliases; si no existen, buscar en el contenido. Reaplicar el filtro cuando llega el contenido de las fichas. Un enlace enfocado dentro del contenido recortado expande la ficha para que el foco sea visible.
+
+Modo 8: el contador se alinea con el disparador del filtro, sin heredar la altura completa de su etiqueta. Índice de Zen sólo muestra enlaces a encabezados; conservar el lector y sus nodos. Z con el índice abierto cierra el diálogo y sale de Zen en la misma acción.
+
+### Continuidad de la narración entre páginas impresas
+
+Para generaciones nuevas, `speech_document.extract` elimina los marcadores `.ocr-page` y sus separadores adyacentes. Une los párrafos que continúan una frase sin puntuación final a través de ese salto físico, conservando títulos, listas, párrafos completos y números académicos. El manifiesto registra `pagination_flow_version: 1`, los párrafos efectivos y su mapa de offsets. No modifica el Markdown ni regenera caché existente. Las etiquetas visuales usan `pag. ` mediante CSS para preservar el número original utilizado por navegación, bookmarks y restauración de página. QA en `test_audio_versions.py`, sin síntesis paga.

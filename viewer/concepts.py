@@ -21,7 +21,9 @@ except ImportError as exc:  # pragma: no cover - actionable CLI error
         "Faltan dependencias: instalá `markdown` y `beautifulsoup4`."
     ) from exc
 
-from generate import call_openai_json
+from generate import call_openai_json, generation_policy
+import annotation_store
+from storage import atomic_json
 
 
 DEFAULT_CONFIG_REL = "prompts/viewer_concepts.json"
@@ -144,20 +146,10 @@ def annotation_path(repo_root: Path, rel_path: str) -> Path:
 
 
 def load_sidecar(path: Path, rel_path: str) -> dict[str, Any]:
-    if not path.is_file():
-        return {"version": 1, "source": rel_path, "annotations": []}
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(payload, dict) or not isinstance(payload.get("annotations"), list):
-        raise ValueError(f"Sidecar inválido: {path}")
-    return payload
-
+    return annotation_store.read(path, rel_path)
 
 def atomic_write(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(f"{path.name}.tmp")
-    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temp.replace(path)
-
+    atomic_json(path, payload)
 
 def checkpoint_path(repo_root: Path, rel_path: str, source_text: str, config: dict[str, Any], instruction: str) -> Path:
     fingerprint = hashlib.sha256(
@@ -203,7 +195,9 @@ def generate_concepts(
         return summary
 
     batch_size = max(1, min(30, int(config.get("batch_size") or 10)))
-    generation = config["generation"]
+    generation = dict(config["generation"])
+    generation["system"] += "\n"+generation_policy(repo_root)["concepts"]
+    config={**config,"generation":generation}
     checkpoint = checkpoint_path(repo_root, rel, source_text, config, instruction)
     concepts_by_id: dict[str, str] = {}
     if checkpoint.is_file():
@@ -272,8 +266,7 @@ def generate_concepts(
                 "concept": concepts_by_id[item["id"]],
             }
         )
-    payload = {"version": 1, "source": rel, "annotations": preserved + generated}
-    atomic_write(sidecar_path, payload)
+    payload = annotation_store.write(sidecar_path, rel, preserved + generated, sidecar["revision"])
     if checkpoint.is_file():
         checkpoint.unlink()
         try:

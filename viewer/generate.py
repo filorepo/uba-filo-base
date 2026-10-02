@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import hashlib
+from concept_maps import validate_map, MAP_SCHEMA
+from media import source_references, resolve_output
 import os
 import re
 import ssl
@@ -14,7 +17,7 @@ from urllib.request import Request, urlopen
 PROMPTS_REL = "prompts/viewer_generate.json"
 SELECTION_PLACEHOLDER = "{{selection}}"
 SOURCE_PLACEHOLDER = "{{source}}"
-MAX_ITEMS = 4
+MAX_ITEMS = 12
 MAX_SELECTION = 24_000
 MAX_SOURCE_BYTES = 2_500_000
 OPENAI_URL = "https://api.openai.com/v1/responses"
@@ -67,6 +70,30 @@ def _slug(value: str) -> str:
     return slug
 
 
+def generation_policy(repo_root, *, overrides=None, global_config=None):
+    base = Path(__file__).resolve().parents[1] / "prompts/comment_generation.json"
+    policy = dict(global_config) if global_config is not None else json.loads(base.read_text(encoding="utf-8"))
+    if not isinstance(policy,dict): raise ValueError("Política de generación inválida")
+    override = repo_root / "prompts/comment_generation.json"
+    if overrides is not None or (override.resolve() != base.resolve() and override.is_file()):
+        custom=overrides if overrides is not None else json.loads(override.read_text(encoding="utf-8"))
+        if not isinstance(custom,dict): raise ValueError("Política de generación inválida")
+        policy.update(custom)  # Keys replace; items replace only additional actions.
+    if not isinstance(policy,dict) or policy.get('version')!=1 or any(not isinstance(policy.get(key),str) or not policy[key].strip() for key in ('system','concepts')):
+        raise ValueError('Política de generación inválida o versión no compatible')
+    if not isinstance(policy.get('items'),list): raise ValueError('Acciones adicionales inválidas')
+    seen=set()
+    for item in policy['items']:
+        if not isinstance(item,dict) or any(not isinstance(item.get(key),str) or not item[key].strip() for key in ('id','title','prompt')) or item['id'] in seen or _slug(item['id'])!=item['id'] or item.get('group') not in ('Entender','Relacionar','Organizar','Practicar'):
+            raise ValueError('Acción adicional inválida o duplicada')
+        seen.add(item['id'])
+    return policy
+
+
+def action_group(ident):
+    return "Relacionar" if ident in {"contrapunto","comparar","reconstruir_argumento"} else "Organizar" if ident in {"mapa_conceptual","resumen_seccion"} else "Practicar" if ident=="comprobar_comprension" else "Entender"
+
+
 def load_prompt_items(repo_root: Path) -> list[dict[str, str]]:
     path = repo_root / PROMPTS_REL
     if not path.is_file():
@@ -95,11 +122,18 @@ def load_prompt_items(repo_root: Path) -> list[dict[str, str]]:
         items.append({"id": ident, "title": title, "prompt": prompt})
         if len(items) >= MAX_ITEMS:
             break
+    policy=generation_policy(repo_root)
+    for entry in policy.get("items", []):
+        if len(items)>=MAX_ITEMS: break
+        if entry.get("id") in seen: continue
+        if not entry.get("id") or not entry.get("title") or not entry.get("prompt"): raise ValueError("Acción adicional inválida")
+        items.append(dict(entry)); seen.add(entry["id"])
+    for item in items: item["group"]=item.get("group") or action_group(item["id"])
     return items
 
 
 def public_prompt_items(repo_root: Path) -> list[dict[str, str]]:
-    return [{"id": it["id"], "title": it["title"]} for it in load_prompt_items(repo_root)]
+    return [{"id": it["id"], "title": it["title"], "group":it["group"]} for it in load_prompt_items(repo_root)]
 
 
 def _humanize_slug(slug: str) -> str:
@@ -551,21 +585,41 @@ def generate_markdown(
         return {
             "error": f"la selección supera {MAX_SELECTION} caracteres",
         }
-    items = load_prompt_items(repo_root)
-    chosen = next((it for it in items if it["id"] == item_id), None)
-    if chosen is None:
-        return {"error": "prompt no encontrado"}
-    source = build_source(repo_root, rel_path, selection, course_label)
-    user = compose_user_prompt(chosen["prompt"], selection, source.get("block") or "")
     try:
-        raw = _call_openai(SYSTEM, user)
+        items = load_prompt_items(repo_root)
+        chosen = next((it for it in items if it["id"] == item_id), None)
+        if chosen is None:
+            return {"error": "prompt no encontrado"}
+        source = build_source(repo_root, rel_path, selection, course_label)
+        user = compose_user_prompt(chosen["prompt"], selection, source.get("block") or "")
+        policy=generation_policy(repo_root)
+        source_file=_safe_repo_file(repo_root,rel_path) if rel_path else None
+        references=source_references(selection)
+        if source_file and source_file.suffix.lower()==".md" and source_file.stat().st_size<=MAX_SOURCE_BYTES:
+            references=source_references(selection+"\n"+source_file.read_text(encoding="utf-8"))
+        user += "\n\nReferencias suministradas (procedencia del documento; no certifican licencia):\n"+json.dumps(references,ensure_ascii=False)
+        user=user.replace("{{verified_media}}",json.dumps(references,ensure_ascii=False))
+        system=SYSTEM+"\n"+str(policy["system"])
+    except (OSError,ValueError) as exc:
+        return {"error":str(exc)}
+    concept_map=None
+    try:
+        if chosen["id"]=="mapa_conceptual":
+            generated=call_openai_json(system,user,schema_name="selection_concept_map",schema=MAP_SCHEMA)
+            raw=generated["markdown"]; concept_map=validate_map(generated["concept_map"])
+        else: raw = _call_openai(system, user)
         markdown = raw.strip() if chosen["id"] == "traducir" else demote_headings(raw, chosen["title"])
-    except RuntimeError as exc:
+        markdown=resolve_output(markdown,references)
+    except (RuntimeError, ValueError, KeyError) as exc:
         return {"error": str(exc)}
     out: dict[str, Any] = {
         "id": chosen["id"],
         "title": chosen["title"],
         "markdown": markdown,
+        "prompt_version": policy.get("version",1),
+        "source_hash":hashlib.sha256(selection.encode()).hexdigest(),
+        "config_hash":hashlib.sha256(json.dumps([policy,chosen],ensure_ascii=False,sort_keys=True).encode()).hexdigest(),
+        "concept_map":concept_map,
     }
     if source.get("label"):
         out["source_label"] = source["label"]

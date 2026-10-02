@@ -31,10 +31,11 @@ async (page) => {
   await page.route('**/api/**', intercept);
   try {
     await page.setViewportSize({width:1400,height:950});
-    await page.goto('http://127.0.0.1:8765/#/12001');
+    await page.goto('http://127.0.0.1:8765/#/12001/__progress__');
     await page.reload();
+    await page.locator('.settings-section>summary').click();
     await page.locator('.learning-recommendations [data-rec]').first().waitFor();
-    check(await page.locator('.learning-recommendations article').count() === 2, 'HOME suggests bounded 40-minute session');
+    check(await page.locator('.learning-recommendations article').count() === 2, 'Preparation suggests bounded 40-minute session');
     await page.locator('.learning-recommendations [data-rec]').first().click();
     await page.locator('#study-topic option').nth(1).waitFor({state:'attached'});
     check(await page.locator('#study-profile').inputValue() === 'written', 'recommendation opens matching modality');
@@ -56,7 +57,7 @@ async (page) => {
     check(requests.at(-1).body.parent_id === original && requests.at(-1).body.retry_kind === 'repair', 'repair linked to original attempt');
     check(await page.locator('#study-assistance').inputValue() === 'answer', 'repair marked answer seen');
     await page.keyboard.press('Escape');
-    await page.goto('http://127.0.0.1:8765/#/12012');
+    await page.goto('http://127.0.0.1:8765/#/12012/__progress__');await page.locator('.settings-section>summary').click();
     await page.locator('.learning-profile').waitFor({state:'attached'});
     check(await page.locator('.learning-profile option[value=workshop]').count() === 1, 'Fundamentos offers workshop');
     await page.locator('.learning-profile').selectOption('workshop', {force:true});
@@ -95,14 +96,14 @@ async (page) => {
     check(await page.evaluate(() => window.__qaTracksStopped > 0), 'microphone tracks released');
     check(await page.locator('#study-record').isDisabled(), 'evaluated attempt cannot be recorded over');
     await page.keyboard.press('Escape');
-    await page.goto('http://127.0.0.1:8765/#/12005');
+    await page.goto('http://127.0.0.1:8765/#/12005/__progress__');await page.locator('.settings-section>summary').click();
     await page.locator('.logic-lab summary').click();
     await page.locator('.logic-premises').fill('P -> Q\nQ');
     await page.locator('.logic-conclusion').fill('P');
     await page.locator('.logic-check').click();
     check((await page.locator('.logic-result').textContent()).includes('P=F, Q=V'), 'local logical counterexample');
     await page.goto('http://127.0.0.1:8765/#/12001/__progress__');
-    await page.locator('#progress-learning .learning-cell').first().waitFor();
+    await page.locator('.settings-section>summary').click();await page.locator('#progress-learning .learning-cell').first().waitFor();
     check(await page.locator('.learning-cell').count() === 84, 'program matrix 14 topics × 6 skills');
     await page.setViewportSize({width:390,height:844});
     await page.waitForTimeout(350);

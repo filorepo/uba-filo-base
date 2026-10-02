@@ -94,3 +94,11 @@ node viewer/tests/run_browser_smoke.cjs /ruta/a/playwright_cli.sh browser_learni
 La prueba de navegador bloquea/intercepta los POST de API: no genera preguntas pagas ni escribe en el historial académico real. Probar también el smoke de audio/lectura del contrato de calidad. No regenerar guías o conceptos como efecto colateral de probar la UI.
 
 Los planes por parcial confirmado, simulacros completos, OCR de manuscritos y pausas de práctica en audio se implementaron como extensión. Su configuración, esquema, flujo de recuperación y pruebas están en [entrenamiento de examen](entrenamiento-examen.md). No confundir su implementación con una validación empírica de las notas IA.
+
+## Pilotos contextuales opt-in (incremento 7)
+
+Repasar un comentario conserva ID, ruta y hash; el cuerpo se oculta hasta revelar. La autoevaluación voluntaria fácil/difícil/más adelante agrega eventos en `.meta/context_review.json`, usa `learning.review_days` y permanece independiente de notas/progreso académico. Comentario editado o fuente perdida se señala. No convertir todos los comentarios en tarjetas.
+
+Práctica desde comentario requiere acción explícita y reutiliza `study.py`: `comment_origin` valida comentario/fuente y registra ayuda vista; la fuente del intento es la del comentario. Reintentar preserva origen y crea otro intento. Volver abre la fuente y el comentario por ID estable. La reconstrucción de argumentos se solicita con premisas, conclusión y objeciones en este motor compartido, sin otra rúbrica.
+
+El cuaderno proyecta sólo hallazgos cuya `evidence_quote` está literalmente en `evidence.excerpt`. Los presenta como interpretación por revisar, no errores ya confirmados. Preserva `score: null` y notas históricas. La utilidad sostenida del repaso requiere valoración personal; la suite comprueba contratos y seguridad de datos, no mejora pedagógica.

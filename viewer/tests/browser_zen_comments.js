@@ -11,6 +11,8 @@ async (page) => {
     await mark.waitFor();
     await page.mouse.move(1, 1);
     await mark.evaluate(el => el.scrollIntoView({block:'center'}));
+    // Scrolling intentionally suppresses automatic hover for 180 ms.
+    await page.waitForTimeout(200);
     await mark.hover({force:true});
     await mark.dispatchEvent('mouseover');
     await page.locator('#ann-hover-body .reader').waitFor({state:'attached'});

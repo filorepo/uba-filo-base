@@ -24,11 +24,11 @@ _jobs_guard = threading.Lock()
 _jobs = set()
 
 
-def config(root):
-    cfg = json.loads(CONFIG.read_text())
+def config(root, *, overrides=None, global_config=None):
+    cfg = dict(global_config) if global_config is not None else json.loads(CONFIG.read_text())
     override = root / "prompts/training.json"
-    if override.is_file():
-        custom = json.loads(override.read_text())
+    if overrides is not None or override.is_file():
+        custom = overrides if overrides is not None else json.loads(override.read_text())
         if not isinstance(custom, dict):
             raise ValueError("training.json debe ser un objeto")
         for key, value in custom.items():
@@ -373,7 +373,9 @@ def audio_question(root, base_root, repo, body, course_label=""):
     if not source or source.suffix != ".md":
         raise ValueError("Documento de audio inválido")
     path = source.relative_to(root.resolve()).as_posix()
-    manifest = json.loads((read_aloud._cache_dir(base_root, repo, path) / "manifest.json").read_text())
+    from audio_generations import read_manifest
+    generation_id=body.get("generation_id") or "legacy"
+    manifest=read_manifest(base_root,repo,path,generation_id)
     part = body.get("part")
     if type(part) is not int or not 0 <= part < len(manifest["chunks"]):
         raise ValueError("Fragmento de audio inválido")
@@ -382,7 +384,7 @@ def audio_question(root, base_root, repo, body, course_label=""):
         raise ValueError("Caché de audio inválido")
     return study.create_question(root, repo_id=repo, course_label=course_label or repo, complexity=study.load_config(root)["default_complexity"],
         source_path=path, focus="Recuperación del fragmento escuchado", skill_id="explain", time_budget=5,
-        audio_passage=passage, audio_part=part, extra_instruction=config(root)["audio"]["instruction"])
+        audio_passage=passage, audio_part=part, audio_generation_id=generation_id, extra_instruction=config(root)["audio"]["instruction"])
 
 
 @study.public_operation
@@ -394,7 +396,9 @@ def audio_round(root, base_root, repo, body, course_label=""):
     if not source or source.suffix.lower() != ".md":
         raise ValueError("Documento de audio inválido")
     path = source.relative_to(root.resolve()).as_posix()
-    manifest = json.loads((read_aloud._cache_dir(base_root, repo, path) / "manifest.json").read_text())
+    from audio_generations import read_manifest
+    generation_id=body.get("generation_id") or "legacy"
+    manifest=read_manifest(base_root,repo,path,generation_id)
     paragraphs = read_aloud.listening_paragraphs(manifest, source)
     start, end = body.get("start"), body.get("end")
     if type(start) is not int or type(end) is not int or not 0 <= start <= end < len(paragraphs):
@@ -403,12 +407,12 @@ def audio_round(root, base_root, repo, body, course_label=""):
     passage = text.encode("utf-16-le")[paragraphs[start]["start"] * 2:paragraphs[end]["end"] * 2].decode("utf-16-le")
     if not passage.strip() or len(passage) > 40000:
         raise ValueError("El tramo no tiene texto o es demasiado extenso (máximo 40.000 caracteres)")
-    meta = {"id": ident, "start": start, "end": end, "path": path, "sha256": learning.digest(passage)}
+    meta = {"id": ident, "start": start, "end": end, "path": path, "sha256": learning.digest(passage), "generation_id":generation_id}
     # Separate lock from the history lock: grading/other practices remain available.
     with file_lock(root / ".meta" / ("audio-round-" + ident)):
         old = [a for a in study.load_progress(root)["attempts"] if a.get("audio_round", {}).get("id") == ident]
         if old:
-            if any(any(a["audio_round"].get(k) != v for k, v in meta.items()) for a in old):
+            if any(any(a["audio_round"].get(k, "legacy" if k == "generation_id" else None) != v for k, v in meta.items()) for a in old):
                 raise ValueError("La ronda ya corresponde a otro tramo")
             return {"attempts": [study._public_attempt(a, include_key=a.get("status") == "evaluated") for a in sorted(old, key=lambda a: a["audio_slot"])]}
         cfg = config(root)

@@ -81,6 +81,7 @@ La API devuelve Structured Outputs con un concepto por `id`. No describir una fo
 ## Reglas editoriales
 
 - Un concepto expresa la operación central del párrafo: tesis, distinción, argumento, función, problema o dato relevante.
+- La política compartida `prompts/comment_generation.json` añade al sistema un criterio de sujeto + relación + objeto (12–32 palabras orientativas). Un concepto expresa qué afirma, distingue o fundamenta el pasaje, sin reducirlo a nombres. Su hash forma parte del checkpoint; no regenera conceptos existentes.
 - Debe poder sustituir visualmente al párrafo durante el estudio; normalmente una oración precisa, no un resumen mecánico.
 - No agregar información externa ni volver certeza una cautela filológica.
 - Conservar términos técnicos, loci y atribuciones solo cuando el párrafo los sustenta.

@@ -820,10 +820,10 @@ def parse_tps_md(text: str) -> list[dict[str, Any]]:
             in_table = True
             col = {
                 "id": _header_index(head, "id", "tp", "consigna") or 0,
-                "enunciado": _header_index(head, "enunciado") or 1,
-                "entrega": _header_index(head, "entrega") or 2,
-                "tema": _header_index(head, "tema") or 3,
-                "estado": _header_index(head, "estado") or 4,
+                "enunciado": _header_index(head, "enunciado") if _header_index(head, "enunciado") is not None else 1,
+                "entrega": _header_index(head, "entrega") if _header_index(head, "entrega") is not None else 2,
+                "tema": _header_index(head, "tema") if _header_index(head, "tema") is not None else 3,
+                "estado": _header_index(head, "estado") if _header_index(head, "estado") is not None else 4,
                 "path": _header_index(head, "path", "ruta") if _header_index(head, "path", "ruta") is not None else 5,
             }
             continue
@@ -843,7 +843,11 @@ def parse_tps_md(text: str) -> list[dict[str, Any]]:
         due = cell("entrega")
         tema = cell("tema")
         estado = cell("estado") or "pendiente"
-        path = cell("path") or "tps/README.md"
+        path_cell = cell("path") or "tps/README.md"
+        path_link = re.fullmatch(r"\[([^\]]+)\]\(([^)]+)\)", path_cell)
+        path = path_link.group(2).strip() if path_link else path_cell
+        from coursework import normalize_path
+        path = normalize_path("tps/README.md", path) or path.strip("`")
         if not tid and not tema:
             continue
         iso_due = due if ISO_DATE_RE.match(due) else None
@@ -872,7 +876,16 @@ def load_tps(root: Path) -> list[dict[str, Any]]:
     if not path.is_file():
         return []
     try:
-        return parse_tps_md(path.read_text(encoding="utf-8"))
+        rows=parse_tps_md(path.read_text(encoding="utf-8"))
+        from coursework import index_link
+        for row in rows:
+            ref=index_link(root,'tps/README.md',row['path'])
+            if ref and ref.get('path'):
+                row['path']=ref['path']
+                folder=root/ref['path'];folder=folder if folder.is_dir() else folder.parent
+                index=folder/'README.md';text=index.read_text() if index.is_file() else ''
+                row['requirement']='optional' if re.search(r'\|\s*(?:Modalidad|Tipo|Carácter)\s*\|\s*(?:\*\*)?Optativ[oa]',text,re.I) else 'unknown'
+        return rows
     except OSError:
         return []
 

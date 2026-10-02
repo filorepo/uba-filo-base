@@ -31,11 +31,11 @@ def words(text):
     return set(re.findall(r"[a-z0-9]{3,}", normalized(text))) - STOP
 
 
-def config(root):
-    value = json.loads(DEFAULT_CONFIG.read_text(encoding="utf-8"))
+def config(root, *, overrides=None, global_config=None):
+    value = dict(global_config) if global_config is not None else json.loads(DEFAULT_CONFIG.read_text(encoding="utf-8"))
     override = root / "prompts/learning.json"
-    if override.is_file():
-        custom = json.loads(override.read_text(encoding="utf-8"))
+    if overrides is not None or override.is_file():
+        custom = overrides if overrides is not None else json.loads(override.read_text(encoding="utf-8"))
         if not isinstance(custom, dict):
             raise ValueError("prompts/learning.json debe contener un objeto JSON")
         value.update(custom)

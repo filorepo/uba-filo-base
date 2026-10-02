@@ -20,6 +20,16 @@
       "id": "contrapunto",
       "title": "Contrapunto",
       "prompt": "Presentá opiniones contrarias reconocidas a la idea del pasaje. Primero formulá con precisión la tesis que se cuestiona; después ofrecé hasta dos contrapuntos identificando autor, corriente o argumento ampliamente documentado, y explicá en qué discrepan y qué respondería razonablemente el texto si hay base para ello. Diferenciá objeciones explícitas en el documento de contrapuntos externos. Si no podés identificar con confianza una postura reconocida, decilo y exponé una tensión conceptual sin atribución inventada. Markdown con subtítulos breves y, si ayuda, tabla de posiciones. Sin citas textuales ni referencias bibliográficas inventadas.\n\nPasaje:\n{{selection}}"
+    },
+    {
+      "id": "diccionario",
+      "title": "Diccionario",
+      "prompt": "Escribí una entrada de diccionario para el término seleccionado, en español claro y preciso. Definí su significado en el contexto del documento abierto; si tiene varios sentidos relevantes, distinguílos brevemente. Indicá matices técnicos o filosóficos solo cuando el contexto los sostenga. No inventes etimologías, citas, fuentes ni atribuciones. La salida debe ser una descripción de diccionario, sin encabezado que repita el nombre de la acción.\n\nTérmino seleccionado:\n{{selection}}"
+    },
+    {
+      "id": "explicacion_corta",
+      "title": "Explicación Corta",
+      "prompt": "Explicá brevemente el texto seleccionado en español claro, con un máximo estricto de dos párrafos. Conservá la idea central y el matiz necesario; no agregues títulos, listas, citas inventadas ni información que el contexto no sostenga.\n\nTexto seleccionado:\n{{selection}}"
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "model": "gpt-4o-mini-tts-2025-12-15",
+  "voice": "coral",
+  "profile": "academic",
+  "profile_version": 1,
+  "instructions": "Read the supplied text faithfully in its original language. Use a clear, natural, unhurried academic narration. Do not add, summarize, or omit content. Pronounce names, Greek terms, and technical vocabulary carefully.",
+  "speed": 1.0,
+  "generation_id": "56b75edb-fe74-5b44-b331-981df25b8552",
+  "ready": false,
+  "version": 2,
+  "repo": "samples",
+  "path": "voice-profile-bank-v1.md",
+  "created_at": "2026-10-02T12:57:21.185438+00:00",
+  "chunks": [
+    "La filosofía examina las razones de nuestras afirmaciones. Una distinción precisa permite comprender el argumento. Heráclito, Sócrates, Platón y Aristóteles invitan a leer con atención, sin confundir una pregunta con su respuesta."
+  ]
+}

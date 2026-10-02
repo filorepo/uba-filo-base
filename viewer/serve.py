@@ -30,7 +30,23 @@ from content_tags import (
     paths_for_tags,
     save_store as save_content_tags,
 )
+import authors
+import audio_settings
+import audio_samples
+import audio_generations
+from speech_document import extract as extract_speech
+import annotation_store
 import reading_list
+import resources
+import library
+import coursework
+import guide_editor
+import context_review
+import prompt_files
+import prompt_config
+import exams as exam_catalog
+import task_context
+import study_activity
 from generate import generate_markdown, public_prompt_items
 from export_docx import DOCX_MIME, export_markdown_file
 from home import (
@@ -66,6 +82,7 @@ from super_guide import public_status as public_super_guide_status, start_genera
 from comment_audio import comment_audio_source
 from read_aloud import generate_part as generate_read_aloud_part
 from read_aloud import generate_alignment as generate_read_aloud_alignment
+from read_aloud import markdown_to_speech_text
 from read_aloud import prepare_manifest as prepare_read_aloud_manifest
 from read_aloud import public_manifest as public_read_aloud_manifest
 from storage import atomic_json, atomic_text
@@ -145,6 +162,18 @@ def repo_map() -> dict[str, dict[str, Any]]:
             "exists": root.is_dir(),
         }
     return out
+
+
+def audio_source(repo,rel,mode):
+    source=safe_resolve(repo,rel);info=repo_map().get(repo)
+    if not info or source is None or not source.is_file() or source.suffix.lower()!='.md':raise ValueError('Documento Markdown de audio no encontrado')
+    key=source.relative_to(info['root']).as_posix()
+    if mode not in ('text','comments'):raise ValueError('Modo de audio inválido')
+    if mode=='comments':
+        annotations=load_annotations(repo,key)
+        if 'error' in annotations:raise ValueError(annotations['error'])
+        source=comment_audio_source(source,annotations.get('annotations',[]));key+='\0comments'
+    return source,key
 
 
 def json_bytes(payload: Any, status: int = 200) -> tuple[int, bytes, str]:
@@ -383,112 +412,34 @@ def meta_rel_path(repo_id: str, meta: Path) -> str:
 def load_annotations(repo_id: str, rel: str) -> dict[str, Any]:
     source, meta, err = annotations_paths(repo_id, rel)
     if err or source is None or meta is None:
-        return {"error": err or "not found", "repo": repo_id, "path": rel}
-    rel_norm = str(source.relative_to(repo_map()[repo_id]["root"])).replace("\\", "/")
-    meta_rel = meta_rel_path(repo_id, meta)
-    if not meta.is_file():
-        return empty_annotations(rel_norm, meta_rel)
+        return {"error": err or "not found"}
+    rel_norm = source.relative_to(repo_map()[repo_id]["root"]).as_posix()
     try:
-        payload = json.loads(meta.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        return {"error": f"invalid annotations file: {exc}", "repo": repo_id, "path": rel}
-    if not isinstance(payload, dict):
-        return empty_annotations(rel_norm, meta_rel)
-    anns = payload.get("annotations")
-    if not isinstance(anns, list):
-        anns = []
-    try:
-        version = int(payload.get("version") or 1)
-    except (TypeError, ValueError):
-        version = 1
-    return {
-        "version": version,
-        "source": rel_norm,
-        "meta": meta_rel,
-        "annotations": [a for a in anns if isinstance(a, dict)],
-    }
+        return {**annotation_store.read(meta, rel_norm, repo_id), "meta": meta_rel_path(repo_id, meta)}
+    except (OSError, ValueError) as exc:
+        return {"error": f"invalid annotations file: {exc}", "code": "annotation_invalid"}
 
 
-def _clean_annotation(item: dict[str, Any]) -> dict[str, Any] | None:
-    typ = item.get("type")
-    quote = item.get("quote")
-    ident = str(item.get("id") or "").strip()
-    if typ not in ANN_TYPES or not ident or not isinstance(quote, str) or not quote:
+def _clean_annotation(item):
+    try:
+        return annotation_store.clean(item)
+    except ValueError:
         return None
-    rec: dict[str, Any] = {
-        "id": ident,
-        "type": typ,
-        "quote": quote,
-        "prefix": str(item.get("prefix") or ""),
-        "suffix": str(item.get("suffix") or ""),
-        "created": str(item.get("created") or ""),
-        "updated": str(item.get("updated") or ""),
-    }
-    if typ == "comment":
-        rec["comment"] = str(item.get("comment") or "")
-    elif typ == "concept":
-        concept = str(item.get("concept") or "").strip()
-        if not concept:
-            return None
-        rec["concept"] = concept
-        source_quote = str(item.get("source_quote") or "").strip()
-        if source_quote:
-            rec["source_quote"] = source_quote
-    return rec
 
 
 def save_annotations(repo_id: str, rel: str, body: Any) -> dict[str, Any]:
     source, meta, err = annotations_paths(repo_id, rel)
     if err or source is None or meta is None:
-        return {"error": err or "not found", "repo": repo_id, "path": rel}
-    if not isinstance(body, dict):
-        return {"error": "body must be a JSON object", "repo": repo_id, "path": rel}
-    raw_list = body.get("annotations")
-    if raw_list is None:
-        raw_list = []
-    if not isinstance(raw_list, list):
-        return {"error": "annotations must be a list", "repo": repo_id, "path": rel}
-
-    cleaned: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for item in raw_list:
-        if not isinstance(item, dict):
-            continue
-        rec = _clean_annotation(item)
-        if rec is None or rec["id"] in seen:
-            continue
-        seen.add(rec["id"])
-        cleaned.append(rec)
-
-    root: Path = repo_map()[repo_id]["root"]
-    rel_norm = str(source.relative_to(root)).replace("\\", "/")
-    meta_rel = meta_rel_path(repo_id, meta)
-
-    if not cleaned:
-        if meta.is_file():
-            try:
-                meta.unlink()
-            except OSError as exc:
-                return {"error": str(exc), "repo": repo_id, "path": rel}
-        _prune_empty_meta_dirs(meta, root)
-        return empty_annotations(rel_norm, meta_rel)
-
-    payload = {
-        "version": 1,
-        "source": rel_norm,
-        "annotations": cleaned,
-    }
+        return {"error": err or "not found"}
+    if not isinstance(body, dict) or not isinstance(body.get("base_revision"), str):
+        return {"error": "base_revision requerida; recargá las anotaciones antes de guardar", "code": "annotation_invalid"}
+    rel_norm = source.relative_to(repo_map()[repo_id]["root"]).as_posix()
     try:
-        atomic_json(meta, payload)
-    except OSError as exc:
-        return {"error": str(exc), "repo": repo_id, "path": rel}
-
-    return {
-        "version": 1,
-        "source": rel_norm,
-        "meta": meta_rel,
-        "annotations": cleaned,
-    }
+        return {**annotation_store.write(meta, rel_norm, body.get("annotations"), body["base_revision"], repo_id), "meta": meta_rel_path(repo_id, meta)}
+    except RuntimeError:
+        return {"error": "Las anotaciones cambiaron en otra pestaña. Conservá tu borrador y recargá antes de guardar.", "code": "annotation_conflict"}
+    except (OSError, ValueError) as exc:
+        return {"error": str(exc), "code": "annotation_invalid"}
 
 
 def edit_markdown_selection(repo_id: str, rel: str, body: Any) -> dict[str, Any]:
@@ -751,9 +702,23 @@ class ViewerHandler(BaseHTTPRequestHandler):
 
     def do_GET(self, head_only: bool = False) -> None:  # noqa: N802
         parsed = urllib.parse.urlparse(self.path)
+        # Opaque resources cannot call app APIs by fetching, navigating their
+        # iframe or loading a side-effecting endpoint as an image/script.
+        restricted=self.headers.get('Origin')=='null' or self.headers.get('Sec-Fetch-Dest') in {'iframe','image','script','style','font','object','embed'}
+        cover_image=parsed.path=='/api/library-cover' and self.headers.get('Origin')!='null' and self.headers.get('Sec-Fetch-Dest')=='image' and self.headers.get('Sec-Fetch-Site')=='same-origin'
+        if restricted and not cover_image and parsed.path.startswith('/api/') and parsed.path not in {'/api/resource-html','/api/resource-asset'}:
+            self._send_json({'error':'Contenido aislado no puede consultar APIs de la aplicación'},403);return
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
 
+        if path in ('/api/guide-editor','/api/context-review','/api/error-notebook'):
+            try:
+                repo=(qs.get('repo') or [''])[0];info=repo_map().get(repo)
+                if not info or not info['exists'] or (path=='/api/guide-editor' and repo not in SUPER_GUIDE_REPOS):raise ValueError('Materia no habilitada')
+                payload=guide_editor.catalog(info['root']) if path=='/api/guide-editor' else context_review.catalog(info['root']) if path=='/api/context-review' else context_review.errors(info['root'])
+                self._send_json(payload)
+            except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
+            return
         if path == "/api/repos":
             repos = []
             for r in repo_map().values():
@@ -835,6 +800,52 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload, status)
             return
 
+        if path == '/api/library-cover':
+            try:
+                info=repo_map().get((qs.get('repo') or [''])[0])
+                if not info or not info['exists']:raise ValueError('Materia no encontrada')
+                self._send(200,library.thumbnail(info['root'],(qs.get('path') or [''])[0]),'image/jpeg',{'X-Content-Type-Options':'nosniff'})
+            except (ValueError,OSError,subprocess.TimeoutExpired) as exc:self._send_json({'error':str(exc)},400)
+            return
+
+        if path in ('/api/library','/api/cursada','/api/tps','/api/prompt-configs','/api/prompt-config','/api/prompt-files','/api/prompt-file'):
+            try:
+                repo=(qs.get('repo') or [''])[0];info=repo_map().get(repo)
+                if not info or not info['exists']:raise ValueError('Materia no encontrada')
+                root=info['root']
+                if path=='/api/library':payload=library.catalog(root)
+                elif path=='/api/cursada':payload=coursework.sessions(root)
+                elif path=='/api/tps':payload=coursework.tps(root)
+                elif path=='/api/prompt-files':payload=prompt_files.inventory(BASE_REPO,root)
+                elif path=='/api/prompt-file':payload=prompt_files.read(BASE_REPO,root,(qs.get('scope') or [''])[0],(qs.get('path') or [''])[0])
+                elif path=='/api/prompt-configs':payload=prompt_config.inventory(BASE_REPO,root)
+                elif qs.get('restore_revision'):payload=prompt_config.read_backup(BASE_REPO,root,(qs.get('key') or [''])[0],(qs.get('scope') or [''])[0],qs['restore_revision'][0])
+                else:payload=prompt_config.read(BASE_REPO,root,(qs.get('key') or [''])[0],(qs.get('scope') or [''])[0])
+                self._send_json(payload)
+            except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
+            return
+
+        if path in ('/api/resources','/api/resource-html','/api/resource-asset','/api/resource-sources','/api/exams','/api/task-context','/api/activity','/api/activity-export'):
+            try:
+                repo=(qs.get('repo') or [''])[0];info=repo_map().get(repo)
+                if not info or not info['exists']:raise ValueError('Materia no encontrada')
+                root=info['root'];rel=(qs.get('path') or [''])[0]
+                if path=='/api/resources':payload=resources.catalog(root)
+                elif path=='/api/resource-html':
+                    raw,csp,_=resources.html_view(root,repo,rel)
+                    self._send(200,raw,'text/html; charset=utf-8',{'Content-Security-Policy':csp,'X-Content-Type-Options':'nosniff'});return
+                elif path=='/api/resource-sources':payload={'paths':resources.html_view(root,repo,rel)[2]}
+                elif path=='/api/resource-asset':
+                    asset=resources.asset(root,rel,(qs.get('asset') or [''])[0])
+                    self._send(200,asset.read_bytes(),mimetypes.guess_type(asset.name)[0] or 'application/octet-stream',{'X-Content-Type-Options':'nosniff'});return
+                elif path=='/api/exams':payload=exam_catalog.catalog(root)
+                elif path=='/api/task-context':payload=task_context.catalog(root)
+                elif path=='/api/activity':payload={'settings':study_activity.settings(BASE_REPO),'summary':study_activity.summary(root)}
+                else:payload={'version':1,'events':study_activity.events(root)}
+                self._send_json(payload)
+            except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
+            return
+
         if path == "/api/reading-list":
             info = repo_map().get((qs.get("repo") or [""])[0])
             if not info or not info["exists"]:
@@ -903,6 +914,19 @@ class ViewerHandler(BaseHTTPRequestHandler):
             )
             return
 
+        if path in {"/api/authors", "/api/author", "/api/author-occurrences", "/api/author-connections"}:
+            try:
+                ident=(qs.get("id") or [""])[0]
+                if path=="/api/authors": payload=authors.catalog(BASE_REPO)
+                elif path=="/api/author": payload=authors.get(BASE_REPO,ident)
+                else:
+                    offset=max(0,int((qs.get("offset") or ["0"])[0]));limit=max(1,min(50,int((qs.get("limit") or ["20"])[0])))
+                    payload=authors.connections(BASE_REPO,ident,repo_map(),offset,limit) if path=='/api/author-connections' else authors.occurrences(BASE_REPO,ident,repo_map(),offset,limit)
+                self._send_json(payload)
+            except FileNotFoundError as exc: self._send_json({"error":str(exc)},404)
+            except (OSError,ValueError) as exc: self._send_json({"error":str(exc)},400)
+            return
+
         if path == "/api/annotations":
             repo = (qs.get("repo") or [""])[0]
             rel = (qs.get("path") or [""])[0]
@@ -918,7 +942,10 @@ class ViewerHandler(BaseHTTPRequestHandler):
             if not info or not info["exists"]:
                 self._send_json({"error": "repo not found", "items": []}, 404)
                 return
-            self._send_json({"repo": repo, "items": public_prompt_items(info["root"])})
+            try:
+                self._send_json({"repo": repo, "items": public_prompt_items(info["root"])})
+            except (OSError,ValueError) as exc:
+                self._send_json({"error":str(exc),"items":[]},400)
             return
 
         if path == "/api/training":
@@ -1012,6 +1039,38 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload)
             return
 
+        if path=='/api/audio-samples':
+            try:self._send_json(audio_samples.catalog(BASE_REPO))
+            except (OSError,ValueError) as exc:self._send_json({'error':str(exc)},400)
+            return
+
+        if path=='/api/audio-profile-sample-audio':
+            try:self._send(200,audio_samples.audio(BASE_REPO,(qs.get('generation_id') or [''])[0]),'audio/mpeg')
+            except (OSError,ValueError) as exc:self._send_json({'error':str(exc)},400)
+            return
+
+        if path=='/api/audio-sample-audio':
+            try:
+                ident=(qs.get('generation_id') or [''])[0]
+                audio_generations.read_manifest(BASE_REPO,'samples','voice-comparison-v1.md',ident)
+                target=audio_generations.generation_dir(BASE_REPO,'samples','voice-comparison-v1.md',ident)/'part-0001.mp3'
+                if not target.is_file() or not target.stat().st_size:raise ValueError('Muestra no preparada')
+                self._send(200,target.read_bytes(),'audio/mpeg')
+            except (OSError,ValueError) as exc:self._send_json({'error':str(exc)},400)
+            return
+
+        if path in ('/api/audio-settings','/api/read-aloud-generations','/api/read-aloud-preview'):
+            try:
+                if path=='/api/audio-settings':payload=audio_settings.read(BASE_REPO)
+                else:
+                    repo=(qs.get('repo') or [''])[0];rel=(qs.get('path') or [''])[0];mode=(qs.get('mode') or ['text'])[0]
+                    source,key=audio_source(repo,rel,mode)
+                    if path=='/api/read-aloud-generations':payload=audio_generations.inventory(BASE_REPO,repo,key,source)
+                    else:payload=extract_speech(source.read_text(encoding='utf-8'),audio_settings.read(BASE_REPO)['effective']['omissions'])
+                self._send_json(payload)
+            except (OSError,ValueError) as exc:self._send_json({'error':str(exc)},400)
+            return
+
         if path == "/api/read-aloud-audio":
             if head_only:
                 self._send_json({"error": "HEAD no disponible para audio generado"}, 405)
@@ -1047,7 +1106,8 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 source = comment_audio_source(source, annotations.get("annotations", []))
                 # NUL is impossible in a real path: no collision with existing book caches.
                 rel_norm += "\0comments"
-            payload = generate_read_aloud_part(BASE_REPO, repo, rel_norm, source, part)
+            generation_id=(qs.get("generation_id") or [None])[0]
+            payload = generate_read_aloud_part(BASE_REPO, repo, rel_norm, source, part, **({"generation_id":generation_id} if generation_id is not None else {}))
             if "error" in payload:
                 message = str(payload.get("error") or "")
                 status = 503 if "OPENAI_API_KEY" in message else 502
@@ -1099,7 +1159,8 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 source = comment_audio_source(source, annotations.get("annotations", []))
                 # NUL is impossible in a real path: no collision with existing book caches.
                 rel_norm += "\0comments"
-            payload = generate_read_aloud_alignment(BASE_REPO, repo, rel_norm, source, part)
+            generation_id=(qs.get("generation_id") or [None])[0]
+            payload = generate_read_aloud_alignment(BASE_REPO, repo, rel_norm, source, part, **({"generation_id":generation_id} if generation_id is not None else {}))
             status = 200 if "error" not in payload else 502
             self._send_json(payload, status)
             return
@@ -1151,11 +1212,16 @@ class ViewerHandler(BaseHTTPRequestHandler):
             return None, f"invalid JSON: {exc}"
 
     def do_POST(self) -> None:  # noqa: N802
+        if self.headers.get('Origin')=='null':
+            self.close_connection=True
+            self._send_json({'error':'Contenido aislado no puede modificar la aplicación'},403);return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         # Always drain the body first so a failed route cannot corrupt the next request.
         max_body = (
-            GENERATE_MAX_BODY
+            7_100_000
+            if path == "/api/resources"
+            else GENERATE_MAX_BODY
             if path == "/api/generate"
             else ORAL_STUDY_MAX_BODY
             if path in {"/api/super-guide-oral", "/api/study-transcribe", "/api/study-manuscript"}
@@ -1193,6 +1259,51 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload, 400 if "error" in payload else 200)
             return
 
+        if path=='/api/read-aloud-preview':
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
+                source,key=audio_source(str(body.get('repo') or ''),str(body.get('path') or ''),body.get('mode','text'))
+                payload=extract_speech(source.read_text(encoding='utf-8'),audio_settings.read(BASE_REPO)['effective']['omissions'],body.get('manual_ranges'))
+                self._send_json(payload)
+            except (OSError,ValueError) as exc:self._send_json({'error':str(exc)},400)
+            return
+
+        if path=='/api/audio-profile-sample':
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
+                sample=audio_samples.prepare(BASE_REPO,body.get('voice'),body.get('profile'))
+                self._send_json(sample,502 if 'error' in sample else 200)
+            except (OSError,ValueError) as exc:self._send_json({'error':str(exc)},400)
+            return
+
+        if path in ('/api/read-aloud-generation','/api/read-aloud-activate','/api/read-aloud-reset','/api/audio-sample'):
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
+                if path=='/api/audio-sample':
+                    repo='samples';key='voice-comparison-v1.md'
+                    from comment_audio import CommentSource
+                    source=CommentSource('La filosofía examina las razones de nuestras afirmaciones. Una distinción precisa permite comprender el argumento. Heráclito, Sócrates, Platón y Aristóteles invitan a leer con atención, sin confundir una pregunta con su respuesta.')
+                    settings=audio_settings.read(BASE_REPO)
+                    # Stable per effective configuration, retained for A/B comparison.
+                    body={**body,'request_id':str(__import__('uuid').uuid5(__import__('uuid').NAMESPACE_URL,'uba-voice-sample:'+settings['config_hash'])),'base_generation_id':audio_generations.load_index(BASE_REPO,repo,key)['active_generation_id'],'_sample':True}
+                    old=audio_generations.load_index(BASE_REPO,repo,key)['requests'].get(body['request_id'])
+                    if old:body.update({k:old[k] for k in ('base_generation_id','config_revision')})
+                else:
+                    body.pop('_sample',None)
+                    repo=str(body.get('repo') or '');mode=body.get('mode','text');source,key=audio_source(repo,str(body.get('path') or ''),mode)
+                    if mode=='comments' and body.get('comment_ids')!=list(source.comment_ids):raise ValueError('Cambió la proyección de comentarios; recargá la vista')
+                if path=='/api/read-aloud-reset':
+                    self._send_json(audio_generations.reset(BASE_REPO,repo,key,body.get('base_generation_id')))
+                    return
+                if path=='/api/read-aloud-activate':payload=audio_generations.activate(BASE_REPO,repo,key,body.get('generation_id'),body.get('base_generation_id'))
+                else:payload=audio_generations.create(BASE_REPO,repo,key,source,body)
+                if 'error' in payload:self._send_json(payload,502);return
+                result=public_read_aloud_manifest(payload,BASE_REPO,source)
+                result['mode']=body.get('mode','text');self._send_json(result)
+            except RuntimeError as exc:self._send_json({'error':str(exc),'code':'audio_generation_conflict'},409)
+            except (OSError,ValueError) as exc:self._send_json({'error':str(exc)},400)
+            return
+
         if path == "/api/read-aloud":
             if err:
                 self._send_json({"error": err}, 400)
@@ -1226,10 +1337,26 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 source = comment_audio_source(source, annotations.get("annotations", []))
                 # NUL is impossible in a real path: no collision with existing book caches.
                 rel_norm += "\0comments"
-            payload = prepare_read_aloud_manifest(BASE_REPO, repo, rel_norm, source)
+            if mode == "comments" and "comment_ids" in body and body["comment_ids"] != list(source.comment_ids):
+                self._send_json({"error": "Cambió el orden de los comentarios. Recargá la vista antes de escuchar.", "code": "comment_projection_conflict"}, 409)
+                return
+            generation_id=body.get('generation_id')
+            if generation_id is not None:
+                try:payload=audio_generations.read_manifest(BASE_REPO,repo,rel_norm,generation_id)
+                except (OSError,ValueError) as exc:self._send_json({'error':str(exc)},400);return
+            else:payload = prepare_read_aloud_manifest(BASE_REPO, repo, rel_norm, source)
+            if generation_id is None and mode == "comments" and "error" not in payload:
+                cached = " ".join(" ".join(payload.get("chunks", [])).split())
+                current = " ".join(markdown_to_speech_text(source.text).split())
+                if cached != current:
+                    self._send_json({"error": "La grabación corresponde a una versión anterior de los comentarios. Se conservó el audio; la nueva generación por versión todavía no está habilitada.", "code": "comment_audio_previous_version"}, 409)
+                    return
             status = 200 if "error" not in payload else 400
             result = public_read_aloud_manifest(payload, BASE_REPO, source)
             result["mode"] = mode
+            if mode == "comments" and generation_id is None:
+                result["comment_ids"] = list(source.comment_ids)
+                result["projection_hash"] = source.projection_hash
             self._send_json(result, status)
             return
 
@@ -1245,10 +1372,12 @@ class ViewerHandler(BaseHTTPRequestHandler):
             if not info or not info["exists"] or repo == "base":
                 self._send_json({"error": "materia no encontrada"}, 404)
                 return
+            if path in ("/api/study-guide-question","/api/super-guide-oral") and repo not in SUPER_GUIDE_REPOS:
+                self._send_json({"error":"Super Guía no habilitada para esta materia"},404);return
             if path == "/api/study-guide-question":
                 payload = create_guide_question(info["root"], repo_id=repo, course_label=str(info.get("label") or ""),
                     question_text=str(body.get("guide_question") or ""), profile_id=str(body.get("profile_id") or "written"),
-                    answer_seen=body.get("answer_seen") is True)
+                    answer_seen=body.get("answer_seen") is True,question_id=str(body.get("question_id") or ""))
             elif path == "/api/study-transcribe":
                 payload = transcribe_attempt(info["root"], str(body.get("attempt_id") or ""), str(body.get("audio_base64") or ""), str(body.get("mime_type") or ""))
             elif path == "/api/study-hint":
@@ -1289,6 +1418,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     repo_id=info["id"],
                     course_label=str(info.get("label") or ""),
                     complexity=complexity,
+                    comment_origin=body.get("comment_origin"),
                     source_path=str(body.get("source_path") or "").strip(),
                     focus=str(body.get("focus") or "").strip(),
                     topic_id=str(body.get("topic_id") or ""),
@@ -1359,6 +1489,61 @@ class ViewerHandler(BaseHTTPRequestHandler):
             saved["repo"] = info["id"]
             saved["ok"] = True
             self._send_json(saved)
+            return
+
+        if path in ('/api/guide-preview','/api/guide-review','/api/guide-impact','/api/guide-regenerate','/api/context-review'):
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
+                repo=body.get('repo');info=repo_map().get(repo)
+                if not info or not info['exists'] or (path.startswith('/api/guide-') and repo not in SUPER_GUIDE_REPOS):raise ValueError('Materia no habilitada')
+                root=info['root']
+                if path=='/api/guide-preview':payload=guide_editor.preview(root,body)
+                elif path=='/api/guide-review':
+                    if body.get('confirm') is not True:raise ValueError('Revisá antes de confirmar')
+                    payload=guide_editor.save(root,body)
+                elif path=='/api/guide-impact':payload=guide_editor.impact(root,body)
+                elif path=='/api/guide-regenerate':
+                    if body.get('confirm_api') is not True:raise ValueError('Confirmación de consumo API requerida')
+                    guide_editor.impact(root,body)
+                    payload=start_super_guide(root,repo_id=repo,course_label=info['label'],replace=False,selection=body)
+                else:payload=context_review.save(root,body)
+                self._send_json(payload)
+            except RuntimeError as exc:self._send_json({'error':str(exc)},409)
+            except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
+            return
+        if path in ('/api/prompt-preview','/api/prompt-sample'):
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
+                info=repo_map().get(body.get('repo'))
+                if not info or not info['exists']:raise ValueError('Materia no encontrada')
+                if path=='/api/prompt-preview':payload=prompt_config.preview(BASE_REPO,info['root'],body)
+                else:
+                    if body.get('confirm_api') is not True or body.get('key') not in ('viewer_generate','comment_generation'):raise ValueError('Muestra de comentario requiere acción explícita y configuración guardada')
+                    current=prompt_config.read(BASE_REPO,info['root'],body.get('key'),body.get('scope'))
+                    if current['base_revision']!=body.get('base_revision') or current['effective_hash']!=body.get('effective_hash'):raise RuntimeError('La configuración cambió; revisá antes de generar una muestra')
+                    payload=generate_markdown(info['root'],str(body.get('action_id') or ''),str(body.get('fragment') or ''),'',str(info.get('label') or ''))
+                    if 'error' in payload:raise ValueError(payload['error'])
+                self._send_json(payload)
+            except RuntimeError as exc:self._send_json({'error':str(exc)},409)
+            except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
+            return
+
+        if path in ('/api/resources','/api/task-context','/api/activity','/api/activity-settings','/api/activity-clear'):
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
+                repo=body.get('repo');info=repo_map().get(repo)
+                if not info or not info['exists']:raise ValueError('Materia no encontrada')
+                root=info['root']
+                if path=='/api/resources':payload=resources.save(root,body)
+                elif path=='/api/task-context':payload=task_context.mutate(root,body,str(info.get('label') or ''))
+                elif path=='/api/activity-settings':payload=study_activity.configure(BASE_REPO,body)
+                elif path=='/api/activity-clear':
+                    if body.get('confirm') is not True:raise ValueError('Confirmá borrar la actividad local')
+                    payload=study_activity.clear(root)
+                else:payload=study_activity.append(root,repo,body.get('events'),study_activity.settings(BASE_REPO)['enabled'])
+                self._send_json(payload)
+            except RuntimeError as exc:self._send_json({'error':str(exc)},409)
+            except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
             return
 
         if path == "/api/todo":
@@ -1455,9 +1640,50 @@ class ViewerHandler(BaseHTTPRequestHandler):
         self._send_json(payload)
 
     def do_PUT(self) -> None:  # noqa: N802
+        if self.headers.get('Origin')=='null':
+            self.close_connection=True
+            self._send_json({'error':'Contenido aislado no puede modificar la aplicación'},403);return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
+        if path=='/api/prompt-file':
+            body,err=self._read_json_body()
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
+                info=repo_map().get(body.get('repo'))
+                if not info or not info['exists']:raise ValueError('Materia no encontrada')
+                self._send_json(prompt_files.save(BASE_REPO,info['root'],body))
+            except RuntimeError as exc:self._send_json({'error':str(exc)},409)
+            except (ValueError,OSError,TypeError,KeyError,UnicodeError) as exc:self._send_json({'error':str(exc)},400)
+            return
+        if path=='/api/prompt-config':
+            body,err=self._read_json_body()
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
+                info=repo_map().get(body.get('repo'))
+                if not info or not info['exists']:raise ValueError('Materia no encontrada')
+                self._send_json(prompt_config.save(BASE_REPO,info['root'],body))
+            except RuntimeError as exc:self._send_json({'error':str(exc)},409)
+            except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
+            return
+        if path=='/api/audio-settings':
+            body,err=self._read_json_body()
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
+                self._send_json(audio_settings.save(BASE_REPO,body.get('settings'),body.get('base_revision')))
+            except RuntimeError:self._send_json({'error':'Los ajustes cambiaron; tu borrador se conservó. Recargá los ajustes antes de guardar.','code':'audio_settings_conflict'},409)
+            except (OSError,ValueError) as exc:self._send_json({'error':str(exc)},400)
+            return
+        if path=="/api/author":
+            body,err=self._read_json_body()
+            if err: self._send_json({"error":err},400);return
+            try:
+                if not isinstance(body,dict):raise ValueError("Body inválido")
+                payload=authors.save(BASE_REPO,body.get("id"),body.get("body"),body.get("base_revision"))
+                self._send_json(payload)
+            except RuntimeError: self._send_json({"error":"La ficha cambió en otra pestaña. Tu borrador se conservó; cargá la versión actual para comparar.","code":"author_conflict"},409)
+            except (OSError,ValueError) as exc: self._send_json({"error":str(exc)},400)
+            return
         if path != "/api/annotations":
             self._send_json({"error": "not found"}, 404)
             return
@@ -1469,6 +1695,8 @@ class ViewerHandler(BaseHTTPRequestHandler):
             return
         payload = save_annotations(repo, rel, body)
         status = 200 if "error" not in payload else 404
+        if payload.get("code"):
+            status = 409 if payload["code"] == "annotation_conflict" else 400
         if payload.get("error") in {
             "body must be a JSON object",
             "annotations must be a list",

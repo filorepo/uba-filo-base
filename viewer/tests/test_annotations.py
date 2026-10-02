@@ -130,6 +130,7 @@ class AnnotationTests(unittest.TestCase):
                     "test",
                     "nota.md",
                     {
+                        "base_revision": serve.load_annotations("test", "nota.md")["revision"],
                         "annotations": [
                             {
                                 "id": "concept-1",

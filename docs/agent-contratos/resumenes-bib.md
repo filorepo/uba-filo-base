@@ -209,3 +209,7 @@ Modelo de calidad (artículos / fichas): el Bravo 2004 editado a mano en Histori
 
 - [ ] Prosa por secciones de la fuente (modelo Bravo 2004; no moldes Gamut)
 - [ ] Sin sección “Formas y estructuras” estilo Lógica
+
+## Catálogo de Recursos del visor
+
+El rótulo RECURSOS y la ruta virtual `__recursos__` se superponen a `resumenes/`; no renombrar carpetas ni romper índices/URLs anteriores. Descubrimiento de sólo lectura, registro explícito en `.meta/resources.json`, revisión y respaldo. Un alta no genera IA ni sobrescribe archivos. HTML se sirve como proyección aislada con assets del paquete y fuentes validadas; conservar su versión Markdown y el original. Las etiquetas del catálogo no confirman obligatoriedad académica ni sustituyen `lecturas.json`.

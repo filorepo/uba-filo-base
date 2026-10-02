@@ -6,6 +6,18 @@
   let context = null, session = null;
   let ui = {}, viewport;
   let rightShift = false, shownHold = null;
+  let cacheInfo = null, resetBusy = false, cacheEpoch = 0;
+  async function refreshCache() {
+    const epoch=++cacheEpoch, ctx=context, button=document.getElementById("audio-regenerate");
+    cacheInfo=null;if(button)button.hidden=true;
+    if(!ctx||ctx.disabledReason)return;
+    try {
+      const params=new URLSearchParams({repo:ctx.repoId,path:ctx.path,mode:ctx.mode||"text"});
+      const info=await fetch("/api/read-aloud-generations?"+params).then(responseJson);
+      if(context!==ctx||epoch!==cacheEpoch)return;cacheInfo=info;
+      button.hidden=!info.items.some(i=>i.prepared_parts>0);
+    } catch (_) { /* A failed inventory never prevents normal playback. */ }
+  }
   function expandControls(expanded) {
     get('details').hidden = !expanded;
     get('expand').setAttribute('aria-expanded', String(expanded));
@@ -82,10 +94,10 @@
 
   function sync() {
     const s = session, active = Boolean(s), playing = Boolean(s?.audio && !s.audio.paused && !s.audio.ended);
-    ui.toggle.disabled = !context;
+    ui.toggle.disabled = !context || Boolean(context.disabledReason);
     ui.toggle.setAttribute("aria-pressed", String(active));
     ui.toggle.classList.toggle("is-loading", Boolean(s?.loading));
-    ui.toggle.title = active ? "Detener y ocultar lectura" : context?.mode === "comments" ? "Leer comentarios en voz alta (voz IA)" : "Leer texto en voz alta (voz IA)";
+    ui.toggle.title = context?.disabledReason || (active ? "Detener y ocultar lectura" : context?.mode === "comments" ? "Leer comentarios en voz alta (voz IA)" : "Leer texto en voz alta (voz IA)");
     ui.toggle.setAttribute("aria-label", ui.toggle.title);
     ui.player.hidden = !active;
     ui.practicePrompt.hidden = !s?.practiceHold;
@@ -207,7 +219,7 @@
 
   function fetchPart(s, part) {
     if (s.parts.has(part)) return s.parts.get(part);
-    const params = new URLSearchParams({repo:s.context.repoId, path:s.context.path, mode:s.context.mode || "text", part:String(part)});
+    const params = new URLSearchParams({repo:s.context.repoId, path:s.context.path, mode:s.context.mode || "text", part:String(part),...(s.manifest?.generation_id?{generation_id:s.manifest.generation_id}:{})});
     const promise = Promise.all([
       fetch(`/api/read-aloud-audio?${params}`, {signal:s.abort.signal}).then(async response => {
         if (!response.ok) await responseJson(response);
@@ -247,6 +259,7 @@
     try {
       const data = await fetchPart(s, part);
       if (!current()) return;
+      void refreshCache();
       const audio = new Audio();
       audio.defaultPlaybackRate = playbackRate;
       audio.playbackRate = playbackRate;
@@ -277,9 +290,10 @@
       // Seeking to the end is allowed; the play action subsequently restarts.
       audio.currentTime = Math.min(offset, audio.duration);
       s.pendingTarget = null; s.loading = false;
+      window.StudyActivity?.audio(audio,{repoId:s.context.repoId,path:s.context.path,mode:s.context.mode||'text',generation_id:s.manifest.generation_id,part});
       audio.onplay = () => { if (current()) { s.intent = true; tick(s); recallTick(s); sync(); } };
-      audio.onpause = () => { if (current()) { cancelAnimationFrame(s.raf); clearTimeout(s.recallTimer); sync(); } };
-      audio.ontimeupdate = () => { if (current()) recallTick(s); };
+      audio.onpause = () => { if (current()) { cancelAnimationFrame(s.raf); clearTimeout(s.recallTimer); emitPosition(s); sync(); } };
+      audio.ontimeupdate = () => { if (current()) {recallTick(s);if(Date.now()-(s.lastSavedPosition||0)>5000){s.lastSavedPosition=Date.now();emitPosition(s);}} };
       audio.onseeked = () => { if (current()) { s.highlight = null; track(s, true); sync(); } };
       audio.onended = () => {
         if (!current()) return;
@@ -308,8 +322,13 @@
     }
   }
 
+  function emitPosition(s) {
+    if(!s?.manifest)return;
+    window.dispatchEvent(new CustomEvent('viewer:audio-position',{detail:{repoId:s.context.repoId,path:s.context.path,mode:s.context.mode||'text',generation_id:s.manifest.generation_id,seconds:position(s)}}));
+  }
+
   function stop(preserveContext = true) {
-    const s = session; session = null;
+    const s = session; emitPosition(s); session = null;
     if (s) {
       cancelRecall(s);
       s.abort.abort(); s.observer?.disconnect(); detachAudio(s);
@@ -319,10 +338,10 @@
     clearHighlight(); status(); sync();
   }
 
-  async function start() {
+  async function start(options={}) {
     if (session) { stop(); return; }
     expandControls(false);
-    if (!context) return;
+    if (!context || context.disabledReason) return;
     const reader = viewport.querySelector(".reader");
     if (!reader) return;
     const s = {context:{...context}, reader, abort:new AbortController(), operation:0,
@@ -348,13 +367,18 @@
     });
     s.observer.observe(reader, {childList:true, characterData:true, subtree:true});
     try {
-      const manifest = await fetch("/api/read-aloud", {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({repo:s.context.repoId,path:s.context.path,mode:s.context.mode || "text"}), signal:s.abort.signal}).then(responseJson);
+      const choice=options.choice || await window.AudioSettings.resolveSelection(s.context,s.abort.signal,options.forceOptions===true);
+      if(session!==s)return;
+      if(!choice){stop();status();return;}
+      const manifest = choice.parts_text?choice:await fetch("/api/read-aloud", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({repo:s.context.repoId,path:s.context.path,mode:s.context.mode || "text", comment_ids:s.context.commentIds,generation_id:choice.generation_id}), signal:s.abort.signal}).then(responseJson);
       if (session !== s) return;
+      void refreshCache();
       if (s.context.mode === "comments" && manifest.mode !== "comments") {
         throw new Error("Reiniciá el servidor del visor para habilitar el audio de comentarios.");
       }
       s.manifest = manifest;
+      get("identity").textContent=`Voz IA: ${manifest.voice} · ${manifest.generation_id=== "legacy"?"audio original":new Date(manifest.created_at).toLocaleString()} · esta sesión conserva sus ajustes.`;
       s.paragraphs = window.AudioRecall.paragraphs(manifest);
       s.recallWindow = new window.AudioRecall.Window(s.paragraphs, s.recallConfig?.paragraphs || 3, s.recallConfig?.seconds || 300);
       for (const text of manifest.parts_text) {
@@ -490,7 +514,7 @@
     hold.loading = true; hold.error = ''; sync();
     try {
       const data = await fetch('/api/study-audio-round', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({repo:s.context.repoId, path:s.context.path, round_id:hold.id, start:hold.start, end:hold.end}),
+        body:JSON.stringify({repo:s.context.repoId, path:s.context.path, round_id:hold.id, start:hold.start, end:hold.end,generation_id:s.manifest.generation_id}),
         signal:hold.abort.signal}).then(responseJson);
       if (session !== s || s.recallHold !== hold) return;
       if (!Array.isArray(data.attempts) || data.attempts.length !== 3) throw new Error('La ronda recibida está incompleta. Reintentá.');
@@ -538,6 +562,16 @@
 
   function init() {
     viewport = document.getElementById("viewport");
+    document.getElementById('audio-regenerate').addEventListener('click',async event=>{
+      if(resetBusy||!cacheInfo||!context)return;
+      const ctx=context, base=cacheInfo.active_generation_id, button=event.currentTarget;
+      resetBusy=true;button.disabled=true;stop();
+      try {
+        await fetch('/api/read-aloud-reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({repo:ctx.repoId,path:ctx.path,mode:ctx.mode||'text',comment_ids:ctx.commentIds,base_generation_id:base})}).then(responseJson);
+        if(context===ctx){status('Audio eliminado. Pulsá audio para generarlo nuevamente.');await refreshCache();}
+      } catch(error){if(context===ctx){status(error.message,true);await refreshCache();}}
+      finally{resetBusy=false;button.disabled=false;}
+    });
     ui = {toggle:get("toggle"), player:get("player"), status:get("status"), playback:get("playback"),
       stop:get("stop"), seek:get("seek"), back:get("back"), forward:get("forward"),
       current:get("current-time"), duration:get("duration"), follow:get("follow"),
@@ -575,8 +609,9 @@
     ui.practiceFrequency.addEventListener("change", () => { if (session) session.practiceFrequencyChanged = true; });
     get("practice-answer").addEventListener("click", () => {
       if (session?.practiceHold) window.StudyUI?.openStudy({repo:session.context.repoId,
-        audio_path:session.context.path, audio_part:session.practiceHold.part});
+        audio_path:session.context.path, audio_part:session.practiceHold.part, audio_generation_id:session.manifest.generation_id});
     });
+    get('versions').addEventListener('click',async()=>{const s=session;if(!s?.manifest)return;const playing=s.audio&&!s.audio.paused;s.audio?.pause();sync();try{const choice=await window.AudioSettings.resolveSelection(s.context,s.abort.signal,true);if(session!==s)return;if(!choice){if(playing&&s.audio)await s.audio.play();sync();return;}stop();await start({choice});}catch(error){if(session===s){status(error.message,true);if(playing&&s.audio)await s.audio.play();sync();}}});
     ui.toggle.addEventListener("click", start);
     ui.playback.addEventListener("click", playback);
     ui.stop.addEventListener("click", () => stop());
@@ -619,8 +654,12 @@
     sync();
   }
   window.ReadAloud = {
-    setContext(repoId, path, mode = "text") { stop(false); context = {repoId,path,mode}; sync(); },
+    setContext(repoId, path, mode = "text", disabledReason = "", commentIds = []) { stop(false); context = {repoId,path,mode,disabledReason,commentIds}; sync(); void refreshCache(); },
     stop() { stop(false); },
+    async resumeReference(reference) {
+      await start();
+      if(reference&&session?.manifest?.generation_id===reference.generation_id&&session.context.repoId===reference.repoId&&session.context.path===reference.path)await seek(reference.seconds||0);
+    },
     resumePractice,
   };
   document.addEventListener("DOMContentLoaded", init);

@@ -13,8 +13,11 @@
     path: null,
     reader: null,
     annotations: [],
+    revision: null,
+    saving: false,
     pending: null,
     editSelection: null,
+    editScrollTop: null,
     editingId: null,
     hoverTimer: null,
     hoverId: null,
@@ -59,6 +62,10 @@
     removeBtn: document.getElementById("ann-remove"),
     overlay: document.getElementById("ann-comment-overlay"),
     input: document.getElementById("ann-comment-input"),
+    name: document.getElementById("ann-comment-name"),
+    tags: document.getElementById("ann-comment-tags"),
+    order: document.getElementById("ann-comment-order"),
+    pinned: document.getElementById("ann-comment-pinned"),
     saveBtn: document.getElementById("ann-comment-save"),
     cancelBtn: document.getElementById("ann-comment-cancel"),
     deleteBtn: document.getElementById("ann-comment-delete"),
@@ -90,7 +97,7 @@
   function isUi(el) {
     if (!el || !el.closest) return false;
     return Boolean(
-      el.closest("#ann-menu, #ann-hover, #ann-comment-overlay, #ann-concept-overlay, #ann-concept-list-overlay, #ann-edit-overlay, #ann-generate-menu, #ann-generate-overlay, [data-concept-ui], [data-reader-ui]")
+      el.closest("#author-popup, #author-overlay, #ann-menu, #ann-hover, #ann-comment-overlay, #ann-concept-overlay, #ann-concept-list-overlay, #ann-edit-overlay, #ann-generate-menu, #ann-generate-overlay, [data-concept-ui], [data-reader-ui]")
     );
   }
 
@@ -187,6 +194,7 @@
     const quote = map.text.slice(a, b);
     if (!quote.trim()) return null;
     return {
+      start: a, end: b,
       quote,
       prefix: map.text.slice(Math.max(0, a - CONTEXT_CHARS), a),
       suffix: map.text.slice(b, Math.min(map.text.length, b + CONTEXT_CHARS)),
@@ -194,33 +202,7 @@
   }
 
   function findQuoteOffset(text, quote, prefix, suffix) {
-    if (!quote) return null;
-    const hits = [];
-    let from = 0;
-    while (from <= text.length) {
-      const i = text.indexOf(quote, from);
-      if (i < 0) break;
-      hits.push(i);
-      from = i + 1;
-    }
-    if (!hits.length) return null;
-    if (hits.length === 1) return hits[0];
-    let best = hits[0];
-    let bestScore = -1;
-    hits.forEach((i) => {
-      let score = 0;
-      const before = text.slice(Math.max(0, i - (prefix || "").length), i);
-      const after = text.slice(i + quote.length, i + quote.length + (suffix || "").length);
-      if (prefix && before === prefix) score += 3;
-      else if (prefix && before.endsWith(prefix.slice(-16))) score += 1;
-      if (suffix && after === suffix) score += 3;
-      else if (suffix && after.startsWith(suffix.slice(0, 16))) score += 1;
-      if (score > bestScore) {
-        bestScore = score;
-        best = i;
-      }
-    });
-    return best;
+    return window.AnnotationModel.locate(text, {quote, prefix, suffix});
   }
 
   function wrapOffsets(root, start, end, className, id) {
@@ -266,10 +248,21 @@
     const start = findQuoteOffset(map.text, ann.quote, ann.prefix, ann.suffix);
     if (start == null) return;
     wrapOffsets(reader, start, start + ann.quote.length, classFor(ann), ann.id);
+    if (ann.type === "comment") {
+      const mark = [...reader.querySelectorAll("mark.md-ann-comment[data-ann-id]")].find(node=>node.dataset.annId===ann.id);
+      if (mark) { mark.tabIndex=0; mark.setAttribute("role","button"); mark.setAttribute("aria-label",ann.title || "Abrir comentarios del pasaje"); }
+    }
   }
 
   function applyAll(reader, annotations) {
-    (annotations || []).forEach((ann) => applyOne(reader, ann));
+    const groups = new Set();
+    (annotations || []).forEach((ann) => {
+      if (ann.type === "comment" && ann.group_id) {
+        if (groups.has(ann.group_id)) return;
+        groups.add(ann.group_id);
+      }
+      applyOne(reader, ann);
+    });
   }
 
   function unwrapId(reader, id) {
@@ -380,7 +373,14 @@
     }
     state.pending = captured;
     const existing = matchingHighlight(captured);
-    if (els.removeBtn) els.removeBtn.hidden = !existing;
+    const affected = window.AnnotationModel.affected(buildTextMap(state.reader).text, state.annotations, captured.start, captured.end);
+    if (els.removeBtn) {
+      els.removeBtn.hidden = !affected.length;
+      els.removeBtn.textContent = `Quitar de la selección${affected.length > 1 ? ` (${affected.length})` : ""}`;
+    }
+    const full = document.getElementById("ann-remove-full");
+    state.pending.fullHighlightId = affected.length === 1 ? affected[0].id : null;
+    if (full) full.hidden = !state.pending.fullHighlightId;
     if (els.highlightBtn) els.highlightBtn.hidden = Boolean(existing);
     if (els.generateBtn) els.generateBtn.hidden = state.prompts.length === 0;
     hideGenerateMenu();
@@ -415,66 +415,9 @@
     return lines.join("\n").trim();
   }
 
-  function normalizeLegacyMathMarkdown(text) {
-    return String(text || "").replace(
-      /^\[\s*\n([\s\S]*?)\n\]\s*$/gm,
-      (match, body) => {
-        const mathLike = /\\[a-zA-Z]+|[_^]|(?:^|\s)[PC](?:_\d+)?(?:\s|$)/m.test(body);
-        return mathLike ? `$$\n${body}\n$$` : match;
-      },
-    );
-  }
-
-  function protectAlignedMathMarkdown(text) {
-    const raw = String(text || "");
-    if (!raw.includes("\\begin{aligned}")) return raw;
-    // Historical comments may store one or two slashes at a row ending.
-    // Marked consumes part of them, so preserve the two TeX slashes KaTeX needs.
-    return raw.replace(
-      /(^|[^\\])\\{1,2}[ \t]*\n/g,
-      (_match, prefix) => `${prefix}\\\\\\\\\n`,
-    );
-  }
-
-  function normalizeAlignedMathNodes(target) {
-    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (!node.nodeValue || !node.nodeValue.includes("\\begin{aligned}")) continue;
-      node.nodeValue = node.nodeValue.replace(
-        /(^|[^\\])\\[ \t]*\n/g,
-        (_match, prefix) => `${prefix}\\\\\n`,
-      );
-    }
-  }
-
-  function renderMarkdownHtml(text) {
-    const raw = protectAlignedMathMarkdown(
-      normalizeLegacyMathMarkdown(stripMdFences(text)),
-    );
-    if (!raw) return "<p class=\"muted\">(sin texto)</p>";
-    if (typeof marked !== "undefined" && typeof marked.parse === "function") {
-      return marked.parse(raw);
-    }
-    return `<p>${escapeHtml(raw).replace(/\n/g, "<br>")}</p>`;
-  }
-
-  function renderRichMarkdown(target, text) {
-    if (!target) return;
-    target.innerHTML = renderMarkdownHtml(text);
-    normalizeAlignedMathNodes(target);
-    if (typeof renderMathInElement === "function") {
-      renderMathInElement(target, {
-        delimiters: [
-          { left: "$$", right: "$$", display: true },
-          { left: "$", right: "$", display: false },
-          { left: "\\(", right: "\\)", display: false },
-          { left: "\\[", right: "\\]", display: true },
-        ],
-        throwOnError: false,
-      });
-    }
-  }
+  function renderMarkdownHtml(text) { return window.ViewerMarkdown.html(text); }
+  function renderRichMarkdown(target,text) { window.ViewerMarkdown.render(target,text,{repo:state.repoId,path:state.path}); }
+  function renderNote(target,ann) {const task=document.getElementById('ann-hover-task');if(task)task.hidden=!(ann.tags||[]).some(t=>t.toLowerCase()==='duda');renderRichMarkdown(target,ann.comment);window.ViewerMarkdown.media(target,ann.media);window.ViewerMarkdown.map(target,ann.concept_map);}
 
   function conceptMark(id) {
     if (!state.reader) return null;
@@ -801,6 +744,7 @@
       body.style.width = `${geometry.content.width}px`;
       body.style.height = `${geometry.content.height}px`;
       renderRichMarkdown(body, ann.concept);
+      window.ViewerMarkdown.map(body,ann.concept_map);
       panel.append(heading, body);
       state.reader.appendChild(panel);
       fitConceptPanel(panel, body, geometry, contour);
@@ -925,6 +869,7 @@
       const body = document.createElement("div");
       body.className = "concept-list-markdown reader";
       renderRichMarkdown(body, ann.concept);
+      window.ViewerMarkdown.map(body,ann.concept_map);
       const actions = document.createElement("div");
       actions.className = "concept-list-actions";
       const jump = document.createElement("button");
@@ -958,20 +903,46 @@
     els.conceptListClose?.focus();
   }
 
-  function showHover(mark) {
+  function showHover(mark, explicit = false) {
     if (!state.popupsEnabled) return;
-    if (performance.now() < (state.hoverBlockedUntil || 0)) return;
+    if (!explicit && performance.now() < (state.hoverBlockedUntil || 0)) return;
     // An open popup owns its content until closed. Never swap another comment
     // into it, even if scrolling produces mouseover on a different annotation.
     if (els.hover && !els.hover.hidden) return;
     const ann = commentById(mark.dataset.annId);
     if (!ann || !els.hover || !els.hoverBody) return;
     state.hoverId = ann.id;
+    const groups = new Set([ann.group_id]);
+    let parent = mark.parentElement?.closest("mark.md-ann-comment");
+    while (parent) { groups.add(commentById(parent.dataset.annId)?.group_id); parent=parent.parentElement?.closest("mark.md-ann-comment"); }
+    const members = state.annotations.filter(a=>a.type === "comment" && groups.has(a.group_id))
+      .sort((a,b)=>(a.order||0)-(b.order||0) || a.id.localeCompare(b.id));
+    const picker = document.createElement("div");
+    picker.className = "ann-group-picker";
     const wrap = document.createElement("div");
+    members.forEach((member, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = member.title || `Comentario ${index+1}`;
+      button.title = member.quote;
+      button.setAttribute("aria-label", member.title || `Comentario ${index+1}`);
+      if (member.tags?.length) {
+        const tags=document.createElement("small"); tags.textContent=` · ${member.tags.join(" · ")}`; button.append(tags);
+      }
+      button.setAttribute("aria-pressed", String(member.id === ann.id));
+      button.addEventListener("click", () => {
+        state.hoverId = member.id;
+        renderNote(wrap, member);
+        [...picker.children].forEach(b=>b.setAttribute("aria-pressed", String(b===button)));
+      });
+      picker.append(button);
+    });
     wrap.className = "reader";
     // Comments share the same Markdown/KaTeX compatibility path as concepts.
-    renderRichMarkdown(wrap, ann.comment);
-    els.hoverBody.replaceChildren(wrap);
+    renderNote(wrap, ann);
+    const count=document.createElement("p"); count.className="ann-group-count";
+    count.textContent=`${members.length} comentario${members.length === 1 ? "" : "s"}${groups.size > 1 ? ` · ${groups.size} selecciones superpuestas` : ""}`;
+    els.hoverBody.replaceChildren(count, picker, wrap);
     placeFixed(els.hover, mark);
   }
 
@@ -1004,6 +975,7 @@
     }
     if (!state.popupsEnabled) hideHover();
     syncPopupsIndicator();
+    document.dispatchEvent(new CustomEvent("viewer:popups-changed",{detail:{enabled:state.popupsEnabled}}));
     return state.popupsEnabled;
   }
 
@@ -1035,6 +1007,7 @@
 
   function closeEditDialog() {
     state.editSelection = null;
+    state.editScrollTop = null;
     if (els.editOverlay) els.editOverlay.hidden = true;
     if (els.editInput) els.editInput.value = "";
   }
@@ -1047,6 +1020,7 @@
       prefix: pending.prefix,
       suffix: pending.suffix,
     };
+    state.editScrollTop = document.getElementById("viewport")?.scrollTop ?? 0;
     hideMenu();
     hideHover();
     els.editInput.value = pending.quote;
@@ -1089,8 +1063,11 @@
         }),
       });
       window.getSelection()?.removeAllRanges();
+      const editScrollTop = state.editScrollTop ?? 0;
       closeEditDialog();
-      if (window.UbaViewer && typeof window.UbaViewer.navigate === "function") {
+      if (window.UbaViewer && typeof window.UbaViewer.navigateToScrollPosition === "function") {
+        await window.UbaViewer.navigateToScrollPosition(state.repoId, state.path, editScrollTop);
+      } else if (window.UbaViewer && typeof window.UbaViewer.navigate === "function") {
         await window.UbaViewer.navigate(state.repoId, state.path);
       }
     } catch (err) {
@@ -1106,7 +1083,9 @@
   function fillGenerateMenu() {
     if (!els.generateMenu) return;
     els.generateMenu.innerHTML = "";
-    state.prompts.forEach((item) => {
+    let lastGroup="";
+    [...state.prompts].sort((a,b)=>["Entender","Relacionar","Organizar","Practicar"].indexOf(a.group)-["Entender","Relacionar","Organizar","Practicar"].indexOf(b.group)).forEach((item) => {
+      if(item.group!==lastGroup) {const heading=document.createElement("div");heading.className="ann-generate-group";heading.textContent=item.group;els.generateMenu.append(heading);lastGroup=item.group;}
       const btn = document.createElement("button");
       btn.type = "button";
       btn.setAttribute("role", "menuitem");
@@ -1180,6 +1159,8 @@
       });
       const md = stripMdFences(data.markdown || "");
       state.generatedMd = md;
+      state.generatedProvenance = {kind:"ai", action_id:itemId, prompt_version:data.prompt_version, source_hash:data.source_hash, config_hash:data.config_hash};
+      state.generatedMap=data.concept_map;
       if (els.generateHint) {
         const src = String(data.source_label || "").trim();
         els.generateHint.textContent = src
@@ -1192,10 +1173,12 @@
       input.rows = 16;
       input.value = md;
       input.setAttribute("aria-label", "Markdown generado, editable");
-      input.addEventListener("input", () => {
-        state.generatedMd = input.value;
-      });
-      els.generateBody.replaceChildren(input);
+      const preview=document.createElement("details"),summary=document.createElement("summary"),rendered=document.createElement("div");
+      preview.className="generated-preview";summary.textContent="Vista previa";rendered.className="reader";preview.append(summary,rendered);
+      const updatePreview=()=>{renderRichMarkdown(rendered,input.value);window.ViewerMarkdown.map(rendered,state.generatedMap);};
+      input.addEventListener("input", () => {state.generatedMd=input.value;if(preview.open)updatePreview();});
+      preview.addEventListener("toggle",()=>{if(preview.open)updatePreview();});
+      els.generateBody.replaceChildren(input,preview);
       setGenerateActions(Boolean(md));
     } catch (err) {
       els.generateBody.className = "ann-generate-body error";
@@ -1218,6 +1201,7 @@
   }
 
   async function addGeneratedAsComment() {
+    if (state.saving) return;
     const input = els.generateBody && els.generateBody.querySelector(".ann-generate-input");
     const text = (input ? input.value : state.generatedMd || "").trim();
     const pending = state.pending;
@@ -1226,43 +1210,48 @@
       window.alert("No hay una selección asociada. Volvé a generar sobre el texto.");
       return;
     }
-    const comment = text;
-    const ann = {
-      id: uid(),
-      type: "comment",
-      quote: pending.quote,
-      prefix: pending.prefix,
-      suffix: pending.suffix,
-      comment,
-      created: nowIso(),
-      updated: nowIso(),
-    };
-    applyOne(state.reader, ann);
-    state.annotations.push(ann);
-    try {
-      await persist();
-      window.getSelection()?.removeAllRanges();
-      closeGenerateOverlay();
-    } catch (err) {
-      state.annotations = state.annotations.filter((a) => a.id !== ann.id);
-      unwrapId(state.reader, ann.id);
-      window.alert(err.message || "No se pudo guardar el comentario.");
-    }
+    // Use the same transactional editor as handwritten comments.
+    openCommentDialog(null);
+    state.pending.provenance = state.generatedProvenance || {kind:"ai"};
+    state.draftMap=state.generatedMap || null;
+    els.input.value = text;
+    await saveComment();
+    if (els.overlay.hidden) closeGenerateOverlay();
   }
 
   async function loadPrompts(repoId) {
+    const reader = state.reader;
     state.prompts = [];
     if (!repoId || repoId === "base") return;
     try {
       const data = await api(`/api/generate-prompts?repo=${encodeURIComponent(repoId)}`);
+      if (state.reader !== reader || state.repoId !== repoId) return;
       const items = Array.isArray(data.items) ? data.items : [];
       state.prompts = items
         .filter((it) => it && it.id && it.title)
-        .slice(0, 5)
-        .map((it) => ({ id: String(it.id), title: String(it.title) }));
+        .map((it) => ({ id: String(it.id), title: String(it.title), group:String(it.group || "Entender") }));
     } catch {
-      state.prompts = [];
+      if (state.reader === reader) state.prompts = [];
     }
+  }
+
+  function renderMediaEditor() {
+    const list=document.getElementById("ann-media-list"); if(!list)return;list.replaceChildren();
+    (state.draftMedia || []).forEach((item,index)=>{
+      const row=document.createElement("div");row.className="ann-media-row";
+      const kind=document.createElement("label");kind.textContent="Tipo";
+      const select=document.createElement("select");select.setAttribute("aria-label","Tipo de medio");
+      ["image","video"].forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value==="image"?"Imagen":"Enlace de video";select.append(option);});
+      select.value=item.kind;select.addEventListener("change",()=>item.kind=select.value);kind.append(select);row.append(kind);
+      [["title","Título"],["url","URL del medio"],["source_url","Procedencia"],["reason","Por qué ayuda"],["creator","Autor / canal"],["license","Licencia indicada por la fuente"],["language","Idioma"]].forEach(([key,labelText])=>{
+        const label=document.createElement("label");label.textContent=labelText;
+        const input=document.createElement("input");input.type="text";input.value=item[key] || "";input.addEventListener("input",()=>item[key]=input.value);label.append(input);row.append(label);
+      });
+      const remove=document.createElement("button");remove.type="button";remove.textContent="Quitar referencia";remove.addEventListener("click",()=>{state.draftMedia.splice(index,1);renderMediaEditor();});row.append(remove);
+      const preview=document.createElement("button");preview.type="button";preview.textContent="Previsualizar";
+      preview.addEventListener("click",()=>{row.querySelector(".ann-media-preview")?.remove();const target=document.createElement("div");target.className="ann-media-preview";window.ViewerMarkdown.media(target,[item]);row.append(target);});row.append(preview);
+      list.append(row);window.ViewerSelects?.enhance(select);
+    });
   }
 
   function openCommentDialog(existing) {
@@ -1270,22 +1259,44 @@
     hideHover();
     if (!els.overlay || !els.input) return;
     state.editingId = existing ? existing.id : null;
+    state.draftMap=existing?.concept_map || null;
+    state.draftMedia=structuredClone(existing?.media || []);
+    renderMediaEditor();
+    const error = document.getElementById("ann-comment-error");
+    if (error) { error.hidden=true; error.replaceChildren(); }
     els.input.value = existing && existing.comment ? existing.comment : "";
+    if (els.name) els.name.value = existing?.title || "";
+    if (els.tags) els.tags.value = (existing?.tags || []).join(", ");
+    if (els.order) els.order.value = existing?.order || 0;
+    if (els.pinned) els.pinned.checked = Boolean(existing?.pinned);
     if (els.deleteBtn) els.deleteBtn.hidden = !existing;
     els.overlay.hidden = false;
     els.input.focus();
   }
 
   async function persist() {
-    const data = await api(annUrl(), {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ annotations: state.annotations }),
-    });
-    state.annotations = data.annotations || state.annotations;
+    if (!state.revision) throw new Error("No se pudieron cargar las anotaciones. Recargá antes de guardar.");
+    if (state.saving) throw new Error("Hay un guardado en curso.");
+    const reader = state.reader, repo = state.repoId, path = state.path;
+    state.saving = true;
+    try {
+      const data = await api(annUrl(), {
+        method: "PUT", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({annotations:state.annotations,base_revision:state.revision}),
+      });
+      if (state.reader !== reader || state.repoId !== repo || state.path !== path) {
+        const obsolete = new Error("El documento cambió durante el guardado."); obsolete.obsolete = true; throw obsolete;
+      }
+      state.annotations = data.annotations || state.annotations;
+      state.revision = data.revision;
+    } catch (err) {
+      if (state.reader !== reader || state.repoId !== repo || state.path !== path) err.obsolete = true;
+      throw err;
+    } finally { state.saving = false; }
   }
 
   async function addHighlight() {
+    if (state.saving) return;
     const pending = state.pending;
     if (!pending || !state.reader) return;
     if (matchingHighlight(pending)) {
@@ -1308,96 +1319,123 @@
     try {
       await persist();
     } catch (err) {
+      if (err.obsolete) return;
       state.annotations = state.annotations.filter((a) => a.id !== ann.id);
       unwrapId(state.reader, ann.id);
       window.alert(err.message || "No se pudo guardar el resaltado.");
     }
   }
 
+  function redrawAnnotations() {
+    state.reader.querySelectorAll("mark[data-ann-id]").forEach(mark => unwrapId(state.reader, mark.dataset.annId));
+    applyAll(state.reader, state.annotations);
+    document.dispatchEvent(new CustomEvent("viewer:annotations-ready",{detail:{reader:state.reader}}));
+  }
+
   async function removeHighlight() {
+    if (state.saving) return;
     const pending = state.pending;
-    if (!pending) return;
-    const existing = matchingHighlight(pending);
-    if (!existing) return;
-    unwrapId(state.reader, existing.id);
-    state.annotations = state.annotations.filter((a) => a.id !== existing.id);
-    hideMenu();
-    window.getSelection()?.removeAllRanges();
+    if (!pending || !state.reader) return;
+    const text = buildTextMap(state.reader).text;
+    const previous = state.annotations;
+    state.annotations = window.AnnotationModel.subtract(text, previous, pending.start, pending.end, uid, nowIso());
     try {
       await persist();
+      redrawAnnotations();
+      hideMenu();
+      window.getSelection()?.removeAllRanges();
     } catch (err) {
-      state.annotations.push(existing);
-      if (state.reader) applyOne(state.reader, existing);
+      if (err.obsolete) return;
+      state.annotations = previous;
       window.alert(err.message || "No se pudo quitar el resaltado.");
     }
   }
 
+  async function removeFullHighlight() {
+    if (state.saving || !state.pending?.fullHighlightId) return;
+    const previous = state.annotations;
+    state.annotations = previous.filter(a=>a.id !== state.pending.fullHighlightId);
+    try { await persist(); redrawAnnotations(); hideMenu(); window.getSelection()?.removeAllRanges(); }
+    catch (err) { if (err.obsolete) return; state.annotations=previous; window.alert(err.message); }
+  }
+
   async function saveComment() {
-    if (!state.reader) return;
-    const text = (els.input && els.input.value) || "";
-    if (state.editingId) {
-      const ann = commentById(state.editingId);
-      if (!ann) {
-        closeCommentDialog();
-        return;
-      }
-      const prev = ann.comment;
-      ann.comment = text;
-      ann.updated = nowIso();
-      closeCommentDialog();
-      try {
-        await persist();
-      } catch (err) {
-        ann.comment = prev;
-        window.alert(err.message || "No se pudo guardar el comentario.");
-      }
-      return;
-    }
-    const pending = state.pending;
-    if (!pending) {
-      closeCommentDialog();
-      return;
-    }
+    if (state.saving) return;
+    if (!state.reader || !els.input) return;
+    const previous = state.annotations;
+    const existing = commentById(state.editingId);
+    const pending = existing || state.pending;
+    if (!pending) return;
+    const same = state.annotations.find(a => a.type === "comment" && a.quote === pending.quote && a.prefix === pending.prefix && a.suffix === pending.suffix);
     const ann = {
-      id: uid(),
-      type: "comment",
-      quote: pending.quote,
-      prefix: pending.prefix,
-      suffix: pending.suffix,
-      comment: text,
-      created: nowIso(),
-      updated: nowIso(),
+      ...(existing || {}), id: existing?.id || uid(), type: "comment",
+      quote: pending.quote, prefix: pending.prefix, suffix: pending.suffix,
+      group_id: existing?.group_id || pending.group_id || same?.group_id || uid(),
+      title: els.name?.value || "", tags: (els.tags?.value || "").split(",").map(t=>t.trim()).filter(Boolean),
+      order: Number(els.order?.value || 0), pinned: Boolean(els.pinned?.checked),
+      comment: els.input.value, created: existing?.created || nowIso(), updated: nowIso(),
+      provenance: existing?.provenance || pending.provenance || {kind: "user"},
+      concept_map:state.draftMap, media:state.draftMedia || [],
     };
-    applyOne(state.reader, ann);
-    state.annotations.push(ann);
-    closeCommentDialog();
-    window.getSelection()?.removeAllRanges();
+    state.annotations = previous.filter(a=>a.id!==ann.id).map(a=>ann.pinned && a.type === "comment" ? {...a,pinned:false}:a).concat(ann);
+    if (els.saveBtn) { els.saveBtn.disabled = true; els.saveBtn.textContent="Guardando…"; }
     try {
       await persist();
+      redrawAnnotations();
+      closeCommentDialog();
+      window.getSelection()?.removeAllRanges();
     } catch (err) {
-      state.annotations = state.annotations.filter((a) => a.id !== ann.id);
-      unwrapId(state.reader, ann.id);
-      window.alert(err.message || "No se pudo guardar el comentario.");
+      if (err.obsolete) return;
+      state.annotations = previous;
+      // Keep every draft field; conflicts require an explicit reload and review.
+      const error = document.getElementById("ann-comment-error");
+      if (error) {
+        error.hidden = false;
+        error.textContent = err.message || "No se pudo guardar el comentario.";
+        if (err.status === 409) {
+          const reload = document.createElement("button");
+          reload.type="button"; reload.textContent="Cargar versión actual para comparar";
+          reload.addEventListener("click", async ()=>{
+            reload.disabled = true;
+            try {
+              const data = await api(annUrl());
+              state.annotations=data.annotations; state.revision=data.revision;
+              redrawAnnotations();
+              const latest=commentById(state.editingId);
+              const preview=document.createElement("pre");
+              preview.textContent=latest ? `Versión guardada:\n${latest.title || ""}\n${latest.comment}` : "El comentario no está en la versión actual. Tu borrador sigue en el editor.";
+              error.replaceChildren(document.createTextNode("Revisá la versión actual antes de guardar tu borrador."),preview);
+              if (!latest && state.editingId) { state.editingId=null; state.pending={quote:ann.quote,prefix:ann.prefix,suffix:ann.suffix,group_id:ann.group_id}; }
+            } catch (reloadError) { error.append(document.createTextNode(reloadError.message)); reload.disabled=false; }
+          });
+          error.append(reload);
+        }
+      } else window.alert(err.message || "No se pudo guardar el comentario.");
+    } finally {
+      if (els.saveBtn) { els.saveBtn.disabled = false; els.saveBtn.textContent="Guardar"; }
     }
   }
 
   async function deleteComment(id) {
+    if (state.saving) return;
     const ann = commentById(id);
     if (!ann || !state.reader) return;
-    unwrapId(state.reader, ann.id);
-    state.annotations = state.annotations.filter((a) => a.id !== ann.id);
-    closeCommentDialog();
-    hideHover();
+    const previous = state.annotations;
+    state.annotations = previous.filter(a => a.id !== id);
     try {
       await persist();
+      redrawAnnotations();
+      closeCommentDialog();
+      hideHover();
     } catch (err) {
-      state.annotations.push(ann);
-      applyOne(state.reader, ann);
+      if (err.obsolete) return;
+      state.annotations = previous;
       window.alert(err.message || "No se pudo borrar el comentario.");
     }
   }
 
   async function saveConcept() {
+    if (state.saving) return;
     if (!state.reader || !els.conceptInput) return;
     const text = els.conceptInput.value.trim();
     if (!text) {
@@ -1418,6 +1456,7 @@
       try {
         await persist();
       } catch (err) {
+        if (err.obsolete) return;
         ann.concept = previous;
         refreshConceptPanels();
         window.alert(err.message || "No se pudo guardar el concepto.");
@@ -1447,6 +1486,7 @@
     try {
       await persist();
     } catch (err) {
+      if (err.obsolete) return;
       state.annotations = state.annotations.filter((a) => a.id !== ann.id);
       unwrapId(state.reader, ann.id);
       refreshConceptPanels();
@@ -1455,6 +1495,7 @@
   }
 
   async function deleteConcept(id) {
+    if (state.saving) return;
     const ann = conceptById(id);
     if (!ann || !state.reader) return;
     unwrapId(state.reader, ann.id);
@@ -1464,6 +1505,7 @@
     try {
       await persist();
     } catch (err) {
+      if (err.obsolete) return;
       state.annotations.push(ann);
       applyOne(state.reader, ann);
       refreshConceptPanels();
@@ -1489,6 +1531,9 @@
   let commentsContent = null;
   let commentsScroll = 0;
   let commentsReady = false;
+  let commentsInitialScroll = 0;
+  let commentsEntries = [];
+  let commentsFilter = "";
   const commentsPositions = new Map();
 
   function commentsPositionKey() {
@@ -1518,6 +1563,72 @@
     button.setAttribute("aria-label", label);
   }
 
+  function renderCommentsSummary() {
+    const reader = state.reader, viewport = document.getElementById("viewport");
+    const summary = document.createElement("section");
+    summary.dataset.readerUi = "comments";
+    summary.className = "comments-summary";
+    const title = document.createElement("h1");
+    title.textContent = "Comentarios";
+    summary.append(title);
+    const controls = document.createElement("div");
+    controls.dataset.readerUi = "comment-filters";
+    controls.className = "comments-filters";
+    const tags = [...new Set(commentsEntries.flatMap(({ann})=>ann.tags || []))].sort();
+    if (!tags.includes(commentsFilter)) commentsFilter = "";
+    const visible = commentsEntries.filter(({ann})=>!commentsFilter || (ann.tags || []).includes(commentsFilter));
+    const label = document.createElement("label");
+    label.textContent = "Etiqueta ";
+    const filter = document.createElement("select");
+    filter.setAttribute("aria-label", "Filtrar comentarios por etiqueta");
+    ["", ...tags].forEach(tag=>{
+      const option = document.createElement("option");
+      option.value = tag; option.textContent = tag || "Todos"; filter.append(option);
+    });
+    filter.value = commentsFilter;
+    filter.addEventListener("change", ()=>{
+      commentsFilter = filter.value;
+      try { sessionStorage.setItem(commentsPositionKey()+":filter", commentsFilter); } catch { /* Memory fallback. */ }
+      window.ReadAloud?.stop();
+      renderCommentsSummary(); viewport.scrollTop = 0; commentsInitialScroll = 0;
+      document.dispatchEvent(new CustomEvent("viewer:reading-view-changed", {detail:{reader}}));
+    });
+    label.append(filter); controls.append(label);
+    const count = document.createElement("span");
+    count.className = "comments-count";
+    count.textContent = `${visible.length} de ${commentsEntries.length}${commentsFilter ? " · Filtro activo" : ""}`;
+    controls.append(count);
+    if (commentsFilter) {
+      const clear = document.createElement("button"); clear.type="button"; clear.textContent="Limpiar";
+      clear.addEventListener("click", ()=>{filter.value="";filter.dispatchEvent(new Event("change"));}); controls.append(clear);
+      const hint = document.createElement("p");
+      hint.textContent = "Quitá el filtro para escuchar todos los comentarios. El audio filtrado estará disponible con las nuevas versiones de grabación.";
+      controls.append(hint);
+    }
+    summary.append(controls);
+    let pendingHeading = false;
+    visible.forEach(({ann,offset},index)=>{
+      if (offset===Infinity && !pendingHeading && !ann.pinned) {
+        const heading=document.createElement("h2"); heading.textContent="Ubicación pendiente"; summary.append(heading); pendingHeading=true;
+      }
+      const segment=document.createElement("section"); segment.className="comments-summary-segment"; segment.dataset.annId=ann.id;
+      const heading=document.createElement("h2"); heading.textContent=ann.title || `Comentario ${index+1}`;
+      if (ann.pinned) heading.textContent = `Apertura · ${heading.textContent}`;
+      heading.className="comments-summary-heading"; heading.tabIndex=0;
+      heading.setAttribute("aria-label", `${heading.textContent}. Texto comentado: ${ann.quote}`);
+      const quote=document.createElement("span"); quote.className="comments-summary-quote"; quote.dataset.readerUi="comment-quote"; quote.setAttribute("role","tooltip"); quote.textContent=ann.quote;
+      heading.append(quote);
+      const body=document.createElement("div"); renderNote(body, ann);
+      segment.append(heading,body); summary.append(segment);
+    });
+    if (!visible.length) {
+      const empty=document.createElement("p"); empty.textContent="No hay comentarios para esta vista. Presioná 8 para volver al texto."; summary.append(empty);
+    }
+    reader.replaceChildren(summary);
+    window.ViewerSelects?.enhance(filter);
+    window.ReadAloud?.setContext(state.repoId, state.path, "comments", commentsFilter ? "Quitá el filtro para escuchar todos los comentarios" : "", commentsEntries.map(({ann})=>ann.id));
+  }
+
   function setCommentsView(on, alignComment = true) {
     const reader = state.reader;
     if (!reader || (on && !commentsReady) || Boolean(commentsContent) === on) return;
@@ -1530,36 +1641,13 @@
       setConceptMode(false);
       window.ReadAloud?.stop();
       const text = buildTextMap(reader).text;
-      const comments = state.annotations.filter(a => a.type === "comment").map((ann, index) => ({
-        ann, index, offset: findQuoteOffset(text, ann.quote, ann.prefix, ann.suffix) ?? Infinity,
-      })).sort((a, b) => a.offset - b.offset || a.index - b.index);
+      commentsEntries = window.AnnotationModel.ordered(text, state.annotations);
+      try { commentsFilter = sessionStorage.getItem(commentsPositionKey()+":filter") || ""; } catch { commentsFilter = ""; }
       commentsContent = document.createDocumentFragment();
       while (reader.firstChild) commentsContent.append(reader.firstChild);
-      const summary = document.createElement("section");
-      summary.dataset.readerUi = "comments";
-      summary.className = "comments-summary";
-      const title = document.createElement("h1");
-      title.textContent = "Comentarios";
-      summary.append(title);
-      if (!comments.length) {
-        const empty = document.createElement("p");
-        empty.textContent = "Este documento todavía no tiene comentarios. Presioná 8 para volver al texto.";
-        summary.append(empty);
-      }
-      comments.forEach(({ann}, index) => {
-        const segment = document.createElement("section");
-        segment.className = "comments-summary-segment";
-        segment.dataset.annId = ann.id;
-        const heading = document.createElement("h2");
-        heading.textContent = `Comentario ${index + 1}`;
-        const body = document.createElement("div");
-        renderRichMarkdown(body, ann.comment || "");
-        segment.append(heading, body);
-        summary.append(segment);
-      });
-      reader.append(summary);
-      window.ReadAloud?.setContext(state.repoId, state.path, "comments");
+      renderCommentsSummary();
       viewport.scrollTop = recalledCommentsScroll();
+      commentsInitialScroll = viewport.scrollTop;
     } else {
       rememberCommentsScroll(viewport);
       const top = viewport.getBoundingClientRect().top + viewport.clientTop;
@@ -1567,12 +1655,14 @@
       const current = segments.find(segment => segment.getBoundingClientRect().bottom > top)
         || segments.at(-1);
       const commentId = current?.dataset.annId;
+      const navigated = Math.abs(viewport.scrollTop - commentsInitialScroll) > 1;
       reader.replaceChildren(commentsContent);
       commentsContent = null;
       viewport.scrollTop = commentsScroll;
-      if (alignComment && commentId) {
+      if (alignComment && commentId && navigated) {
+        const group = commentById(commentId)?.group_id;
         const mark = [...reader.querySelectorAll("mark.md-ann-comment[data-ann-id]")]
-          .find(node => node.dataset.annId === commentId);
+          .find(node => node.dataset.annId === commentId || (group && commentById(node.dataset.annId)?.group_id === group));
         const passage = mark?.closest("p, li, blockquote, h1, h2, h3, h4, h5, h6, td, th") || mark;
         if (passage) viewport.scrollTop += passage.getBoundingClientRect().top - top;
       }
@@ -1581,7 +1671,7 @@
     }
     syncConceptToggle();
     syncCommentsToggle();
-    document.dispatchEvent(new CustomEvent("viewer:reading-view-changed", {detail: {reader}}));
+    document.dispatchEvent(new CustomEvent("viewer:reading-view-changed", {detail: {reader,comments:on}}));
   }
 
   function detach() {
@@ -1603,6 +1693,7 @@
     state.reader = null;
     syncCommentsToggle();
     state.annotations = [];
+    state.revision = null;
     state.pending = null;
     state.prompts = [];
     syncConceptToggle();
@@ -1615,16 +1706,23 @@
     state.path = path;
     state.reader = reader;
     await loadPrompts(repoId);
+    if (state.reader !== reader || !reader.isConnected) return;
     try {
-      const data = await api(annUrl());
+      const data = await api(`/api/annotations?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent(path)}`);
       if (state.reader !== reader) return;
       state.annotations = data.annotations || [];
+      state.revision = data.revision;
       applyAll(reader, state.annotations);
+      document.dispatchEvent(new CustomEvent("viewer:annotations-ready",{detail:{reader}}));
       commentsReady = true;
+      window.TaskUI?.ready(reader,repoId,path,state.annotations,showHover);
       syncCommentsToggle();
       syncConceptToggle();
-    } catch {
+    } catch (err) {
+      if (state.reader !== reader || !reader.isConnected) return;
       state.annotations = [];
+      state.revision = null;
+      window.alert(err.message || "No se pudieron cargar las anotaciones.");
       syncConceptToggle();
     }
   }
@@ -1651,6 +1749,7 @@
     }
     if (els.highlightBtn) els.highlightBtn.addEventListener("click", () => addHighlight());
     if (els.removeBtn) els.removeBtn.addEventListener("click", () => removeHighlight());
+    document.getElementById("ann-remove-full")?.addEventListener("click", removeFullHighlight);
     if (els.generateBtn) {
       els.generateBtn.addEventListener("click", (ev) => {
         ev.preventDefault();
@@ -1741,6 +1840,10 @@
         }
       });
     }
+    document.getElementById("ann-media-add")?.addEventListener("click",()=>{
+      if((state.draftMedia || []).length>=8)return;
+      state.draftMedia.push({kind:"image",title:"",url:"",source_url:"",reason:""});renderMediaEditor();
+    });
     if (els.saveBtn) els.saveBtn.addEventListener("click", () => saveComment());
     if (els.cancelBtn) els.cancelBtn.addEventListener("click", () => closeCommentDialog());
     if (els.deleteBtn) {
@@ -1761,6 +1864,33 @@
         }
       });
     }
+    document.getElementById("ann-hover-read")?.addEventListener("click", () => {
+      const id=state.hoverId;
+      if (!id) return;
+      setCommentsView(true);
+      let segment=[...state.reader.querySelectorAll(".comments-summary-segment")].find(node=>node.dataset.annId===id);
+      if (!segment) {
+        commentsFilter="";
+        try { sessionStorage.setItem(commentsPositionKey()+":filter", ""); } catch { /* Memory fallback. */ }
+        renderCommentsSummary();
+        segment=[...state.reader.querySelectorAll(".comments-summary-segment")].find(node=>node.dataset.annId===id);
+      }
+      if (segment) {
+        const viewport=document.getElementById("viewport");
+        viewport.scrollTop+=segment.getBoundingClientRect().top-viewport.getBoundingClientRect().top-16;
+        commentsInitialScroll=viewport.scrollTop;
+      }
+    });
+    const reviewButton=document.createElement('button');reviewButton.type='button';reviewButton.id='ann-hover-review';reviewButton.textContent='Repasar / practicar';document.getElementById('ann-hover-task')?.parentElement.append(reviewButton);
+    reviewButton.onclick=()=>{const ann=commentById(state.hoverId);if(ann)window.ContextReviewUI?.open({repoId:state.repoId,path:state.path,ann});hideHover();};
+    document.getElementById('ann-hover-task')?.addEventListener('click',()=>{const ann=commentById(state.hoverId);if(ann)window.TaskUI?.capture({repoId:state.repoId,path:state.path,ann});hideHover();});
+    document.getElementById("ann-hover-add")?.addEventListener("click", () => {
+      const ann = commentById(state.hoverId);
+      if (!ann) return;
+      state.pending = {quote:ann.quote,prefix:ann.prefix,suffix:ann.suffix,group_id:ann.group_id};
+      openCommentDialog(null);
+      if (els.order) els.order.value = Math.max(...state.annotations.filter(a=>a.group_id===ann.group_id).map(a=>a.order||0))+1;
+    });
     if (els.hoverEdit) {
       els.hoverEdit.addEventListener("click", () => {
         const ann = commentById(state.hoverId);
@@ -1777,6 +1907,12 @@
       els.hover.addEventListener("mouseleave", (ev) => scheduleHideHover(ev.relatedTarget));
     }
 
+    document.addEventListener("keydown", ev=>{
+      const mark=ev.target.closest?.("mark.md-ann-comment");
+      if (mark && state.reader?.contains(mark) && ["Enter"," "].includes(ev.key) && !window.ViewerDialogs?.active()) {
+        ev.preventDefault(); hideHover(); showHover(mark,true); els.hoverBody?.querySelector("button")?.focus();
+      }
+    });
     document.addEventListener("mouseup", onMouseUp);
     document.addEventListener("keyup", onKeyUp);
     document.addEventListener("mousedown", (ev) => {
@@ -1850,8 +1986,8 @@
       if (sel && !sel.isCollapsed) return;
       const commentMark = ev.target.closest && ev.target.closest("mark.md-ann-comment");
       if (commentMark && state.reader.contains(commentMark)) {
-        const ann = commentById(commentMark.dataset.annId);
-        if (ann) openCommentDialog(ann);
+        hideHover();
+        showHover(commentMark, true);
         return;
       }
       const concept = ev.target.closest && ev.target.closest("mark.md-ann-concept");
@@ -1887,6 +2023,8 @@
       });
     }
   }
+
+  window.PersonalComments = {openFor:mark=>{hideHover();showHover(mark,true);}, hide:hideHover};
 
   window.CommentsView = { toggle: () => setCommentsView(!commentsContent), isEnabled: () => Boolean(commentsContent) };
 

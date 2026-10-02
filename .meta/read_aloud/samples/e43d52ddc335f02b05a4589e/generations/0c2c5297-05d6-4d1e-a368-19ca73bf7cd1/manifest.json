@@ -1,0 +1,62 @@
+{
+  "extraction_version": 2,
+  "source_hash": "cb73a156404128d63463a1d109b803ae35cfd708d893684eef1718873a78aca1",
+  "speech_hash": "cb73a156404128d63463a1d109b803ae35cfd708d893684eef1718873a78aca1",
+  "text": "La filosofía examina las razones de nuestras afirmaciones. Una distinción precisa permite comprender el argumento. Heráclito, Sócrates, Platón y Aristóteles invitan a leer con atención, sin confundir una pregunta con su respuesta.",
+  "paragraphs": [
+    "La filosofía examina las razones de nuestras afirmaciones. Una distinción precisa permite comprender el argumento. Heráclito, Sócrates, Platón y Aristóteles invitan a leer con atención, sin confundir una pregunta con su respuesta."
+  ],
+  "blocks": [
+    {
+      "id": "block-1",
+      "tag": "p",
+      "original_text": "La filosofía examina las razones de nuestras afirmaciones. Una distinción precisa permite comprender el argumento. Heráclito, Sócrates, Platón y Aristóteles invitan a leer con atención, sin confundir una pregunta con su respuesta.",
+      "text": "La filosofía examina las razones de nuestras afirmaciones. Una distinción precisa permite comprender el argumento. Heráclito, Sócrates, Platón y Aristóteles invitan a leer con atención, sin confundir una pregunta con su respuesta."
+    }
+  ],
+  "source_map": [
+    {
+      "start": 0,
+      "end": 230,
+      "source_block_id": "block-1"
+    }
+  ],
+  "offset_unit": "unicode_codepoints",
+  "skipped_blocks": [],
+  "omissions": {
+    "tables": true,
+    "footnotes": true,
+    "image_descriptions": true
+  },
+  "version": 2,
+  "repo": "samples",
+  "path": "voice-comparison-v1.md",
+  "generation_id": "0c2c5297-05d6-4d1e-a368-19ca73bf7cd1",
+  "created_at": "2026-10-02T12:46:25.441783+00:00",
+  "chunks": [
+    "La filosofía examina las razones de nuestras afirmaciones. Una distinción precisa permite comprender el argumento. Heráclito, Sócrates, Platón y Aristóteles invitan a leer con atención, sin confundir una pregunta con su respuesta."
+  ],
+  "source_chars": 230,
+  "config_snapshot": {
+    "model": "gpt-4o-mini-tts-2025-12-15",
+    "voice": "cedar",
+    "speed": 1,
+    "instructions": "Read the supplied text faithfully in its original language. Use a clear, natural, unhurried academic narration. Do not add, summarize, or omit content. Pronounce names, Greek terms, and technical vocabulary carefully.",
+    "extraction_version": 2,
+    "omissions": {
+      "tables": true,
+      "footnotes": true,
+      "image_descriptions": true
+    }
+  },
+  "config_hash": "d059bcaefe050173acfd6b2d8d91ba9db89bd7a1683ddbbdafae9499255465a9",
+  "profile": "academic",
+  "profile_version": 1,
+  "projection_hash": "13398e591b21bae2bbea3883719d749eeaed973cc8f325e15fa8ce409476ae59",
+  "comment_ids": [],
+  "request_id": "e4f782ff-c74d-5c25-a240-bd179640c05d",
+  "model": "gpt-4o-mini-tts-2025-12-15",
+  "voice": "cedar",
+  "instructions": "Read the supplied text faithfully in its original language. Use a clear, natural, unhurried academic narration. Do not add, summarize, or omit content. Pronounce names, Greek terms, and technical vocabulary carefully.",
+  "speed": 1
+}

@@ -361,8 +361,9 @@
       await loadConfig(preferred);
       if (version !== state.viewVersion) return;
       if (state.preset.attempt) { presentAttempt(state.preset.attempt); setLoading(false); return; }
+      if(state.preset.source_path)els.source.value=state.preset.source_path;
       if (state.preset.focus) els.focus.value = state.preset.focus;
-      if (state.preset.parent_id || state.preset.guide_question || state.preset.audio_path) await generateQuestion({preventDefault() {}});
+      if (state.preset.parent_id || state.preset.guide_question || state.preset.audio_path || state.preset.comment_origin) await generateQuestion({preventDefault() {}});
     } catch (err) {
       showError(err.message || String(err));
     }
@@ -389,10 +390,13 @@
           parent_id: state.preset.parent_id || "",
           retry_kind: state.preset.retry_kind || "",
           guide_question: state.preset.guide_question || "",
+          question_id:state.preset.guide_question_id || "",
+          comment_origin:state.preset.comment_origin || null,
           answer_seen: Boolean(state.preset.answer_seen),
           plan_id: state.preset.plan_id || "",
           path: state.preset.audio_path || "",
           part: state.preset.audio_part,
+          generation_id:state.preset.audio_generation_id,
         }),
       });
       if (version !== state.viewVersion) return;
@@ -433,6 +437,9 @@
         .map((value) => `<span>${escapeHtml(value)}</span>`)
         .join("");
       els.question.textContent = attempt.question || "";
+      document.getElementById('study-origin-return')?.remove();
+      if(attempt.comment_origin){const a=document.createElement('a');a.id='study-origin-return';a.textContent='Volver al comentario y al pasaje';a.href=window.TaskUI.link(attempt.repo,attempt.comment_origin.path,attempt.comment_origin.comment_id);a.onclick=()=>document.getElementById('study-close').click();els.question.after(a);}
+
       els.assistance.value = attempt.conditions?.answer_seen ? "answer" : "unknown";
       els.answer.value = state.preset.draft || attempt.answer || "";
       els.newQuestion.textContent = state.preset.nextLabel || 'Otra pregunta';
@@ -457,12 +464,12 @@
       <div class="study-score ${cls}"><strong>${score ?? "—"}</strong><span>${score == null ? "Sin nota: evidencia insuficiente" : "/ 10 · orientativa"}</span></div>
       <div class="study-result-main">
         <p class="study-verdict">${escapeHtml(attempt.verdict || "")}</p>
-        <div class="study-review">${marked.parse(attempt.review || "")}</div>
+        <div class="study-review">${window.ViewerMarkdown.html(attempt.review || "")}</div>
         <div class="study-feedback-grid">
           ${list("Aciertos", attempt.strengths)}
           ${list("Omisiones y errores", attempt.omissions)}
         </div>
-        <details class="study-correction"><summary>Ver respuesta corregida</summary>${marked.parse(
+        <details class="study-correction"><summary>Ver respuesta corregida</summary>${window.ViewerMarkdown.html(
           attempt.correction || ""
         )}</details>
         <p class="muted">La respuesta y esta evaluación quedaron guardadas en PROGRESO.</p>
@@ -641,7 +648,7 @@
       repo: attempt.repo, topic_id: attempt.topic_id, skill_id: attempt.skill_id,
       profile_id: attempt.profile_id || (attempt.answer_mode === "oral" ? "oral" : "written"),
       source_path: attempt.source_path === "super_guia/README.md" ? "" : attempt.source_path,
-      parent_id: attempt.id, retry_kind: button.dataset.retry, focus: attempt.focus, time_budget: attempt.time_budget,
+      comment_origin:attempt.comment_origin, parent_id: attempt.id, retry_kind: button.dataset.retry, focus: attempt.focus, time_budget: attempt.time_budget,
     })));
     wrap.querySelector(".human-save").addEventListener("click", async e => {
       e.target.disabled = true;
@@ -858,23 +865,24 @@
         attempt.focus ? ` · Enfoque: ${escapeHtml(attempt.focus)}` : ""
       } · ${source}</p>
       <h3>${escapeHtml(attempt.question || "")}</h3>
+      ${attempt.guide_warning?`<p class="muted">${escapeHtml(attempt.guide_warning)}</p>`:""}
       <p class="muted">${escapeHtml(attempt.profile_label || "Modalidad histórica")} · ${escapeHtml(attempt.skill_label || "Habilidad no registrada")} · Ayuda: ${escapeHtml({none:"ninguna (declarada)", sources:"fuentes", hint:"pista", answer:"respuesta consultada", unknown:"sin registrar"}[attempt.conditions?.assistance] || "sin registrar")}${attempt.parent_id ? ` · Reintento vinculado (${escapeHtml(attempt.retry_kind)})` : ""}</p>
       <details><summary>Ver respuesta y devolución</summary>
-        <div class="progress-answer"><h4>Tu respuesta</h4>${marked.parse(attempt.answer || "(sin respuesta)")}</div>
-        ${attempt.review ? `<div class="progress-review"><h4>Evaluación</h4>${marked.parse(attempt.review)}</div>` : ""}
+        <div class="progress-answer"><h4>Tu respuesta</h4>${window.ViewerMarkdown.html(attempt.answer || "(sin respuesta)")}</div>
+        ${attempt.review ? `<div class="progress-review"><h4>Evaluación</h4>${window.ViewerMarkdown.html(attempt.review)}</div>` : ""}
         ${attempt.strengths && attempt.strengths.length ? `<h4>Aciertos</h4><ul>${attempt.strengths.map((value) => `<li>${escapeHtml(value)}</li>`).join("")}</ul>` : ""}
         ${attempt.omissions && attempt.omissions.length ? `<h4>Omisiones y errores</h4><ul>${attempt.omissions.map((value) => `<li>${escapeHtml(value)}</li>`).join("")}</ul>` : ""}
-        ${attempt.correction ? `<div class="progress-correction"><h4>Corrección modelo</h4>${marked.parse(attempt.correction)}</div>` : ""}
+        ${attempt.correction ? `<div class="progress-correction"><h4>Corrección modelo</h4>${window.ViewerMarkdown.html(attempt.correction)}</div>` : ""}
       </details>
     </article>`;
   }
 
   function renderProgress(container, data, helpers) {
-    const attempts = data.attempts || [];
-    const evaluated = attempts.filter((attempt) => attempt.status === "evaluated" && Number(attempt.score));
+    const attempts = window.ProgressModel.ordered(data.attempts || []);
+    const evaluated = attempts.filter((attempt) => attempt.status === "evaluated" && attempt.score != null && Number.isFinite(Number(attempt.score)));
     const scores = evaluated.map((attempt) => Number(attempt.score));
     const avg = average(scores);
-    const recent = scores.length ? scores[scores.length - 1] : null;
+    const recent = scores.length ? scores[0] : null;
     const daily = groupAverage(evaluated, (attempt) => dayKey(attempt.answered_at)).sort((a, b) => a.key.localeCompare(b.key));
     const complexity = groupAverage(evaluated, (attempt) => attempt.complexity_label || String(attempt.complexity)).sort(
       (a, b) => {
@@ -886,39 +894,44 @@
     const courses = groupAverage(evaluated, (attempt) => attempt.course || attempt.repo);
     container.innerHTML = `
       <header class="progress-head">
-        <div><p class="study-kicker">Práctica activa</p><h1>PROGRESO</h1><p class="home-lead">Tus respuestas, devoluciones y evolución del estudio.</p></div>
+        <div><h1>Progreso</h1><p class="home-lead">Lecturas del parcial y evolución de tus respuestas.</p></div>
         <button type="button" class="ann-btn-primary" id="progress-practice">🧠 Nueva pregunta</button>
       </header>
-      <section id="progress-learning"></section>
-      <p class="muted">Notas orientativas de IA. El promedio histórico mezcla condiciones y versiones; no representa probabilidad de aprobar. El mapa superior separa modalidades y condiciones.</p>
+      <section id="progress-scope" class="progress-reading-card"></section><div class="section-heading"><h2>Práctica de la materia</h2><span class="muted">Evaluaciones orientativas de IA</span></div>
       <section class="progress-kpis" aria-label="Resumen">
         <article><span>Promedio</span><strong>${scores.length ? avg.toFixed(1) : "—"}</strong><small>sobre 10</small></article>
-        <article><span>Evaluadas</span><strong>${evaluated.length}</strong><small>${attempts.length - evaluated.length} pendientes</small></article>
+        <article><span>Evaluadas</span><strong>${evaluated.length}</strong><small>${attempts.filter(a=>a.status!=="evaluated").length} pendientes · ${attempts.filter(a=>a.status==="evaluated"&&a.score==null).length} evaluadas sin nota</small></article>
         <article><span>Última nota</span><strong>${recent == null ? "—" : recent}</strong><small>${daily.length ? dayLabel(daily[daily.length - 1].key) : "sin datos"}</small></article>
         <article><span>Mejor nota</span><strong>${scores.length ? Math.max(...scores) : "—"}</strong><small>${scores.length ? `de ${scores.length} intentos` : "sin datos"}</small></article>
       </section>
       <div class="progress-dashboard-grid">
         <section class="home-card progress-chart-card"><h2>Evolución del promedio</h2>${lineChart(daily)}</section>
-        <section class="home-card progress-chart-card"><h2>Promedio por día</h2>${bars(daily)}</section>
+
         <section class="home-card progress-chart-card"><h2>Rendimiento por complejidad</h2>${bars(complexity)}</section>
         ${data.repo === "base" ? `<section class="home-card progress-chart-card"><h2>Promedio por materia</h2>${bars(courses)}</section>` : ""}
       </div>
+      <details class="settings-section"><summary>Preparación por temas y simulacros</summary><section id="progress-learning"></section></details>
       <section class="progress-history">
         <h2>Historial</h2>
-        ${attempts.length ? attempts.slice().reverse().map((attempt) => historyCard(attempt, helpers.hashFor)).join("") : '<div class="empty"><p>Todavía no respondiste preguntas. Usá el cerebro para empezar.</p></div>'}
+        <div class="organization-filters"><label>Modalidad<select id="history-profile"><option value="">Todas</option>${[...new Set(attempts.map(a=>a.profile_id||'unknown'))].map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(({unknown:'Sin registrar',oral:'Oral',written:'Escrita',none:'Sin ayuda',hint:'Con pista',answer:'Respuesta consultada'})[p]||p)}</option>`).join('')}</select></label><label>Ayuda<select id="history-help"><option value="">Todas</option>${[...new Set(attempts.map(a=>a.conditions?.assistance||'unknown'))].map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(({unknown:'Sin registrar',oral:'Oral',written:'Escrita',none:'Sin ayuda',hint:'Con pista',answer:'Respuesta consultada'})[p]||p)}</option>`).join('')}</select></label></div>
+        <div id="history-items"></div><nav class="history-pagination" aria-label="Páginas del historial"><button type="button" id="history-previous">Anterior</button><span id="history-page" role="status"></span><button type="button" id="history-next">Siguiente</button></nav>
       </section>`;
     const practice = container.querySelector("#progress-practice");
     if (practice) practice.addEventListener("click", openStudy);
     window.LearningUI?.mount(container.querySelector("#progress-learning"), data.repo, true);
-    container.querySelectorAll("[data-attempt]").forEach(card => {
-      const attempt = attempts.find(a => a.id === card.dataset.attempt);
-      if (attempt?.status === "evaluated") {
-        const details = card.querySelector("details");
-        details.addEventListener("toggle", () => {
-          if (details.open && !details.querySelector(".learning-feedback")) appendLearningFeedback(details, attempt);
-        });
-      }
-    });
+    const pageKey='uba-history-page:'+data.repo;let index=0;
+    try{index=Number(sessionStorage.getItem(pageKey)||0)||0;}catch{}
+    function paintHistory(){const result=window.ProgressModel.page(attempts,index,container.querySelector('#history-profile').value,container.querySelector('#history-help').value);index=result.index;
+      try{sessionStorage.setItem(pageKey,String(index));}catch{}
+      container.querySelector('#history-items').innerHTML=result.items.length?result.items.map(a=>historyCard(a,helpers.hashFor)).join(''):'<p>Sin preguntas con estos filtros.</p>';
+      container.querySelector('#history-page').textContent=`Página ${index+1} de ${result.pages} · ${result.total} preguntas`;
+      container.querySelector('#history-previous').disabled=index===0;container.querySelector('#history-next').disabled=index+1===result.pages;
+      container.querySelectorAll('[data-attempt]').forEach(card=>{const attempt=attempts.find(a=>a.id===card.dataset.attempt);if(attempt?.status==='evaluated'){const details=card.querySelector('details');details.addEventListener('toggle',()=>{if(details.open&&!details.querySelector('.learning-feedback'))appendLearningFeedback(details,attempt);});}});
+    }
+    container.querySelector('#history-previous').onclick=()=>{index--;paintHistory();};container.querySelector('#history-next').onclick=()=>{index++;paintHistory();};
+    for(const selector of ['#history-profile','#history-help']){const control=container.querySelector(selector);control.onchange=()=>{index=0;paintHistory();};window.ViewerSelects?.enhance(control);}
+    paintHistory();window.OrganizationUI?.progress(container.querySelector('#progress-scope'),data.repo,attempts);
+
   }
 
   function init() {

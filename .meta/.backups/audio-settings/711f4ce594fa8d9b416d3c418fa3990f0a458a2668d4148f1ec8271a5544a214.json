@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "model": "gpt-4o-mini-tts-2025-12-15",
+  "voice": "ash",
+  "speed": 1.1,
+  "profile": "academic",
+  "instructions": "Read the supplied text faithfully in its original language. Use a clear, natural, unhurried academic narration. Do not add, summarize, or omit content. Pronounce names, Greek terms, and technical vocabulary carefully.",
+  "extraction_version": 2,
+  "omissions": {
+    "tables": true,
+    "footnotes": true,
+    "image_descriptions": true
+  },
+  "profile_version": 1,
+  "config_version": 5
+}

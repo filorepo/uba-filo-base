@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "active_generation_id": null,
+  "generations": [
+    "0c2c5297-05d6-4d1e-a368-19ca73bf7cd1",
+    "d7ce3f3a-379c-4603-9492-d6aa8332f717",
+    "88094070-177b-4c12-bd22-d5eccee2d35d"
+  ],
+  "requests": {
+    "e4f782ff-c74d-5c25-a240-bd179640c05d": {
+      "generation_id": "0c2c5297-05d6-4d1e-a368-19ca73bf7cd1",
+      "base_generation_id": null,
+      "config_revision": "024e7652eeeceb76bc4195e195c721543894163823215c79ad1dcbff3830f6a9",
+      "manual_ranges": []
+    },
+    "090ba72a-4570-51e6-b778-7f07e281e8d2": {
+      "generation_id": "d7ce3f3a-379c-4603-9492-d6aa8332f717",
+      "base_generation_id": null,
+      "config_revision": "7a8b04b26f31f230d382753804f4b3d24b4609a5ab13d2e2f68cfac6743fac23",
+      "manual_ranges": []
+    },
+    "6b557003-f76a-5476-9af7-04e80d86affb": {
+      "generation_id": "88094070-177b-4c12-bd22-d5eccee2d35d",
+      "base_generation_id": null,
+      "config_revision": "c414bf275197b1c7ec650197dcf4174be1b3c4839698cd4c57db79f7946f981e",
+      "manual_ranges": []
+    }
+  }
+}

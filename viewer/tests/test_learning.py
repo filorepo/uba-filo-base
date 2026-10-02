@@ -41,6 +41,16 @@ class LearningTests(unittest.TestCase):
             value = study.evaluate_answer(self.root, attempt_id=q["id"], answer="Distingo tesis y supuesto.", conditions=conditions)
             return value, call
 
+    def test_comment_origin_assistance_and_source_are_preserved(self):
+        p=self.root/'.meta/bibliografia/menon.md.json';p.parent.mkdir(parents=True)
+        p.write_text(json.dumps({'annotations':[{'id':'c1','type':'comment','quote':'La reminiscencia presupone una tesis.','comment':'Una explicación larga'}]}))
+        q=self.create(comment_origin={'path':'bibliografia/menon.md','comment_id':'c1','answer_seen':True})
+        self.assertEqual(q['origin'],'comment_practice')
+        self.assertEqual(q['comment_origin']['comment_id'],'c1')
+        self.assertEqual(q['source_path'],'bibliografia/menon.md')
+        result,_=self.evaluate(q,conditions={'assistance':'none'})
+        self.assertEqual(result['conditions']['assistance'],'answer')
+
     def test_sources_and_keys_not_exposed_before_evaluation(self):
         q = self.create()
         self.assertNotIn("ideal_answer", q)
@@ -169,7 +179,10 @@ class LearningTests(unittest.TestCase):
     def test_guide_practice_reuses_question_and_records_seen_answer(self):
         found = {"state": {}, "topic_id": "u1-a", "topic": {"title": "Reminiscencia"},
                  "question": {"operations": ["Reconstruir"]}, "answer": {"answer": "Una tesis.", "sources": ["bibliografia/menon.md"]}}
-        with patch.object(study, "_super_guide_question", return_value=found), patch.object(study, "call_openai_json") as call:
+        checkpoint=self.root / ".meta/super_guia.json"
+        checkpoint.parent.mkdir(exist_ok=True)
+        checkpoint.write_text(json.dumps({"topics":{"u1-a":{"title":"Reminiscencia","questions":[{"question":QUESTION["question"],"operations":["Reconstruir"]}],"answers":[found["answer"]]}}}))
+        with patch.object(study, "call_openai_json") as call:
             q = study.create_guide_question(self.root, repo_id="12001", course_label="Antigua",
                 question_text=QUESTION["question"], profile_id="oral", answer_seen=True)
             call.assert_not_called()

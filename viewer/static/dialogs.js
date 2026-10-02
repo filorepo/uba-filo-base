@@ -4,12 +4,12 @@
   const focusable = 'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]';
   const stack = [];
   let lastOutside = null;
-  function active() { return stack[stack.length - 1]?.dialog || null; }
+  function active() { return stack[stack.length - 1]?.dialog || document.querySelector('dialog[open]') || null; }
   function candidates(dialog) { return [...dialog.querySelectorAll(focusable)].filter(el => el.getClientRects().length && !el.closest("[hidden]")); }
   document.addEventListener("DOMContentLoaded", () => {
     const shell = document.querySelector(".shell");
     document.addEventListener("focusin", event => {
-      if (!event.target.closest('[role="dialog"]')) lastOutside = event.target;
+      if (!event.target.closest('[role="dialog"],dialog')) lastOutside = event.target;
     });
     document.querySelectorAll('[role="dialog"][aria-modal="true"]').forEach(dialog => {
       const overlay = dialog.parentElement;

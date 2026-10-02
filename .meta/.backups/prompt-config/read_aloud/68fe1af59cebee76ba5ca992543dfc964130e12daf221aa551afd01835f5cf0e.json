@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "model": "gpt-4o-mini-tts-2025-12-15",
+  "voice": "marin",
+  "speed": 1,
+  "profile": "narrative",
+  "instructions": "Leé fielmente el texto suministrado en su idioma original, con una narración académica cercana y serena. Marcá mediante entonación los contrastes y los pasos de un argumento. Usá pausas naturales entre párrafos y ante distinciones importantes. Pronunciá cuidadosamente nombres propios y términos griegos. No agregues explicaciones, ejemplos, música, efectos ni palabras de enlace. No resumas ni omitas contenido: el texto ya fue preparado para la escucha.",
+  "extraction_version": 2,
+  "omissions": {
+    "tables": true,
+    "footnotes": true,
+    "image_descriptions": true
+  },
+  "profile_version": 1,
+  "config_version": 25
+}

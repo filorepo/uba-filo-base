@@ -1,0 +1,17 @@
+{
+  "model": "gpt-4o-mini-tts-2025-12-15",
+  "voice": "marin",
+  "profile": "narrative",
+  "profile_version": 1,
+  "instructions": "Leé fielmente el texto suministrado en su idioma original, con una narración académica cercana y serena. Marcá mediante entonación los contrastes y los pasos de un argumento. Usá pausas naturales entre párrafos y ante distinciones importantes. Pronunciá cuidadosamente nombres propios y términos griegos. No agregues explicaciones, ejemplos, música, efectos ni palabras de enlace. No resumas ni omitas contenido: el texto ya fue preparado para la escucha.",
+  "speed": 1.0,
+  "generation_id": "75d7c31e-0183-5ead-9d35-bb52fc997365",
+  "ready": false,
+  "version": 2,
+  "repo": "samples",
+  "path": "voice-profile-bank-v1.md",
+  "created_at": "2026-10-02T12:57:53.163793+00:00",
+  "chunks": [
+    "La filosofía examina las razones de nuestras afirmaciones. Una distinción precisa permite comprender el argumento. Heráclito, Sócrates, Platón y Aristóteles invitan a leer con atención, sin confundir una pregunta con su respuesta."
+  ]
+}

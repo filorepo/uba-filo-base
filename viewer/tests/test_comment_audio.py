@@ -32,6 +32,19 @@ class CommentAudioTests(unittest.TestCase):
             annotations[0]['comment'] = 'Nota cambiada'
             self.assertEqual(summary, prepare_manifest(root, 'test', key, comment_audio_source(source, annotations)))
 
+    def test_comment_projection_orders_pin_then_source_then_group_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source=Path(directory)/'book.md'
+            source.write_text('Primer pasaje.\n\nSegundo pasaje.', encoding='utf-8')
+            notes=[{'id':'a','type':'comment','quote':'Primer pasaje.','comment':'Uno','order':2},
+                   {'id':'b','type':'comment','quote':'Primer pasaje.','comment':'Dos','order':1},
+                   {'id':'pin','type':'comment','quote':'Segundo pasaje.','comment':'Abrir','title':'Mi apertura','pinned':True}]
+            projection=comment_audio_source(source,notes)
+            self.assertEqual(projection.comment_ids,('pin','b','a'))
+            self.assertIn('Apertura · Mi apertura',projection.text)
+            notes[0]['comment']='Cambio'
+            self.assertNotEqual(projection.projection_hash,comment_audio_source(source,notes).projection_hash)
+
     def test_empty_comments_do_not_generate_title_only_audio(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -51,9 +64,11 @@ class CommentAudioTests(unittest.TestCase):
             source = root / 'book.md'
             source.write_text('Pasaje original.', encoding='utf-8')
             calls = []
+            stale = False
             def manifest(base, repo, key, content):
                 calls.append((key, content.read_text()))
-                return {'repo': repo, 'path': key, 'chunks': ['Nota.'], 'paragraphs': ['Nota.']}
+                spoken = "Grabación anterior" if stale else serve.markdown_to_speech_text(content.read_text())
+                return {'repo': repo, 'path': key, 'chunks': [spoken], 'paragraphs': spoken.split('\n\n')}
             def audio(base, repo, key, content, part):
                 calls.append((key, content.read_text()))
                 return {'bytes': b'test audio', 'filename': 'test.mp3'}
@@ -75,6 +90,20 @@ class CommentAudioTests(unittest.TestCase):
                                 self.assertEqual(response.status, 200)
                     self.assertTrue(all(key == 'book.md' and text == 'Pasaje original.' for key,text in calls[:3]))
                     self.assertTrue(all(key == 'book.md\0comments' and 'Nota propia.' in text and 'Pasaje original.' not in text for key,text in calls[3:]))
+                    import urllib.error
+                    request = urllib.request.Request(base + '/api/read-aloud', data=json.dumps({'repo':'test','path':'book.md','mode':'comments','comment_ids':['missing']}).encode(), headers={'Content-Type':'application/json'})
+                    with self.assertRaises(urllib.error.HTTPError) as conflict:
+                        urllib.request.urlopen(request)
+                    self.assertEqual(conflict.exception.code,409)
+                    self.assertEqual(json.loads(conflict.exception.read())['code'],'comment_projection_conflict')
+                    conflict.exception.close()
+                    stale = True
+                    request = urllib.request.Request(base + '/api/read-aloud', data=json.dumps({'repo':'test','path':'book.md','mode':'comments'}).encode(), headers={'Content-Type':'application/json'})
+                    with self.assertRaises(urllib.error.HTTPError) as outdated:
+                        urllib.request.urlopen(request)
+                    self.assertEqual(outdated.exception.code,409)
+                    self.assertEqual(json.loads(outdated.exception.read())['code'],'comment_audio_previous_version')
+                    outdated.exception.close()
                 finally:
                     server.shutdown()
                     server.server_close()
