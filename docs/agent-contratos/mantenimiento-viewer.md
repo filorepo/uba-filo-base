@@ -20,6 +20,7 @@ Este contrato consolida los cambios de organización, comentarios, autores, audi
 | PROMPTS | Tabla archivo/descripción de JSON/MD reales (materia y compartidos). Clic → sólo Volver, textarea y Guardar cambios. Validación/revisión/respaldo; conflicto conserva borrador. Sin generación al guardar. | `prompt_files.py`, `static/prompt_config_ui.js`; [calidad](viewer-calidad.md#biblioteca-sesiones-tps-y-configuración-de-prompts) |
 | Autores | Una ficha global por autor; Markdown con fuentes/medios. Búsqueda primero por nombre, vista acotada, «...» sin borde; sin etiquetas editoriales ni filenames junto al retrato. | `carrera/autores/*.json`, `authors.py`, `static/authors_ui.js`; [procedimiento completo](../../carrera/autores/README.md#agregar-o-actualizar-una-ficha) |
 | Audio de documentos | Clic reproduce existente o genera directamente sin menú. Cambiar preferencias/fuente no regenera. Borrado explícito con icono de audio rojo y «borrar narracion generada», a la derecha de Cursor y sólo con audio preparado. | `audio_generations.py`, `static/read_aloud.js`; [audio](viewer-calidad.md#generaciones-de-audio-y-reproducción-directa) |
+| Posición de escucha | Al volver y pulsar audio, reanudar parte/offset de la misma narración. Separar materia/ruta/modo/generación, guardar al salir y no reproducir automáticamente. Nueva narración comienza en cero. | `static/read_aloud.js`, localStorage; [posición](viewer-calidad.md#posición-persistente-de-escucha) |
 | Ajustes de audio | Autoguardado, dropdown de velocidad, Recargar compacto. Probar voz junto a Voz/Perfil usa banco cacheado de combinaciones; no rueda, Guardar, Comparar o textos redundantes. Fallos visibles y borrador conservado. | `audio_settings.py`, `audio_samples.py`, `static/audio_settings.js`; [ajustes](viewer-calidad.md#ajustes-de-audio-y-muestras-de-voces) |
 | Paginación narrada | En generaciones nuevas, unir frases incompletas separadas por páginas OCR; eliminar sus metadatos/separadores. Conservar párrafos completos, títulos y números académicos. No modificar fuente ni audio guardado. | `speech_document.py`; [continuidad](viewer-calidad.md#continuidad-de-la-narración-entre-páginas-impresas) |
 | Paginación visual | Etiqueta pequeña tipo botón no clickeable «pag. N». Conservar texto numérico original para restauración, bookmarks y navegación. | `.ocr-page strong` y `::before` en `static/ui.css` |
@@ -41,7 +42,7 @@ Este contrato consolida los cambios de organización, comentarios, autores, audi
 | Cambio | Pruebas pertinentes en `viewer/tests/` |
 | --- | --- |
 | Autores | `test_authors_generation.py`, `author_model.test.cjs`, `browser_authors_catalog.js`, `browser_authors_rich.js` |
-| Audio/continuidad | `test_audio_versions.py`, `browser_audio_versions.js`; reproductor: `browser_player_compact.js` y `browser_audio_recall.js` |
+| Audio/continuidad | `test_audio_versions.py`, `browser_audio_versions.js`, `browser_audio_position.js`; reproductor: `browser_player_compact.js` y `browser_audio_recall.js` |
 | Ajustes/muestras | `test_audio_samples.py`, `browser_audio_settings.js` |
 | Prompts | `test_prompt_files.py`, `browser_increment5.js` |
 | HOME/TODO/actividad/parciales/progreso | `test_organization.py`, `progress_model.test.cjs`, `browser_organization.js`, `browser_ux_repair.js` |

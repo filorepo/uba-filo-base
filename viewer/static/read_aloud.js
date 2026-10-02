@@ -251,6 +251,7 @@
 
   async function loadPart(s, part, offset = 0) {
     const operation = ++s.operation;
+    emitPosition(s);
     detachAudio(s); clearHighlight();
     s.part = part; s.loading = true;
     s.practiceEligible = offset === 0;
@@ -294,9 +295,10 @@
       audio.onplay = () => { if (current()) { s.intent = true; tick(s); recallTick(s); sync(); } };
       audio.onpause = () => { if (current()) { cancelAnimationFrame(s.raf); clearTimeout(s.recallTimer); emitPosition(s); sync(); } };
       audio.ontimeupdate = () => { if (current()) {recallTick(s);if(Date.now()-(s.lastSavedPosition||0)>5000){s.lastSavedPosition=Date.now();emitPosition(s);}} };
-      audio.onseeked = () => { if (current()) { s.highlight = null; track(s, true); sync(); } };
+      audio.onseeked = () => { if (current()) { s.highlight = null; track(s, true); emitPosition(s); sync(); } };
       audio.onended = () => {
         if (!current()) return;
+        emitPosition(s);
         clearHighlight();
         if (s.recallEnabled) recallTick(s, true);
         if (s.recallHold) return;
@@ -322,8 +324,21 @@
     }
   }
 
+  function positionKey(s) {
+    return 'uba-audio-position:'+JSON.stringify([s.context.repoId,s.context.path,s.context.mode||'text',s.manifest.generation_id||'legacy']);
+  }
+  function savedPosition(s) {
+    try {
+      const saved=JSON.parse(localStorage.getItem(positionKey(s)));
+      if(saved?.version===1&&Number.isInteger(saved.part)&&saved.part>=0&&saved.part<s.manifest.parts&&Number.isFinite(saved.offset)&&saved.offset>=0&&!saved.completed)return saved;
+    } catch (_) { /* Playback works when storage is unavailable or corrupt. */ }
+    return null;
+  }
   function emitPosition(s) {
     if(!s?.manifest)return;
+    if(s.audio&&!s.loading&&s.pendingTarget==null&&Number.isFinite(s.audio.currentTime)){
+      try {localStorage.setItem(positionKey(s),JSON.stringify({version:1,part:s.part,offset:s.audio.currentTime,seconds:position(s),completed:s.part===s.manifest.parts-1&&s.audio.currentTime>=s.audio.duration,updated_at:Date.now()}));}catch (_) {}
+    }
     window.dispatchEvent(new CustomEvent('viewer:audio-position',{detail:{repoId:s.context.repoId,path:s.context.path,mode:s.context.mode||'text',generation_id:s.manifest.generation_id,seconds:position(s)}}));
   }
 
@@ -388,7 +403,8 @@
       }
       s.durations = manifest.durations || [];
       refreshDocument(s);
-      await loadPart(s, 0);
+      const saved=savedPosition(s);
+      await loadPart(s, saved?.part||0, saved?.offset||0);
     } catch (error) {
       if (session !== s || error.name === "AbortError") return;
       stop(); status(error.message, true);
@@ -646,7 +662,7 @@
     });
     document.addEventListener('keyup', event => { if (event.code === 'ShiftRight') rightShift = false; });
     window.addEventListener('blur', () => { rightShift = false; });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) rightShift = false; else restoreFollow(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) {rightShift = false;emitPosition(session);} else restoreFollow(); });
     window.addEventListener('focus', restoreFollow);
     window.addEventListener('resize', restoreFollow);
     document.addEventListener('fullscreenchange', restoreFollow);
