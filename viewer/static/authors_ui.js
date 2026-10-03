@@ -46,10 +46,10 @@
     const rows=index.items, normalize=value=>window.AuthorModel.normalize(value||'').text;
     const banner=row=>`/author_banners/${row.id}.png`;
     const make=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
-    const header=make('header','authors-header'),title=make('h1','', 'Autores'),search=make('input','authors-search');
-    search.type='search';search.placeholder='Buscar autor';search.setAttribute('aria-label','Buscar autor');header.append(title,search);
+    const header=make('div','authors-header'),search=make('input','authors-search');
+    search.type='search';search.placeholder='Buscar autor';search.setAttribute('aria-label','Buscar autor');header.append(search);
     const stage=make('div','authors-stage'),carousel=make('div','authors-carousel'),detail=make('article','author-profile');
-    carousel.setAttribute('aria-label','Banners de autores');stage.append(carousel);target.replaceChildren(header,stage,detail);target.dataset.authorCatalog='true';
+    carousel.setAttribute('aria-label','Banners de autores');stage.append(carousel,header);target.replaceChildren(stage,detail);target.dataset.authorCatalog='true';
     let filtered=rows,selected=Math.max(0,rows.findIndex(row=>row.id==='anaxagoras')),renderToken=0;
     function select(index,behavior='smooth'){
       if(!filtered.length)return;
