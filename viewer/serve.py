@@ -1831,6 +1831,8 @@ def main() -> int:
     for r in present:
         print(f"  - {r['id']}: {r['label']} → {r['root']}")
 
+    authors.warm_occurrence_index(repo_map())
+
     class ReusableServer(ThreadingHTTPServer):
         allow_reuse_address = True
 

@@ -319,8 +319,7 @@ html,body,* {scrollbar-width:none!important}
 .author-card .author-expand {border:0;background:transparent;box-shadow:none;color:var(--primary-dark)}
 .author-card .author-expand:hover {color:var(--primary);text-decoration:underline}
 
-#audio-regenerate {width:auto;gap:6px;padding:0 9px;color:#b71c1c;opacity:1;font-size:12px;white-space:nowrap}
-#audio-regenerate svg {flex-shrink:0}
+#audio-regenerate {width:30px;height:30px;padding:0;color:#b71c1c;opacity:1}
 #audio-regenerate:hover, #audio-regenerate:focus {color:#b71c1c;border-color:#b71c1c}
 body[data-theme="dark"] #audio-regenerate {color:#ff7777}
 

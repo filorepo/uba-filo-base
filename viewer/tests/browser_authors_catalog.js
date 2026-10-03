@@ -10,7 +10,7 @@ async page=>{
  await search.fill('  ARISTÓ  ');check(await page.locator('.author-card:visible > h2').allTextContents().then(names=>names.length===1&&names[0]==='Aristóteles'),'Name matching ignores case, accents and edge spaces');
  await page.locator('.author-card:visible .author-expand').click();check(await page.locator('.author-card:visible').evaluate(el=>el.classList.contains('is-expanded')&&el.querySelector('.author-content').clientHeight>360),'Ellipsis opens complete Wikipedia content');await page.locator('.author-card:visible .author-expand').click();
  await search.fill('ápeiron');check((await page.locator('.author-card:visible > h2').allTextContents()).includes('Anaximandro'),'No author-name match falls back to card content');
- await search.fill('zzzzsinresultados');check(await page.locator('.author-card:visible').count()===0,'Unmatched search hides every card');await search.fill('');check(await page.locator('.author-card:visible').count()===14,'Clearing search restores all authors');
+ await search.fill('zzzzsinresultados');check(await page.locator('.author-card:visible').count()===0,'Unmatched search hides every card');await search.fill('');check(await page.locator('.author-card:visible').count()===45,'Clearing search restores all authors');
  check(!(await page.locator('.authors-grid').textContent()).includes('Extractos seleccionados del artículo'),'Removed introductory notice stays absent');
  for(const width of [1280,390]){await page.setViewportSize({width,height:950});check(await page.locator('.authors-page').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Authors fit '+width);}
  check(errors.length===0,'No runtime errors');return {checks};

@@ -1,0 +1,1892 @@
+{
+  "generation_id": "3ccfc06e-242e-499c-b7f7-468f03cf031a",
+  "version": 1,
+  "repo": "12001",
+  "path": "bibliografia/practica/secundario/zanatta_m_2002_dialectica_y_ciencia_en_aristoteles.md",
+  "part": 0,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-10-02T20:15:50.401014+00:00",
+  "duration": 213.82,
+  "words": [
+    {
+      "word": "Dialectica",
+      "start": 0.0,
+      "end": 0.8
+    },
+    {
+      "word": "e",
+      "start": 0.8,
+      "end": 1.04
+    },
+    {
+      "word": "ciencia",
+      "start": 1.04,
+      "end": 1.5
+    },
+    {
+      "word": "in",
+      "start": 1.5,
+      "end": 1.8
+    },
+    {
+      "word": "Aristoteles,",
+      "start": 1.8,
+      "end": 2.4
+    },
+    {
+      "word": "Marcelo",
+      "start": 2.8,
+      "end": 3.28
+    },
+    {
+      "word": "Sanata.",
+      "start": 3.28,
+      "end": 3.64
+    },
+    {
+      "word": "The",
+      "start": 4.64,
+      "end": 4.8
+    },
+    {
+      "word": "dialectical",
+      "start": 4.8,
+      "end": 5.48
+    },
+    {
+      "word": "method",
+      "start": 5.48,
+      "end": 5.76
+    },
+    {
+      "word": "of",
+      "start": 5.76,
+      "end": 5.94
+    },
+    {
+      "word": "reasoning,",
+      "start": 5.94,
+      "end": 6.3
+    },
+    {
+      "word": "constituted",
+      "start": 6.7,
+      "end": 7.26
+    },
+    {
+      "word": "by",
+      "start": 7.26,
+      "end": 7.5
+    },
+    {
+      "word": "opposed",
+      "start": 7.5,
+      "end": 7.88
+    },
+    {
+      "word": "opinions,",
+      "start": 7.88,
+      "end": 8.26
+    },
+    {
+      "word": "is",
+      "start": 8.78,
+      "end": 8.98
+    },
+    {
+      "word": "the",
+      "start": 8.98,
+      "end": 9.1
+    },
+    {
+      "word": "procedure",
+      "start": 9.1,
+      "end": 9.48
+    },
+    {
+      "word": "of",
+      "start": 9.48,
+      "end": 9.72
+    },
+    {
+      "word": "knowledge",
+      "start": 9.72,
+      "end": 10.0
+    },
+    {
+      "word": "acquisition",
+      "start": 10.0,
+      "end": 10.48
+    },
+    {
+      "word": "and",
+      "start": 10.48,
+      "end": 11.02
+    },
+    {
+      "word": "a",
+      "start": 11.02,
+      "end": 11.14
+    },
+    {
+      "word": "foundation",
+      "start": 11.14,
+      "end": 11.44
+    },
+    {
+      "word": "of",
+      "start": 11.44,
+      "end": 11.72
+    },
+    {
+      "word": "principles",
+      "start": 11.72,
+      "end": 12.14
+    },
+    {
+      "word": "for",
+      "start": 12.14,
+      "end": 12.62
+    },
+    {
+      "word": "practical",
+      "start": 12.62,
+      "end": 13.04
+    },
+    {
+      "word": "and",
+      "start": 13.04,
+      "end": 13.4
+    },
+    {
+      "word": "theoretical",
+      "start": 13.4,
+      "end": 13.72
+    },
+    {
+      "word": "sciences.",
+      "start": 13.72,
+      "end": 14.32
+    },
+    {
+      "word": "The",
+      "start": 15.5,
+      "end": 15.98
+    },
+    {
+      "word": "demonstration",
+      "start": 15.98,
+      "end": 16.46
+    },
+    {
+      "word": "from",
+      "start": 16.46,
+      "end": 16.8
+    },
+    {
+      "word": "the",
+      "start": 16.8,
+      "end": 16.94
+    },
+    {
+      "word": "principles",
+      "start": 16.94,
+      "end": 17.22
+    },
+    {
+      "word": "of",
+      "start": 17.22,
+      "end": 17.48
+    },
+    {
+      "word": "science,",
+      "start": 17.48,
+      "end": 17.84
+    },
+    {
+      "word": "which",
+      "start": 18.2,
+      "end": 18.38
+    },
+    {
+      "word": "classically",
+      "start": 18.38,
+      "end": 18.96
+    },
+    {
+      "word": "is",
+      "start": 18.96,
+      "end": 19.16
+    },
+    {
+      "word": "considered",
+      "start": 19.16,
+      "end": 19.54
+    },
+    {
+      "word": "the",
+      "start": 19.54,
+      "end": 19.72
+    },
+    {
+      "word": "proper",
+      "start": 19.72,
+      "end": 20.0
+    },
+    {
+      "word": "procedure",
+      "start": 20.0,
+      "end": 20.44
+    },
+    {
+      "word": "of",
+      "start": 20.44,
+      "end": 20.66
+    },
+    {
+      "word": "science,",
+      "start": 20.66,
+      "end": 21.0
+    },
+    {
+      "word": "does",
+      "start": 21.82,
+      "end": 22.14
+    },
+    {
+      "word": "not",
+      "start": 22.14,
+      "end": 22.34
+    },
+    {
+      "word": "have",
+      "start": 22.34,
+      "end": 22.52
+    },
+    {
+      "word": "more",
+      "start": 22.52,
+      "end": 22.68
+    },
+    {
+      "word": "committing",
+      "start": 22.68,
+      "end": 23.06
+    },
+    {
+      "word": "than",
+      "start": 23.06,
+      "end": 23.5
+    },
+    {
+      "word": "to",
+      "start": 23.5,
+      "end": 23.6
+    },
+    {
+      "word": "systematize",
+      "start": 23.6,
+      "end": 24.3
+    },
+    {
+      "word": "pedagogically",
+      "start": 24.3,
+      "end": 25.04
+    },
+    {
+      "word": "what",
+      "start": 25.04,
+      "end": 25.58
+    },
+    {
+      "word": "previously",
+      "start": 25.58,
+      "end": 25.96
+    },
+    {
+      "word": "has",
+      "start": 25.96,
+      "end": 26.34
+    },
+    {
+      "word": "been",
+      "start": 26.34,
+      "end": 26.48
+    },
+    {
+      "word": "obtained",
+      "start": 26.48,
+      "end": 26.82
+    },
+    {
+      "word": "by",
+      "start": 26.82,
+      "end": 27.24
+    },
+    {
+      "word": "the",
+      "start": 27.24,
+      "end": 27.36
+    },
+    {
+      "word": "dialectic",
+      "start": 27.36,
+      "end": 27.92
+    },
+    {
+      "word": "method.",
+      "start": 27.92,
+      "end": 28.16
+    },
+    {
+      "word": "1.",
+      "start": 28.16,
+      "end": 28.88
+    },
+    {
+      "word": "El",
+      "start": 29.56,
+      "end": 29.7
+    },
+    {
+      "word": "empleo",
+      "start": 29.7,
+      "end": 30.12
+    },
+    {
+      "word": "filosófico",
+      "start": 30.12,
+      "end": 30.84
+    },
+    {
+      "word": "de",
+      "start": 30.84,
+      "end": 30.94
+    },
+    {
+      "word": "la",
+      "start": 30.94,
+      "end": 31.04
+    },
+    {
+      "word": "dialectica",
+      "start": 31.04,
+      "end": 31.66
+    },
+    {
+      "word": "y",
+      "start": 31.66,
+      "end": 32.06
+    },
+    {
+      "word": "el",
+      "start": 32.06,
+      "end": 32.2
+    },
+    {
+      "word": "método",
+      "start": 32.2,
+      "end": 32.52
+    },
+    {
+      "word": "diaporetico.",
+      "start": 32.52,
+      "end": 33.26
+    },
+    {
+      "word": "1",
+      "start": 34.36,
+      "end": 34.82
+    },
+    {
+      "word": ".1.",
+      "start": 34.82,
+      "end": 35.42
+    },
+    {
+      "word": "En",
+      "start": 36.3,
+      "end": 36.48
+    },
+    {
+      "word": "tópicos",
+      "start": 36.48,
+      "end": 36.86
+    },
+    {
+      "word": "1,",
+      "start": 36.86,
+      "end": 37.2
+    },
+    {
+      "word": "2,",
+      "start": 37.56,
+      "end": 37.76
+    },
+    {
+      "word": "101",
+      "start": 38.2,
+      "end": 38.68
+    },
+    {
+      "word": "a",
+      "start": 38.68,
+      "end": 39.0
+    },
+    {
+      "word": "26",
+      "start": 39.0,
+      "end": 39.34
+    },
+    {
+      "word": "-28,",
+      "start": 39.34,
+      "end": 40.04
+    },
+    {
+      "word": "donde",
+      "start": 40.6,
+      "end": 40.84
+    },
+    {
+      "word": "Aristoteles",
+      "start": 40.84,
+      "end": 41.44
+    },
+    {
+      "word": "expone",
+      "start": 41.44,
+      "end": 41.94
+    },
+    {
+      "word": "cuáles",
+      "start": 41.94,
+      "end": 42.6
+    },
+    {
+      "word": "son",
+      "start": 42.6,
+      "end": 42.78
+    },
+    {
+      "word": "los",
+      "start": 42.78,
+      "end": 42.9
+    },
+    {
+      "word": "ámbitos",
+      "start": 42.9,
+      "end": 43.3
+    },
+    {
+      "word": "en",
+      "start": 43.3,
+      "end": 43.52
+    },
+    {
+      "word": "los",
+      "start": 43.52,
+      "end": 43.6
+    },
+    {
+      "word": "cuales",
+      "start": 43.6,
+      "end": 43.86
+    },
+    {
+      "word": "tiene",
+      "start": 43.86,
+      "end": 44.12
+    },
+    {
+      "word": "importancia",
+      "start": 44.12,
+      "end": 44.68
+    },
+    {
+      "word": "la",
+      "start": 44.68,
+      "end": 44.86
+    },
+    {
+      "word": "dialectica,",
+      "start": 44.86,
+      "end": 45.44
+    },
+    {
+      "word": "afirma",
+      "start": 45.8,
+      "end": 46.2
+    },
+    {
+      "word": "que",
+      "start": 46.2,
+      "end": 46.32
+    },
+    {
+      "word": "sus",
+      "start": 46.32,
+      "end": 46.48
+    },
+    {
+      "word": "posibilidades",
+      "start": 46.48,
+      "end": 47.16
+    },
+    {
+      "word": "de",
+      "start": 47.16,
+      "end": 47.38
+    },
+    {
+      "word": "uso",
+      "start": 47.38,
+      "end": 47.62
+    },
+    {
+      "word": "no",
+      "start": 47.62,
+      "end": 48.12
+    },
+    {
+      "word": "se",
+      "start": 48.12,
+      "end": 48.26
+    },
+    {
+      "word": "limitan,",
+      "start": 48.26,
+      "end": 48.74
+    },
+    {
+      "word": "ni",
+      "start": 48.98,
+      "end": 49.18
+    },
+    {
+      "word": "a",
+      "start": 49.18,
+      "end": 49.28
+    },
+    {
+      "word": "las",
+      "start": 49.28,
+      "end": 49.38
+    },
+    {
+      "word": "de",
+      "start": 49.38,
+      "end": 49.52
+    },
+    {
+      "word": "una",
+      "start": 49.52,
+      "end": 49.62
+    },
+    {
+      "word": "ejercitación",
+      "start": 49.62,
+      "end": 50.28
+    },
+    {
+      "word": "considerable",
+      "start": 50.28,
+      "end": 50.9
+    },
+    {
+      "word": "del",
+      "start": 50.9,
+      "end": 51.38
+    },
+    {
+      "word": "razonamiento,",
+      "start": 51.38,
+      "end": 52.02
+    },
+    {
+      "word": "pros",
+      "start": 52.54,
+      "end": 52.84
+    },
+    {
+      "word": "tingimnasiano,",
+      "start": 52.84,
+      "end": 53.64
+    },
+    {
+      "word": "es",
+      "start": 54.02,
+      "end": 54.16
+    },
+    {
+      "word": "decir,",
+      "start": 54.16,
+      "end": 54.46
+    },
+    {
+      "word": "a",
+      "start": 54.9,
+      "end": 54.98
+    },
+    {
+      "word": "un",
+      "start": 54.98,
+      "end": 55.1
+    },
+    {
+      "word": "empleo",
+      "start": 55.1,
+      "end": 55.44
+    },
+    {
+      "word": "personal,",
+      "start": 55.44,
+      "end": 55.78
+    },
+    {
+      "word": "ni",
+      "start": 56.42,
+      "end": 56.72
+    },
+    {
+      "word": "a",
+      "start": 56.72,
+      "end": 56.82
+    },
+    {
+      "word": "las",
+      "start": 56.82,
+      "end": 56.96
+    },
+    {
+      "word": "de",
+      "start": 56.96,
+      "end": 57.06
+    },
+    {
+      "word": "una",
+      "start": 57.06,
+      "end": 57.22
+    },
+    {
+      "word": "ayuda",
+      "start": 57.22,
+      "end": 57.5
+    },
+    {
+      "word": "notable",
+      "start": 57.5,
+      "end": 57.94
+    },
+    {
+      "word": "para",
+      "start": 57.94,
+      "end": 58.44
+    },
+    {
+      "word": "hablar",
+      "start": 58.44,
+      "end": 58.68
+    },
+    {
+      "word": "en",
+      "start": 58.68,
+      "end": 58.84
+    },
+    {
+      "word": "las",
+      "start": 58.84,
+      "end": 58.98
+    },
+    {
+      "word": "asambleas",
+      "start": 58.98,
+      "end": 59.48
+    },
+    {
+      "word": "políticas",
+      "start": 59.48,
+      "end": 59.94
+    },
+    {
+      "word": "y",
+      "start": 59.94,
+      "end": 60.44
+    },
+    {
+      "word": "en",
+      "start": 60.44,
+      "end": 60.52
+    },
+    {
+      "word": "los",
+      "start": 60.52,
+      "end": 60.64
+    },
+    {
+      "word": "tribunales,",
+      "start": 60.64,
+      "end": 61.14
+    },
+    {
+      "word": "prostas",
+      "start": 61.68,
+      "end": 62.16
+    },
+    {
+      "word": "entepxis,",
+      "start": 62.16,
+      "end": 62.7
+    },
+    {
+      "word": "es",
+      "start": 63.2,
+      "end": 63.32
+    },
+    {
+      "word": "decir,",
+      "start": 63.32,
+      "end": 63.64
+    },
+    {
+      "word": "a",
+      "start": 64.04,
+      "end": 64.12
+    },
+    {
+      "word": "un",
+      "start": 64.12,
+      "end": 64.24
+    },
+    {
+      "word": "uso",
+      "start": 64.24,
+      "end": 64.42
+    },
+    {
+      "word": "público,",
+      "start": 64.42,
+      "end": 64.78
+    },
+    {
+      "word": "sino",
+      "start": 65.44,
+      "end": 65.66
+    },
+    {
+      "word": "que",
+      "start": 65.66,
+      "end": 65.84
+    },
+    {
+      "word": "este",
+      "start": 65.84,
+      "end": 66.08
+    },
+    {
+      "word": "arte",
+      "start": 66.08,
+      "end": 66.34
+    },
+    {
+      "word": "es",
+      "start": 66.34,
+      "end": 66.84
+    },
+    {
+      "word": "incluso",
+      "start": 66.84,
+      "end": 67.14
+    },
+    {
+      "word": "útil",
+      "start": 67.14,
+      "end": 67.56
+    },
+    {
+      "word": "para",
+      "start": 67.56,
+      "end": 67.82
+    },
+    {
+      "word": "las",
+      "start": 67.82,
+      "end": 67.96
+    },
+    {
+      "word": "ciencias",
+      "start": 67.96,
+      "end": 68.3
+    },
+    {
+      "word": "filosóficas,",
+      "start": 68.3,
+      "end": 69.06
+    },
+    {
+      "word": "prostas",
+      "start": 69.46,
+      "end": 70.02
+    },
+    {
+      "word": "catafilosofía",
+      "start": 70.02,
+      "end": 70.9
+    },
+    {
+      "word": "nepistimas.",
+      "start": 70.9,
+      "end": 71.46
+    },
+    {
+      "word": "1.",
+      "start": 72.16,
+      "end": 72.42
+    },
+    {
+      "word": "1",
+      "start": 73.3,
+      "end": 73.66
+    },
+    {
+      "word": ".2.",
+      "start": 73.66,
+      "end": 74.22
+    },
+    {
+      "word": "Aristoteles",
+      "start": 74.82,
+      "end": 75.42
+    },
+    {
+      "word": "precisa",
+      "start": 75.42,
+      "end": 75.84
+    },
+    {
+      "word": "además",
+      "start": 75.84,
+      "end": 76.28
+    },
+    {
+      "word": "que",
+      "start": 76.28,
+      "end": 76.5
+    },
+    {
+      "word": "este",
+      "start": 76.5,
+      "end": 76.7
+    },
+    {
+      "word": "empleo",
+      "start": 76.7,
+      "end": 77.08
+    },
+    {
+      "word": "filosófico",
+      "start": 77.08,
+      "end": 77.7
+    },
+    {
+      "word": "y",
+      "start": 77.7,
+      "end": 77.8
+    },
+    {
+      "word": "científico",
+      "start": 77.8,
+      "end": 78.52
+    },
+    {
+      "word": "es",
+      "start": 78.52,
+      "end": 78.86
+    },
+    {
+      "word": "doble.",
+      "start": 78.86,
+      "end": 79.18
+    },
+    {
+      "word": "Por",
+      "start": 79.92,
+      "end": 80.22
+    },
+    {
+      "word": "un",
+      "start": 80.22,
+      "end": 80.38
+    },
+    {
+      "word": "lado",
+      "start": 80.38,
+      "end": 80.6
+    },
+    {
+      "word": "se",
+      "start": 80.6,
+      "end": 80.82
+    },
+    {
+      "word": "recurre",
+      "start": 80.82,
+      "end": 81.22
+    },
+    {
+      "word": "a",
+      "start": 81.22,
+      "end": 81.28
+    },
+    {
+      "word": "la",
+      "start": 81.28,
+      "end": 81.34
+    },
+    {
+      "word": "dialectica,",
+      "start": 81.34,
+      "end": 81.94
+    },
+    {
+      "word": "en",
+      "start": 82.3,
+      "end": 82.42
+    },
+    {
+      "word": "lo",
+      "start": 82.42,
+      "end": 82.52
+    },
+    {
+      "word": "que",
+      "start": 82.52,
+      "end": 82.66
+    },
+    {
+      "word": "uno",
+      "start": 82.66,
+      "end": 82.88
+    },
+    {
+      "word": "es",
+      "start": 82.88,
+      "end": 83.24
+    },
+    {
+      "word": "útil",
+      "start": 83.24,
+      "end": 83.6
+    },
+    {
+      "word": "para",
+      "start": 83.6,
+      "end": 83.9
+    },
+    {
+      "word": "tres",
+      "start": 83.9,
+      "end": 84.14
+    },
+    {
+      "word": "funciones,",
+      "start": 84.14,
+      "end": 84.6
+    },
+    {
+      "word": "para",
+      "start": 85.12,
+      "end": 85.26
+    },
+    {
+      "word": "la",
+      "start": 85.26,
+      "end": 85.42
+    },
+    {
+      "word": "aplicación,",
+      "start": 85.42,
+      "end": 86.0
+    },
+    {
+      "word": "para",
+      "start": 86.46,
+      "end": 86.64
+    },
+    {
+      "word": "los",
+      "start": 86.64,
+      "end": 86.82
+    },
+    {
+      "word": "encuentros",
+      "start": 86.82,
+      "end": 87.26
+    },
+    {
+      "word": "diarios",
+      "start": 87.26,
+      "end": 87.66
+    },
+    {
+      "word": "y",
+      "start": 87.66,
+      "end": 88.2
+    },
+    {
+      "word": "para",
+      "start": 88.2,
+      "end": 88.4
+    },
+    {
+      "word": "las",
+      "start": 88.4,
+      "end": 88.52
+    },
+    {
+      "word": "ciencias",
+      "start": 88.52,
+      "end": 88.9
+    },
+    {
+      "word": "filosóficas.",
+      "start": 88.9,
+      "end": 89.66
+    },
+    {
+      "word": "Estide,",
+      "start": 89.66,
+      "end": 90.58
+    },
+    {
+      "word": "frísimos",
+      "start": 90.8,
+      "end": 91.26
+    },
+    {
+      "word": "prostria,",
+      "start": 91.26,
+      "end": 91.84
+    },
+    {
+      "word": "prosgimnasiano,",
+      "start": 92.22,
+      "end": 93.04
+    },
+    {
+      "word": "prostas",
+      "start": 93.44,
+      "end": 93.82
+    },
+    {
+      "word": "entepxis,",
+      "start": 93.82,
+      "end": 94.38
+    },
+    {
+      "word": "prostas",
+      "start": 94.84,
+      "end": 95.42
+    },
+    {
+      "word": "catafilosofía",
+      "start": 95.42,
+      "end": 96.3
+    },
+    {
+      "word": "nepistimas.",
+      "start": 96.3,
+      "end": 96.86
+    },
+    {
+      "word": "2.",
+      "start": 97.66,
+      "end": 98.2
+    },
+    {
+      "word": "song",
+      "start": 147.28,
+      "end": 148.68
+    },
+    {
+      "word": "4.",
+      "start": 150.56,
+      "end": 151.18
+    },
+    {
+      "word": "Being",
+      "start": 151.6,
+      "end": 151.92
+    },
+    {
+      "word": "the",
+      "start": 151.92,
+      "end": 152.12
+    },
+    {
+      "word": "demonstration",
+      "start": 152.12,
+      "end": 152.52
+    },
+    {
+      "word": "the",
+      "start": 152.52,
+      "end": 153.02
+    },
+    {
+      "word": "procedure",
+      "start": 153.02,
+      "end": 153.38
+    },
+    {
+      "word": "by",
+      "start": 153.38,
+      "end": 154.18
+    },
+    {
+      "word": "which",
+      "start": 154.18,
+      "end": 154.46
+    },
+    {
+      "word": "the",
+      "start": 154.46,
+      "end": 154.64
+    },
+    {
+      "word": "most",
+      "start": 154.64,
+      "end": 154.88
+    },
+    {
+      "word": "known",
+      "start": 154.88,
+      "end": 155.2
+    },
+    {
+      "word": "is",
+      "start": 155.2,
+      "end": 155.86
+    },
+    {
+      "word": "reduced",
+      "start": 155.86,
+      "end": 156.12
+    },
+    {
+      "word": "what",
+      "start": 156.12,
+      "end": 156.58
+    },
+    {
+      "word": "is",
+      "start": 156.58,
+      "end": 156.9
+    },
+    {
+      "word": "less.",
+      "start": 156.9,
+      "end": 157.12
+    },
+    {
+      "word": "They",
+      "start": 158.24,
+      "end": 158.46
+    },
+    {
+      "word": "can",
+      "start": 158.46,
+      "end": 158.52
+    },
+    {
+      "word": "not",
+      "start": 158.52,
+      "end": 158.52
+    },
+    {
+      "word": "even",
+      "start": 158.52,
+      "end": 158.8
+    },
+    {
+      "word": "be",
+      "start": 158.8,
+      "end": 159.28
+    },
+    {
+      "word": "reduced",
+      "start": 159.28,
+      "end": 159.6
+    },
+    {
+      "word": "from",
+      "start": 159.6,
+      "end": 159.96
+    },
+    {
+      "word": "any",
+      "start": 159.96,
+      "end": 160.18
+    },
+    {
+      "word": "common",
+      "start": 160.18,
+      "end": 160.22
+    },
+    {
+      "word": "principle",
+      "start": 160.22,
+      "end": 160.58
+    },
+    {
+      "word": "to",
+      "start": 160.58,
+      "end": 161.16
+    },
+    {
+      "word": "all",
+      "start": 161.16,
+      "end": 161.32
+    },
+    {
+      "word": "sciences,",
+      "start": 161.32,
+      "end": 161.82
+    },
+    {
+      "word": "which",
+      "start": 162.38,
+      "end": 162.54
+    },
+    {
+      "word": "in",
+      "start": 162.54,
+      "end": 162.62
+    },
+    {
+      "word": "this",
+      "start": 162.62,
+      "end": 162.82
+    },
+    {
+      "word": "way",
+      "start": 162.82,
+      "end": 163.16
+    },
+    {
+      "word": "would",
+      "start": 163.16,
+      "end": 163.4
+    },
+    {
+      "word": "be",
+      "start": 163.4,
+      "end": 163.5
+    },
+    {
+      "word": "valid",
+      "start": 163.5,
+      "end": 163.78
+    },
+    {
+      "word": "for",
+      "start": 163.78,
+      "end": 164.34
+    },
+    {
+      "word": "all",
+      "start": 164.34,
+      "end": 164.64
+    },
+    {
+      "word": "the",
+      "start": 164.64,
+      "end": 164.82
+    },
+    {
+      "word": "genres",
+      "start": 164.82,
+      "end": 165.18
+    },
+    {
+      "word": "of",
+      "start": 165.18,
+      "end": 165.32
+    },
+    {
+      "word": "the",
+      "start": 165.32,
+      "end": 165.38
+    },
+    {
+      "word": "being.",
+      "start": 165.38,
+      "end": 165.6
+    },
+    {
+      "word": "Because",
+      "start": 166.16,
+      "end": 166.44
+    },
+    {
+      "word": "such",
+      "start": 166.44,
+      "end": 166.64
+    },
+    {
+      "word": "principles",
+      "start": 166.64,
+      "end": 167.06
+    },
+    {
+      "word": "do",
+      "start": 167.06,
+      "end": 167.38
+    },
+    {
+      "word": "not",
+      "start": 167.38,
+      "end": 167.38
+    },
+    {
+      "word": "exist,",
+      "start": 167.38,
+      "end": 167.76
+    },
+    {
+      "word": "except",
+      "start": 168.26,
+      "end": 168.48
+    },
+    {
+      "word": "the",
+      "start": 168.48,
+      "end": 168.68
+    },
+    {
+      "word": "principle",
+      "start": 168.68,
+      "end": 169.0
+    },
+    {
+      "word": "of",
+      "start": 169.0,
+      "end": 169.2
+    },
+    {
+      "word": "third",
+      "start": 169.2,
+      "end": 169.44
+    },
+    {
+      "word": "excluded",
+      "start": 169.44,
+      "end": 169.9
+    },
+    {
+      "word": "and",
+      "start": 169.9,
+      "end": 170.48
+    },
+    {
+      "word": "the",
+      "start": 170.48,
+      "end": 170.6
+    },
+    {
+      "word": "one",
+      "start": 170.6,
+      "end": 170.72
+    },
+    {
+      "word": "of",
+      "start": 170.72,
+      "end": 170.72
+    },
+    {
+      "word": "no",
+      "start": 170.72,
+      "end": 170.82
+    },
+    {
+      "word": "contradiction.",
+      "start": 170.82,
+      "end": 171.12
+    },
+    {
+      "word": "5.",
+      "start": 171.82,
+      "end": 172.2
+    },
+    {
+      "word": "In",
+      "start": 172.2,
+      "end": 172.82
+    },
+    {
+      "word": "any",
+      "start": 172.82,
+      "end": 173.04
+    },
+    {
+      "word": "case,",
+      "start": 173.04,
+      "end": 173.32
+    },
+    {
+      "word": "no,",
+      "start": 173.74,
+      "end": 174.02
+    },
+    {
+      "word": "2,",
+      "start": 174.24,
+      "end": 174.44
+    },
+    {
+      "word": "1,",
+      "start": 175.32,
+      "end": 175.32
+    },
+    {
+      "word": "201,",
+      "start": 175.76,
+      "end": 176.34
+    },
+    {
+      "word": "B36,",
+      "start": 176.82,
+      "end": 177.5
+    },
+    {
+      "word": "B3.",
+      "start": 177.78,
+      "end": 178.04
+    },
+    {
+      "word": "CIT,",
+      "start": 179.06,
+      "end": 179.4
+    },
+    {
+      "word": "also",
+      "start": 180.04,
+      "end": 180.04
+    },
+    {
+      "word": "in",
+      "start": 180.04,
+      "end": 180.24
+    },
+    {
+      "word": "relation",
+      "start": 180.24,
+      "end": 180.48
+    },
+    {
+      "word": "with",
+      "start": 180.48,
+      "end": 180.76
+    },
+    {
+      "word": "the",
+      "start": 180.76,
+      "end": 180.9
+    },
+    {
+      "word": "principles",
+      "start": 180.9,
+      "end": 181.32
+    },
+    {
+      "word": "first",
+      "start": 181.32,
+      "end": 181.74
+    },
+    {
+      "word": "referred",
+      "start": 181.74,
+      "end": 182.26
+    },
+    {
+      "word": "to",
+      "start": 182.26,
+      "end": 182.56
+    },
+    {
+      "word": "each",
+      "start": 182.56,
+      "end": 182.74
+    },
+    {
+      "word": "science,",
+      "start": 182.74,
+      "end": 183.04
+    },
+    {
+      "word": "is",
+      "start": 183.38,
+      "end": 183.78
+    },
+    {
+      "word": "in",
+      "start": 183.78,
+      "end": 184.04
+    },
+    {
+      "word": "effect",
+      "start": 184.04,
+      "end": 184.34
+    },
+    {
+      "word": "impossible",
+      "start": 184.34,
+      "end": 185.0
+    },
+    {
+      "word": "from",
+      "start": 185.0,
+      "end": 185.6
+    },
+    {
+      "word": "the",
+      "start": 185.6,
+      "end": 186.06
+    },
+    {
+      "word": "principles",
+      "start": 186.06,
+      "end": 186.54
+    },
+    {
+      "word": "themselves",
+      "start": 186.54,
+      "end": 186.94
+    },
+    {
+      "word": "referred",
+      "start": 186.94,
+      "end": 187.6
+    },
+    {
+      "word": "to",
+      "start": 187.6,
+      "end": 187.96
+    },
+    {
+      "word": "science",
+      "start": 187.96,
+      "end": 188.38
+    },
+    {
+      "word": "that",
+      "start": 188.38,
+      "end": 188.9
+    },
+    {
+      "word": "are",
+      "start": 188.9,
+      "end": 189.04
+    },
+    {
+      "word": "proposed",
+      "start": 189.04,
+      "end": 189.4
+    },
+    {
+      "word": "to",
+      "start": 189.4,
+      "end": 189.72
+    },
+    {
+      "word": "say",
+      "start": 189.72,
+      "end": 189.9
+    },
+    {
+      "word": "something",
+      "start": 189.9,
+      "end": 190.16
+    },
+    {
+      "word": "about",
+      "start": 190.16,
+      "end": 190.78
+    },
+    {
+      "word": "them.",
+      "start": 190.78,
+      "end": 191.08
+    },
+    {
+      "word": "Since",
+      "start": 191.76,
+      "end": 192.2
+    },
+    {
+      "word": "they",
+      "start": 192.2,
+      "end": 192.44
+    },
+    {
+      "word": "are",
+      "start": 192.44,
+      "end": 192.62
+    },
+    {
+      "word": "the",
+      "start": 192.62,
+      "end": 192.76
+    },
+    {
+      "word": "first",
+      "start": 192.76,
+      "end": 193.56
+    },
+    {
+      "word": "fundamentals",
+      "start": 193.56,
+      "end": 193.7
+    },
+    {
+      "word": "of",
+      "start": 193.7,
+      "end": 193.92
+    },
+    {
+      "word": "each",
+      "start": 193.92,
+      "end": 194.1
+    },
+    {
+      "word": "science.",
+      "start": 194.1,
+      "end": 194.46
+    },
+    {
+      "word": "Instead,",
+      "start": 195.26,
+      "end": 195.76
+    },
+    {
+      "word": "it",
+      "start": 196.1,
+      "end": 196.1
+    },
+    {
+      "word": "is",
+      "start": 196.1,
+      "end": 196.38
+    },
+    {
+      "word": "necessary",
+      "start": 196.38,
+      "end": 196.82
+    },
+    {
+      "word": "to",
+      "start": 196.82,
+      "end": 196.98
+    },
+    {
+      "word": "treat",
+      "start": 196.98,
+      "end": 197.14
+    },
+    {
+      "word": "its",
+      "start": 197.14,
+      "end": 197.4
+    },
+    {
+      "word": "objects",
+      "start": 197.4,
+      "end": 197.84
+    },
+    {
+      "word": "through",
+      "start": 197.84,
+      "end": 198.4
+    },
+    {
+      "word": "notable",
+      "start": 198.4,
+      "end": 199.36
+    },
+    {
+      "word": "opinions",
+      "start": 199.36,
+      "end": 199.36
+    },
+    {
+      "word": "that",
+      "start": 199.36,
+      "end": 200.06
+    },
+    {
+      "word": "concern",
+      "start": 200.06,
+      "end": 200.56
+    },
+    {
+      "word": "each",
+      "start": 200.56,
+      "end": 201.06
+    },
+    {
+      "word": "one",
+      "start": 201.06,
+      "end": 201.28
+    },
+    {
+      "word": "of",
+      "start": 201.28,
+      "end": 201.46
+    },
+    {
+      "word": "them.",
+      "start": 201.46,
+      "end": 201.66
+    },
+    {
+      "word": "Is",
+      "start": 202.52,
+      "end": 203.0
+    },
+    {
+      "word": "this",
+      "start": 203.0,
+      "end": 203.24
+    },
+    {
+      "word": "the",
+      "start": 203.24,
+      "end": 203.4
+    },
+    {
+      "word": "own",
+      "start": 203.4,
+      "end": 203.48
+    },
+    {
+      "word": "commitment",
+      "start": 203.48,
+      "end": 203.66
+    },
+    {
+      "word": "or",
+      "start": 203.66,
+      "end": 204.6
+    },
+    {
+      "word": "the",
+      "start": 204.6,
+      "end": 204.74
+    },
+    {
+      "word": "most",
+      "start": 204.74,
+      "end": 204.86
+    },
+    {
+      "word": "appropriate",
+      "start": 204.86,
+      "end": 205.24
+    },
+    {
+      "word": "of",
+      "start": 205.24,
+      "end": 205.54
+    },
+    {
+      "word": "the",
+      "start": 205.54,
+      "end": 205.62
+    },
+    {
+      "word": "dialectics?",
+      "start": 205.62,
+      "end": 206.18
+    },
+    {
+      "word": "Because,",
+      "start": 206.54,
+      "end": 206.94
+    },
+    {
+      "word": "when",
+      "start": 207.34,
+      "end": 207.46
+    },
+    {
+      "word": "it",
+      "start": 207.46,
+      "end": 207.62
+    },
+    {
+      "word": "is",
+      "start": 207.62,
+      "end": 207.62
+    },
+    {
+      "word": "critical,",
+      "start": 207.62,
+      "end": 207.92
+    },
+    {
+      "word": "the",
+      "start": 208.38,
+      "end": 208.9
+    },
+    {
+      "word": "path",
+      "start": 208.9,
+      "end": 209.12
+    },
+    {
+      "word": "opens",
+      "start": 209.12,
+      "end": 209.36
+    },
+    {
+      "word": "up",
+      "start": 209.36,
+      "end": 209.36
+    },
+    {
+      "word": "to",
+      "start": 209.36,
+      "end": 209.52
+    },
+    {
+      "word": "the",
+      "start": 209.52,
+      "end": 209.7
+    },
+    {
+      "word": "principles",
+      "start": 209.7,
+      "end": 210.24
+    },
+    {
+      "word": "of",
+      "start": 210.24,
+      "end": 210.42
+    },
+    {
+      "word": "all",
+      "start": 210.42,
+      "end": 210.58
+    },
+    {
+      "word": "investigations.",
+      "start": 210.58,
+      "end": 211.36
+    },
+    {
+      "word": "6.",
+      "start": 213.34,
+      "end": 213.82
+    }
+  ]
+}

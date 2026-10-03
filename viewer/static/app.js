@@ -444,9 +444,9 @@
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
     const label = repo ? `${meta.emoji} ${repo.label}` : repoId;
-    const screenTitles = {__autores__:"AUTORES · CARRERA FILO",__repaso__:"REPASO",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __super_guia__: "SUPER GUÍA", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: "BIBLIOGRAFÍA", __tps__: "TPs", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
+    const screenTitles = {__autores__:"AUTORES",__repaso__:"REPASO",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __super_guia__: "SUPER GUÍA", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: "BIBLIOGRAFÍA", __tps__: "TPs", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
     const title = screenTitles[path] || (path?.startsWith("__biblioteca__/") ? "BIBLIOGRAFÍA" : null) || (path?.startsWith("__examenes__/") ? "EXÁMENES" : null) || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
-    document.title = `${title} · ${repo?.label || "UBA Filo"}`;
+    document.title = path === '__autores__' ? 'Autores' : `${title} · ${repo?.label || "UBA Filo"}`;
     els.crumb.title = path ? `${label} · ${path}` : label;
     if (!path || path === "__home__") {
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · HOME`;
@@ -3223,7 +3223,7 @@
     if(path?.startsWith('__author__/')){const pieces=path.split('/');window.CarreraReference?.open(repoId,pieces.slice(2).join('/'),decodeURIComponent(pieces[1]));await openFile(repoId,pieces.slice(2).join('/'),historyMode);return;}
     if(path?.startsWith('__comment__/')) {const pieces=path.split('/');const id=decodeURIComponent(pieces[1]);const source=pieces.slice(2).join('/');window.TaskUI?.open(repoId,source,id);await openFile(repoId,source,historyMode);return;}
     if(path === '__recursos__') {await openResources(repoId,historyMode);return;}
-    if(path === "__autores__") {await openAuthors(repoId,historyMode);return;}
+    if(path === "__autores__" || (repoId === "base" && path === "autores")) {await openAuthors(repoId,historyMode);return;}
     if (!path || path === "__home__") {
       await openHome(repoId, historyMode);
       return;

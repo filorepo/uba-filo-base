@@ -93,26 +93,59 @@ def save(root,ident,body,base_revision):
         return get(root,ident)
 
 
-@lru_cache(maxsize=1024)
-def _file_hits(filename,mtime,size,aliases):
+@lru_cache(maxsize=512)
+def _indexed_file(filename,mtime,size):
     path=Path(filename)
     if size>2_500_000:return None
-    raw=path.read_bytes();text=normalized(raw.decode('utf-8',errors='replace'))
-    pattern='|'.join(re.escape(normalized(a)) for a in sorted(aliases,key=len,reverse=True))
-    hits=list(re.finditer(r'(?<!\w)(?:'+pattern+r')(?!\w)',text))
-    return {'count':len(hits),'source_hash':hashlib.sha256(raw).hexdigest()}
+    raw=path.read_bytes();decoded=raw.decode('utf-8',errors='replace');text=normalized(decoded)
+    heading=re.search(r'(?m)^#\s+(.+?)\s*$',decoded)
+    title=heading.group(1).strip() if heading else path.stem.replace('_',' ').replace('-',' ')
+    title=re.sub(r'\[([^]]+)\]\([^)]+\)',r'\1',title)
+    title=re.sub(r'[*_`#]+','',title).strip()
+    return (text,hashlib.sha256(raw).hexdigest(),title[:180])
+
+
+@lru_cache(maxsize=1024)
+def _file_hits(filename,mtime,size,aliases):
+    indexed=_indexed_file(filename,mtime,size)
+    if indexed is None:return None
+    text,source_hash,title=indexed
+    keys=tuple(dict.fromkeys(normalized(a) for a in aliases))
+    if not any(key in text for key in keys):
+        return {'count':0,'source_hash':source_hash,'title':title}
+    pattern='|'.join(re.escape(key) for key in sorted(keys,key=len,reverse=True))
+    count=sum(1 for _ in re.finditer(r'(?<!\w)(?:'+pattern+r')(?!\w)',text))
+    return {'count':count,'source_hash':source_hash,'title':title}
+
+
+def warm_occurrence_index(repos):
+    """Read and normalize the local corpus once before serving author lookups."""
+    for repo,info in repos.items():
+        if repo=='base' or not info.get('exists',True):continue
+        source_root=info['root'].resolve()
+        for path in source_root.rglob('*.md'):
+            resolved=path.resolve()
+            if not resolved.is_relative_to(source_root):continue
+            rel=resolved.relative_to(source_root)
+            if any(part.startswith('.') or part in ('node_modules','__data','output','prompts','templates') for part in rel.parts):continue
+            stat=resolved.stat()
+            _indexed_file(str(resolved),stat.st_mtime_ns,stat.st_size)
 
 
 def occurrences(root,ident,repos,offset=0,limit=20):
     card=get(root,ident);results=[];skipped=0
     for repo,info in repos.items():
+        if repo=='base': continue
         for path in sorted(info['root'].rglob('*.md')):
             rel=path.relative_to(info['root'])
             if any(part.startswith('.') or part in ('node_modules','__data','output','prompts','templates') for part in rel.parts): continue
             if not path.resolve().is_relative_to(info['root'].resolve()) or any(part.startswith('.') or part=='__data' for part in path.resolve().relative_to(info['root'].resolve()).parts): continue
             stat=path.stat();hit=_file_hits(str(path),stat.st_mtime_ns,stat.st_size,tuple([card['name'],*card['aliases']]))
             if hit is None: skipped+=1;continue
-            if hit['count']:results.append({'repo':repo,'path':rel.as_posix(),'count':hit['count'],'source_hash':hit['source_hash']})
+            if hit['count']:
+                pdf=path.with_suffix('.pdf')
+                results.append({'repo':repo,'path':rel.as_posix(),'count':hit['count'],'source_hash':hit['source_hash'],'title':hit['title'],'modified_at':datetime.fromtimestamp(stat.st_mtime,timezone.utc).isoformat(timespec='seconds'),'pdf_path':pdf.relative_to(info['root']).as_posix() if pdf.is_file() else None})
+    results.sort(key=lambda item:(item['modified_at'],item['repo'],item['path']),reverse=True)
     return {'id':ident,'total':len(results),'offset':offset,'limit':limit,'items':results[offset:offset+limit],'skipped_large_files':skipped}
 
 
@@ -122,11 +155,18 @@ def connections(root,ident,repos,offset=0,limit=20):
     card=get(root,ident);aliases=[normalized(a) for a in [card['name'],*card['aliases']]];rows=[]
     for repo,info in repos.items():
         if not info.get('exists',True):continue
-        occurrence_paths={i['path'] for i in occurrences(root,ident,{repo:info},0,100000)['items']}
+        matches=occurrences(root,ident,{repo:info},0,100000)['items']
+        occurrence_paths={i['path'] for i in matches}
+        seen=set()
         for item in resources.catalog(info['root'])['items']:
             text=normalized(' '.join([item.get('title',''),item.get('description',''),*item.get('topics',[])]))
             if occurrence_paths.intersection(item.get('related_sources',[])) or any(re.search(r'(?<!\w)'+re.escape(a)+r'(?!\w)',text) for a in aliases):
                 try:resources.resolve(info['root'],item['path']);available=True
                 except (ValueError,OSError):available=False
                 rows.append({'repo':repo,'path':item['path'],'title':item['title'],'available':available,'relation':'Coincidencia local; no implica equivalencia conceptual'})
+                seen.add(item['path'])
+        for item in matches:
+            if not item['path'].startswith('bibliografia/') or item['path'] in seen:continue
+            rows.append({'repo':repo,'path':item['path'],'title':item['title'],'available':True,'relation':'Mención textual en bibliografía'})
+            seen.add(item['path'])
     return {'total':len(rows),'offset':offset,'items':rows[offset:offset+limit]}
