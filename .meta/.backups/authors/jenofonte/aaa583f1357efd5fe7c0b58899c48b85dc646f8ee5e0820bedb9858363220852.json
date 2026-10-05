@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "jenofonte",
+  "name": "Jenofonte",
+  "aliases": [
+    "Jenofonte de Atenas"
+  ],
+  "body_md": "![Retrato interpretativo de Jenofonte en el catálogo de autores](/author_banners/jenofonte.png)\n\n![Representación histórica de Jenofonte](https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Bust_of_Xenophon.jpg/500px-Bust_of_Xenophon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail)\n\n**Jenofonte**\n\nJenofonte fue historiador y escritor ateniense, autor de recuerdos socráticos que ofrecen una imagen distinta de la de Platón. Sus textos presentan a Sócrates como interlocutor práctico sobre virtud, educación y vida cívica. Como toda fuente sobre Sócrates, deben leerse atendiendo a su género, propósito y distancia respecto del personaje histórico.\n\n### Contexto y alcance\n\nSíntesis original en español, basada en las entradas SEP enlazadas; no es una traducción literal.\n\n### Referencias SEP\n\n- [Stanford Encyclopedia of Philosophy: Socrates](https://plato.stanford.edu/entries/socrates/)\n- [Stanford Encyclopedia of Philosophy: Ancient Political](https://plato.stanford.edu/entries/ancient-political/)\n\n### Fuentes de las imágenes\n\n**Imagen:** [Bust of Xenophon.jpg](https://commons.wikimedia.org/wiki/File:Bust_of_Xenophon.jpg), crédito: Carole Raddato, licencia: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0); condiciones completas en la página del archivo.\n",
+  "sources": [
+    {
+      "kind": "url",
+      "ref": "https://plato.stanford.edu/entries/socrates/",
+      "label": "Stanford Encyclopedia of Philosophy · socrates"
+    },
+    {
+      "kind": "url",
+      "ref": "https://plato.stanford.edu/entries/ancient-political/",
+      "label": "Stanford Encyclopedia of Philosophy · ancient-political"
+    },
+    {
+      "kind": "local",
+      "repo": "12001",
+      "path": "bibliografia/teorico/unidad_3/brisson_sofistica.md",
+      "label": "Mención en material de lectura de parcial de Historia Antigua"
+    }
+  ],
+  "review_status": "reviewed",
+  "editorial_note": "Síntesis original en español basada en la Stanford Encyclopedia of Philosophy. Las figuras sin entrada propia se presentan desde menciones contextuales; las imágenes interpretativas no son retratos históricos.",
+  "wikipedia": {
+    "article": "https://es.wikipedia.org/wiki/Jenofonte",
+    "revision": "173772460",
+    "retrieved_at": "2026-10-02",
+    "text_license": "CC-BY-SA-4.0",
+    "sections": [
+      "Presentación"
+    ],
+    "images": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Bust_of_Xenophon.jpg/500px-Bust_of_Xenophon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "file": "https://commons.wikimedia.org/wiki/File:Bust_of_Xenophon.jpg",
+        "caption": "Jenofonte",
+        "title": "Bust of Xenophon.jpg",
+        "artist": "Carole Raddato",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
+    ],
+    "multimedia": [],
+    "corpus_matches": 1
+  },
+  "updated_at": "2026-10-04T19:28:27+00:00"
+}

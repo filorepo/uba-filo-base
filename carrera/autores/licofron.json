@@ -5,17 +5,17 @@
   "aliases": [
     "Licofrón de Calcis"
   ],
-  "body_md": "**Licofrón**\n\nAparece en testimonios sobre sofistas y política griega. Aristóteles le atribuye una concepción convencional de la ley y una fórmula igualitaria sobre la nobleza. La información es indirecta y la identificación histórica no es segura.\n\n### Fuentes y atribución\n\nPerfil introductorio basado en [la revisión 169077928 de Wikipedia en español](https://es.wikipedia.org/w/index.php?oldid=169077928); consulta su [historial de edición](https://es.wikipedia.org/wiki/Licofr%C3%B3n?action=history). El texto se distribuye bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). La mención local documenta presencia en el material, no obligatoriedad ni inclusión confirmada en el examen.\n\n",
+  "body_md": "## Licofrón\n\nEl Licofrón mencionado en testimonios filosóficos es un sofista o pensador político cuya identificación y doctrina se conocen de manera muy fragmentaria. No debe confundirse con Licofrón de Calcis, el poeta helenístico sobre el que trata el artículo homónimo de Wikipedia en español.\n\n### Ley, convención e igualdad\n\nAristóteles atribuye a Licofrón una concepción de la ley como acuerdo que garantiza derechos entre ciudadanos, pero que por sí sola no convierte a quienes la obedecen en personas buenas. También le atribuye una crítica a la nobleza hereditaria: el prestigio de nacimiento no establecería una diferencia natural entre las personas. Estas noticias aparecen dentro de discusiones aristotélicas sobre justicia, ciudadanía y organización política; no contamos con una obra conservada de Licofrón que permita fijar el contexto o el alcance de las tesis.\n\n### Identificación y fuentes\n\nLa evidencia es indirecta y la homonimia complica la búsqueda: la página [Licofrón en Wikipedia en español](https://es.wikipedia.org/wiki/Lic%C3%B3fron) se refiere al poeta, no al sofista. Por esa razón esta ficha usa la mención contextual de la SEP y señala el límite documental en vez de atribuir al filósofo la biografía de otra persona.\n\nSíntesis original en español basada en [Ancient Political Philosophy, Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/ancient-political/) y en testimonios aristotélicos.",
   "sources": [
     {
       "kind": "url",
-      "ref": "https://es.wikipedia.org/w/index.php?oldid=169077928",
-      "label": "Licofrón · Wikipedia en español (revisión consultada)"
+      "ref": "https://plato.stanford.edu/entries/ancient-political/",
+      "label": "Stanford Encyclopedia of Philosophy · Ancient Political Philosophy (contexto de Licofrón)"
     },
     {
       "kind": "url",
-      "ref": "https://es.wikipedia.org/wiki/Licofr%C3%B3n?action=history",
-      "label": "Historial y atribución del artículo"
+      "ref": "https://es.wikipedia.org/wiki/Lic%C3%B3fron",
+      "label": "Wikipedia en español · homónimo: Licofrón de Calcis, poeta (no es el autor de esta ficha)"
     },
     {
       "kind": "local",
@@ -25,18 +25,21 @@
     }
   ],
   "review_status": "reviewed",
-  "editorial_note": "Ficha introductoria; distinguir los testimonios fragmentarios y la reconstrucción historiográfica de datos biográficos seguros.",
+  "editorial_note": "Figura filosófica fragmentaria; se distingue expresamente del poeta homónimo de Wikipedia. Resumen basado en referencias contextuales de SEP.",
   "wikipedia": {
     "article": "https://es.wikipedia.org/wiki/Licofr%C3%B3n",
     "revision": "169077928",
-    "retrieved_at": "2026-10-02",
+    "retrieved_at": "2026-10-04",
     "text_license": "CC-BY-SA-4.0",
     "sections": [
-      "Presentación"
+      "Referencias",
+      "Bibliografía",
+      "Enlaces externos"
     ],
     "images": [],
     "multimedia": [],
-    "corpus_matches": 1
+    "corpus_matches": 1,
+    "pageid": 861689
   },
-  "updated_at": "2026-10-02T22:36:06+00:00"
+  "updated_at": "2026-10-04T19:52:20+00:00"
 }

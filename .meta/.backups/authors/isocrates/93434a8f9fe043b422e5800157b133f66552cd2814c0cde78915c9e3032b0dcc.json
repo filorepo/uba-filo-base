@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "isocrates",
+  "name": "Isócrates",
+  "aliases": [
+    "Isócrates de Atenas"
+  ],
+  "body_md": "![Retrato interpretativo de Isócrates en el catálogo de autores](/author_banners/isocrates.png)\n\n![Representación histórica de Isócrates](https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Isocrates_pushkin.jpg/500px-Isocrates_pushkin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail)\n\n**Isócrates**\n\nIsócrates fue un educador y autor ateniense que defendió una formación retórica orientada a deliberar sobre asuntos comunes. Sus discursos articulan educación, prudencia y acción política, y ofrecen una alternativa a concebir la filosofía solo como investigación abstracta. La SEP lo menciona dentro del panorama político e intelectual antiguo, sin dedicarle una entrada propia.\n\n### Contexto y alcance\n\nLa SEP no cuenta con una entrada individual dedicada a esta figura; el resumen se basa en su tratamiento contextual en las entradas temáticas indicadas.\n\n### Referencias SEP\n\n- [Stanford Encyclopedia of Philosophy: Ancient Political](https://plato.stanford.edu/entries/ancient-political/)\n- [Stanford Encyclopedia of Philosophy: Plato Rhetoric](https://plato.stanford.edu/entries/plato-rhetoric/)\n\n### Fuentes de las imágenes\n\n**Imagen:** [Isocrates pushkin.jpg](https://commons.wikimedia.org/wiki/File:Isocrates_pushkin.jpg), crédito: user:shakko, licencia: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0); condiciones completas en la página del archivo.\n",
+  "sources": [
+    {
+      "kind": "url",
+      "ref": "https://plato.stanford.edu/entries/ancient-political/",
+      "label": "Stanford Encyclopedia of Philosophy · ancient-political"
+    },
+    {
+      "kind": "url",
+      "ref": "https://plato.stanford.edu/entries/plato-rhetoric/",
+      "label": "Stanford Encyclopedia of Philosophy · plato-rhetoric"
+    },
+    {
+      "kind": "local",
+      "repo": "12001",
+      "path": "bibliografia/teorico/unidad_3/brisson_sofistica.md",
+      "label": "Mención en material de lectura de parcial de Historia Antigua"
+    }
+  ],
+  "review_status": "reviewed",
+  "editorial_note": "Síntesis original en español basada en la Stanford Encyclopedia of Philosophy. Las figuras sin entrada propia se presentan desde menciones contextuales; las imágenes interpretativas no son retratos históricos.",
+  "wikipedia": {
+    "article": "https://es.wikipedia.org/wiki/Is%C3%B3crates",
+    "revision": "173835831",
+    "retrieved_at": "2026-10-02",
+    "text_license": "CC-BY-SA-4.0",
+    "sections": [
+      "Presentación"
+    ],
+    "images": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Isocrates_pushkin.jpg/500px-Isocrates_pushkin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "file": "https://commons.wikimedia.org/wiki/File:Isocrates_pushkin.jpg",
+        "caption": "Isócrates",
+        "title": "Isocrates pushkin.jpg",
+        "artist": "user:shakko",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    ],
+    "multimedia": [],
+    "corpus_matches": 1
+  },
+  "updated_at": "2026-10-04T19:28:27+00:00"
+}

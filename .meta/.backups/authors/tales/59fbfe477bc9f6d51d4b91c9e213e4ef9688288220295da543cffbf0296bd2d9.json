@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "tales",
+  "name": "Tales de Mileto",
+  "aliases": [
+    "Tales de Mileto",
+    "Thales de Mileto"
+  ],
+  "body_md": "![Retrato interpretativo de Tales de Mileto en el catálogo de autores](../author_banners/tales.png)\n\n![Retrato interpretativo de Tales de Mileto en el catálogo de autores](/author_banners/tales.png)\n\n## Tales de Mileto\n\nTales de Mileto suele figurar como iniciador de la investigación filosófica griega. Aristóteles le atribuye la tesis de que el agua es principio de todas las cosas; otros relatos le adjudican predicciones astronómicas y teoremas geométricos, con grados distintos de credibilidad. No conservamos escritos suyos, de modo que la imagen del pensador depende de testimonios posteriores.\n\n### Contexto y alcance\n\nLa SEP no cuenta con una entrada individual sobre esta figura; el resumen la sitúa a partir de testimonios y del contexto tratado en la entrada indicada.\n\n### Referencias SEP\n\n- [Stanford Encyclopedia of Philosophy: Presocratics](https://plato.stanford.edu/entries/presocratics/)\n\n### Imagen\n\nRetrato interpretativo del catálogo de autores, no una representación histórica documentada.\n",
+  "sources": [
+    {
+      "kind": "url",
+      "ref": "https://plato.stanford.edu/entries/presocratics/",
+      "label": "Stanford Encyclopedia of Philosophy · presocratics"
+    },
+    {
+      "kind": "local",
+      "repo": "12001",
+      "path": "bibliografia/teorico/externos/alberto_bernabe/manual_de_critica_textual_y_edicion_de_textos_griegos.md",
+      "label": "Mención en la bibliografía de Historia de la Filosofía Antigua"
+    }
+  ],
+  "review_status": "reviewed",
+  "editorial_note": "Síntesis original en español basada en la Stanford Encyclopedia of Philosophy. Las figuras sin entrada propia se presentan desde menciones contextuales; las imágenes interpretativas no son retratos históricos.",
+  "wikipedia": {
+    "article": "https://es.wikipedia.org/wiki/Tales_de_Mileto",
+    "revision": "175564087",
+    "retrieved_at": "2026-10-02",
+    "text_license": "CC-BY-SA-4.0",
+    "sections": [
+      "Presentación",
+      "Biografía",
+      "Obras",
+      "Matemáticas",
+      "Filosofía"
+    ],
+    "images": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Illustrerad_Verldshistoria_band_I_Ill_107.jpg/250px-Illustrerad_Verldshistoria_band_I_Ill_107.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Illustrerad_Verldshistoria_band_I_Ill_107.jpg",
+        "caption": "Illustrerad Verldshistoria band I Ill 107.jpg",
+        "title": "Illustrerad Verldshistoria band I Ill 107.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Map_Ciudades_Antiguas_Asia_Menor.svg/250px-Map_Ciudades_Antiguas_Asia_Menor.svg.png",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Map_Ciudades_Antiguas_Asia_Menor.svg",
+        "caption": "Mileto , la ciudad de la Jonia griega se encuentra hoy en las costas de la actual Turquía.",
+        "title": "Map Ciudades Antiguas Asia Menor.svg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Tales_aplication.svg/250px-Tales_aplication.svg.png",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Tales_aplication.svg",
+        "caption": "Teorema de Tales de los triángulos semejantes .",
+        "title": "Tales aplication.svg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Thales_inscribed_angle.gif/250px-Thales_inscribed_angle.gif",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Thales_inscribed_angle.gif",
+        "caption": "Teorema de Tales del ángulo inscrito .",
+        "title": "Thales inscribed angle.gif"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Thales_of_Miletus.jpg/250px-Thales_of_Miletus.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Thales_of_Miletus.jpg",
+        "caption": "Tales, considerado uno de los Siete Sabios de Grecia .",
+        "title": "Thales of Miletus.jpg"
+      }
+    ],
+    "multimedia": [
+      {
+        "url": "https://es.wikipedia.org/wiki/Archivo:Es-Tales_de_Mileto-article.ogg",
+        "label": "info"
+      }
+    ],
+    "corpus_matches": 11
+  },
+  "updated_at": "2026-10-04T19:29:29+00:00"
+}

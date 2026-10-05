@@ -1,11 +1,23 @@
 /* Zen document index; preserves the reader and its text. */
 (()=>{
  let context=null,dialog=null;
- document.addEventListener('keydown',e=>{const active=document.querySelector('dialog[open]');if(active?.classList.contains('zen-drawer')&&document.body.classList.contains('zen-mode')&&e.key.toLowerCase()==='z'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){active.close();document.getElementById('zen-mode-toggle')?.click();}return;}if(active&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();active.close();}},true);
+ document.addEventListener('keydown',e=>{
+  const active=document.querySelector('dialog[open]'),zen=document.body.classList.contains('zen-mode');
+  if(zen&&e.key.toLowerCase()==='i'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){
+   if(active&&!active.classList.contains('zen-drawer'))return;
+   if(!active&&window.ViewerDialogs?.active())return;
+   if(!active&&e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(!e.repeat){if(active)active.close();else document.getElementById('zen-tools-open')?.click();}
+   return;
+  }
+  if(active?.classList.contains('zen-drawer')&&zen&&e.key.toLowerCase()==='z'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){active.close();document.getElementById('zen-mode-toggle')?.click();}return;}
+  if(active&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();active.close();}
+ },true);
  document.addEventListener('DOMContentLoaded',()=>{
   delete document.body.dataset.zenPaper;delete document.body.dataset.zenRings;
   try{localStorage.removeItem('uba-zen-paper');localStorage.removeItem('uba-zen-rings');}catch{}
-  const tools=document.createElement('div');tools.className='zen-tools';tools.dataset.readerUi='zen-tools';tools.innerHTML='<button id="zen-tools-open" type="button" aria-haspopup="dialog">Índice</button>';document.body.append(tools);
+  const tools=document.createElement('div');tools.className='zen-tools';tools.dataset.readerUi='zen-tools';tools.innerHTML='<button id="zen-tools-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="I">Índice</button>';document.body.append(tools);
   tools.querySelector('button').onclick=()=>{
    if(!context||!context.reader.isConnected||dialog)return;
    dialog=document.createElement('dialog');dialog.className='zen-drawer review-dialog';dialog.setAttribute('aria-labelledby','zen-index-title');dialog.innerHTML='<header class="zen-index-header"><h2 id="zen-index-title">Índice</h2><button id="zen-drawer-close" type="button" class="icon-btn" aria-label="Cerrar índice">✕</button></header><nav id="zen-outline" aria-label="Índice del documento"><ul class="zen-outline-list"></ul></nav>';document.body.append(dialog);

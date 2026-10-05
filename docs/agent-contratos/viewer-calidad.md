@@ -174,7 +174,7 @@ QA: `test_increment5.py`, `browser_increment5.js` y regresión de versiones de a
 
 ## Integración 6/7
 
-Zen conserva el mismo lector y ofrece sólo «Índice», con el botón arriba a la izquierda y entradas como enlaces jerárquicos. No hay anillas ni opciones de papel. Escape cierra primero el índice; Z cierra el índice y sale de Zen aunque el panel esté abierto. La salida fullscreen sincroniza Zen. No reemplazar texto ni añadir trabajo por palabra de audio. `DialogManager.active()` incluye `dialog[open]` para suspender seguimiento de audio durante modales. Navegar cierra cajones y pilotos.
+Zen conserva el mismo lector y ofrece sólo «Índice», con el botón arriba a la izquierda y entradas como enlaces jerárquicos. No hay anillas ni opciones de papel. La tecla `i` abre y cierra el índice mientras Zen está activo, salvo al escribir en un campo o con otro diálogo abierto. Escape cierra primero el índice; Z cierra el índice y sale de Zen aunque el panel esté abierto. La salida fullscreen sincroniza Zen. Los nuevos Markdown deben seguir el [contrato de encabezados](markdown-indice-zen.md) para poblar el panel. No reemplazar texto ni añadir trabajo por palabra de audio. `DialogManager.active()` incluye `dialog[open]` para suspender seguimiento de audio durante modales. Navegar cierra cajones y pilotos.
 
 Super Guía filtra el índice sin desmontar preguntas; jobs sólo actualizan avisos hasta carga explícita. Corregir claves conserva original y marca UI fuera del mapa de texto. Un retorno por comentario abre `details` ancestros antes de enfocar; apariciones de autor se enfocan tras anotaciones y marcas sintéticas.
 

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "teofrasto",
+  "name": "Teofrasto",
+  "aliases": [
+    "Teofrasto de Ereso"
+  ],
+  "body_md": "![Retrato interpretativo de Teofrasto en el catálogo de autores](/author_banners/teofrasto.png)\n\n![Retrato interpretativo de Teofrasto en el catálogo de autores](/author_banners/teofrasto.png)\n\n## Teofrasto\n\nTeofrasto, discípulo y sucesor de Aristóteles, dirigió el Liceo y amplió la investigación peripatética. Escribió sobre lógica, naturaleza, plantas, historia de las doctrinas y carácter humano. Sus tratados botánicos sistematizan observaciones y explicaciones, mientras que sus opiniones sobre los presocráticos son una fuente fundamental, aunque mediada, para conocer a los primeros filósofos.\n\n### Contexto y alcance\n\nSíntesis original en español, basada en las entradas SEP enlazadas; no es una traducción literal.\n\n### Referencias SEP\n\n- [Stanford Encyclopedia of Philosophy: Theophrastus](https://plato.stanford.edu/entries/theophrastus/)\n- [Stanford Encyclopedia of Philosophy: Aristotle](https://plato.stanford.edu/entries/aristotle/)\n\n### Fuentes de las imágenes\n\n**Imagen:** [Teofrasto Orto botanico detail.jpg](https://commons.wikimedia.org/wiki/File:Teofrasto_Orto_botanico_detail.jpg), crédito: Teofrasto_Orto_botanico_PA.jpg :  tato grasso\n",
+  "sources": [
+    {
+      "kind": "url",
+      "ref": "https://plato.stanford.edu/entries/theophrastus/",
+      "label": "Stanford Encyclopedia of Philosophy · theophrastus"
+    },
+    {
+      "kind": "url",
+      "ref": "https://plato.stanford.edu/entries/aristotle/",
+      "label": "Stanford Encyclopedia of Philosophy · aristotle"
+    },
+    {
+      "kind": "local",
+      "repo": "12001",
+      "path": "bibliografia/teorico-practico/cordero_acerca_de_la_inexistencia_de_una_tercera_via.md",
+      "label": "Mención en material de lectura de parcial de Historia Antigua"
+    }
+  ],
+  "review_status": "reviewed",
+  "editorial_note": "Síntesis original en español basada en la Stanford Encyclopedia of Philosophy. Las figuras sin entrada propia se presentan desde menciones contextuales; las imágenes interpretativas no son retratos históricos.",
+  "wikipedia": {
+    "article": "https://es.wikipedia.org/wiki/Teofrasto",
+    "revision": "173990633",
+    "retrieved_at": "2026-10-02",
+    "text_license": "CC-BY-SA-4.0",
+    "sections": [
+      "Presentación"
+    ],
+    "images": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Teofrasto_Orto_botanico_detail.jpg/500px-Teofrasto_Orto_botanico_detail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "file": "https://commons.wikimedia.org/wiki/File:Teofrasto_Orto_botanico_detail.jpg",
+        "caption": "Teofrasto",
+        "title": "Teofrasto Orto botanico detail.jpg",
+        "artist": "Teofrasto_Orto_botanico_PA.jpg :  tato grasso  \n derivative work:  Singinglemon  (  talk  )",
+        "license": "CC BY-SA 2.5",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.5"
+      }
+    ],
+    "multimedia": [],
+    "corpus_matches": 1
+  },
+  "updated_at": "2026-10-04T19:28:47+00:00"
+}

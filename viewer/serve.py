@@ -920,7 +920,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 if path=="/api/authors": payload=authors.catalog(BASE_REPO)
                 elif path=="/api/author": payload=authors.get(BASE_REPO,ident)
                 else:
-                    offset=max(0,int((qs.get("offset") or ["0"])[0]));limit=max(1,min(50,int((qs.get("limit") or ["20"])[0])))
+                    offset=max(0,int((qs.get("offset") or ["0"])[0]));limit=max(1,min(100000,int((qs.get("limit") or ["20"])[0])))
                     payload=authors.connections(BASE_REPO,ident,repo_map(),offset,limit) if path=='/api/author-connections' else authors.occurrences(BASE_REPO,ident,repo_map(),offset,limit)
                 self._send_json(payload)
             except FileNotFoundError as exc: self._send_json({"error":str(exc)},404)

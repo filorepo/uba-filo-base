@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "id": "platon",
+  "name": "Platón",
+  "aliases": [
+    "Platón"
+  ],
+  "body_md": "![Retrato interpretativo de Platón en el catálogo de autores](../author_banners/platon.png)\n\n![Retrato interpretativo de Platón en el catálogo de autores](/author_banners/platon.png)\n\n## Platón\n\nPlatón fue un filósofo ateniense y fundador de la Academia. Sus diálogos convierten la investigación filosófica en conversación dramática sobre conocimiento, realidad, alma, virtud, educación y ciudad. Sócrates es interlocutor central en muchas obras, pero no siempre representa sin mediaciones las posiciones del autor. La diversidad y cronología de los diálogos hacen discutible cualquier resumen doctrinal único.\n\n### Contexto y alcance\n\nSíntesis original en español, basada en las entradas SEP enlazadas; no es una traducción literal.\n\n### Referencias SEP\n\n- [Stanford Encyclopedia of Philosophy: Plato](https://plato.stanford.edu/entries/plato/)\n- [Stanford Encyclopedia of Philosophy: Plato Rhetoric](https://plato.stanford.edu/entries/plato-rhetoric/)\n\n### Imagen\n\nRetrato interpretativo del catálogo de autores, no una representación histórica documentada.\n",
+  "sources": [
+    {
+      "kind": "url",
+      "ref": "https://plato.stanford.edu/entries/plato/",
+      "label": "Stanford Encyclopedia of Philosophy · plato"
+    },
+    {
+      "kind": "url",
+      "ref": "https://plato.stanford.edu/entries/plato-rhetoric/",
+      "label": "Stanford Encyclopedia of Philosophy · plato-rhetoric"
+    },
+    {
+      "kind": "local",
+      "repo": "12001",
+      "path": "bibliografia/practica/complementario/clase_01_apunte_de_clase_1_temas_centrales.md",
+      "label": "Mención en la bibliografía de Historia de la Filosofía Antigua"
+    }
+  ],
+  "review_status": "reviewed",
+  "editorial_note": "Síntesis original en español basada en la Stanford Encyclopedia of Philosophy. Las figuras sin entrada propia se presentan desde menciones contextuales; las imágenes interpretativas no son retratos históricos.",
+  "wikipedia": {
+    "article": "https://es.wikipedia.org/wiki/Plat%C3%B3n",
+    "revision": "175579321",
+    "retrieved_at": "2026-10-02",
+    "text_license": "CC-BY-SA-4.0",
+    "sections": [
+      "Presentación",
+      "Biografía",
+      "Influencias",
+      "Obra",
+      "Estilo literario",
+      "Filosofía",
+      "Relación con otros filósofos",
+      "Representaciones"
+    ],
+    "images": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Plato_bust.png/250px-Plato_bust.png",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Plato_bust.png",
+        "caption": "Plato bust.png",
+        "title": "Plato bust.png"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/%C3%81rbol_geneal%C3%B3gico_de_Plat%C3%B3n_seg%C3%BAn_Di%C3%B3genes_Laercio.png/250px-%C3%81rbol_geneal%C3%B3gico_de_Plat%C3%B3n_seg%C3%BAn_Di%C3%B3genes_Laercio.png",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Árbol_genealógico_de_Platón_según_Diógenes_Laercio.png",
+        "caption": "Árbol genealógico de Platón según descrito por Diógenes Laercio .",
+        "title": "Árbol genealógico de Platón según Diógenes Laercio.png"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Herma_of_Plato_-_0042MC.jpg/250px-Herma_of_Plato_-_0042MC.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Herma_of_Plato_-_0042MC.jpg",
+        "caption": "El apodo Platón se le atribuyó por su espalda ancha. Herma del Museo Capitolino , Roma .",
+        "title": "Herma of Plato - 0042MC.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Acad%C3%A9mie_de_Platon_-_Mosaique_romaine_-_Naples_MANN_124545.jpg/250px-Acad%C3%A9mie_de_Platon_-_Mosaique_romaine_-_Naples_MANN_124545.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Académie_de_Platon_-_Mosaique_romaine_-_Naples_MANN_124545.jpg",
+        "caption": "Mosaico del siglo I hallado en Pompeya que representa a la Academia de Platón . Actualmente en el Museo Arqueológico Nacional de Nápoles .",
+        "title": "Académie de Platon - Mosaique romaine - Naples MANN 124545.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Paolo_Monti_-_Servizio_fotografico_%28Roma%2C_1969%29_-_BEIC_6353766.jpg/120px-Paolo_Monti_-_Servizio_fotografico_%28Roma%2C_1969%29_-_BEIC_6353766.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Paolo_Monti_-_Servizio_fotografico_(Roma,_1969)_-_BEIC_6353766.jpg",
+        "caption": "Pitágoras.",
+        "title": "Paolo Monti - Servizio fotografico (Roma, 1969) - BEIC 6353766.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Heraclitus_b_4_compressed.jpg/120px-Heraclitus_b_4_compressed.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Heraclitus_b_4_compressed.jpg",
+        "caption": "Heráclito.",
+        "title": "Heraclitus b 4 compressed.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Parmenides.jpg/120px-Parmenides.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Parmenides.jpg",
+        "caption": "Parménides.",
+        "title": "Parmenides.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/SOCRATES.png/120px-SOCRATES.png",
+        "file": "https://es.wikipedia.org/wiki/Archivo:SOCRATES.png",
+        "caption": "Sócrates.",
+        "title": "SOCRATES.png"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/P._Oxy._LII_3679.jpg/250px-P._Oxy._LII_3679.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:POxy3679_Parts_Plato_Republic.jpg",
+        "caption": "Papiro Oxyrhynchus , con fragmento de la República .",
+        "title": "POxy3679 Parts Plato Republic.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Plato_i_sin_akademi%2C_av_Carl_Johan_Wahlbom_%28ur_Svenska_Familj-Journalen%29.png/250px-Plato_i_sin_akademi%2C_av_Carl_Johan_Wahlbom_%28ur_Svenska_Familj-Journalen%29.png",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Plato_i_sin_akademi,_av_Carl_Johan_Wahlbom_(ur_Svenska_Familj-Journalen).png",
+        "caption": "Platón en su academia, dibujado por el pintor sueco Carl Johan Wahlbom.",
+        "title": "Plato i sin akademi, av Carl Johan Wahlbom (ur Svenska Familj-Journalen).png"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Alcibades_being_taught_by_Socrates%2C_Fran%C3%A7ois-Andr%C3%A9_Vincent.jpg/250px-Alcibades_being_taught_by_Socrates%2C_Fran%C3%A7ois-Andr%C3%A9_Vincent.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Alcibades_being_taught_by_Socrates,_François-André_Vincent.jpg",
+        "caption": "Sócrates enseñando a Alcibíades por François-André Vincent .",
+        "title": "Alcibades being taught by Socrates, François-André Vincent.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Loc-plato-highsmith_cropped.jpg/250px-Loc-plato-highsmith_cropped.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Loc-plato-highsmith_cropped.jpg",
+        "caption": "Estatua de Platón en la Biblioteca del Congreso de Estados Unidos .",
+        "title": "Loc-plato-highsmith cropped.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Raffael_067.jpg/250px-Raffael_067.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Raffael_067.jpg",
+        "caption": "Platón en La escuela de Atenas ; señala al cielo en alusión al Mundo de las ideas .",
+        "title": "Raffael 067.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Berlin_Joachimsthalsches_Gymnasium_Plato_Max_Klein.jpg/250px-Berlin_Joachimsthalsches_Gymnasium_Plato_Max_Klein.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Berlin_Joachimsthalsches_Gymnasium_Plato_Max_Klein.jpg",
+        "caption": "Platón en la Escuela Secundaria Joachimsthal, Berlín , por Max Klein .",
+        "title": "Berlin Joachimsthalsches Gymnasium Plato Max Klein.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/An_Illustration_of_The_Allegory_of_the_Cave%2C_from_Plato%E2%80%99s_Republic.jpg/500px-An_Illustration_of_The_Allegory_of_the_Cave%2C_from_Plato%E2%80%99s_Republic.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:An_Illustration_of_The_Allegory_of_the_Cave,_from_Plato’s_Republic.jpg",
+        "caption": "\"El mito sirve a Platón para ejemplificar la distinción entre mundo sensible y mundo inteligible (dualismo ontológico), y la distinción entre opinión y saber (dualismo epistemológico).\"",
+        "title": "An Illustration of The Allegory of the Cave, from Plato’s Republic.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Teoria_de_conocimiento_Platon.jpg/500px-Teoria_de_conocimiento_Platon.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Teoria_de_conocimiento_Platon.jpg",
+        "caption": "Descripción de los elementos que componen el esquema: 1. El alma existe antes que el cuerpo. En su vida anterior, en el mundo suprasensible, contempla las ideas. 2. Cuando el alma se une al cuerpo, olvida el conocimiento que había adquirido. 3. En el mundo sensible, el hombre percibe por los sentidos los objetos que fueron hechos por el Demiurgo (Dios), a partir de una materia preexistente (jora), teniendo como modelo a las ideas. 4. La percepción sensible de los objetos despierta en el alma, por su semejanza con las ideas, el recuerdo de las ideas olvidadas. De allí que se denomine \" Teoría d",
+        "title": "Teoria de conocimiento Platon.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/1D_line.svg/500px-1D_line.svg.png",
+        "file": "https://es.wikipedia.org/wiki/Archivo:1D_line.svg",
+        "caption": "1D line",
+        "title": "1D line.svg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Progress_axis_arrow.svg/500px-Progress_axis_arrow.svg.png",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Progress_axis_arrow.svg",
+        "caption": "Progress axis arrow",
+        "title": "Progress axis arrow.svg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Terracotta_amphora_%28jar%29_MET_DT4360.jpg/500px-Terracotta_amphora_%28jar%29_MET_DT4360.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Terracotta_amphora_(jar)_MET_DT4360.jpg",
+        "caption": "File:Terracotta amphora (jar) MET DT4360.jpg El auriga representa el alma racional y los caballos el alma concupiscible e irascible.",
+        "title": "Terracotta amphora (jar) MET DT4360.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/%CE%91%CE%BA%CE%B1%CE%B4%CE%B7%CE%BC%CE%AF%CE%B1_%CE%91%CE%B8%CE%B7%CE%BD%CF%8E%CE%BD-%CE%A3%CF%8D%CE%BD%CF%84%CE%B1%CE%B3%CE%BC%CE%B1_03.jpg/250px-%CE%91%CE%BA%CE%B1%CE%B4%CE%B7%CE%BC%CE%AF%CE%B1_%CE%91%CE%B8%CE%B7%CE%BD%CF%8E%CE%BD-%CE%A3%CF%8D%CE%BD%CF%84%CE%B1%CE%B3%CE%BC%CE%B1_03.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Ακαδημία_Αθηνών-Σύνταγμα_03.jpg",
+        "caption": "Estatua de Platón en la Academia de Atenas .",
+        "title": "Ακαδημία Αθηνών-Σύνταγμα 03.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Plat%C3%B3n_%28Ceuta%29.jpg/250px-Plat%C3%B3n_%28Ceuta%29.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Platón_(Ceuta).jpg",
+        "caption": "Estatua de Platón en Ceuta .",
+        "title": "Platón (Ceuta).jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Leonardo_da_Vinci_-_unknown_drawing_of_androgyn_corpus_with_two_heads.jpg/250px-Leonardo_da_Vinci_-_unknown_drawing_of_androgyn_corpus_with_two_heads.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Leonardo_da_Vinci_-_unknown_drawing_of_androgyn_corpus_with_two_heads.jpg",
+        "caption": "Andrógino por Leonardo da Vinci .",
+        "title": "Leonardo da Vinci - unknown drawing of androgyn corpus with two heads.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Kepler_Tetrahedron_Fire.jpg/250px-Kepler_Tetrahedron_Fire.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Kepler_Tetrahedron_Fire.jpg",
+        "caption": "Tetraedro",
+        "title": "Kepler Tetrahedron Fire.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Kepler_Hexahedron_Earth.jpg/250px-Kepler_Hexahedron_Earth.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Kepler_Hexahedron_Earth.jpg",
+        "caption": "Hexaedro",
+        "title": "Kepler Hexahedron Earth.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Kepler_Octahedron_Air.jpg/250px-Kepler_Octahedron_Air.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Kepler_Octahedron_Air.jpg",
+        "caption": "Octaedro",
+        "title": "Kepler Octahedron Air.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Kepler_Dodecahedron_Universe.jpg/250px-Kepler_Dodecahedron_Universe.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Kepler_Dodecahedron_Universe.jpg",
+        "caption": "Dodecaedro",
+        "title": "Kepler Dodecahedron Universe.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Kepler_Icosahedron_Water.jpg/250px-Kepler_Icosahedron_Water.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Kepler_Icosahedron_Water.jpg",
+        "caption": "Icosaedro",
+        "title": "Kepler Icosahedron Water.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Plato_in_Nuremberg_Chronicle_LXXIIIv.jpg/250px-Plato_in_Nuremberg_Chronicle_LXXIIIv.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Plato_in_Nuremberg_Chronicle_LXXIIIv.jpg",
+        "caption": "Grabado de Platón en las Crónicas de Núremberg .",
+        "title": "Plato in Nuremberg Chronicle LXXIIIv.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Ribera-platon.jpg/250px-Ribera-platon.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Ribera-platon.jpg",
+        "caption": "Platón por Jusepe de Ribera (1637).",
+        "title": "Ribera-platon.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Pedro_berruguete%2C_platone.jpg/120px-Pedro_berruguete%2C_platone.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Pedro_berruguete,_platone.jpg",
+        "caption": "Platón por Pedro Berruguete (1477).",
+        "title": "Pedro berruguete, platone.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Mattia_Preti_-_Diogenes_and_Plato_-_Google_Art_Project.jpg/120px-Mattia_Preti_-_Diogenes_and_Plato_-_Google_Art_Project.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Mattia_Preti_-_Diogenes_and_Plato_-_Google_Art_Project.jpg",
+        "caption": "Platón y Diógenes por Mattia Preti (1649).",
+        "title": "Mattia Preti - Diogenes and Plato - Google Art Project.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Plat%C3%A3o_%281906%29_-_Veloso_Salgado.png/120px-Plat%C3%A3o_%281906%29_-_Veloso_Salgado.png",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Platão_(1906)_-_Veloso_Salgado.png",
+        "caption": "Platón en el fresco \"Medicina científica\" (1906), por Veloso Salgado.",
+        "title": "Platão (1906) - Veloso Salgado.png"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Plato_in_Thomas_Stanley_History_of_Philosophy.jpg/120px-Plato_in_Thomas_Stanley_History_of_Philosophy.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Plato_in_Thomas_Stanley_History_of_Philosophy.jpg",
+        "caption": "Platón por Thomas Stanley (1655).",
+        "title": "Plato in Thomas Stanley History of Philosophy.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Platon-_Samir_Terkih.jpg/120px-Platon-_Samir_Terkih.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Platon-_Samir_Terkih.jpg",
+        "caption": "Busto de Platón en el Museo del Louvre.",
+        "title": "Platon- Samir Terkih.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Plato_Silanion_Musei_Capitolini_MC1377.jpg/120px-Plato_Silanion_Musei_Capitolini_MC1377.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Plato_Silanion_Musei_Capitolini_MC1377.jpg",
+        "caption": "Busto de Platón en el Museo Capitolino.",
+        "title": "Plato Silanion Musei Capitolini MC1377.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Dionysos-Priapus_MAN_Napoli_Inv5618_n01.jpg/120px-Dionysos-Priapus_MAN_Napoli_Inv5618_n01.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Dionysos-Priapus_MAN_Napoli_Inv5618_n01.jpg",
+        "caption": "Busto herculaneo de Dioniso o Platón.",
+        "title": "Dionysos-Priapus MAN Napoli Inv5618 n01.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Herm_Plato_Altes_M_Berlin_Alts48x.jpg/120px-Herm_Plato_Altes_M_Berlin_Alts48x.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Herm_Plato_Altes_M_Berlin_Alts48x.jpg",
+        "caption": "Herma de Platón en el Museo Altes de Berlín.",
+        "title": "Herm Plato Altes M Berlin Alts48x.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Head_of_Plato_Silanions_copy%2C_NAMA_3735_102814.jpg/120px-Head_of_Plato_Silanions_copy%2C_NAMA_3735_102814.jpg",
+        "file": "https://es.wikipedia.org/wiki/Archivo:Head_of_Plato_Silanions_copy,_NAMA_3735_102814.jpg",
+        "caption": "Busto de Platón del Museo Arqueológico Nacional de Atenas.",
+        "title": "Head of Plato Silanions copy, NAMA 3735 102814.jpg"
+      }
+    ],
+    "multimedia": [
+      {
+        "url": "https://es.wikipedia.org/wiki/Archivo:Es-Platón-article.ogg",
+        "label": "info"
+      }
+    ],
+    "corpus_matches": 95
+  },
+  "updated_at": "2026-10-04T19:29:29+00:00"
+}

@@ -1,5 +1,7 @@
 # Prompt — resumen de bibliografía (tutor de clase)
 
+Todo `.md` nuevo producido con estos prompts debe tener encabezados ATX visibles (`#` a `####`) que pueblen el índice Zen. Conservá la jerarquía específica de cada perfil y agregá divisiones descriptivas para las partes reales del texto. Antes de guardar, aplicá el [contrato de encabezados](../docs/agent-contratos/markdown-indice-zen.md).
+
 Usar contrato + plantilla en `uba-filo-base`. Elegir **perfil** según la materia.
 
 **No** YAML. **No** `anclas.md`. Cabecera = `##` + Fuente / Cursada / Siguiente. Tono académico y de clase; tablas para conceptualizar. Imágenes de internet (Commons o `assets/` con fuente) si enseñan una distinción. Sin secciones sobre cómo se generó el texto.
