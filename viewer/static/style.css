@@ -3430,10 +3430,16 @@ body.sidebar-collapsed .media-frame {
 }
 
 .reader mark.md-ann-highlight {
-  background: #b8f5c4;
+  /* Mancha de marcador con contorno irregular y pequeños claros de tinta. */
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 32' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='ink' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fdfa9' stop-opacity='.38'/%3E%3Cstop offset='.2' stop-color='%239fdfa9' stop-opacity='.94'/%3E%3Cstop offset='.76' stop-color='%239fdfa9' stop-opacity='.9'/%3E%3Cstop offset='1' stop-color='%239fdfa9' stop-opacity='.48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23ink)' d='M0 9 Q12 7 25 8 L43 7 Q58 8 73 7 L91 8 Q107 6 122 8 L143 7 Q158 8 174 7 L193 8 Q211 6 226 8 L240 7 L240 24 Q224 25 208 24 L190 25 Q173 24 156 25 L137 24 Q119 26 101 24 L82 25 Q65 24 47 25 L29 24 Q13 26 0 24Z'/%3E%3Cpath fill='%23fff' fill-opacity='.2' d='M22 8l7 1-6 1zm89-1 5 1-4 1zm103 0 6 1-5 1zM59 24l7 1-6 1zm131-1 5 1-4 1z'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
   color: inherit;
-  padding: 0.08em 0;
-  border-radius: 2px;
+  padding: 0.09em 0.045em;
+  border-radius: 0.23em 0.02em 0.16em 0.04em / 0.28em 0.06em 0.2em 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .reader mark.md-ann-comment {
@@ -4219,7 +4225,8 @@ body[data-theme="dark"] .cal-chip:focus {
 body[data-theme="dark"] .reader mark.md-ann-highlight,
 body[data-theme="dark"] .reader mark.md-ann-highlight mark.md-ann-comment,
 body[data-theme="dark"] .reader mark.md-ann-comment mark.md-ann-highlight {
-  background: #196c45;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 32' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='ink' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23175f3d' stop-opacity='.42'/%3E%3Cstop offset='.2' stop-color='%23175f3d' stop-opacity='.96'/%3E%3Cstop offset='.76' stop-color='%23175f3d' stop-opacity='.92'/%3E%3Cstop offset='1' stop-color='%23175f3d' stop-opacity='.52'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23ink)' d='M0 9 Q12 7 25 8 L43 7 Q58 8 73 7 L91 8 Q107 6 122 8 L143 7 Q158 8 174 7 L193 8 Q211 6 226 8 L240 7 L240 24 Q224 25 208 24 L190 25 Q173 24 156 25 L137 24 Q119 26 101 24 L82 25 Q65 24 47 25 L29 24 Q13 26 0 24Z'/%3E%3Cpath fill='%23fff' fill-opacity='.12' d='M22 8l7 1-6 1zm89-1 5 1-4 1zm103 0 6 1-5 1zM59 24l7 1-6 1zm131-1 5 1-4 1z'/%3E%3C/svg%3E");
   color: #ffffff;
 }
 
