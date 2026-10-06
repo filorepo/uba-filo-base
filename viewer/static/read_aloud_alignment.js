@@ -28,8 +28,72 @@
     if (!rows || !cols) return mapping;
     const band = Math.abs(rows - cols) + 96;
     const width = Math.min(cols + 1, band * 2 + 1);
-    // Huge, substantially edited books degrade safely: preserve known anchors.
-    if ((rows + 1) * width > 16000000) return mapping;
+    // On book-length documents, use unique word-sequence anchors. Short local
+    // gaps can still use edit-distance alignment; ambiguous spans stay unmarked.
+    if ((rows + 1) * width > 16000000) {
+      const gramSize = 6;
+      const uniqueGrams = (sequence, start, stop) => {
+        const found = new Map();
+        for (let index = start; index + gramSize <= stop; index += 1) {
+          const key = sequence.slice(index, index + gramSize).join("\u0001");
+          found.set(key, found.has(key) ? -1 : index);
+        }
+        return found;
+      };
+      const expectedGrams = uniqueGrams(expected, prefix, endN);
+      const actualGrams = uniqueGrams(actual, prefix, endM);
+      const candidates = [];
+      for (const [key, expectedIndex] of expectedGrams) {
+        const actualIndex = actualGrams.get(key);
+        if (expectedIndex >= 0 && actualIndex >= 0) candidates.push({expectedIndex, actualIndex});
+      }
+
+      // Longest increasing subsequence removes anchors that point backward in
+      // the DOM, preserving the source order even when phrases repeat.
+      const tails = [], tailCandidates = [], previousAnchor = new Int32Array(candidates.length).fill(-1);
+      for (let index = 0; index < candidates.length; index += 1) {
+        const actualIndex = candidates[index].actualIndex;
+        let lo = 0, hi = tails.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (tails[mid] < actualIndex) lo = mid + 1;
+          else hi = mid;
+        }
+        if (lo > 0) previousAnchor[index] = tailCandidates[lo - 1];
+        tails[lo] = actualIndex;
+        tailCandidates[lo] = index;
+      }
+      const anchors = [];
+      for (let index = tailCandidates[tails.length - 1]; index != null && index >= 0; index = previousAnchor[index]) {
+        anchors.push(candidates[index]);
+      }
+      anchors.reverse();
+
+      const alignGap = (expectedStart, actualStart, expectedEnd, actualEnd) => {
+        const gapRows = expectedEnd - expectedStart, gapCols = actualEnd - actualStart;
+        if (!gapRows || !gapCols) return;
+        const gapBand = Math.abs(gapRows - gapCols) + 96;
+        const gapWidth = Math.min(gapCols + 1, gapBand * 2 + 1);
+        if ((gapRows + 1) * gapWidth > 1000000) return;
+        const local = align(expected.slice(expectedStart, expectedEnd), actual.slice(actualStart, actualEnd));
+        for (let index = 0; index < local.length; index += 1) {
+          if (local[index] >= 0) mapping[expectedStart + index] = actualStart + local[index];
+        }
+      };
+
+      let expectedCursor = prefix, actualCursor = prefix;
+      for (const anchor of anchors) {
+        const expectedIndex = anchor.expectedIndex, actualIndex = anchor.actualIndex;
+        // Overlapping anchors describe the same exact run; skip their duplicate.
+        if (expectedIndex < expectedCursor || actualIndex < actualCursor) continue;
+        alignGap(expectedCursor, actualCursor, expectedIndex, actualIndex);
+        for (let index = 0; index < gramSize; index += 1) mapping[expectedIndex + index] = actualIndex + index;
+        expectedCursor = expectedIndex + gramSize;
+        actualCursor = actualIndex + gramSize;
+      }
+      alignGap(expectedCursor, actualCursor, endN, endM);
+      return mapping;
+    }
     const trace = [], origins = [];
     let previousLo = 0;
     let previous = Float64Array.from({length: Math.min(cols, band) + 1}, (_, j) => j);
