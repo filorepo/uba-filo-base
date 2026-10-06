@@ -9,6 +9,7 @@
   let sidebarFitGen = 0;
 
   const REPO_META = {
+    extras: { emoji: "📚", meta: "Lecturas independientes" },
     base: { emoji: "🏫", meta: "uba-filo-base" },
     "12001": { emoji: "🏛️", meta: "Historia Antigua · 12001" },
     "12005": { emoji: "🧮", meta: "Lógica · 12005" },
@@ -21,6 +22,7 @@
   const SUPER_GUIA_REPOS = ["12001", "12012"];
 
   const SHORTCUTS = [
+    { emoji: "📚", label: "LIBROS", path: "__biblioteca__", repos: ["extras"] },
     { emoji: "🏠", label: "HOME", path: "__home__" },
     { emoji: "📈", label: "PROGRESO", path: "__progress__" },
     { emoji: "🧭", label: "SUPER GUÍA", path: "__super_guia__", repos: SUPER_GUIA_REPOS },
@@ -444,8 +446,8 @@
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
     const label = repo ? `${meta.emoji} ${repo.label}` : repoId;
-    const screenTitles = {__autores__:"AUTORES",__repaso__:"REPASO",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __super_guia__: "SUPER GUÍA", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: "BIBLIOGRAFÍA", __tps__: "TPs", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
-    const title = screenTitles[path] || (path?.startsWith("__biblioteca__/") ? "BIBLIOGRAFÍA" : null) || (path?.startsWith("__examenes__/") ? "EXÁMENES" : null) || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
+    const screenTitles = {__autores__:"AUTORES",__repaso__:"REPASO",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __super_guia__: "SUPER GUÍA", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TPs", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
+    const title = screenTitles[path] || (path?.startsWith("__biblioteca__/") ? (repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA") : null) || (path?.startsWith("__examenes__/") ? "EXÁMENES" : null) || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
     document.title = path === '__autores__' ? 'Autores' : `${title} · ${repo?.label || "UBA Filo"}`;
     els.crumb.title = path ? `${label} · ${path}` : label;
     if (!path || path === "__home__") {
@@ -1533,6 +1535,7 @@
   }
 
   async function openHome(repoId, historyMode = "push") {
+    if (repoId === "extras") return openLibrary(repoId, "__biblioteca__", historyMode);
     rememberMdPos();
     const gen = ++state.fileGen;
     state.repoId = repoId;
@@ -3422,8 +3425,9 @@
   }
 
   function shortcutAllowed(item, repoId) {
+    if (repoId === "extras") return Array.isArray(item.repos) && item.repos.includes(repoId);
     if (Array.isArray(item.repos)) return item.repos.includes(repoId);
-    if (item.repos === "materia") return repoId !== "base";
+    if (item.repos === "materia") return repoId !== "base" && repoId !== "extras";
     if (item.repos === "base") return repoId === "base";
     return true;
   }
@@ -3480,7 +3484,7 @@
     const panel = document.createElement("div");
     panel.id = "archivos-panel";
     panel.className = "archivos-panel";
-    panel.hidden = !state.archivosOpen;
+    panel.hidden = repoId === "extras" || !state.archivosOpen;
     const tree = document.createElement("div");
     tree.className = "tree";
     tree.dataset.loaded = "0";

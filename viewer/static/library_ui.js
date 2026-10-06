@@ -13,7 +13,7 @@
   filters.requirements=[]; // Retire the previous hidden classification filter.
   filters.q=String(filters.q||'');
   host.className='library-page';
-  host.innerHTML=`<header class="screen-header"><div><h1>Bibliografía</h1><p>Libros, textos y fichas de la materia.</p></div><a class="subtle-link" href="${link(repo,'BIBLIOGRAFIA.md')}">Índice del programa ↗</a></header>
+  host.innerHTML=`<header class="screen-header"><div><h1>${repo === "extras" ? "Libros" : "Bibliografía"}</h1><p>${repo === "extras" ? "Lecturas independientes de las materias y del plan de carrera." : "Libros, textos y fichas de la materia."}</p></div><a class="subtle-link" href="${link(repo,'BIBLIOGRAFIA.md')}">${repo === "extras" ? "Índice de libros" : "Índice del programa"} ↗</a></header>
    <div class="library-search"><label class="search-field">Buscar en la biblioteca<input id="library-q" type="search" placeholder="Título, autor o tema"></label><button id="library-view" class="ui-button">Vista lista</button></div>
    <div class="library-filter-bar"><div class="library-filters"></div><button id="library-clear" class="ui-button text-button">Quitar filtros</button></div>
    <p id="library-count" class="result-count" role="status"></p><div id="library-items"></div>

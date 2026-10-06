@@ -92,6 +92,8 @@ Horarios facultad: [Planilla 2C 2026](docs/ingreso/Planilla%20de%20horarios%202C
 | 12005 | Lógica | CFG — tramo básico | [juancancela/uba-12005-logica](https://github.com/juancancela/uba-12005-logica) |
 | 12012 | Fundamentos de Filosofía | CFG — tramo electivo | [juancancela/uba-12012-fundamentos-filo](https://github.com/juancancela/uba-12012-fundamentos-filo) |
 
+Biblioteca independiente: [Extras → Libros](../extras/README.md), fuera del plan de carrera. Procedimiento: [Extras](docs/agent-contratos/extras-libros.md).
+
 Este repo base: [juancancela/uba-filo-base](https://github.com/juancancela/uba-filo-base).
 
 Convención: `uba-<código>-<slug-materia>`.

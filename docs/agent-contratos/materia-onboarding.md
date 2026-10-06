@@ -2,6 +2,10 @@
 
 Usar cuando se abre una materia nueva (`uba-<código>-<slug>`). Skill: `uba-filo-materia-onboard`.
 
+## Excepción: Extras
+
+La biblioteca independiente Extras sigue [extras-libros](extras-libros.md). Reutiliza bibliografía y lector, con sólo Libros en el menú; no requiere los insumos ni el scaffold académico de este contrato.
+
 ## Objetivo
 
 Dejar el repo de materia listo para cursar y para que un LLM opere con determinismo: carpetas, AGENTS, prompt de desgrabación, registro en `sk` y link en `uba-filo-base`.

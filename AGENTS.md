@@ -8,6 +8,8 @@ Instrucciones mínimas para agentes que operan en este repositorio.
 
 **Todo Markdown futuro:** al generar o regenerar cualquier archivo `.md`, aplicar el [contrato de encabezados para el índice Zen](docs/agent-contratos/markdown-indice-zen.md). El archivo final debe contener encabezados ATX reales (`#` a `####`) que representen sus partes y permitan poblar el índice. Para un documento extenso, incluir secciones `##` y subsecciones cuando correspondan; para uno breve, al menos un título descriptivo. No hace falta adaptar los Markdown existentes salvo pedido expreso.
 
+**Extras / libros independientes:** ante «agregar un libro en Extras», seguir el [contrato de Extras](docs/agent-contratos/extras-libros.md) y [AGENTS de Extras](../extras/AGENTS.md). Repo `../extras`, ID `extras`, único menú Libros; PDF + Markdown completo vía `sk ocr` local sin `--use-llm`, encabezados para índice Zen y ficha título/autor. No corresponde a materias ni al plan de carrera.
+
 ## Qué es
 
 Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carrera, docs de ingreso y links a repos de materias. No es el campus ni un repo de una materia puntual.

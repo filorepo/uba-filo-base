@@ -28,6 +28,10 @@ Este contrato consolida los cambios de organización, comentarios, autores, audi
 | Lectura, Zen y comentarios | Índice arriba a la izquierda, bullets/enlaces y altura disponible; sin papel/anillas. `i` abre/cierra el índice en Zen; Z sale aunque el índice esté abierto. Cada `.md` futuro lleva encabezados reales que alimentan el panel. Modo 8 alinea contador con filtro. Comentarios conservan IDs/anclas, edición y conflictos. | `static/zen_notebook.js`, `annotations.js`; [calidad](viewer-calidad.md), [encabezados](markdown-indice-zen.md) |
 | Estilos globales/Actividad | Sin barras de scroll visibles, manteniendo overflow/rueda/teclado. Botones compartidos con hover, foco y cursor; Exportar/Borrar actividad conservan su alcance por materia. `[hidden]` prevalece. | `static/ui.css`, `screens.css`, `study_activity.js`; [calidad](viewer-calidad.md) |
 
+## Extras
+
+Extras → Libros reutiliza Bibliografía con título y descripción propios, sin menú académico. Los libros siguen el [contrato de Extras](extras-libros.md): conversión local, índices y metadata editorial, con las mismas invariantes de lectura y persistencia.
+
 ## Cómo extender sin perder estas reglas
 
 1. Identificar si se modifica contenido, configuración, estado personal o código. Usar el mecanismo responsable: autores globales vía `authors.save`; prompts vía editor/validadores; índices académicos en la materia; estado personal en metadata. No usar caché de audio para almacenar contenido editorial.

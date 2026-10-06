@@ -99,6 +99,7 @@ REPO_CATALOG: list[dict[str, str]] = [
         "label": "Historia Antigua",
         "dirname": "uba-12001-historia-filo-antigua",
     },
+    {"id": "extras", "label": "Extras", "dirname": "extras"},
     {"id": "12005", "label": "Lógica", "dirname": "uba-12005-logica"},
     {
         "id": "12012",
