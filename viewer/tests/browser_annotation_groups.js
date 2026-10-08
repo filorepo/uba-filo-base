@@ -74,8 +74,9 @@ async (page) => {
     await page.locator('#viewport mark[data-ann-id=a]').focus();
     await page.keyboard.press('Enter');
     await page.getByRole('button',{name:'Nueva nota',exact:true}).click();
-    await page.locator('#ann-hover-read').click();
-    check(await page.locator('.comments-summary-segment').count()===4,'Popup opens comments reading view for chosen note');
+    await page.keyboard.press('Escape');
+    await page.locator('#comments-view-toggle').click();
+    check(await page.locator('.comments-summary-segment').count()===4,'Main toggle opens the complete comments reading view');
     await page.keyboard.press('8');
     await page.evaluate(()=>{window.reader=document.querySelector('#viewport .reader');window.nodes=[...reader.childNodes];document.getElementById('viewport').scrollTop=450;window.before=document.getElementById('viewport').scrollTop;});
     await page.locator('#comments-view-toggle').click();
@@ -99,7 +100,8 @@ async (page) => {
       document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));
     });
     await page.locator('#ann-generate').click();
-    check(await page.locator('#ann-generate-menu button').count()===11,'Generate menu preserves six configured actions and adds five global actions');
+    const configured=await page.request.get(origin+'/api/generate-prompts?repo=12001').then(response=>response.json());
+    check(await page.locator('#ann-generate-menu [role=menuitem]').count()===configured.items.length,'Generate menu preserves every configured action');
     await page.locator('#ann-generate').click();
     await page.locator('#ann-remove').click();
     await page.waitForFunction(()=>document.getElementById('ann-menu').hidden);
@@ -117,7 +119,7 @@ async (page) => {
       await page.screenshot({path:`output/playwright/comment-editor-${theme}-${width}.png`});
       await page.locator('#ann-comment-cancel').click();
     }
-    await page.setViewportSize({width:1280,height:900});await page.keyboard.press('Escape');await page.locator('#viewport h1').click();await page.locator('#read-aloud-toggle').click();await page.waitForFunction(()=>window.__integrationAudio.some(a=>!a.paused));await page.evaluate(()=>window.integratedReader=document.querySelector('#viewport>.reader'));await page.keyboard.press('z');await page.waitForFunction(()=>document.body.classList.contains('zen-mode'));await page.locator('#zen-tools-open').click();await page.locator('#zen-paper').selectOption('ruled');check(await page.evaluate(()=>window.__integrationAudio.some(a=>!a.paused)&&window.integratedReader===document.querySelector('#viewport>.reader')),'Full flow: cached audio continues while Cuaderno preserves reader');await page.locator('#zen-drawer-close').click();await page.keyboard.press('Escape');await page.goto(origin+'#/12001/__examenes__');await page.locator('.examenes-page').waitFor();check(await page.locator('#read-aloud-player').isHidden(),'Full flow: leaving source stops audio at partial');await page.goto(origin+'#/12001');await page.locator('.home').waitFor();check(true,'Full flow returns to HOME after comments, mode 8, Zen, audio and partial');
+    await page.setViewportSize({width:1280,height:900});await page.keyboard.press('Escape');await page.locator('#viewport h1').click();await page.locator('#read-aloud-toggle').click();await page.waitForFunction(()=>window.__integrationAudio.some(a=>!a.paused));await page.evaluate(()=>window.integratedReader=document.querySelector('#viewport>.reader'));await page.keyboard.press('z');await page.waitForFunction(()=>document.body.classList.contains('zen-mode'));await page.locator('#zen-tools-open').click();check(await page.locator('#zen-outline a').count()===1,'Zen index includes the fixture title');check(await page.evaluate(()=>window.__integrationAudio.some(a=>!a.paused)&&window.integratedReader===document.querySelector('#viewport>.reader')),'Full flow: cached audio continues while Zen index preserves reader');await page.locator('#zen-drawer-close').click();await page.keyboard.press('Escape');await page.goto(origin+'#/12001/__examenes__');await page.locator('.examenes-page').waitFor();check(await page.locator('#read-aloud-player').isHidden(),'Full flow: leaving source stops audio at partial');await page.goto(origin+'#/12001');await page.locator('.home').waitFor();check(true,'Full flow returns to HOME after comments, mode 8, Zen, audio and partial');
     check(errors.length===0,'No browser exceptions');
     return {checks};
   }catch(error){return {checks,failure:error.message,errors};}

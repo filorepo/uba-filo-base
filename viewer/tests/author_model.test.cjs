@@ -4,3 +4,8 @@ test('Unicode case/accent matching preserves original UTF16 offsets',()=>{const 
 test('word boundaries and draft authors are excluded',()=>{assert.equal(find('neoplatonismo Platones _Platon Platon2',[card]).length,0);assert.equal(find('Platón',[{...card,review_status:'draft'}]).length,0);});
 test('longest alias wins and ambiguous author names fail closed',()=>{assert.equal(find('Platón de Atenas',[{...card,aliases:['Platón de Atenas']}])[0].end,16);assert.equal(find('Platón',[card,{...card,id:'otro'}]).length,0);});
 test('300 occurrences have stable source offsets',()=>{const text=Array(300).fill('Platón').join(' ');const hits=find(text,[card]);assert.equal(hits.length,300);assert.equal(text.slice(hits[299].start,hits[299].end),'Platón');});
+test('compiled catalog can be reused across paragraphs without leaking regex state',()=>{
+  const match=require('../static/author_model.js').compile([card,{id:'socrates',name:'Sócrates',aliases:[],review_status:'reviewed'}]);
+  for(const text of ['Platón y Sócrates','Nada','😀 Plato\u0301n','Platón y Sócrates'])assert.deepEqual(match(text),find(text,[card,{id:'socrates',name:'Sócrates',aliases:[],review_status:'reviewed'}]));
+  assert.deepEqual(require('../static/author_model.js').compile([])('Platón'),[]);
+});

@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   let context=null,index=[],epoch=0,blockedUntil=0;
+  let matchAuthors=()=>[];
   const exclusions='script,style,pre,code,.katex,math,svg,button,input,textarea,select,.ocr-page,[data-reader-ui],[data-concept-ui]';
   function unwrap(reader){reader.querySelectorAll('span.syn-author').forEach(span=>{span.replaceWith(...span.childNodes);});}
   function apply(){
@@ -19,7 +20,7 @@
     const mentioned=new Set();
     for(const map of blocks.values()){
       const formulas=[...map.text.matchAll(/\$\$[\s\S]*?\$\$|\$(?:\\.|[^$])*?\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g)].map(m=>[m.index,m.index+m[0].length]);
-      const matches=window.AuthorModel.find(map.text,index).filter(m=>!formulas.some(([start,end])=>m.start<end&&m.end>start));
+      const matches=matchAuthors(map.text).filter(m=>!formulas.some(([start,end])=>m.start<end&&m.end>start));
       matches.forEach(match=>mentioned.add(match.id));
       for(const match of matches.reverse()){
         const entries=map.nodes.filter(n=>n.start<match.end&&n.end>match.start);
@@ -44,7 +45,7 @@
   }
   async function refresh(){const generation=++epoch;
     try {const response=await fetch('/api/authors');if(!response.ok)throw Error('No se pudo cargar el catálogo de autores');const data=await response.json();if(generation!==epoch)return;
-      const signature=rows=>JSON.stringify(rows.map(a=>[a.id,a.name,a.aliases,a.review_status]));const changed=signature(data.items)!==signature(index);index=data.items;context?.reader.querySelector('.authors-status')?.remove();
+      const signature=rows=>JSON.stringify(rows.map(a=>[a.id,a.name,a.aliases,a.review_status]));const changed=signature(data.items)!==signature(index);index=data.items;if(changed)matchAuthors=window.AuthorModel.compile(index);context?.reader.querySelector('.authors-status')?.remove();
       if(changed||!context?.reader.querySelector('.syn-author'))apply();
     }catch(error){if(context?.reader){let status=context.reader.querySelector('.authors-status');if(!status){status=document.createElement('p');status.className='authors-status';status.dataset.readerUi='authors-status';context.reader.prepend(status);}status.textContent=error.message;}}
   }

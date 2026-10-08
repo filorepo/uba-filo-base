@@ -1499,6 +1499,8 @@ body[data-theme="dark"] .search-tag-chip.is-on {
 }
 
 .settings-tabs {
+  overflow-x: auto;
+  min-width: 0;
   display: flex;
   flex: 0 0 auto;
   gap: 0.35rem;
@@ -5260,4 +5262,12 @@ body.zen-mode .reading-progress-zen .reading-progress-chip { font-size: 12px; pa
   height: auto;
   object-fit: contain;
   margin: 0.65rem auto;
+}
+
+/* Los comentarios conservan su Markdown, con una presentación de cita simple. */
+.ann-hover-body .reader {
+  padding: 0 0 0 .8rem;
+  border-inline-start: 3px solid var(--celeste);
+  background: transparent;
+  color: inherit;
 }

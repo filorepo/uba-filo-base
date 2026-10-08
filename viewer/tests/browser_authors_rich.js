@@ -16,7 +16,7 @@ async page=>{
       if(request.method()==='PUT'){const payload=request.postDataJSON();if(conflict||payload.base_revision!==cards[payload.id].revision)return route.fulfill({status:409,json:{error:'Conflicto de autor'}});cards[payload.id]={...payload.body,revision:'p'+Date.now()};writes++;}
       return route.fulfill({json:cards[url.searchParams.get('id')||'platon']});
     }
-    if(url.pathname==='/api/author-occurrences')return route.fulfill({json:{total:21,offset:Number(url.searchParams.get('offset')||0),limit:20,skipped_large_files:0,items:Array.from({length:url.searchParams.get('offset')==='20'?1:20},(_,i)=>({repo:'12001',path:'bibliografia/authors-fixture.md',count:i+1}))}});
+    if(url.pathname==='/api/author-occurrences'){const offset=Number(url.searchParams.get('offset')||0),limit=Number(url.searchParams.get('limit')||20);return route.fulfill({json:{total:21,offset,limit,skipped_large_files:0,items:Array.from({length:21},(_,i)=>({repo:'12001',path:'bibliografia/authors-fixture.md',count:i+1})).slice(offset,offset+limit)}});}
     if(url.pathname==='/api/annotations'&&url.searchParams.get('path')==='bibliografia/authors-fixture.md'){
       if(request.method()==='PUT'){const payload=request.postDataJSON();check(payload.base_revision===revision,'Comment save carries revision');annotations=payload.annotations;revision='a'+Date.now();writes++;}
       return route.fulfill({json:{version:2,annotations,revision}});
@@ -128,15 +128,19 @@ async page=>{
       }else await page.locator('#ann-comment-cancel').click();
     }
     await page.setViewportSize({width:1280,height:900});
-    await page.goto(origin+'/#/base/__autores__');
-    await page.locator('.author-card').waitFor();
-    await page.locator('.author-expand:not(:disabled)').first().waitFor();check(await page.locator('.author-content').first().evaluate(el=>el.clientHeight===360),'Author cards start at bounded preview height');await page.locator('.author-expand').first().click();check(await page.locator('.author-card').first().evaluate(el=>el.classList.contains('is-expanded')),'Ellipsis expands full author card');await page.locator('.author-expand').first().click();check(await page.locator('.author-content').first().evaluate(el=>el.clientHeight===360),'Collapse restores fixed preview height');
-    await page.getByRole('button',{name:'Ver apariciones',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelectorAll('.author-appearances a').length===20);
-    check(await page.locator('.author-appearances a').count()===20,'Carrera catalog indexes appearances only on request');
-    await page.getByRole('button',{name:'Ver siguientes',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelectorAll('.author-appearances a').length===1);
-    check(await page.locator('.author-appearances a').count()===1,'Author source index paginates');
+    cards.platon={...cards.platon,revision:'catalog-long',body_md:('Un análisis filosófico de las ideas y los argumentos. '.repeat(40)+'\n\n').repeat(8)};
+    await page.goto(origin+'/?catalog-fixture='+Date.now()+'#/base/__autores__');
+    await page.locator('.author-list-card').first().click();
+    await page.locator('.author-content').waitFor();
+    await page.locator('.author-expand').first().waitFor();
+    const preview=await page.locator('.author-content').first().evaluate(el=>({height:el.clientHeight,full:el.scrollHeight}));
+    check(preview.height<preview.full,'Author biography starts at bounded preview height');
+    await page.locator('.author-expand').first().click();
+    check(await page.locator('.author-profile-section').filter({has:page.locator('.author-content')}).evaluate(el=>el.classList.contains('is-expanded')),'Ellipsis expands full author biography');
+    await page.locator('.author-expand').first().click();
+    check(await page.locator('.author-content').first().evaluate(el=>el.clientHeight)===preview.height,'Collapse restores preview height');
+    await page.waitForFunction(()=>document.querySelectorAll('.author-appearances .author-occurrence-item').length===21);
+    check(await page.locator('.author-appearances .author-occurrence-item').count()===21,'Catalog displays every source occurrence without pagination');
     const offline=await page.evaluate(()=>{const host=document.createElement('div'),original=window.renderMathInElement,purify=window.DOMPurify;window.renderMathInElement=undefined;window.ViewerMarkdown.render(host,'**Texto sin red** y $P \to Q$.\n\n<details><summary>Respuesta</summary>Oculta</details>');const readable=host.querySelector('strong')?.textContent==='Texto sin red'&&host.querySelector('details')?.open===false;window.DOMPurify=undefined;window.ViewerMarkdown.render(host,'<script>window.fixtureXSS=10</script>');const closed=!host.querySelector('script')&&host.textContent.includes('<script>');window.DOMPurify=purify;window.renderMathInElement=original;return readable&&closed;});
     check(offline,'No math CDN preserves readable Markdown; missing sanitizer fails closed');
     check(errors.length===0,'No browser exceptions');return {checks,writes};

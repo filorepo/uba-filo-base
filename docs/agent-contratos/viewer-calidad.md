@@ -124,7 +124,7 @@ Una marca por grupo de comentarios; agregar/editar/borrar son acciones distintas
 
 Quitar de la selección sustrae sólo el intervalo seleccionado de todos los highlights intersectados; una división preserva ID en el primer fragmento y `parent_id` en el segundo. Quitar completo usa un ID explícito. Nunca eliminar comentarios/conceptos por borrar un highlight.
 
-Modo 8 muestra apertura, notas ubicadas y anclas pendientes, con filtro por etiquetas. Sin desplazarse por notas, volver restaura scroll original. Audio filtrado queda deshabilitado con explicación. La proyección de audio valida los IDs ordenados al generar. Una grabación anterior puede escucharse por elección explícita conservando su texto y voz; nunca sobrescribir su caché. Audio filtrado continúa deshabilitado hasta incorporar su identidad de proyección.
+Modo 8 muestra apertura, notas ubicadas y anclas pendientes, con filtro por etiquetas; se abre desde los controles principales, no desde el popup de comentario. Sin desplazarse por notas, volver restaura scroll original. Audio filtrado queda deshabilitado con explicación. La proyección de audio valida los IDs ordenados al generar. Una grabación anterior puede escucharse por elección explícita conservando su texto y voz; nunca sobrescribir su caché. Audio filtrado continúa deshabilitado hasta incorporar su identidad de proyección.
 
 Regresión sin IA ni datos reales: `browser_annotation_groups.js`. El runner acepta `UBA_TEST_ORIGIN` para una instancia aislada.
 
@@ -213,3 +213,20 @@ Para generaciones nuevas, `speech_document.extract` elimina los marcadores `.ocr
 ### Posición persistente de escucha
 
 `read_aloud.js` guarda en localStorage `uba-audio-position:` + identidad JSON `[repo, path, mode, generation_id]`, independiente de Actividad opt-in y del documento Retomar de HOME. El registro v1 conserva parte, offset dentro de esa parte, segundos globales y finalización. Guardar cada cinco segundos de reproducción y al pausar, buscar, terminar, navegar, ocultar la pestaña o salir de la página. No sobrescribir una posición válida durante carga fallida o sin audio listo. Al pulsar audio, resolver primero la narración y cargar directamente su parte/offset guardados (evita reproducir el comienzo antes de saltar y no depende de duraciones estimadas de partes anteriores). Navegar no reproduce automáticamente. Una narración distinta empieza en cero; una finalizada vuelve al comienzo. localStorage inválido o no disponible no bloquea reproducción. Mantener compatibilidad con `viewer:audio-position` y `resumeReference` de HOME. QA hermético: `browser_audio_position.js` y `browser_audio_versions.js`, sin audio pago ni preferencias reales.
+
+## Performance de libros completos
+
+El lector conserva una sola página y todos los nodos del documento: búsqueda nativa y global, índice Zen completo, salto a página OCR, selección, comentarios y audio mantienen sus destinos. No pagina ni desmonta capítulos fuera de pantalla.
+
+- `author_model.compile` prepara aliases y expresión regular una vez por catálogo; `synthetic_annotations.js` reutiliza el matcher en todos los párrafos y lo invalida cuando cambian nombres, aliases o estado de revisión. `find` conserva su API y offsets Unicode.
+- `annotations.js` construye un mapa de texto por lote, busca por binaria los nodos intersectados y actualiza sus offsets al dividirlos. Conserva anotaciones superpuestas, grupos, líneas en blanco y anclas ambiguas. Redibujar retira las marcas en una pasada y normaliza cada padre una vez.
+- `app.js` calcula la página OCR actual mediante búsqueda binaria por posición. Packs y páginas dentro de secciones ocultas conservan el recorrido lineal porque sus rectángulos no son monotónicos.
+- `reading_progress.js` agrupa recuentos de palabras con 200 ms de espera, ignora cambios internos de UI/conceptos y cancela el trabajo pendiente al navegar. El indicador de scroll sigue actualizándose por frame.
+
+Validación: `author_model.test.cjs`, `ocr_page_position.test.cjs` y `browser_long_markdown.js` (650 páginas y 654 anotaciones en memoria, APIs de escritura bloqueadas). Complementar con `browser_annotation_groups.js` y `browser_authors_rich.js` para edición/conflictos y coincidencias Unicode. La prueba larga comprueba un solo lector, búsqueda nativa hasta el final, índice completo, comentarios superpuestos y retorno desde modo 8.
+
+Medición local del 07/10/2026 en Chromium: volver a aplicar referencias de autores a `platon_ii_gredos.md` (2,32 MB, 23.960 nodos renderizados, 2.060 marcas OCR) pasó de 1.357 ms a 165–190 ms. Es el tiempo de esa operación, no la carga total ni una garantía para todos los equipos. Localizar página actual requiere unas 11 lecturas de geometría en lugar de 2.060. El parseo Markdown, sanitización, construcción inicial del DOM y memoria del libro completo siguen dependiendo de su tamaño.
+
+## Conversación de lectura
+
+Sócrates usa un panel fuera de `.reader`, sin mutar el libro. Respetar tema/zen/móvil, movimiento reducido, campos editables y modales; cerrar micrófono y conexión al terminar o navegar. Mantener la ubicación de cada intervención y actualizar contexto antes de responder. No enviar el libro completo ni escribir conversaciones en metadata. Contrato y pruebas herméticas: [modo filosófico](modo-filosofico.md).

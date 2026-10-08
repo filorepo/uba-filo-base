@@ -17,6 +17,11 @@ button:disabled { cursor: default; }
 .shortcuts button.active { font-weight: 650; box-shadow: 0 2px 5px rgb(0 70 120 / .1); }
 .shortcuts button.active { color: var(--active-ink); }
 .shortcuts button { margin-top: 0; }
+.shortcuts > button[data-shortcut-id] { cursor: grab; }
+.shortcuts > button[data-shortcut-id]:active { cursor: grabbing; }
+.shortcuts > button.is-dragging { opacity: .4; }
+.shortcuts > button.drop-before { box-shadow: inset 0 2px 0 var(--primary); }
+.shortcuts > button.drop-after { box-shadow: inset 0 -2px 0 var(--primary); }
 .repo-trigger { border-width: 1px; border-radius: 10px; font-size: .92rem; }
 .repo-trigger:focus { outline: none; }
 .repo-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }

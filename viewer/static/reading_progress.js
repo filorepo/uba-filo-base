@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const WORDS_PER_MINUTE = 200;
-  let reader = null, words = 0, frame = 0, observer;
+  let reader = null, words = 0, frame = 0, observer, countTimer = 0;
   const viewport = document.getElementById('viewport');
   const chips = document.createElement('div');
   chips.className = 'reading-progress-chips';
@@ -47,10 +47,21 @@
   function schedule() { if (!frame) frame = requestAnimationFrame(update); }
   function mount(next) {
     observer?.disconnect();
+    clearTimeout(countTimer);
     reader = next;
     countWords();
     if (reader) {
-      observer = new MutationObserver(() => { countWords(); schedule(); });
+      observer = new MutationObserver(records => {
+        const relevant = records.some(record => {
+          const element = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+          return !element?.closest('[data-concept-ui],[data-reader-ui]:not([data-reader-ui="comments"])');
+        });
+        if (!relevant) return;
+        // Coalesce async author/annotation updates instead of repeatedly counting
+        // every word in a book while its marks are being installed.
+        clearTimeout(countTimer);
+        countTimer = setTimeout(() => { countWords(); schedule(); }, 200);
+      });
       observer.observe(reader, {childList:true, subtree:true, characterData:true});
     }
     schedule();

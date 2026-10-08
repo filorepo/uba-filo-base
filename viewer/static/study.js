@@ -596,6 +596,7 @@
     button.disabled = true;
     recordingStatus("Esperando permiso del micrófono…", "busy");
     try {
+      window.Philosopher?.stop();
       session.stream = await navigator.mediaDevices.getUserMedia({audio:true});
       if (session.cancelled) { session.stream.getTracks().forEach(t => t.stop()); return; }
       const mimeType = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(type => MediaRecorder.isTypeSupported?.(type));

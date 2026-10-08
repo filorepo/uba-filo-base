@@ -25,7 +25,7 @@ Este contrato consolida los cambios de organización, comentarios, autores, audi
 | Ajustes de audio | Autoguardado, dropdown de velocidad, Recargar compacto. Probar voz junto a Voz/Perfil usa banco cacheado de combinaciones; no rueda, Guardar, Comparar o textos redundantes. Fallos visibles y borrador conservado. | `audio_settings.py`, `audio_samples.py`, `static/audio_settings.js`; [ajustes](viewer-calidad.md#ajustes-de-audio-y-muestras-de-voces) |
 | Paginación narrada | En generaciones nuevas, unir frases incompletas separadas por páginas OCR; eliminar sus metadatos/separadores. Conservar párrafos completos, títulos y números académicos. No modificar fuente ni audio guardado. | `speech_document.py`; [continuidad](viewer-calidad.md#continuidad-de-la-narración-entre-páginas-impresas) |
 | Paginación visual | Etiqueta pequeña tipo botón no clickeable «pag. N». Conservar texto numérico original para restauración, bookmarks y navegación. | `.ocr-page strong` y `::before` en `static/ui.css` |
-| Lectura, Zen y comentarios | Índice arriba a la izquierda, bullets/enlaces y altura disponible; sin papel/anillas. `i` abre/cierra el índice en Zen; Z sale aunque el índice esté abierto. Cada `.md` futuro lleva encabezados reales que alimentan el panel. Modo 8 alinea contador con filtro. Comentarios conservan IDs/anclas, edición y conflictos. | `static/zen_notebook.js`, `annotations.js`; [calidad](viewer-calidad.md), [encabezados](markdown-indice-zen.md) |
+| Lectura, Zen y comentarios | Índice arriba a la izquierda, bullets/enlaces y altura disponible; sin papel/anillas. `i` abre/cierra el índice en Zen; Z sale aunque el índice esté abierto. Cada `.md` futuro lleva encabezados reales que alimentan el panel. Modo 8 alinea contador con filtro; el popup de comentario no incluye un botón para abrirlo. Comentarios conservan IDs/anclas, edición y conflictos. | `static/zen_notebook.js`, `annotations.js`; [calidad](viewer-calidad.md), [encabezados](markdown-indice-zen.md) |
 | Estilos globales/Actividad | Sin barras de scroll visibles, manteniendo overflow/rueda/teclado. Botones compartidos con hover, foco y cursor; Exportar/Borrar actividad conservan su alcance por materia. `[hidden]` prevalece. | `static/ui.css`, `screens.css`, `study_activity.js`; [calidad](viewer-calidad.md) |
 
 ## Extras
@@ -48,6 +48,7 @@ Extras → Libros reutiliza Bibliografía con título y descripción propios, si
 | --- | --- |
 | Autores | `test_authors_generation.py`, `author_model.test.cjs`, `browser_authors_catalog.js`, `browser_authors_rich.js` |
 | Audio/continuidad | `test_audio_versions.py`, `browser_audio_versions.js`, `browser_audio_position.js`; reproductor: `browser_player_compact.js` y `browser_audio_recall.js` |
+| Modo filosófico | `test_philosopher.py`, `browser_philosopher.js`; contrato: [Sócrates](modo-filosofico.md) |
 | Ajustes/muestras | `test_audio_samples.py`, `browser_audio_settings.js` |
 | Prompts | `test_prompt_files.py`, `browser_increment5.js` |
 | HOME/TODO/actividad/parciales/progreso | `test_organization.py`, `progress_model.test.cjs`, `browser_organization.js`, `browser_ux_repair.js` |
@@ -55,3 +56,7 @@ Extras → Libros reutiliza Bibliografía con título y descripción propios, si
 | Zen, comentarios y Super Guía | `test_increment67.py`, `browser_increment67.js`, `browser_annotation_groups.js`, `browser_tables.js` |
 
 Pruebas Python: `python3 -m unittest discover -s viewer/tests -p <archivo.py>`. Pruebas Node: `node --test viewer/tests/<archivo.test.cjs>`. Para fixtures de navegador, abrir una sesión aislada y usar `node viewer/tests/run_browser_smoke.cjs <wrapper-playwright-cli> <fixture.js>`; no reutilizar la pestaña del usuario ni ejecutar fixtures sin sus interceptores. Auditoría estática: `python3 viewer/audit.py`; revisión de whitespace: `git diff --check`.
+
+## Libros largos
+
+Conservar una página continua y la búsqueda sobre todo el documento. Las optimizaciones del lector reutilizan el matcher de autores y el mapa de anotaciones, reducen consultas de geometría OCR y agrupan recuentos de palabras; ver [performance y QA](viewer-calidad.md#performance-de-libros-completos). No reemplazar esto por un paginado que limite búsqueda, selección, índice o audio al fragmento visible.

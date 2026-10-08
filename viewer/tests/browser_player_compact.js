@@ -5,7 +5,7 @@ async page => {
   page.on('pageerror',e=>errors.push(e.message));
   await page.unrouteAll({behavior:'wait'});
   await page.route('**/api/**',async route=>{
-    const req=route.request(),url=req.url(),path=url.split('8765')[1].split('?')[0];
+    const req=route.request(),url=req.url(),path=new URL(url).pathname;
     if(path==='/api/read-aloud') {
       const response=await route.fetch(),m=await response.json();
       check(m.durations?.[0]>45,'Existing audio fixture');
@@ -36,6 +36,12 @@ async page => {
   await page.locator('#read-aloud-seek').evaluate(el=>{el.value='30';el.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.waitForFunction(()=>Math.abs(window.__compactAudio.at(-1).currentTime-30)<.3);
   checks.push('Seek works while collapsed');
+  await page.evaluate(()=>{window.qaNarrationResumes=0;document.addEventListener('viewer:audio-starting',()=>qaNarrationResumes++);ReadAloud.pause();});
+  check(await page.evaluate(()=>__compactAudio.at(-1).paused&&Math.abs(__compactAudio.at(-1).currentTime-30)<.3),'Companion pause preserves narration position');
+  await page.locator('#read-aloud-playback').click();
+  await page.waitForFunction(()=>!__compactAudio.at(-1).paused&&qaNarrationResumes>0);
+  check(await page.evaluate(()=>Math.abs(__compactAudio.at(-1).currentTime-30)<1),'Resuming preserved narration announces voice handoff');
+  await page.evaluate(()=>ReadAloud.pause());
   await page.keyboard.down('ShiftRight');await page.keyboard.press('ArrowRight');await page.keyboard.up('ShiftRight');
   await page.waitForFunction(()=>Math.abs(window.__compactAudio.at(-1).currentTime-40)<.3);
   checks.push('Right Shift + right seeks 10s');

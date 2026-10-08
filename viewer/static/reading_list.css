@@ -1,5 +1,5 @@
 .reading-list { margin-block: 1.5rem 3rem; font-family: var(--sans); }
-.reading-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1.2rem; align-items: center; padding: 1rem; margin-block: .65rem; border: 1px solid var(--reading-border, #d9a3a3); border-radius: .6rem; background: var(--reading-background, #fbe5e5); color: var(--reading-ink, #3c2020); }
+.reading-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1.2rem; align-items: center; padding: 1rem; margin-block: .65rem; border: 1px solid var(--reading-border, #d9a3a3); border-radius: .6rem; background: var(--reading-background, #fbe5e5); color: var(--reading-ink, #3c2020); transition: transform 160ms ease, box-shadow 160ms ease; }
 .reading-row[data-reading-state="0"] { --reading-background: #fbe5e5; --reading-ink: #3c2020; --reading-border: #d9a3a3; }
 .reading-row[data-reading-state="1"] { --reading-background: #fff0bd; --reading-ink: #40320d; --reading-border: #c9ae56; }
 .reading-row[data-reading-state="2"] { --reading-background: #dbf1d9; --reading-ink: #19391d; --reading-border: #98bf96; }
@@ -8,7 +8,12 @@
 .reading-row[data-reading-state="5"] { --reading-background: #e5e5e5; --reading-ink: #444444; --reading-border: #aaaaaa; }
 /* Keep explicit ink independent of reader/zen link overrides. Color is supplemental:
    the selected state remains visible in text, including for color-blind readers. */
-body .reader .reading-row > a, body.zen-mode .reader .reading-row > a { color: var(--reading-ink); text-decoration: underline; text-underline-offset: .18em; }
+body .reader .reading-row > a, body.zen-mode .reader .reading-row > a { position: static; color: var(--reading-ink); text-decoration: none; text-underline-offset: .18em; }
+.reading-row > a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.reading-row:hover { transform: scale(1.012); box-shadow: 0 5px 18px rgb(20 35 50 / .12); }
+.reading-row:hover::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(0 114 187 / .07); pointer-events: none; }
+.reading-row > a:hover { text-decoration: none !important; }
+.reading-controls, .reading-save { position: relative; z-index: 2; }
 .reading-row .reading-save, .reading-row .learning-select-field { color: var(--reading-ink); }
 .reading-row > a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 body[data-theme="dark"] .reading-row[data-reading-state="0"] { --reading-background: #482b30; --reading-ink: #ffe9e9; --reading-border: #87535b; }
@@ -32,4 +37,5 @@ body.zen-mode .reading-row[data-reading-state="5"] { --reading-background: #e5e5
 .bookmark-remove { min-width: 2rem; min-height: 2rem; cursor: pointer; color: var(--ink); background: var(--bg-main); border: 1px solid var(--line); border-radius: .35rem; }
 .bookmark-remove:hover { color: var(--ink); background: var(--bg); }
 body.zen-mode .reading-list { --bg-main: #fff1e5; --bg: #f1e1d4; --ink: #29231f; --ink-muted: #60554d; --line: #cbbbae; --hover: #ead8c8; }
+@media (prefers-reduced-motion: reduce) { .reading-row { transition: none; } .reading-row:hover { transform: none; } }
 @media (max-width: 760px) { .reading-row { grid-template-columns: minmax(0,1fr); } .reading-controls { grid-template-columns: repeat(2,minmax(0,1fr)); } }

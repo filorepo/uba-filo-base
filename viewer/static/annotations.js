@@ -205,35 +205,61 @@
     return window.AnnotationModel.locate(text, {quote, prefix, suffix});
   }
 
-  function wrapOffsets(root, start, end, className, id) {
-    const map = buildTextMap(root);
+  function wrapOffsets(root, start, end, className, id, map = buildTextMap(root)) {
     if (start < 0 || end > map.text.length || start >= end) return false;
     const ops = [];
-    map.nodes.forEach((entry) => {
+    // Binary search the first intersecting text node; never rescan the book.
+    let lo = 0, hi = map.nodes.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (map.nodes[mid].end <= start) lo = mid + 1; else hi = mid;
+    }
+    for (let index = lo; index < map.nodes.length && map.nodes[index].start < end; index++) {
+      const entry = map.nodes[index];
       const a = Math.max(start, entry.start);
       const b = Math.min(end, entry.end);
       if (a < b) {
-        ops.push({
-          node: entry.node,
-          start: a - entry.start,
-          end: b - entry.start,
-        });
+        const localStart = a - entry.start;
+        const localEnd = b - entry.start;
+        const value = entry.node.nodeValue || "";
+        if (className === "md-ann-highlight") {
+          let lineStart = 0;
+          for (const line of value.split(/(?<=\n)/)) {
+            const lineEnd = lineStart + line.length;
+            const isBlankLine = !line.replace(/[\r\n\t ]/g, "");
+            const from = Math.max(localStart, lineStart);
+            const to = Math.min(localEnd, lineEnd);
+            if (from < to && !isBlankLine) ops.push({node:entry.node,start:from,end:to,index,absoluteStart:entry.start});
+            lineStart = lineEnd;
+          }
+        } else {
+          ops.push({node:entry.node,start:localStart,end:localEnd,index,absoluteStart:entry.start});
+        }
       }
-    });
+    }
     if (!ops.length) return false;
+    let firstMark = null;
     for (let i = ops.length - 1; i >= 0; i -= 1) {
       const op = ops[i];
       const node = op.node;
       if (!node.parentNode || !node.nodeValue) continue;
-      if (op.end < node.nodeValue.length) node.splitText(op.end);
+      const originalEnd = map.nodes[op.index].end;
+      const tail = op.end < node.nodeValue.length ? node.splitText(op.end) : null;
       const mid = op.start > 0 ? node.splitText(op.start) : node;
+      // Keep the same offsets as text nodes split, including overlapping marks.
+      const replacements = [];
+      if (op.start > 0) replacements.push({node, start:op.absoluteStart, end:op.absoluteStart + op.start});
+      replacements.push({node:mid, start:op.absoluteStart + op.start, end:op.absoluteStart + op.end});
+      if (tail) replacements.push({node:tail, start:op.absoluteStart + op.end, end:originalEnd});
+      map.nodes.splice(op.index, 1, ...replacements);
       const mark = document.createElement("mark");
       mark.className = className;
       mark.dataset.annId = id;
       mid.parentNode.insertBefore(mark, mid);
       mark.appendChild(mid);
+      firstMark = mark;
     }
-    return true;
+    return firstMark;
   }
 
   function classFor(ann) {
@@ -242,26 +268,26 @@
     return "md-ann-highlight";
   }
 
-  function applyOne(reader, ann) {
+  function applyOne(reader, ann, map = buildTextMap(reader)) {
     if (!ann || !ann.quote || !ann.id) return;
-    const map = buildTextMap(reader);
     const start = findQuoteOffset(map.text, ann.quote, ann.prefix, ann.suffix);
     if (start == null) return;
-    wrapOffsets(reader, start, start + ann.quote.length, classFor(ann), ann.id);
+    const mark = wrapOffsets(reader, start, start + ann.quote.length, classFor(ann), ann.id, map);
     if (ann.type === "comment") {
-      const mark = [...reader.querySelectorAll("mark.md-ann-comment[data-ann-id]")].find(node=>node.dataset.annId===ann.id);
       if (mark) { mark.tabIndex=0; mark.setAttribute("role","button"); mark.setAttribute("aria-label",ann.title || "Abrir comentarios del pasaje"); }
     }
   }
 
   function applyAll(reader, annotations) {
+    if (!annotations?.length) return;
+    const map = buildTextMap(reader);
     const groups = new Set();
     (annotations || []).forEach((ann) => {
       if (ann.type === "comment" && ann.group_id) {
         if (groups.has(ann.group_id)) return;
         groups.add(ann.group_id);
       }
-      applyOne(reader, ann);
+      applyOne(reader, ann, map);
     });
   }
 
@@ -1327,7 +1353,14 @@
   }
 
   function redrawAnnotations() {
-    state.reader.querySelectorAll("mark[data-ann-id]").forEach(mark => unwrapId(state.reader, mark.dataset.annId));
+    const parents = new Set();
+    state.reader.querySelectorAll("mark[data-ann-id]").forEach(mark => {
+      const parent = mark.parentNode;
+      if (!parent) return;
+      parents.add(parent);
+      mark.replaceWith(...mark.childNodes);
+    });
+    for (const parent of parents) if (parent.isConnected) parent.normalize();
     applyAll(state.reader, state.annotations);
     document.dispatchEvent(new CustomEvent("viewer:annotations-ready",{detail:{reader:state.reader}}));
   }
@@ -1864,23 +1897,6 @@
         }
       });
     }
-    document.getElementById("ann-hover-read")?.addEventListener("click", () => {
-      const id=state.hoverId;
-      if (!id) return;
-      setCommentsView(true);
-      let segment=[...state.reader.querySelectorAll(".comments-summary-segment")].find(node=>node.dataset.annId===id);
-      if (!segment) {
-        commentsFilter="";
-        try { sessionStorage.setItem(commentsPositionKey()+":filter", ""); } catch { /* Memory fallback. */ }
-        renderCommentsSummary();
-        segment=[...state.reader.querySelectorAll(".comments-summary-segment")].find(node=>node.dataset.annId===id);
-      }
-      if (segment) {
-        const viewport=document.getElementById("viewport");
-        viewport.scrollTop+=segment.getBoundingClientRect().top-viewport.getBoundingClientRect().top-16;
-        commentsInitialScroll=viewport.scrollTop;
-      }
-    });
     const reviewButton=document.createElement('button');reviewButton.type='button';reviewButton.id='ann-hover-review';reviewButton.textContent='Repasar / practicar';document.getElementById('ann-hover-task')?.parentElement.append(reviewButton);
     reviewButton.onclick=()=>{const ann=commentById(state.hoverId);if(ann)window.ContextReviewUI?.open({repoId:state.repoId,path:state.path,ann});hideHover();};
     document.getElementById('ann-hover-task')?.addEventListener('click',()=>{const ann=commentById(state.hoverId);if(ann)window.TaskUI?.capture({repoId:state.repoId,path:state.path,ann});hideHover();});

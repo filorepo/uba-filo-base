@@ -292,7 +292,7 @@
       audio.currentTime = Math.min(offset, audio.duration);
       s.pendingTarget = null; s.loading = false;
       window.StudyActivity?.audio(audio,{repoId:s.context.repoId,path:s.context.path,mode:s.context.mode||'text',generation_id:s.manifest.generation_id,part});
-      audio.onplay = () => { if (current()) { s.intent = true; tick(s); recallTick(s); sync(); } };
+      audio.onplay = () => { if (current()) { document.dispatchEvent(new CustomEvent("viewer:audio-starting")); s.intent = true; tick(s); recallTick(s); sync(); } };
       audio.onpause = () => { if (current()) { cancelAnimationFrame(s.raf); clearTimeout(s.recallTimer); emitPosition(s); sync(); } };
       audio.ontimeupdate = () => { if (current()) {recallTick(s);if(Date.now()-(s.lastSavedPosition||0)>5000){s.lastSavedPosition=Date.now();emitPosition(s);}} };
       audio.onseeked = () => { if (current()) { s.highlight = null; track(s, true); emitPosition(s); sync(); } };
@@ -359,6 +359,7 @@
     if (!context || context.disabledReason) return;
     const reader = viewport.querySelector(".reader");
     if (!reader) return;
+    document.dispatchEvent(new CustomEvent("viewer:audio-starting"));
     const s = {context:{...context}, reader, abort:new AbortController(), operation:0,
       parts:new Map(), urls:[], durations:[], estimates:[], partWords:[], wordStarts:[], expected:[],
       part:0, audio:null, timing:null, loading:true, intent:true, follow:true, dirty:true,
@@ -672,6 +673,7 @@
   window.ReadAloud = {
     setContext(repoId, path, mode = "text", disabledReason = "", commentIds = []) { stop(false); context = {repoId,path,mode,disabledReason,commentIds}; sync(); void refreshCache(); },
     stop() { stop(false); },
+    pause() { if (!session) return; session.intent=false; session.audio?.pause(); emitPosition(session); sync(); },
     async resumeReference(reference) {
       await start();
       if(reference&&session?.manifest?.generation_id===reference.generation_id&&session.context.repoId===reference.repoId&&session.context.path===reference.path)await seek(reference.seconds||0);

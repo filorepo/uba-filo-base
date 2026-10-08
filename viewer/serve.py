@@ -34,6 +34,7 @@ import authors
 import audio_settings
 import audio_samples
 import audio_generations
+import philosopher
 from speech_document import extract as extract_speech
 import annotation_store
 import reading_list
@@ -1220,7 +1221,11 @@ class ViewerHandler(BaseHTTPRequestHandler):
         path = parsed.path
         # Always drain the body first so a failed route cannot corrupt the next request.
         max_body = (
-            7_100_000
+            3_200_000
+            if path == "/api/philosopher/align"
+            else 180_000
+            if path.startswith("/api/philosopher/")
+            else 7_100_000
             if path == "/api/resources"
             else GENERATE_MAX_BODY
             if path == "/api/generate"
@@ -1235,6 +1240,35 @@ class ViewerHandler(BaseHTTPRequestHandler):
             else None
         )
         body, err = self._read_json_body(max_body)
+
+        if path in {"/api/philosopher/connect", "/api/philosopher/context", "/api/philosopher/search", "/api/philosopher/stop", "/api/philosopher/align"}:
+            origin = self.headers.get("Origin")
+            if self.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and urllib.parse.urlparse(origin).netloc != self.headers.get("Host")):
+                self._send_json({"error": "Sócrates requiere el origen local del viewer"}, 403)
+                return
+            try:
+                if err or not isinstance(body, dict):
+                    raise ValueError(err or "JSON inválido")
+                if path.endswith("/align"):
+                    payload = philosopher.align(body)
+                elif path.endswith("/stop"):
+                    payload = philosopher.stop(body.get("session_id"))
+                else:
+                    source = safe_resolve(str(body.get("repo") or ""), str(body.get("path") or ""))
+                    if source is None or not source.is_file() or source.suffix.lower() != ".md":
+                        raise ValueError("Documento Markdown no encontrado")
+                    if path.endswith("/connect"):
+                        payload = philosopher.connect(source, body, BASE_REPO)
+                    elif path.endswith("/search"):
+                        payload = philosopher.search(source, body.get("query"))
+                    else:
+                        payload = philosopher.context(source, body, BASE_REPO)
+                self._send_json(payload)
+            except (ValueError, OSError, TypeError, UnicodeError) as exc:
+                self._send_json({"error": str(exc)}, 400)
+            except RuntimeError as exc:
+                self._send_json({"error": str(exc)}, 503 if "OPENAI_API_KEY" in str(exc) else 502)
+            return
 
         if path in {"/api/study-plan", "/api/simulation-create", "/api/simulation", "/api/study-manuscript", "/api/study-audio-question", "/api/study-audio-round"}:
             if err or not isinstance(body, dict):

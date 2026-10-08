@@ -41,6 +41,66 @@
     { emoji: "🏛️", label: "AUTORES", path: "__autores__", repos:"base" },
     { emoji: "📁", label: "ARCHIVOS", path: "__archivos__" },
   ];
+  const SHORTCUT_ORDER_KEY = "uba-viewer-sidebar-order:v1";
+
+  function shortcutOrder(repoId) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SHORTCUT_ORDER_KEY) || "{}");
+      return Array.isArray(saved[repoId]) ? saved[repoId] : [];
+    } catch (_) { return []; }
+  }
+
+  function saveShortcutOrder(repoId, buttons) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SHORTCUT_ORDER_KEY) || "{}");
+      saved[repoId] = buttons.map((button) => button.dataset.shortcutId);
+      localStorage.setItem(SHORTCUT_ORDER_KEY, JSON.stringify(saved));
+    } catch (_) { /* Keep the menu usable when storage is unavailable. */ }
+  }
+
+  function orderShortcuts(repoId) {
+    const saved = shortcutOrder(repoId);
+    if (!saved.length) return;
+    const rank = new Map(saved.map((id, index) => [id, index]));
+    const buttons = [...els.shortcuts.querySelectorAll(":scope > button[data-shortcut-id]")];
+    buttons.sort((a, b) => (rank.get(a.dataset.shortcutId) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.dataset.shortcutId) ?? Number.MAX_SAFE_INTEGER));
+    buttons.forEach((button) => els.shortcuts.insertBefore(button, document.getElementById("archivos-panel")));
+  }
+
+  function enableShortcutDragging(repoId) {
+    const buttons = [...els.shortcuts.querySelectorAll(":scope > button[data-shortcut-id]")];
+    let dragged = null;
+    buttons.forEach((button) => {
+      button.draggable = true;
+      button.addEventListener("dragstart", (event) => {
+        dragged = button;
+        button.classList.add("is-dragging");
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", button.dataset.shortcutId);
+      });
+      button.addEventListener("dragend", () => {
+        button.classList.remove("is-dragging");
+        buttons.forEach((item) => item.classList.remove("drop-before", "drop-after"));
+        dragged = null;
+      });
+      button.addEventListener("dragover", (event) => {
+        if (!dragged || dragged === button) return;
+        event.preventDefault();
+        const after = event.clientY > button.getBoundingClientRect().top + button.offsetHeight / 2;
+        button.classList.toggle("drop-after", after);
+        button.classList.toggle("drop-before", !after);
+      });
+      button.addEventListener("dragleave", () => button.classList.remove("drop-before", "drop-after"));
+      button.addEventListener("drop", (event) => {
+        event.preventDefault();
+        if (!dragged || dragged === button) return;
+        const after = event.clientY > button.getBoundingClientRect().top + button.offsetHeight / 2;
+        els.shortcuts.insertBefore(dragged, after ? button.nextSibling : button);
+        saveShortcutOrder(repoId, [...els.shortcuts.querySelectorAll(":scope > button[data-shortcut-id]")]);
+        button.classList.remove("drop-before", "drop-after");
+      });
+    });
+  }
 
   const TODO_STATUS_OPTS = [
     { value: "por_hacer", label: "Por hacer" },
@@ -592,6 +652,7 @@
     state.oralRecording = session;
     let stream;
     try {
+      window.Philosopher?.stop();
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err) {
       if (!session.cancelled) {
@@ -1255,17 +1316,28 @@
   function visibleOcrPage() {
     const vp = els.viewport;
     if (!vp) return null;
-    const marks = vp.querySelectorAll(".reader p.ocr-page strong");
-    if (!marks.length) return null;
-    const vpTop = vp.getBoundingClientRect().top;
-    let page = null;
-    marks.forEach((el) => {
-      const n = parseInt(String(el.textContent || "").trim(), 10);
-      if (!Number.isFinite(n)) return;
-      const y = el.getBoundingClientRect().top - vpTop;
-      if (y <= 96) page = n;
-    });
-    return page;
+    const marks = [...vp.querySelectorAll(".reader p.ocr-page strong")].filter(mark =>
+      Number.isFinite(parseInt(String(mark.textContent || "").trim(), 10)));
+    const index = currentOcrPageIndex(marks, vp.getBoundingClientRect().top);
+    return index < 0 ? null : parseInt(marks[index].textContent.trim(), 10);
+  }
+
+  function currentOcrPageIndex(marks, viewportTop) {
+    // Packs contain collapsed sections whose rectangles are not monotonic.
+    if (els.viewport.querySelector(".tag-pack, .reader details:not([open]) .ocr-page, .reader [hidden] .ocr-page")) {
+      let index = -1;
+      marks.forEach((mark, i) => {
+        if (mark.getBoundingClientRect().top - viewportTop <= 96) index = i;
+      });
+      return index;
+    }
+    let lo = 0, hi = marks.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (marks[mid].getBoundingClientRect().top - viewportTop <= 96) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo - 1;
   }
 
   function ocrPageMarks(root) {
@@ -1334,11 +1406,7 @@
       return true;
     }
     const vpTop = vp.getBoundingClientRect().top;
-    let idx = 0;
-    for (let i = 0; i < marks.length; i++) {
-      const y = marks[i].getBoundingClientRect().top - vpTop;
-      if (y <= 96) idx = i;
-    }
+    const idx = Math.max(0, currentOcrPageIndex(marks, vpTop));
     const targetIdx = Math.max(0, Math.min(marks.length - 1, idx + delta));
     return scrollViewportToEl(marks[targetIdx].closest("p.ocr-page") || marks[targetIdx]);
   }
@@ -3438,6 +3506,7 @@
       if (!shortcutAllowed(item, repoId)) return;
       const btn = document.createElement("button");
       btn.type = "button";
+      btn.dataset.shortcutId = item.path;
       btn.dataset.path = item.path;
       btn.title = item.label;
       btn.setAttribute("aria-label", item.label);
@@ -3473,6 +3542,8 @@
       });
       els.shortcuts.appendChild(btn);
     });
+    orderShortcuts(repoId);
+    enableShortcutDragging(repoId);
   }
 
   async function renderSidebar(repoId) {
