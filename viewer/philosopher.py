@@ -55,7 +55,7 @@ def config(base: Path):
         raise ValueError("Límite de respuesta inválido")
     if len(value["instructions"]) > 16000:
         raise ValueError("Instrucciones demasiado largas")
-    speed = value.get("speed", 0.9)
+    speed = value.get("speed", 1.0)
     if type(speed) not in (int, float) or not math.isfinite(speed) or not .5 <= speed <= 1.2:
         raise ValueError("Velocidad de Sócrates inválida (0.5 a 1.2)")
     for name in ("conversation_instructions", "fluent_conversation_instructions"):
@@ -195,7 +195,7 @@ def session_config(base, instructions, overrides=None):
             "audio": {"input": {"noise_reduction": {"type": "near_field"},
                                 "transcription": {"model": value["transcription_model"], "language": "es"},
                                 "turn_detection": {"type": "semantic_vad", "eagerness": "medium", "create_response": False, "interrupt_response": False}},
-                      "output": {"voice": value["voice"], "speed": value.get("speed", 0.9)}},
+                      "output": {"voice": value["voice"], "speed": value.get("speed", 1.0)}},
             "tools": [{"type": "function", "name": "buscar_en_libro", "description": "Buscar pasajes en todo el libro actual para comprobar referencias o consultar otras secciones.",
                        "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"], "additionalProperties": False}}]}
 

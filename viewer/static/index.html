@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=20261008-caverna-handout1-socrates-tabs1" />
-  <link rel="stylesheet" href="/ui.css?v=20261002-page-label" />
+  <link rel="stylesheet" href="/style.css?v=20261010-iconoir1" />
+  <link rel="stylesheet" href="/ui.css?v=20261010-iconoir1" />
+  <link rel="stylesheet" href="/iconoir.css?v=7.12.1-local" />
   <link rel="stylesheet" href="/authors.css?v=20261004-catalog9" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="/vendor/marked-12.0.2.min.js?v=20261002-audio6"></script>
@@ -21,13 +22,13 @@
   <script defer src="/renderer_markdown.js?v=20261002-audio6"></script>
   <script defer src="/read_aloud_alignment.js?v=20261005-long-book-anchor-alignment2"></script>
   <script defer src="/audio_recall.js?v=20261002-audio6"></script>
-  <script defer src="/icons.js?v=20261002-audio6"></script>
+  <script defer src="/icons.js?v=20261010-iconoir1"></script>
   <script defer src="/home_layout.js?v=20261002-audio6"></script>
   <script defer src="/dialogs.js?v=20261002-audio6"></script>
   <script defer src="/audio_settings.js?v=20261002-direct-20261002-audio6"></script>
   <script defer src="/read_aloud.js?v=20261007-socrates1"></script>
   <script defer src="/progress_model.js?v=20261002-audio6"></script>
-  <script defer src="/organization_ui.js?v=20261002-audio6"></script>
+  <script defer src="/organization_ui.js?v=20261010-iconoir1"></script>
   <script defer src="/study_activity.js?v=20261002-audio6"></script>
   <script defer src="/continuity.js?v=20261002-audio6"></script>
   <script defer src="/task_ui.js?v=20261002-audio6"></script>
@@ -35,24 +36,24 @@
   <script defer src="/coursework_ui.js?v=20261002-audio6"></script>
   <script defer src="/prompt_config_ui.js?v=20261002-prompts8"></script>
   <script defer src="/guide_ui.js?v=20261002-audio6"></script>
-  <script defer src="/zen_notebook.js?v=20261004-index16"></script>
+  <script defer src="/zen_notebook.js?v=20261010-iconoir1"></script>
   <script defer src="/context_review_ui.js?v=20261002-audio6"></script>
-  <link rel="stylesheet" href="/philosopher.css?v=20261008-interrupt1" />
-  <script defer src="/philosopher_audio.js?v=20261008-interrupt1"></script>
-  <script defer src="/philosopher.js?v=20261008-interrupt1"></script>
-  <script defer src="/app.js?v=20261008-caverna-handout1"></script>
+  <link rel="stylesheet" href="/philosopher.css?v=20261008-rainbow-border1" />
+  <script defer src="/philosopher_audio.js?v=20261008-quality1"></script>
+  <script defer src="/philosopher.js?v=20261010-iconoir1"></script>
+  <script defer src="/app.js?v=20261010-iconoir1"></script>
   <script defer src="/author_model.js?v=20261007-long-md1"></script>
-  <script defer src="/authors_ui.js?v=20261004-catalog8"></script>
+  <script defer src="/authors_ui.js?v=20261010-iconoir1"></script>
   <script defer src="/synthetic_annotations.js?v=20261007-long-md1"></script>
   <script defer src="/annotation_model.js?v=20261002-audio6"></script>
   <script defer src="/annotations.js?v=20261007-long-md1"></script>
-  <script defer src="/reading_progress.js?v=20261007-long-md1"></script>
-  <script defer src="/content_tags.js?v=20261002-audio6"></script>
-  <script defer src="/study.js?v=20261007-socrates1"></script>
+  <script defer src="/reading_progress.js?v=20261010-iconoir1"></script>
+  <script defer src="/content_tags.js?v=20261010-iconoir1"></script>
+  <script defer src="/study.js?v=20261010-iconoir1"></script>
   <script defer src="/logic_check.js?v=20261002-audio6"></script>
-  <script defer src="/selects.js?v=20261002-audio6"></script>
+  <script defer src="/selects.js?v=20261010-iconoir1"></script>
   <script defer src="/reading_list.js?v=20261002-audio6"></script>
-  <link rel="stylesheet" href="/reading_list.css?v=20261007-exam-hover" />
+  <link rel="stylesheet" href="/reading_list.css?v=20261008-dropdown-stack" />
   <script defer src="/learning_ui.js?v=20261002-audio6"></script>
   <script defer src="/training_ui.js?v=20261002-audio6"></script>
   <link rel="stylesheet" href="/learning.css?v=20261002-audio6" />
@@ -67,24 +68,20 @@
           <p class="brand-mark">UBA Filosofía</p>
         </div>
         <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle" title="Colapsar menú" aria-label="Colapsar menú" aria-pressed="false">
-          <svg class="sidebar-toggle-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="2" />
-            <path d="M9 4v16" />
-            <path d="M15 9l-3 3 3 3" />
-          </svg>
+          <span class="sidebar-toggle-icon" data-icon="menu"></span>
         </button>
       </header>
 
-      <div class="sidebar-body">
-        <div class="repo-picker" id="repo-picker">
+      <div class="repo-picker sidebar-repo-picker" id="repo-picker">
           <span class="repo-label">Materia</span>
           <button type="button" class="repo-trigger" id="repo-trigger" aria-haspopup="listbox" aria-expanded="false">
             <span class="repo-trigger-label" id="repo-trigger-label">Elegí…</span>
-            <span class="repo-trigger-chev" aria-hidden="true">▾</span>
+            <span class="repo-trigger-chev" aria-hidden="true" data-icon="nav-arrow-down"></span>
           </button>
           <ul class="repo-menu" id="repo-menu" role="listbox" hidden></ul>
-        </div>
+      </div>
 
+      <div class="sidebar-body">
         <nav class="shortcuts" id="shortcuts" aria-label="Atajos"></nav>
         <nav class="sections" id="sections" aria-label="Secciones"></nav>
       </div>
@@ -101,26 +98,26 @@
           <span class="crumb-muted">Elegí un archivo</span>
         </div>
         <div class="topbar-actions">
-          <button type="button" class="icon-btn" id="philosopher-toggle" title="Conversar con Sócrates (`)" aria-label="Activar modo filosófico: Sócrates" aria-pressed="false" disabled><img class="philosopher-icon" src="/philosopher-socrates.webp" alt="" aria-hidden="true" /></button>
+          <button type="button" class="icon-btn" id="philosopher-toggle" title="Conversar con Sócrates (`)" aria-label="Activar modo filosófico: Sócrates" aria-pressed="false" disabled><span class="philosopher-icon" aria-hidden="true"></span></button>
           <button type="button" class="icon-btn read-aloud-btn" id="read-aloud-toggle" title="Iniciar lectura con voz generada por IA" aria-label="Iniciar lectura del Markdown con voz generada por IA" aria-pressed="false" disabled>
-            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.8 8.5H3v7h3.8L11 19V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
+            <span data-icon="sound-high"></span>
           </button>
           <button type="button" class="icon-btn" id="comments-view-toggle" title="Mostrar solo comentarios (8)" aria-label="Mostrar solo comentarios (8)" aria-pressed="false" disabled>
-            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+            <span data-icon="chat-lines"></span>
           </button>
-          <button type="button" class="icon-btn search-btn" id="search-open" title="Buscar documentos" aria-label="Buscar documentos">🔍</button>
-          <button type="button" class="icon-btn" id="study-open" title="Practicar con una pregunta" aria-label="Practicar con una pregunta">🧠</button>
+          <button type="button" class="icon-btn search-btn" id="search-open" title="Buscar documentos" aria-label="Buscar documentos"><span data-icon="search"></span></button>
+          <button type="button" class="icon-btn" id="study-open" title="Practicar con una pregunta" aria-label="Practicar con una pregunta"><span data-icon="brain"></span></button>
           <button type="button" class="icon-btn concept-mode-btn" id="concept-mode-toggle" title="Modo conceptos (x)" aria-label="Activar modo conceptos" aria-pressed="false" disabled>
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.88A6 6 0 0 1 19.7 11.1 4 4 0 0 1 17.5 19Z"/><path d="M9 14h6M12 11v6"/></svg>
+            <span data-icon="light-bulb"></span>
           </button>
           <button type="button" class="icon-btn zen-mode-btn" id="zen-mode-toggle" title="Modo zen (z)" aria-label="Activar modo zen" aria-pressed="false" disabled>
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+            <span data-icon="frame"></span>
           </button>
-          <button type="button" class="icon-btn" id="mark-open" title="Marcar contenido (m)" aria-label="Marcar contenido" disabled>🏷️</button>
+          <button type="button" class="icon-btn" id="mark-open" title="Marcar contenido (m)" aria-label="Marcar contenido" disabled><span data-icon="page-star"></span></button>
           <button type="button" class="icon-btn bookmark-btn" id="bookmark-toggle" title="Abrí un documento para agregar un bookmark" aria-label="Agregar bookmark" aria-pressed="false" disabled>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg>
+            <span data-icon="bookmark"></span>
           </button>
-          <button type="button" class="icon-btn" id="settings-open" title="Ajustes" aria-label="Ajustes">⚙️</button>
+          <button type="button" class="icon-btn" id="settings-open" title="Ajustes" aria-label="Ajustes"><span data-icon="settings"></span></button>
         </div>
       </header>
       <div class="read-aloud-status" id="read-aloud-status" role="status" aria-live="polite" hidden></div>
@@ -129,17 +126,17 @@
         <div class="read-aloud-toolbar">
           <div class="read-aloud-transport">
         <button type="button" class="read-aloud-control" id="read-aloud-back" title="Retroceder 30 segundos" aria-label="Retroceder 30 segundos">
-          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2.3 5.7"/><path d="M4 5v6h6"/><text x="8.2" y="16" font-size="7" stroke="none" fill="currentColor">30</text></svg>
+          <span data-icon="rewind"></span>
         </button>
         <button type="button" class="read-aloud-control read-aloud-primary" id="read-aloud-playback" title="Pausar" aria-label="Pausar lectura">
-          <svg class="read-aloud-player-play" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          <svg class="read-aloud-player-pause" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+          <span class="read-aloud-player-play" data-icon="play"></span>
+          <span class="read-aloud-player-pause" data-icon="pause"></span>
         </button>
         <button type="button" class="read-aloud-control" id="read-aloud-forward" title="Adelantar 30 segundos" aria-label="Adelantar 30 segundos">
-          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/><text x="8.2" y="16" font-size="7" stroke="none" fill="currentColor">30</text></svg>
+          <span data-icon="forward-15-seconds"></span>
         </button>
         <button type="button" class="read-aloud-control" id="read-aloud-stop" title="Detener y cerrar" aria-label="Detener y cerrar lectura">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>
+          <span data-icon="xmark-square"></span>
         </button>
           </div>
           <div class="read-aloud-timeline">
@@ -152,13 +149,10 @@
           <div class="read-aloud-tools">
             <div class="audio-speed"><label><span class="sr-only">Velocidad</span><select id="read-aloud-speed" aria-label="Velocidad de reproducción"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
           <button type="button" class="read-aloud-control audio-recall-toggle" id="read-aloud-recall" aria-pressed="false" aria-label="Activar comprensión oral automática (consume API)" title="Comprensión oral: 3 preguntas cada 3 párrafos o 5 minutos · consume API">
-            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="url(#recall-spectrum)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <defs><linearGradient id="recall-mono" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#222"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#555"/></linearGradient><linearGradient id="recall-spectrum" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff596c"/><stop offset=".25" stop-color="#ffd557"/><stop offset=".5" stop-color="#47dc9b"/><stop offset=".75" stop-color="#62b4ff"/><stop offset="1" stop-color="#d987ff"/></linearGradient></defs>
-              <path d="M12 18V5a3 3 0 0 0-5.9-.8A4 4 0 0 0 3 10a4 4 0 0 0 .5 7.4A4 4 0 0 0 12 18Zm0 0V5a3 3 0 0 1 5.9-.8A4 4 0 0 1 21 10a4 4 0 0 1-.5 7.4A4 4 0 0 1 12 18M6 9c2 0 3 1 3 3m9-3c-2 0-3 1-3 3M7 17c0-2 1-3 3-3m7 3c0-2-1-3-3-3"/>
-            </svg>
+            <span data-icon="brain"></span>
           </button>
             <button type="button" id="read-aloud-expand" class="read-aloud-control" aria-expanded="false" aria-controls="read-aloud-details" aria-label="Expandir controles de lectura" title="Expandir controles de lectura">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <span data-icon="nav-arrow-down"></span>
             </button>
           </div>
         </div>
@@ -188,18 +182,16 @@
       </div>
       <div class="doc-actions" id="doc-actions" hidden>
         <button type="button" class="doc-action-btn doc-action-copy-md" id="copy-md" hidden title="Copiar Markdown completo" aria-label="Copiar Markdown completo">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg>
+          <span data-icon="copy"></span>
         </button>
-        <button type="button" class="doc-action-btn doc-action-popups-off" id="ann-popups-off" hidden title="Popups de comentarios desactivados (t para reactivar)" aria-label="Popups desactivados" aria-pressed="true">🚫</button>
-        <button type="button" class="doc-action-btn" id="super-guide-regenerate" hidden title="Regenerar Super Guía" aria-label="Regenerar Super Guía"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M20 12a8 8 0 1 0-2.3 5.7"/></svg></button>
+        <button type="button" class="doc-action-btn doc-action-popups-off" id="ann-popups-off" hidden title="Popups de comentarios desactivados (t para reactivar)" aria-label="Popups desactivados" aria-pressed="true"><span data-icon="xmark"></span></button>
+        <button type="button" class="doc-action-btn" id="super-guide-regenerate" hidden title="Regenerar Super Guía" aria-label="Regenerar Super Guía"><span data-icon="refresh-circle"></span></button>
         <button type="button" class="doc-action-btn doc-action-pdf" id="export-pdf" title="Exportar a PDF" aria-label="Exportar a PDF" data-file-icon=".pdf"></button>
         <button type="button" class="doc-action-btn doc-action-docx" id="export-docx" title="Exportar a Word (.docx)" aria-label="Exportar a Word" data-file-icon=".docx"></button>
         <button type="button" class="doc-action-btn" id="open-editor" title="Abrir en Cursor" aria-label="Abrir en Cursor">
-          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-            <path fill="currentColor" d="M11.13 1.32a1.5 1.5 0 0 1 2.12 2.12L5.7 11l-3.18.88.88-3.18 7.73-7.38zM2 13.5h12v1.2H2z"/>
-          </svg>
+          <span data-icon="page-edit"></span>
         </button>
-        <button type="button" class="doc-action-btn" id="audio-regenerate" hidden title="borrar narracion generada" aria-label="borrar narracion generada"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.8 8.5H3v7h3.8L11 19V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg></button>
+        <button type="button" class="doc-action-btn" id="audio-regenerate" hidden title="borrar narracion generada" aria-label="borrar narracion generada"><span data-icon="sound-high"></span></button>
       </div>
     </main>
   </div>
@@ -208,7 +200,7 @@
     <div class="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-title">
       <div class="search-head">
         <h2 id="search-title">Buscar documentos</h2>
-        <button type="button" class="icon-btn" id="search-close" aria-label="Cerrar">✕</button>
+        <button type="button" class="icon-btn" id="search-close" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
       <input type="search" id="search-input" class="search-input" placeholder="Nombre o texto en md/txt…" autocomplete="off" />
       <p class="search-hint" id="search-hint">Escribí al menos 2 caracteres. Enter o esperá un momento.</p>
@@ -224,7 +216,7 @@
           <p class="study-kicker">Práctica activa</p>
           <h2 id="study-title">Pregunta de estudio</h2>
         </div>
-        <button type="button" class="icon-btn" id="study-close" aria-label="Cerrar">✕</button>
+        <button type="button" class="icon-btn" id="study-close" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
       <form id="study-form" class="study-form">
         <div class="study-controls">
@@ -233,7 +225,7 @@
               <input id="study-repo" type="hidden" value="" />
               <button type="button" class="repo-trigger" id="study-repo-trigger" aria-haspopup="listbox" aria-expanded="false">
                 <span class="repo-trigger-label" id="study-repo-label">Elegí…</span>
-                <span class="repo-trigger-chev" aria-hidden="true">▾</span>
+                <span class="repo-trigger-chev" aria-hidden="true" data-icon="nav-arrow-down"></span>
               </button>
               <ul class="repo-menu" id="study-repo-menu" role="listbox" hidden></ul>
             </div>
@@ -245,7 +237,7 @@
               <div id="study-source-results" class="repo-menu study-source-results" role="listbox" hidden></div>
               <div id="study-source-selected" class="study-source-selected" hidden>
                 <span></span>
-                <button type="button" id="study-source-clear" aria-label="Quitar fuente seleccionada">✕</button>
+                <button type="button" id="study-source-clear" aria-label="Quitar fuente seleccionada"><span data-icon="xmark"></span></button>
               </div>
             </div>
             <small class="muted">El programa vigente siempre se incluye como contexto.</small>
@@ -283,7 +275,7 @@
         <button type="button" class="ann-btn-secondary" id="study-hint">Pedir una pista</button>
         <p class="learning-hint" id="study-hint-text" hidden></p>
         <label class="todo-field" for="study-answer">Tu respuesta</label>
-        <button type="button" class="ann-btn-secondary" id="study-record" hidden>🎙️ Grabar respuesta</button>
+        <button type="button" class="ann-btn-secondary" id="study-record" hidden><span data-icon="microphone"></span> Grabar respuesta</button>
         <button type="button" class="ann-btn-secondary" id="study-record-retry" hidden>Reintentar transcripción</button>
         <p id="study-record-status" class="study-record-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
         <p class="muted" id="study-record-note" hidden>Revisá la transcripción antes de evaluar. Se contemplan errores de nombres, puntuación, dicción y repeticiones. El audio se envía a OpenAI; sólo se conserva en memoria mientras esta ventana está abierta.</p>
@@ -309,7 +301,7 @@
     <div class="search-modal help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
       <div class="search-head">
         <h2 id="help-title">Atajos de teclado</h2>
-        <button type="button" class="icon-btn" id="help-close" aria-label="Cerrar">✕</button>
+        <button type="button" class="icon-btn" id="help-close" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
       <p class="search-hint">No aplican si estás escribiendo en un campo (p. ej. el buscador).</p>
       <table class="help-table">
@@ -319,9 +311,9 @@
         <tbody>
           <tr><td><kbd>v</kbd></td><td>Colapsar / mostrar el menú lateral</td></tr>
           <tr><td><kbd>Shift derecho</kbd>+<kbd>→</kbd> / <kbd>←</kbd></td><td>Adelantar / retroceder 10 segundos en la lectura de audio activa, también en zen. No aplica en campos de edición ni popups.</td></tr>
-<tr><td>Player · velocidad / 🧠 / ⌄</td><td>Barra compacta por defecto. Velocidad 1×, 1.5× o 2×; cerebro para comprensión oral automática (consume API). La barra de progreso y los tiempos permanecen visibles. El chevron expande o contrae las opciones de práctica. Una pausa de práctica despliega sus acciones automáticamente.</td></tr>
+<tr><td>Player · velocidad / <span data-icon="brain"></span> / <span data-icon="nav-arrow-down"></span></td><td>Barra compacta por defecto. Velocidad 1×, 1.5× o 2×; cerebro para comprensión oral automática (consume API). La barra de progreso y los tiempos permanecen visibles. El chevron expande o contrae las opciones de práctica. Una pausa de práctica despliega sus acciones automáticamente.</td></tr>
           <tr><td><kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
-          <tr><td>🔊</td><td>Iniciar lectura con voz IA y abrir el reproductor flotante (play/pausa, ±30 s y posición). Otro click detiene y oculta. El scroll manual suspende el seguimiento; «Volver a la lectura» lo reanuda.</td></tr>
+          <tr><td><span data-icon="sound-high"></span></td><td>Iniciar lectura con voz IA y abrir el reproductor flotante (play/pausa, ±30 s y posición). Otro click detiene y oculta. El scroll manual suspende el seguimiento; «Volver a la lectura» lo reanuda.</td></tr>
           <tr><td><kbd>\</kbd></td><td>Abrir una nueva pregunta de estudio</td></tr>
           <tr><td><kbd>`</kbd></td><td>Activar / desactivar el modo filosófico: conversar por voz con Sócrates sobre el pasaje actual</td></tr>
           <tr><td><kbd>x</kbd></td><td>Activar o desactivar el modo conceptos</td></tr>
@@ -359,7 +351,7 @@
     <div class="search-modal mark-modal" role="dialog" aria-modal="true" aria-labelledby="mark-title">
       <div class="search-head">
         <h2 id="mark-title">Marcar contenido</h2>
-        <button type="button" class="icon-btn" id="mark-cancel" aria-label="Cerrar">✕</button>
+        <button type="button" class="icon-btn" id="mark-cancel" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
           <p class="search-hint">Solo Markdown con páginas OCR. Definí uno o más rangos y una o varias etiquetas (primaria / secundaria / optativa + examen).</p>
           <p class="goto-page-hint" id="mark-hint" hidden></p>
@@ -390,13 +382,13 @@
     <div class="search-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="search-head">
         <h2 id="settings-title">Ajustes</h2>
-        <button type="button" class="icon-btn" id="settings-close" aria-label="Cerrar">✕</button>
+        <button type="button" class="icon-btn" id="settings-close" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
       <div class="settings-tabs">
         <button type="button" class="settings-tab is-active" data-tab="general">General</button>
         <button type="button" class="settings-tab" data-tab="tags">Tags</button>
         <button type="button" class="settings-tab" data-tab="audio">Audio</button>
-        <button type="button" class="settings-tab" data-tab="socrates">Sócrates</button>
+        <button type="button" class="settings-tab" data-tab="socrates">Realtime Voice</button>
         <button type="button" class="settings-tab" data-tab="activity">Actividad</button>
       </div>
       <div class="settings-scroll">
@@ -450,7 +442,7 @@
         </div>
         <div data-tab-panel="socrates" hidden>
           <form id="philosopher-settings" class="philosopher-settings">
-            <h3>Conversar con Sócrates</h3>
+            <h3>Conversación por voz</h3>
             <label>Modo de conversación
               <select id="philosopher-mode" aria-label="Modo de conversación con Sócrates">
                 <option value="subtitles">Subtítulos por frases</option>
@@ -460,7 +452,7 @@
             </label>
             <p id="philosopher-mode-description" class="muted"></p>
             <h3>Voz</h3>
-            <label>Voz de Sócrates
+            <label>Voz
               <select id="philosopher-voice" aria-label="Voz de Sócrates">
                 <option value="">Usar la voz del prompt (Cedar por defecto)</option>
                 <option value="cedar">Cedar</option><option value="marin">Marin</option>
@@ -472,15 +464,13 @@
             </label>
             <label>Velocidad
               <select id="philosopher-speed" aria-label="Velocidad de Sócrates">
-                <option value="">Usar la velocidad del prompt (0,9× por defecto)</option>
+                <option value="">Usar la velocidad del prompt (1× por defecto)</option>
                 <option value="0.5">0,5×</option><option value="0.7">0,7×</option><option value="0.8">0,8×</option>
                 <option value="0.9">0,9×</option><option value="1">1×</option><option value="1.1">1,1×</option><option value="1.2">1,2×</option>
               </select>
             </label>
             <label for="philosopher-voice-style">Tono y forma de hablar (opcional)</label>
             <textarea id="philosopher-voice-style" rows="3" maxlength="1000" placeholder="Por ejemplo: voz grave y cálida, como un narrador; entonación contenida y pausas breves."></textarea>
-            <p class="muted">Se guarda en este dispositivo. El modo se aplica a la próxima respuesta. Para aplicar cambios de voz, desactivá y volvé a activar Sócrates.</p>
-            <p id="philosopher-settings-status" class="muted" role="status"></p>
           </form>
         </div>
         <div data-tab-panel="tags" hidden>
@@ -506,21 +496,21 @@
 
   <div id="ann-menu" class="ann-menu" hidden>
     <button type="button" id="ann-highlight">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v-2a2 2 0 0 1 .6-1.4L9 11"/><path d="m15 7-2.6-2.6A2 2 0 0 0 11 4H8L2 10v2h2l6-6"/><path d="M9 5l6 6"/></svg>
+      <span data-icon="spark"></span>
       <span>Resaltar</span>
     </button>
     <button type="button" id="ann-remove-full" hidden>Quitar resaltado completo</button>
     <button type="button" id="ann-remove" hidden>Quitar resaltado</button>
     <button type="button" id="ann-comment">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span data-icon="chat-bubble"></span>
       <span>Comentar</span>
     </button>
     <button type="button" id="ann-concept">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.88A6 6 0 0 1 19.7 11.1 4 4 0 0 1 17.5 19Z"/><path d="M9 14h6M12 11v6"/></svg>
+      <span data-icon="light-bulb"></span>
       <span>Concepto</span>
     </button>
     <button type="button" id="ann-edit">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span data-icon="page-edit"></span>
       <span>Editar</span>
     </button>
     <button type="button" id="ann-generate" hidden>
@@ -535,7 +525,7 @@
     <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="ann-comment-title">
       <div class="search-head">
         <h2 id="ann-comment-title">Comentario</h2>
-        <button type="button" class="icon-btn" id="ann-comment-cancel" aria-label="Cerrar">✕</button>
+        <button type="button" class="icon-btn" id="ann-comment-cancel" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
       <p class="search-hint">Markdown o texto libre. ⌘/Ctrl+Enter guarda.</p>
       <div class="ann-comment-fields">
@@ -559,7 +549,7 @@
     <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="ann-concept-title">
       <div class="search-head">
         <h2 id="ann-concept-title">Concepto</h2>
-        <button type="button" class="icon-btn" id="ann-concept-cancel" aria-label="Cerrar">✕</button>
+        <button type="button" class="icon-btn" id="ann-concept-cancel" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
       <p class="search-hint">Explicá la idea con tus palabras. Admite Markdown y fórmulas. ⌘/Ctrl+Enter guarda.</p>
       <textarea id="ann-concept-input" class="ann-comment-input" rows="9" placeholder="Escribí el concepto relacionado…"></textarea>
@@ -578,7 +568,7 @@
           <h2 id="ann-concept-list-title">Conceptos del documento</h2>
           <p class="search-hint">Repasá los fragmentos y saltá directamente a cualquiera de ellos.</p>
         </div>
-        <button type="button" class="icon-btn" id="ann-concept-list-close" aria-label="Cerrar">✕</button>
+        <button type="button" class="icon-btn" id="ann-concept-list-close" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
       <div class="concept-list-body" id="ann-concept-list-body"></div>
     </div>
@@ -588,7 +578,7 @@
     <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="ann-edit-title">
       <div class="search-head">
         <h2 id="ann-edit-title">Editar selección</h2>
-        <button type="button" class="icon-btn" id="ann-edit-cancel" aria-label="Cerrar">✕</button>
+        <button type="button" class="icon-btn" id="ann-edit-cancel" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
       <p class="search-hint">Se reemplazará solo esta aparición en el Markdown. ⌘/Ctrl+Enter guarda.</p>
       <textarea id="ann-edit-input" class="ann-comment-input" rows="5" aria-label="Texto corregido"></textarea>
@@ -603,7 +593,7 @@
     <div class="search-modal ann-generate-modal" role="dialog" aria-modal="true" aria-labelledby="ann-generate-title">
       <div class="search-head">
         <h2 id="ann-generate-title">Generar</h2>
-        <button type="button" class="icon-btn" id="ann-generate-close" aria-label="Cerrar">✕</button>
+        <button type="button" class="icon-btn" id="ann-generate-close" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
       <p class="search-hint" id="ann-generate-hint"></p>
       <div class="ann-generate-body" id="ann-generate-body"></div>
@@ -618,13 +608,13 @@
 
   <div class="search-overlay" id="training-overlay" hidden>
     <div class="search-modal training-modal" role="dialog" aria-modal="true" aria-labelledby="training-title">
-      <div class="search-head"><h2 id="training-title">Simulacro completo</h2><button type="button" class="icon-btn" id="training-close" aria-label="Cerrar">✕</button></div>
+      <div class="search-head"><h2 id="training-title">Simulacro completo</h2><button type="button" class="icon-btn" id="training-close" aria-label="Cerrar"><span data-icon="xmark"></span></button></div>
       <div class="training-modal-scroll"><div id="training-body"></div><p id="training-status" role="status"></p></div>
     </div>
   </div>
   <div class="search-overlay" id="bookmarks-overlay" hidden>
     <div class="search-modal" role="dialog" aria-modal="true" aria-labelledby="bookmarks-title">
-      <div class="search-head"><h2 id="bookmarks-title">Bookmarks de la materia</h2><button type="button" class="icon-btn" id="bookmarks-close" aria-label="Cerrar">✕</button></div>
+      <div class="search-head"><h2 id="bookmarks-title">Bookmarks de la materia</h2><button type="button" class="icon-btn" id="bookmarks-close" aria-label="Cerrar"><span data-icon="xmark"></span></button></div>
       <div id="bookmarks-body"></div>
     </div>
   </div>
@@ -639,13 +629,13 @@
   </div>
   <div id="task-capture-overlay" class="search-overlay" hidden>
     <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="task-capture-heading">
-      <div class="search-head"><h2 id="task-capture-heading">Guardar Duda como tarea</h2><button id="task-capture-close" type="button" class="icon-btn" aria-label="Cerrar">✕</button></div>
+      <div class="search-head"><h2 id="task-capture-heading">Guardar Duda como tarea</h2><button id="task-capture-close" type="button" class="icon-btn" aria-label="Cerrar"><span data-icon="xmark"></span></button></div>
       <form id="task-capture-form"><label>Título<input id="task-capture-title" required maxlength="500"></label><label>Descripción<textarea id="task-capture-description" rows="5"></textarea></label><p>Se guardará un enlace estable al comentario y su documento. La nota original se conserva.</p><button id="task-capture-save" type="submit" class="ann-btn-primary">Guardar en TODO</button><p id="task-capture-error" role="alert"></p><button id="task-capture-reload" type="button">Recargar revisión conservando el borrador</button></form>
     </div>
   </div>
   <div id="audio-choice-overlay" class="search-overlay" hidden>
     <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="audio-choice-title">
-      <div class="search-head"><h2 id="audio-choice-title">Audio de este documento</h2><button id="audio-choice-close" type="button" class="icon-btn" aria-label="Cerrar">✕</button></div>
+      <div class="search-head"><h2 id="audio-choice-title">Audio de este documento</h2><button id="audio-choice-close" type="button" class="icon-btn" aria-label="Cerrar"><span data-icon="xmark"></span></button></div>
       <p id="audio-choice-description"></p>
       <label id="audio-choice-version-label">Versiones disponibles <select id="audio-choice-version" aria-label="Versión de audio"></select></label>
       <label><input id="audio-choice-remember" type="checkbox"> Recordar usar existente con estos ajustes</label>
@@ -662,7 +652,7 @@
   </div>
   <div id="author-overlay" class="search-overlay" hidden>
     <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="author-title">
-      <div class="search-head"><h2 id="author-title">Ficha canónica de autor</h2><button type="button" class="icon-btn" id="author-close" aria-label="Cerrar">✕</button></div>
+      <div class="search-head"><h2 id="author-title">Ficha canónica de autor</h2><button type="button" class="icon-btn" id="author-close" aria-label="Cerrar"><span data-icon="xmark"></span></button></div>
       <p class="search-hint">Los cambios se comparten entre materias y apariciones. Las notas personales se conservan.</p>
       <div class="ann-comment-fields"><label>Nombre <input id="author-name" maxlength="120"></label><label>Aliases <input id="author-aliases" placeholder="Separados por coma"></label><label><input type="checkbox" id="author-reviewed"> Ficha revisada para mostrar en libros</label></div>
       <textarea id="author-body" class="ann-comment-input" rows="12" aria-label="Ficha del autor en Markdown"></textarea>

@@ -756,7 +756,7 @@
       const contour = appendConceptContour(panel, ann, geometry);
       const heading = document.createElement("div");
       heading.className = "concept-panel-head";
-      heading.innerHTML = '<span aria-hidden="true">☁️</span><strong>Concepto</strong>';
+      heading.innerHTML = `${window.ViewerIcons.icon("cloud")}<strong>Concepto</strong>`;
       const edit = document.createElement("button");
       edit.type = "button";
       edit.className = "concept-panel-edit";

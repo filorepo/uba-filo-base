@@ -11,6 +11,9 @@
 body .reader .reading-row > a, body.zen-mode .reader .reading-row > a { position: static; color: var(--reading-ink); text-decoration: none; text-underline-offset: .18em; }
 .reading-row > a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .reading-row:hover { transform: scale(1.012); box-shadow: 0 5px 18px rgb(20 35 50 / .12); }
+/* Hover transforms create a stacking context; lift the active row so its open
+   select menu paints over the following book rows. */
+.reading-row:focus-within { z-index: 3; }
 .reading-row:hover::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(0 114 187 / .07); pointer-events: none; }
 .reading-row > a:hover { text-decoration: none !important; }
 .reading-controls, .reading-save { position: relative; z-index: 2; }

@@ -610,7 +610,7 @@ def load_exams(root: Path) -> list[dict[str, Any]]:
 
 
 FICHA_EXTS = {".pdf", ".md", ".epub", ".txt"}
-FICHA_STEM_RE = re.compile(r"^ficha_de_clase", re.I)
+FICHA_STEM_RE = re.compile(r"^(?:FICHA_|ficha_de_clase)", re.I)
 FICHA_PRESENTACION_RE = re.compile(r"^ficha_presentacion", re.I)
 FICHA_HEAD_RE = re.compile(r"^-\s+Ficha de clase:\s+(.+?)\s*$", re.I)
 MD_HREF_RE = re.compile(
@@ -625,10 +625,11 @@ def _rel_posix(path: Path, root: Path) -> str:
 
 
 def _humanize_ficha_stem(stem: str) -> str:
-    s = re.sub(r"^ficha_de_clase_?", "", stem, flags=re.I)
+    s = re.sub(r"^(?:FICHA_|FICHA_?)", "", stem, flags=re.I)
     s = re.sub(r"_2o?c_?\d{4}$", "", s, flags=re.I)
     s = re.sub(r"_+", " ", s).strip()
-    return s[:1].upper() + s[1:] if s else stem
+    title = s[:1].upper() + s[1:] if s else stem
+    return title if title.upper().startswith("FICHA:") else f"FICHA: {title}"
 
 
 def _ficha_sort_date(title: str) -> tuple[int, int, int]:
@@ -712,6 +713,8 @@ def _parse_biblio_fichas(root: Path) -> list[dict[str, str]]:
             i += 1
             continue
         title = m.group(1).strip().rstrip(".")
+        if not title.upper().startswith("FICHA:"):
+            title = f"FICHA: {title}"
         i += 1
         hrefs: list[str] = []
         while i < len(lines):
@@ -741,7 +744,7 @@ def _parse_biblio_fichas(root: Path) -> list[dict[str, str]]:
 
 
 def load_fichas(root: Path) -> list[dict[str, Any]]:
-    """Class handouts: `ficha_de_clase*` in bibliografia/ + 'Ficha de clase' in BIBLIOGRAFIA.md."""
+    """Class handouts: `FICHA_*` in bibliografia/ + 'Ficha de clase' in BIBLIOGRAFIA.md."""
     by_stem: dict[str, dict[str, Any]] = {}
 
     def ensure(stem: str, title: str | None, rel: str) -> dict[str, Any]:
@@ -1077,9 +1080,7 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
     todos: list[dict[str, Any]] = []
     exams: list[dict[str, Any]] = []
     tps: list[dict[str, Any]] = []
-    fichas: list[dict[str, Any]] = []
     events: list[dict[str, Any]] = []
-    annotated: list[dict[str, Any]] = []
     for info in repos:
         if not info.get("exists"):
             continue
@@ -1087,25 +1088,8 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
         todos.extend(payload["todos"])
         exams.extend(payload["exams"])
         tps.extend(payload.get("tps") or [])
-        fichas.extend(payload.get("fichas") or [])
         events.extend(payload["events"])
-        annotated.extend(payload.get("annotated") or [])
-    fichas.sort(
-        key=lambda f: (
-            f.get("repo_label") or "",
-            _ficha_sort_date(f.get("title") or ""),
-            f.get("seq", 999),
-            f.get("title") or "",
-        )
-    )
     events.sort(key=lambda e: (e["date"], e.get("repo", ""), e.get("tipo", "")))
-    annotated.sort(
-        key=lambda b: (
-            -(b["comments"] + b["highlights"] + b.get("concepts", 0)),
-            b.get("repo_label") or "",
-            b["path"],
-        )
-    )
     nxt = next_exam(exams)
     return {
         "repo": "base",
@@ -1114,9 +1098,9 @@ def aggregate_home(repos: list[dict[str, Any]]) -> dict[str, Any]:
         "todos": todos,
         "exams": exams,
         "tps": tps,
-        "fichas": fichas,
+        "fichas": [],
         "events": events,
-        "annotated": annotated,
+        "annotated": [],
         "todo_open": count_in_progress(todos),
         "todo_in_progress": count_in_progress(todos),
         "exam_soon": exam_soon(exams),

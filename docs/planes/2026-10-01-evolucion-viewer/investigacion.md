@@ -39,7 +39,7 @@ Se abrió el cuadro sinóptico solicitado, HOME, EXÁMENES, Super Guía, CURSADA
 
 ### Muestreo académico de Super Guía
 
-Hallazgo localizado en Antigua, super_guia/README.md, línea 440: una pregunta llama A a fragmentos y B a testimonia. La ficha bibliografia/teorico-practico/ficha_de_clase_fuentes_2c_2026.md, líneas 19 y 245, distingue A como testimonios, B como fragmentos y C como imitaciones. La misma pregunta aparece en .meta/super_guia.json.
+Hallazgo localizado en Antigua, super_guia/README.md, línea 440: una pregunta llama A a fragmentos y B a testimonia. La ficha bibliografia/teorico-practico/FICHA_fuentes_2c_2026.md, líneas 19 y 245, distingue A como testimonios, B como fragmentos y C como imitaciones. La misma pregunta aparece en .meta/super_guia.json.
 
 Esto prueba **un error de premisa en una consigna**, no una tasa de error de toda la guía. Debe corregirse conjuntamente pregunta, clave relacionada y checkpoint en una futura tarea, conservando el historial y señalando posibles evaluaciones afectadas para revisión; nunca recalificar intentos pasados silenciosamente. T23 incluye este caso como prueba editorial.
 

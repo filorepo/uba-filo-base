@@ -54,17 +54,18 @@ async page => {
   const connected=()=>page.waitForFunction(()=>document.querySelector('#philosopher-status').textContent==='Podés preguntar');
   try{
     await page.goto('http://127.0.0.1:8765/?socrates-qa='+Date.now()+'#/12001/'+path);
+    await page.evaluate(()=>localStorage.removeItem('uba-philosopher-settings'));await page.reload();
     await page.waitForFunction(()=>!document.querySelector('#philosopher-toggle').disabled);
     check(await page.evaluate(()=>document.querySelector('#philosopher-toggle').nextElementSibling.id==='read-aloud-toggle'),'Header control sits left of narration');
     await page.evaluate(()=>{window.pauseCount=0;const original=ReadAloud.pause;ReadAloud.pause=()=>{pauseCount++;original();};});
     await page.keyboard.press('`');await connected();
     check(await page.evaluate(()=>Philosopher.isEnabled()&&micTracks.at(-1).enabled&&pauseCount===1),'Backtick opens voice and pauses narration');
     check(requests.find(x=>x.name==='connect').body.position.anchor.length<=900,'Initial book passage is bounded');
-    check(await page.locator('#philosopher-panel').count()===0,'Only one floating voice control is shown');
-    check(await page.locator('#philosopher-orb-image').getAttribute('src')==='/philosopher-socrates.webp','Socrates portrait replaces the rainbow orb');
+    check(await page.locator('.philosopher-dock').count()===0,'Voice opens without the former floating panel');
+    check(await page.locator('#philosopher-toggle .philosopher-icon').isVisible()&&await page.locator('#philosopher-border').isVisible(),'Static header ring and screen edge replace the portrait');
     await page.evaluate(()=>{rtcLog=[];rtcEvent({type:'input_audio_buffer.speech_started'});rtcEvent({type:'input_audio_buffer.speech_stopped'});rtcEvent({type:'input_audio_buffer.committed',item_id:'u1'});});
     await page.waitForFunction(()=>rtcLog.some(x=>x.type==='response.create'));
-    check(await page.evaluate(()=>rtcLog.some(x=>x.type==='response.create')),'Speaking to the orb triggers a voice response');
+    check(await page.evaluate(()=>rtcLog.some(x=>x.type==='response.create')),'Speaking with voice mode active triggers a response');
     check(await page.evaluate(()=>!micTracks.at(-1).enabled&&document.querySelector('#philosopher').dataset.state!=='ready'),'Walkie-talkie disables microphone and readiness indicator during preparation');
     await page.evaluate(()=>{rtcEvent({type:'response.created'});rtcEvent({type:'output_audio_buffer.started'});rtcEvent({type:'response.output_audio_transcript.delta',delta:'La educación exige volver a mirar.'});rtcEvent({type:'response.output_audio_transcript.done'});});
     check(await page.locator('#philosopher-subtitles').textContent().then(x=>!x),'Transcript waits for audio playback');
@@ -79,7 +80,7 @@ async page => {
     check(await page.evaluate(()=>!micTracks.at(-1).enabled&&document.querySelector('#philosopher').dataset.state!=='ready'),'Provider generation end does not signal readiness before playback ends');
     await page.evaluate(()=>rtcEvent({type:'output_audio_buffer.stopped'}));
     check(await page.evaluate(()=>micTracks.at(-1).enabled&&document.querySelector('#philosopher').dataset.state==='ready'&&document.querySelector('#philosopher-status').textContent==='Podés preguntar'),'Completed playback enables microphone and visibly invites next question');
-    check(await page.evaluate(()=>{const status=document.querySelector('#philosopher-status');return getComputedStyle(status).fontWeight==='700'&&getComputedStyle(status,'::before').content==='""';}),'Ready state has bold label and visible status dot');
+    check(await page.evaluate(()=>{const status=document.querySelector('#philosopher-status');return getComputedStyle(status).fontWeight==='600'&&getComputedStyle(status).color==='rgb(255, 255, 255)';}),'Ready state remains legible on the top edge');
     await page.locator('#philosopher').screenshot({path:'output/playwright/socrates-ready.png'});
     check(await page.locator('#philosopher-subtitles').textContent().then(x=>x.endsWith('mirar.')),'Final subtitle survives audio end');
     await page.waitForFunction(()=>document.querySelector('#philosopher-subtitles').hidden);
@@ -110,14 +111,14 @@ async page => {
     await page.evaluate(()=>rtcEvent({type:'output_audio_buffer.stopped'}));
     await page.locator('#philosopher-mute').blur();await page.keyboard.press('z');
     await page.waitForFunction(()=>document.body.classList.contains('zen-mode'));
-    check(await page.locator('#philosopher-orb-image').isVisible(),'Socrates portrait remains visible in Zen');
+    check(await page.locator('#philosopher-border').isVisible()&&await page.locator('#philosopher-close').isVisible(),'Voice edge and close control remain visible in Zen');
     await page.screenshot({path:'output/playwright/socrates-zen.png'});
     await page.keyboard.press('z');
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(()=>document.body.dataset.theme='dark');
     await page.locator('#philosopher-close').waitFor({state:'visible'});
     await page.screenshot({path:'output/playwright/socrates-mobile.png'});
-    check(await page.evaluate(()=>{const rect=document.querySelector('.philosopher-dock').getBoundingClientRect();return rect.left>=0&&rect.right<=innerWidth;}),'Single voice control fits mobile width');
+    check(await page.evaluate(()=>{const rect=document.querySelector('.philosopher-controls').getBoundingClientRect();return rect.left>=0&&rect.right<=innerWidth;}),'Edge controls fit mobile width');
     await page.locator('#philosopher-close').click();
     check(await page.evaluate(()=>!Philosopher.isEnabled()&&micTracks.every(x=>x.stopped)&&peers.every(x=>x.connectionState==='closed')),'Closing releases microphone and peer connection');
     await page.waitForFunction(()=>document.querySelector('#philosopher').hidden);
@@ -176,7 +177,8 @@ async page => {
     check(await page.locator('#philosopher-subtitles').textContent().then(x=>x==='nueva'),'Only the latest word remains rendered');
     await page.locator('#philosopher-close').click();await page.reload();await page.locator('#viewport > .reader').waitFor();
     await page.locator('#settings-open').click();await page.locator('[data-tab="socrates"]').click();
-    check(await page.locator('#philosopher-mode').inputValue()==='word'&&await page.locator('#philosopher-voice').inputValue()==='ash'&&await page.locator('#philosopher-speed').inputValue()==='1.1','Mode and voice preferences survive reload');
+    const restored=await page.evaluate(()=>({mode:document.querySelector('#philosopher-mode').value,voice:document.querySelector('#philosopher-voice').value,speed:document.querySelector('#philosopher-speed').value}));
+    check(restored.mode==='word'&&restored.voice==='ash'&&restored.speed==='1.1','Mode and voice preferences survive reload');
     await page.screenshot({path:'output/playwright/socrates-settings.png'});await page.locator('#settings-close').click();
     check(!errors.length,'No browser JavaScript errors');
     return {checks,connections:requests.filter(x=>x.name==='connect').length,errors};

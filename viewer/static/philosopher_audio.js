@@ -10,7 +10,9 @@
   class Voice {
     constructor({align,onCaption,onState,onEnd,onError,mode='subtitles'}){
       Object.assign(this,{align,onCaption,onState,onEnd,onError,mode});
-      this.capture=new AudioContext({sampleRate:24000});this.output=new AudioContext();
+      this.capture=new AudioContext();this.output=new AudioContext();
+      this.outputMeter=this.output.createAnalyser?.();
+      if(this.outputMeter){this.outputMeter.fftSize=1024;this.outputMeter.connect(this.output.destination);this.outputSamples=new Float32Array(this.outputMeter.fftSize);}
       this.epoch=0;this.closed=false;this.preroll=[];this.sources=new Set();this.timeline=[];this.pending=0;
       this.ready=Promise.all([this.capture.resume(),this.output.resume(),this.capture.audioWorklet.addModule('/philosopher_capture.worklet.js?v=20261008-timed1')]);
       this.ready.catch(error=>{if(!this.closed)this.onError(error);});
@@ -62,7 +64,9 @@
       if(this.mode==='none'){
         const rate=this.capture.sampleRate,offset=this.captureOffset;this.captureOffset+=core.length/rate;
         const buffer=this.output.createBuffer(1,core.length,rate);buffer.copyToChannel(core,0);
-        this.prepared.push({buffer,words:[],offset});this.playAll();this.tick();return;
+        this.prepared.push({buffer,words:[],offset});
+        if(this.startedPlayback||this.finished||this.prepared.reduce((n,p)=>n+p.buffer.duration,0)>=.3)this.playAll();
+        this.tick();return;
       }
       if(++this.chunks>32){this.onError(Error('La respuesta excedió el límite de audio de la conversación.'));return;}
       const rate=this.capture.sampleRate,prefix=this.overlap,pcm=join([prefix,core]),skip=prefix.length/rate;
@@ -102,14 +106,20 @@
       // New aligned buffers join the existing schedule without a processing gap.
       if(!this.prepared.length)return;
       this.startedPlayback=true;
-      let start=Math.max(this.nextStart||0,this.output.currentTime+.08);
+      let start=Math.max(this.nextStart||0,this.output.currentTime+(this.startedPlayback ? .035 : this.mode==='none' ? .12 : .08));
       for(const part of this.prepared){
-        const source=this.output.createBufferSource();source.buffer=part.buffer;source.connect(this.output.destination);
+        const source=this.output.createBufferSource();source.buffer=part.buffer;source.connect(this.outputMeter||this.output.destination);
         const end=start+part.buffer.duration;
         this.timeline.push({start,end,words:part.words,offset:part.offset});this.sources.add(source);
         source.onended=()=>{this.sources.delete(source);source.disconnect();};source.start(start);start=end;
       }
       this.nextStart=start;this.prepared=[];
+    }
+    outputLevel(){
+      if(!this.outputMeter||this.paused||!this.timeline.length)return 0;
+      this.outputMeter.getFloatTimeDomainData(this.outputSamples);
+      let energy=0;for(const sample of this.outputSamples)energy+=sample*sample;
+      return Math.min(1,Math.sqrt(energy/this.outputSamples.length)*7);
     }
     clock(){
       const stamp=this.output.getOutputTimestamp?.();
@@ -148,7 +158,7 @@
     close(){
       if(this.closed)return;
       this.cancel();this.closed=true;this.remoteAudio?.pause();if(this.remoteAudio)this.remoteAudio.srcObject=null;this.input?.disconnect();this.recorder?.disconnect();this.recorder?.port.close();
-      void this.capture.close();void this.output.close();
+      this.outputMeter?.disconnect();void this.capture.close();void this.output.close();
     }
   }
   window.PhilosopherVoice=Voice;

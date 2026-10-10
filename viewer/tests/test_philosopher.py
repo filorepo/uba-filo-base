@@ -99,7 +99,7 @@ class PhilosopherTests(unittest.TestCase):
         settings=p.session_config(self.root,'instructions')
         self.assertFalse(settings['audio']['input']['turn_detection']['create_response'])
         self.assertFalse(settings['audio']['input']['turn_detection']['interrupt_response'])
-        self.assertEqual(settings['audio']['output']['speed'],0.9)
+        self.assertEqual(settings['audio']['output']['speed'],1.0)
         self.assertIn('walkie-talkie',p.context(self.source,self.body,self.root)['instructions'])
         self.assertEqual(settings['audio']['output']['voice'],'cedar')
 

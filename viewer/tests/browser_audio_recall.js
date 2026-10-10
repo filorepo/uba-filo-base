@@ -5,7 +5,7 @@ async page => {
   const transcriptions=[];
   const requestedRounds=[];
   const check=(ok,label)=>{if(!ok)throw new Error(label);checks.push(label);};
-  const source='bibliografia/teorico-practico/ficha_de_clase_parmenides_1_20_08_26.md';
+  const source='bibliografia/teorico-practico/FICHA_parmenides_1_20_08_26.md';
   const onError=e=>errors.push(e.message);
   page.on('pageerror',onError);
   const text='Primera tesis.\n\nSegunda relación.\n\nTercera distinción.\n\nÚltima idea.';

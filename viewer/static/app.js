@@ -9,11 +9,11 @@
   let sidebarFitGen = 0;
 
   const REPO_META = {
-    extras: { emoji: "📚", meta: "Lecturas independientes" },
-    base: { emoji: "🏫", meta: "uba-filo-base" },
-    "12001": { emoji: "🏛️", meta: "Historia Antigua · 12001" },
-    "12005": { emoji: "🧮", meta: "Lógica · 12005" },
-    "12012": { emoji: "💭", meta: "Fundamentos · 12012" },
+    extras: { icon: "book-stack", meta: "Lecturas independientes" },
+    base: { icon: "graduation-cap", meta: "uba-filo-base" },
+    "12001": { icon: "book", meta: "Historia Antigua · 12001" },
+    "12005": { icon: "calculator", meta: "Lógica · 12005" },
+    "12012": { icon: "light-bulb", meta: "Fundamentos · 12012" },
   };
 
   /** Materias con atajo/sección EJERCICIOS. Fuente de verdad de la allowlist. Hoy: Lógica. */
@@ -22,24 +22,23 @@
   const SUPER_GUIA_REPOS = ["12001", "12012"];
 
   const SHORTCUTS = [
-    { emoji: "📚", label: "LIBROS", path: "__biblioteca__", repos: ["extras"] },
-    { emoji: "🏠", label: "HOME", path: "__home__" },
-    { emoji: "📈", label: "PROGRESO", path: "__progress__" },
-    { emoji: "🧭", label: "SUPER GUÍA", path: "__super_guia__", repos: SUPER_GUIA_REPOS },
-    { emoji: "✅", label: "TODO", path: "__todo__" },
-    { emoji: "📖", label: "README", path: "README.md" },
-    { emoji: "📅", label: "CRONOGRAMA", path: "CRONOGRAMA.md", repos: "materia" },
-    { emoji: "📝", label: "CURSADA", path: "__cursada__", repos: "materia" },
-    { emoji: "✍️", label: "TPs", path: "__tps__", repos: "materia" },
-    { emoji: "🔢", label: "EJERCICIOS", path: "ejercicios/README.md", repos: EJERCICIOS_REPOS },
-    { emoji: "✨", label: "RECURSOS", path: "__recursos__", repos: "materia" },
-    { emoji: "🏅", label: "EXAMENES", path: "__examenes__" },
-    { emoji: "🔁", label: "REPASO", path: "__repaso__", repos: "materia" },
-    { emoji: "📚", label: "BIBLIOGRAFIA", path: "__biblioteca__", repos: "materia" },
-    { emoji: "🗂️", label: "ADMINISTRACION", path: "administracion", repos: "materia" },
-    { emoji: "💬", label: "PROMPTS", path: "__prompts__" },
-    { emoji: "🏛️", label: "AUTORES", path: "__autores__", repos:"base" },
-    { emoji: "📁", label: "ARCHIVOS", path: "__archivos__" },
+    { icon: "book-stack", label: "LIBROS", path: "__biblioteca__", repos: ["extras"] },
+    { icon: "home", label: "HOME", path: "__home__" },
+    { icon: "stats-up-square", label: "PROGRESO", path: "__progress__" },
+    { icon: "network", label: "SUPER GUÍA", path: "__super_guia__", repos: SUPER_GUIA_REPOS },
+    { icon: "check-circle", label: "TODO", path: "__todo__" },
+    { icon: "book", label: "README", path: "README.md" },
+    { icon: "calendar", label: "CRONOGRAMA", path: "CRONOGRAMA.md", repos: "materia" },
+    { icon: "notes", label: "CURSADA", path: "__cursada__", repos: "materia" },
+    { icon: "page-edit", label: "TPs", path: "__tps__", repos: "materia" },
+    { icon: "calculator", label: "EJERCICIOS", path: "ejercicios/README.md", repos: EJERCICIOS_REPOS },
+    { icon: "spark", label: "RECURSOS", path: "__recursos__", repos: "materia" },
+    { icon: "badge-check", label: "EXAMENES", path: "__examenes__" },
+    { icon: "refresh-circle", label: "REPASO", path: "__repaso__", repos: "materia" },
+    { icon: "book-stack", label: "BIBLIOGRAFIA", path: "__biblioteca__", repos: "materia" },
+    { icon: "folder", label: "ADMINISTRACION", path: "administracion", repos: "materia" },
+    { icon: "chat-lines", label: "PROMPTS", path: "__prompts__" },
+    { icon: "graduation-cap", label: "AUTORES", path: "__autores__", repos:"base" },
   ];
   const SHORTCUT_ORDER_KEY = "uba-viewer-sidebar-order:v1";
 
@@ -111,6 +110,7 @@
   const DOW = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
   const CAL_FROM = "2026-08-05";
   const CAL_TO = "2026-12-23";
+  const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const TIPO_LABEL = {
     teorico: "teórico",
     practico: "práctico",
@@ -141,19 +141,19 @@
     ".sh",
   ]);
 
-  const FILE_EMOJI = {
-    ".md": "📄",
-    ".txt": "📄",
-    ".pdf": "📕",
-    ".mp4": "🎬",
-    ".mp3": "🎧",
-    ".png": "🖼️",
-    ".jpg": "🖼️",
-    ".jpeg": "🖼️",
-    ".gif": "🖼️",
-    ".webp": "🖼️",
-    ".svg": "🖼️",
-    ".epub": "📘",
+  const FILE_ICON = {
+    ".md": "page",
+    ".txt": "page",
+    ".pdf": "page-star",
+    ".mp4": "video-camera",
+    ".mp3": "sound-high",
+    ".png": "frame",
+    ".jpg": "frame",
+    ".jpeg": "frame",
+    ".gif": "frame",
+    ".webp": "frame",
+    ".svg": "frame",
+    ".epub": "book",
   };
 
   const FMT_ORDER = [".pdf", ".md", ".epub", ".txt", ".mp4", ".mp3"];
@@ -284,7 +284,7 @@
   }
 
   function repoMeta(id) {
-    return REPO_META[id] || { emoji: "📘", meta: id };
+    return REPO_META[id] || { icon: "book", meta: id };
   }
 
   function extOf(path) {
@@ -505,7 +505,7 @@
   function setCrumb(repoId, path) {
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
-    const label = repo ? `${meta.emoji} ${repo.label}` : repoId;
+    const label = repo ? `${repo.label}` : repoId;
     const screenTitles = {__autores__:"AUTORES",__repaso__:"REPASO",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __super_guia__: "SUPER GUÍA", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TPs", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
     const title = screenTitles[path] || (path?.startsWith("__biblioteca__/") ? (repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA") : null) || (path?.startsWith("__examenes__/") ? "EXÁMENES" : null) || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
     document.title = path === '__autores__' ? 'Autores' : `${title} · ${repo?.label || "UBA Filo"}`;
@@ -687,7 +687,7 @@
     const paintElapsed = () => {
       const seconds = Math.floor((Date.now() - session.startedAt) / 1000);
       const minutes = Math.floor(seconds / 60);
-      button.textContent = `⏹ Detener y evaluar · ${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+      button.innerHTML = `${window.ViewerIcons.icon("xmark-square")} Detener y evaluar · ${minutes}:${String(seconds % 60).padStart(2, "0")}`;
     };
     recorder.addEventListener("dataavailable", (event) => {
       if (event.data?.size) session.chunks.push(event.data);
@@ -728,7 +728,7 @@
       } finally {
         if (state.oralRecording === session) state.oralRecording = null;
         button.disabled = false;
-        button.textContent = "🎙️ Responder nuevamente";
+        button.innerHTML = `${window.ViewerIcons.icon("microphone")} Responder nuevamente`;
       }
     });
     recorder.start(1_000);
@@ -915,7 +915,7 @@
   function setRepoTrigger(repoId) {
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
-    const label = repo ? `${meta.emoji}  ${repo.label}` : repoId;
+    const label = repo ? `${repo.label}` : repoId;
     els.repoTriggerLabel.textContent = label;
     els.repoMenu.querySelectorAll(".repo-option").forEach((btn) => {
       btn.setAttribute("aria-selected", btn.dataset.repoId === repoId ? "true" : "false");
@@ -935,14 +935,14 @@
       btn.setAttribute("role", "option");
       const count = r.todo_in_progress || r.todo_open || 0;
       const warn = r.exam_soon
-        ? `<span class="exam-warn" title="Examen en ≤10 días">⚠️</span>`
+        ? `<span class="exam-warn" title="Examen en ≤10 días">${window.ViewerIcons.icon("warning-triangle")}</span>`
         : "";
       const badge =
         count > 0
           ? `<span class="todo-badge" title="${count} en progreso">${count}</span>`
           : "";
       btn.innerHTML = `
-        <span class="repo-option-emoji" aria-hidden="true">${meta.emoji}</span>
+        <span class="repo-option-emoji" aria-hidden="true">${window.ViewerIcons.icon(meta.icon)}</span>
         <span class="repo-option-text">
           <span class="repo-option-title">${escapeHtml(r.label)}</span>
           <span class="repo-option-meta">${escapeHtml(meta.meta)}</span>
@@ -1029,10 +1029,10 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "search-hit";
-        const emoji = FILE_EMOJI[hit.ext] || "📎";
+        const icon = FILE_ICON[hit.ext] || "page";
         btn.title = `${hit.repo_label} · ${hit.path}`;
         btn.innerHTML = `
-          <span class="search-hit-title">${emoji} ${escapeHtml(hit.name)}</span>
+          <span class="search-hit-title">${window.ViewerIcons.icon(icon)} ${escapeHtml(hit.name)}</span>
           <span class="search-hit-path">${escapeHtml(hit.repo_label)} · ${escapeHtml(hit.path)}</span>
           ${hit.snippet ? `<span class="search-hit-snippet">${escapeHtml(hit.snippet)}</span>` : ""}`;
         btn.addEventListener("click", async () => {
@@ -1748,7 +1748,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "super-guide-oral-button";
-        button.textContent = "🎙️ Responder oralmente";
+        button.innerHTML = `${window.ViewerIcons.icon("microphone")} Responder oralmente`;
         button.setAttribute("aria-label", "Responder oralmente esta pregunta");
         let sibling = heading.nextElementSibling;
         while (sibling && sibling.tagName !== "H4" && sibling.tagName !== "H3" && sibling.tagName !== "H2") {
@@ -1906,8 +1906,7 @@
         <section class="home-card" id="home-tps"></section>
         <section class="home-card" id="home-exams"></section>
         <section class="home-card" id="home-bookmarks"></section>
-        <section class="home-card home-wide" id="home-fichas"></section>
-        <section class="home-card home-wide" id="home-annotated"></section>
+        ${data.aggregate ? "" : '<section class="home-card home-wide" id="home-fichas"></section><section class="home-card home-wide" id="home-annotated"></section>'}
         <section class="home-card home-wide" id="home-cal"></section>
       </div>`;
     els.viewport.innerHTML = "";
@@ -1915,8 +1914,10 @@
     renderTpCard(wrap.querySelector("#home-tps"), data);
     renderExamCard(wrap.querySelector("#home-exams"), data);
     renderBookmarkCard(wrap.querySelector("#home-bookmarks"), data);
-    renderFichasCard(wrap.querySelector("#home-fichas"), data);
-    renderAnnotatedCard(wrap.querySelector("#home-annotated"), data);
+    if (!data.aggregate) {
+      renderFichasCard(wrap.querySelector("#home-fichas"), data);
+      renderAnnotatedCard(wrap.querySelector("#home-annotated"), data);
+    }
     renderCalendar(wrap.querySelector("#home-cal"), data);
     window.Continuity?.mount(wrap.querySelector('#home-continue'),state.repoId);
     const homeRepo=state.repoId;
@@ -2056,7 +2057,7 @@
     btn.setAttribute("aria-expanded", "false");
     const statusLabel =
       TODO_STATUS_OPTS.find((o) => o.value === status)?.label || status;
-    btn.innerHTML = `<span class="todo-dd-label">${escapeHtml(statusLabel)}</span><span class="todo-dd-chev" aria-hidden="true">▾</span>`;
+        btn.innerHTML = `<span class="todo-dd-label">${escapeHtml(statusLabel)}</span><span class="todo-dd-chev" aria-hidden="true">${window.ViewerIcons.icon("nav-arrow-down")}</span>`;
 
     const menu = document.createElement("div");
     menu.className = "todo-dd-menu";
@@ -2630,7 +2631,7 @@
       const when = displayDate(tp.date || tp.date_raw);
       const soon =
         tp.requirement!=="optional" && typeof tp.days_until === "number" && tp.days_until >= 0 && tp.days_until <= 10
-          ? " ⚠️"
+          ? ` ${window.ViewerIcons.icon("warning-triangle")}`
           : "";
       const repo = data.aggregate ? ` · ${tp.repo_label || ""}` : "";
       const href = hashFor(tp.repo || data.repo, tp.path || "tps/README.md");
@@ -2655,7 +2656,7 @@
       const when = displayDate(ex.date || ex.date_raw);
       const soon =
         typeof ex.days_until === "number" && ex.days_until >= 0 && ex.days_until <= 10
-          ? " ⚠️"
+          ? ` ${window.ViewerIcons.icon("warning-triangle")}`
           : "";
       const repo = ` · ${ex.repo_label || ""}`;
       li.innerHTML = `<strong>${escapeHtml(ex.instance)}</strong>${soon}
@@ -2731,7 +2732,7 @@
       remove.className = "bookmark-remove";
       remove.title = "Quitar bookmark";
       remove.setAttribute("aria-label", `Quitar bookmark ${item.title || item.path}`);
-      remove.textContent = "✕";
+      remove.innerHTML = window.ViewerIcons.icon("xmark");
       remove.addEventListener("click", async () => {
         remove.disabled = true;
         try {
@@ -2797,7 +2798,6 @@
     const nav = document.createElement("div");
     nav.className = "cal-nav";
     const title = document.createElement("h2");
-    title.textContent = "Calendario · 5 ago – 23 dic 2026";
     nav.appendChild(title);
     el.appendChild(nav);
 
@@ -2809,7 +2809,19 @@
     });
 
     const rangeStart = mondayOf(parseIso(CAL_FROM));
-    const rangeEnd = parseIso(CAL_TO);
+    // No renderizar semanas futuras vacías: el cierre es la semana completa
+    // que contiene la última actividad registrada (clase, TP o examen).
+    const activityDates = events
+      .map((ev) => ev.date)
+      .filter((iso) => ISO_DATE_RE.test(iso) && iso >= CAL_FROM && iso <= CAL_TO);
+    const lastActivity = activityDates.sort().at(-1);
+    const rangeEnd = lastActivity
+      ? addDays(mondayOf(parseIso(lastActivity)), 6)
+      : addDays(rangeStart, 6);
+    const titleFrom = parseIso(CAL_FROM);
+    const titleTo = rangeEnd;
+    const dateOptions = { day: "numeric", month: "short" };
+    title.textContent = `Calendario · ${titleFrom.toLocaleDateString("es-AR", dateOptions)} – ${titleTo.toLocaleDateString("es-AR", dateOptions)} 2026`;
     const weeksWrap = document.createElement("div");
     weeksWrap.className = "cal-weeks";
 
@@ -3080,39 +3092,39 @@
     const normalized = String(text || "").trim().toLocaleLowerCase("es");
     const href = String(anchor?.getAttribute("href") || "").toLocaleLowerCase("es");
     if (/\b(audio|p\d+|parte\s*\d+)\b/.test(normalized) || /\.(m4a|mp3|wav|aac)(?:$|[?#])/.test(href)) {
-      return { kind: "audio", icon: "🔊", label: "Audio" };
+      return { kind: "audio", icon: "sound-high", label: "Audio" };
     }
     if (/[_-]fuente\.mp4(?:$|[?#])/.test(href) || normalized.includes("video fuente")) {
-      return { kind: "source-video", icon: "🎞️", label: "Video fuente" };
+      return { kind: "source-video", icon: "video-camera", label: "Video fuente" };
     }
     if (normalized.includes("lecture") || /\.mp4(?:$|[?#])/.test(href)) {
-      return { kind: "lecture", icon: "🎬", label: "Lecture" };
+      return { kind: "lecture", icon: "video-camera", label: "Lecture" };
     }
     if (normalized.includes("desgrabado") || /\.txt(?:$|[?#])/.test(href)) {
-      return { kind: "transcript", icon: "📄", label: "Desgrabado" };
+      return { kind: "transcript", icon: "page", label: "Desgrabado" };
     }
     if (/\bficha\b/.test(normalized)) {
-      return { kind: "class-sheet", icon: "📑", label: "Ficha de clase" };
+      return { kind: "class-sheet", icon: "page-edit", label: "Ficha de clase" };
     }
     if (/\b(obligatoria|bibliograf|krs)\b/.test(normalized)) {
-      return { kind: "bibliography", icon: "📚", label: "Bibliografía" };
+      return { kind: "bibliography", icon: "book-stack", label: "Bibliografía" };
     }
     if (normalized.includes("apunte")) {
-      return { kind: "notes", icon: "📝", label: "Apunte" };
+      return { kind: "notes", icon: "notes", label: "Apunte" };
     }
     if (/\.pptx?(?:$|[?#])/.test(href)) {
-      return { kind: "slides", icon: "📊", label: "Presentación" };
+      return { kind: "slides", icon: "presentation", label: "Presentación" };
     }
     if (/\.pdf(?:$|[?#])/.test(href)) {
-      return { kind: "pdf", icon: "📕", label: "PDF" };
+      return { kind: "pdf", icon: "page-star", label: "PDF" };
     }
     if (anchor?.classList.contains("ocr-md")) {
-      return { kind: "ocr", icon: "✨", label: "Texto OCR" };
+      return { kind: "ocr", icon: "spark", label: "Texto OCR" };
     }
     if (/\.md(?:$|[?#])/.test(href)) {
-      return { kind: "notes", icon: "📝", label: "Apunte" };
+      return { kind: "notes", icon: "notes", label: "Apunte" };
     }
-    return { kind: "link", icon: "🔗", label: "Enlace" };
+    return { kind: "link", icon: "link", label: "Enlace" };
   }
 
   function cursadaAudioPart(text, anchor) {
@@ -3124,7 +3136,7 @@
   function cursadaResourceIcon(meta) {
     const icon = document.createElement("span");
     icon.className = `cursada-content-icon is-${meta.kind}`;
-    icon.textContent = meta.icon;
+    icon.innerHTML = window.ViewerIcons.icon(meta.icon);
     icon.title = meta.label;
     icon.setAttribute("aria-label", meta.label);
     return icon;
@@ -3513,7 +3525,7 @@
       const icon = document.createElement("span");
       icon.className = "shortcut-icon";
       icon.setAttribute("aria-hidden", "true");
-      icon.textContent = item.emoji;
+      icon.innerHTML = window.ViewerIcons.icon(item.icon);
       const label = document.createElement("span");
       label.className = "shortcut-label";
       label.textContent = item.label;
@@ -3524,7 +3536,7 @@
         const chevron = document.createElement("span");
         chevron.className = "chev";
         chevron.setAttribute("aria-hidden", "true");
-        chevron.textContent = "▸";
+        chevron.innerHTML = window.ViewerIcons.icon("nav-arrow-right");
         btn.append(chevron, icon, label);
       } else {
         btn.append(icon, label);
@@ -3647,7 +3659,7 @@
         toggle.type = "button";
         toggle.className = "tree-toggle";
         toggle.title = child.name;
-        toggle.innerHTML = `<span class="chev">▸</span> 📁 ${escapeHtml(child.name)}`;
+        toggle.innerHTML = `<span class="chev">${window.ViewerIcons.icon("nav-arrow-right")}</span> ${window.ViewerIcons.icon("folder")} ${escapeHtml(child.name)}`;
         const kids = document.createElement("div");
         kids.className = "tree-children";
         kids.hidden = true;

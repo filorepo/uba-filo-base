@@ -181,10 +181,10 @@
   }
 
   function repoIcon(repoId) {
-    if (repoId === "12001") return "🏛️";
-    if (repoId === "12005") return "🔢";
-    if (repoId === "12012") return "💭";
-    return "📚";
+    if (repoId === "12001") return window.ViewerIcons.icon("book");
+    if (repoId === "12005") return window.ViewerIcons.icon("calculator");
+    if (repoId === "12012") return window.ViewerIcons.icon("light-bulb");
+    return window.ViewerIcons.icon("book-stack");
   }
 
   function closeRepoMenu() {
@@ -201,7 +201,7 @@
   function setRepo(repoId) {
     const repo = state.repos.find((item) => item.id === repoId);
     els.repo.value = repoId;
-    els.repoLabel.textContent = repo ? `${repoIcon(repo.id)}  ${repo.label}` : repoId;
+    els.repoLabel.innerHTML = repo ? `${repoIcon(repo.id)} ${escapeHtml(repo.label)}` : escapeHtml(repoId);
     els.repoMenu.querySelectorAll(".repo-option").forEach((button) => {
       button.setAttribute("aria-selected", String(button.dataset.repoId === repoId));
     });
@@ -248,7 +248,7 @@
 
   function sourceIcon(path) {
     const ext = String(path || "").split(".").pop().toLowerCase();
-    return ext === "pdf" ? "📕" : ext === "md" ? "📝" : "📄";
+    return ext === "pdf" ? window.ViewerIcons.icon("page-star") : ext === "md" ? window.ViewerIcons.icon("page") : window.ViewerIcons.icon("page-search");
   }
 
   function clearSource() {
@@ -512,7 +512,7 @@
     state.recording = null;
     document.getElementById("study-handwriting").inert = false;
     const button = document.getElementById("study-record");
-    button.textContent = "🎙️ Grabar respuesta";
+    button.innerHTML = `${window.ViewerIcons.icon("microphone")} Grabar respuesta`;
     button.disabled = false;
   }
 
@@ -574,7 +574,7 @@
       clearTimeout(session.timeout);
       if (!session.cancelled) {
         state.recording = null;
-        document.getElementById("study-record").textContent = "🎙️ Grabar nuevamente";
+        document.getElementById("study-record").innerHTML = `${window.ViewerIcons.icon("microphone")} Grabar nuevamente`;
         setLoading(false);
       }
     }
@@ -618,7 +618,7 @@
       session.recorder.start(1000);
       session.limit = setTimeout(() => { if (session.recorder.state === "recording") session.recorder.stop(); }, 600000);
       button.disabled = false;
-      button.textContent = "⏹ Detener y transcribir";
+      button.innerHTML = `${window.ViewerIcons.icon("xmark-square")} Detener y transcribir`;
       recordingStatus("Grabando tu respuesta… Al terminar, se envía a OpenAI para transcribir.");
       els.evaluate.disabled = true;
     } catch (error) {
@@ -861,7 +861,7 @@
         ${score == null ? `<span class="progress-pending">${attempt.status === "evaluated" ? "Sin nota fiable" : "Pendiente"}</span>` : `<strong class="progress-score">${score}/10 · IA</strong>`}
       </div>
       <p class="progress-attempt-meta">${escapeHtml(attempt.complexity_label || "")}${
-        attempt.answer_mode === "oral" ? " · 🎙️ Respuesta oral" : ""
+        attempt.answer_mode === "oral" ? ` · ${window.ViewerIcons.icon("microphone")} Respuesta oral` : ""
       }${
         attempt.focus ? ` · Enfoque: ${escapeHtml(attempt.focus)}` : ""
       } · ${source}</p>
@@ -896,7 +896,7 @@
     container.innerHTML = `
       <header class="progress-head">
         <div><h1>Progreso</h1><p class="home-lead">Lecturas del parcial y evolución de tus respuestas.</p></div>
-        <button type="button" class="ann-btn-primary" id="progress-practice">🧠 Nueva pregunta</button>
+        <button type="button" class="ann-btn-primary" id="progress-practice">${window.ViewerIcons.icon("brain")} Nueva pregunta</button>
       </header>
       <section id="progress-scope" class="progress-reading-card"></section><div class="section-heading"><h2>Práctica de la materia</h2><span class="muted">Evaluaciones orientativas de IA</span></div>
       <section class="progress-kpis" aria-label="Resumen">

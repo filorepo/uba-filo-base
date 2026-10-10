@@ -20,7 +20,7 @@
   const tools=document.createElement('div');tools.className='zen-tools';tools.dataset.readerUi='zen-tools';tools.innerHTML='<button id="zen-tools-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="I">Índice</button>';document.body.append(tools);
   tools.querySelector('button').onclick=()=>{
    if(!context||!context.reader.isConnected||dialog)return;
-   dialog=document.createElement('dialog');dialog.className='zen-drawer review-dialog';dialog.setAttribute('aria-labelledby','zen-index-title');dialog.innerHTML='<header class="zen-index-header"><h2 id="zen-index-title">Índice</h2><button id="zen-drawer-close" type="button" class="icon-btn" aria-label="Cerrar índice">✕</button></header><nav id="zen-outline" aria-label="Índice del documento"><ul class="zen-outline-list"></ul></nav>';document.body.append(dialog);
+   dialog=document.createElement('dialog');dialog.className='zen-drawer review-dialog';dialog.setAttribute('aria-labelledby','zen-index-title');dialog.innerHTML='<header class="zen-index-header"><h2 id="zen-index-title">Índice</h2><button id="zen-drawer-close" type="button" class="icon-btn" aria-label="Cerrar índice">'+window.ViewerIcons.icon('xmark')+'</button></header><nav id="zen-outline" aria-label="Índice del documento"><ul class="zen-outline-list"></ul></nav>';document.body.append(dialog);
    const headings=[...context.reader.querySelectorAll('h1,h2,h3,h4')].filter(h=>!h.closest('[data-reader-ui]'));
    const baseLevel=Math.min(...headings.map(h=>Number(h.tagName[1])));
    headings.forEach((h,index)=>{

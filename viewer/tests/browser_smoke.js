@@ -1,7 +1,7 @@
 // Run through playwright-cli run-code. Real cached audio only; no paid generation.
 async (page) => {
   const base = "http://127.0.0.1:8765/";
-  const source = "bibliografia/teorico-practico/ficha_de_clase_parmenides_1_20_08_26.md";
+  const source = "bibliografia/teorico-practico/FICHA_parmenides_1_20_08_26.md";
   const check = (condition, message) => { if (!condition) throw new Error(message); };
   const errors = [], checks = [];
   try {

@@ -233,7 +233,7 @@
     const tags = (state.store && state.store.tags) || [];
     const selected = new Set(selectedIds || []);
     if (!tags.length) {
-      box.innerHTML = '<p class="muted">No hay etiquetas todavía. Creá una abajo o en ⚙️.</p>';
+      box.innerHTML = `<p class="muted">No hay etiquetas todavía. Creá una abajo o en ${window.ViewerIcons.icon("settings")}.</p>`;
       return;
     }
     box.innerHTML = tags

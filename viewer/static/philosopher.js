@@ -30,26 +30,97 @@
     preferences={mode:document.getElementById('philosopher-mode').value,voice:document.getElementById('philosopher-voice').value,
       speed:document.getElementById('philosopher-speed').value,style:document.getElementById('philosopher-voice-style').value};
     describeMode();
-    try{localStorage.setItem(preferenceKey,JSON.stringify(preferences));document.getElementById('philosopher-settings-status').textContent='Ajustes guardados.';}
-    catch{document.getElementById('philosopher-settings-status').textContent='Se aplican en esta pestaña, pero el navegador no permitió guardar los ajustes.';}
+    try{localStorage.setItem(preferenceKey,JSON.stringify(preferences));}catch{}
   });
   // Styled selects dispatch change; native inputs dispatch input.
   settingsForm.addEventListener('change',()=>settingsForm.dispatchEvent(new Event('input')));
   document.addEventListener('DOMContentLoaded',()=>{for(const field of ['mode','voice','speed'])window.ViewerSelects?.enhance(document.getElementById('philosopher-'+field));});
   const host=document.createElement('section');
   host.id='philosopher';host.className='philosopher';host.hidden=true;host.dataset.readerUi='philosopher';host.setAttribute('aria-label','Modo filosófico: Sócrates');
-  host.innerHTML=`<div class="philosopher-dock"><div id="philosopher-orb" class="philosopher-orb" aria-hidden="true"><img id="philosopher-orb-image" class="philosopher-orb-image" src="/philosopher-socrates.webp" alt=""></div>
-    <div class="philosopher-caption"><strong>Sócrates</strong><span id="philosopher-status" role="status" aria-live="polite"></span></div>
-    <button id="philosopher-sound" type="button" class="icon-btn" aria-label="Escuchar a Sócrates" hidden>🔊</button>
-    <button id="philosopher-mute" type="button" class="icon-btn" aria-label="Silenciar micrófono" aria-pressed="false">🎙</button>
-    <button id="philosopher-close" type="button" class="icon-btn" aria-label="Cerrar modo filosófico">✕</button>
-  </div>`;
+  host.innerHTML=`<canvas id="philosopher-border" aria-hidden="true"></canvas>
+    <div class="philosopher-controls">
+      <span id="philosopher-status" role="status" aria-live="polite"></span>
+      <button id="philosopher-sound" type="button" class="icon-btn" aria-label="Escuchar a Sócrates" hidden>${window.ViewerIcons.icon("sound-high")}</button>
+      <button id="philosopher-mute" type="button" class="icon-btn" aria-label="Silenciar micrófono" aria-pressed="false">${window.ViewerIcons.icon("microphone")}</button>
+      <button id="philosopher-close" type="button" class="icon-btn" aria-label="Cerrar modo filosófico">${window.ViewerIcons.icon("xmark")}</button>
+    </div>`;
   document.body.append(host);
   const subtitles=document.createElement('div');
   subtitles.id='philosopher-subtitles';subtitles.className='philosopher-subtitles';subtitles.hidden=true;subtitles.dataset.readerUi='philosopher-subtitles';
   subtitles.setAttribute('role','status');subtitles.setAttribute('aria-live','off');subtitles.setAttribute('aria-label','Subtítulos de Sócrates');
   document.body.append(subtitles);
   const get=id=>document.getElementById('philosopher-'+id);
+  const border=get('border'),borderMask=document.createElement('canvas');let borderFrame=0,cueContext=null;
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  function cue(on){
+    try{
+      cueContext??=new AudioContext();void cueContext.resume();
+      const start=cueContext.currentTime,notes=on?[523.25,783.99]:[587.33,392];
+      notes.forEach((frequency,i)=>{
+        const oscillator=cueContext.createOscillator(),gain=cueContext.createGain(),at=start+i*.095;
+        oscillator.type='sine';oscillator.frequency.setValueAtTime(frequency,at);
+        gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.045,at+.018);
+        gain.gain.exponentialRampToValueAtTime(.001,at+.2);
+        oscillator.connect(gain).connect(cueContext.destination);oscillator.start(at);oscillator.stop(at+.21);
+        oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};
+      });
+    }catch{}
+  }
+  function meter(s){
+    const audio=s.voice.capture;if(!audio?.createMediaStreamSource)return;
+    s.meterSource=audio.createMediaStreamSource(s.stream);
+    s.meter=audio.createAnalyser();s.meter.fftSize=1024;
+    s.meterSink=audio.createGain();s.meterSink.gain.value=0;
+    s.meterSource.connect(s.meter);s.meter.connect(s.meterSink);s.meterSink.connect(audio.destination);
+    s.meterSamples=new Uint8Array(s.meter.fftSize);
+  }
+  function drawBorder(s){
+    if(session!==s||host.hidden)return;
+    const width=window.innerWidth,height=window.innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+    if(border.width!==Math.round(width*dpr)||border.height!==Math.round(height*dpr)){
+      border.width=Math.round(width*dpr);border.height=Math.round(height*dpr);
+      borderMask.width=border.width;borderMask.height=border.height;
+    }
+    const ctx=border.getContext('2d');if(!ctx)return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+    let level=0;
+    if(s.meter&&s.ready&&!s.muted&&!document.hidden&&!window.ViewerDialogs?.active()&&s.stream?.getAudioTracks().some(track=>track.enabled)){
+      s.meter.getByteTimeDomainData(s.meterSamples);
+      let energy=0;for(const sample of s.meterSamples){const value=(sample-128)/128;energy+=value*value;}
+      level=Math.min(1,Math.sqrt(energy/s.meterSamples.length)*8);
+    }
+    level=Math.max(level,s.voice?.outputLevel?.()||0);
+    level=level<.04?0:Math.sqrt(level);
+    s.borderLevel=(s.borderLevel||0)+(level-(s.borderLevel||0))*(level>(s.borderLevel||0) ? .28 : .11);
+    const thickness=4,wave=reducedMotion.matches?0:Math.min(6,Math.min(width,height)*.01)*(s.borderLevel||0);
+    const time=performance.now()*.00055;
+    const color=ctx.createLinearGradient(0,0,width,height);
+    for(let i=0;i<=6;i++)color.addColorStop(i/6,`hsl(${(i*60+time*28)%360} 72% 59%)`);
+    ctx.fillStyle=color;ctx.fillRect(0,0,width,height);
+    const mask=borderMask.getContext('2d');if(!mask)return;
+    mask.setTransform(dpr,0,0,dpr,0,0);mask.clearRect(0,0,width,height);
+    const b=Math.min(thickness,width/5,height/5),radius=Math.min(8,width/7,height/7);
+    const ripple=(position,length,phase)=>{
+      const progress=position/length;
+      return wave*Math.sin(Math.PI*progress)**.8*(.5+.5*Math.sin(position/51-time*7+phase));
+    };
+    // One continuous rounded cutout avoids joins between four independent edges.
+    mask.fillStyle='#fff';mask.fillRect(0,0,width,height);
+    mask.globalCompositeOperation='destination-out';mask.filter='blur(5px)';
+    mask.beginPath();mask.moveTo(b+radius,b);
+    for(let x=b+radius;x<=width-b-radius;x+=8)mask.lineTo(x,b+ripple(x-b-radius,width-2*(b+radius),0));
+    mask.lineTo(width-b-radius,b);mask.quadraticCurveTo(width-b,b,width-b,b+radius);
+    for(let y=b+radius;y<=height-b-radius;y+=8)mask.lineTo(width-b-ripple(y-b-radius,height-2*(b+radius),1),y);
+    mask.lineTo(width-b,height-b-radius);mask.quadraticCurveTo(width-b,height-b,width-b-radius,height-b);
+    for(let x=width-b-radius;x>=b+radius;x-=8)mask.lineTo(x,height-b-ripple(x-b-radius,width-2*(b+radius),2));
+    mask.lineTo(b+radius,height-b);mask.quadraticCurveTo(b,height-b,b,height-b-radius);
+    for(let y=height-b-radius;y>=b+radius;y-=8)mask.lineTo(b+ripple(y-b-radius,height-2*(b+radius),3),y);
+    mask.lineTo(b,b+radius);mask.quadraticCurveTo(b,b,b+radius,b);
+    mask.closePath();mask.fill();mask.filter='none';mask.globalCompositeOperation='source-over';
+    ctx.globalCompositeOperation='destination-in';ctx.drawImage(borderMask,0,0,width,height);
+    ctx.globalCompositeOperation='source-over';
+    if(!reducedMotion.matches)borderFrame=requestAnimationFrame(()=>drawBorder(s));
+  }
   const text=node=>{
     const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let value='';
     while(walker.nextNode())if(!walker.currentNode.parentElement?.closest('[data-reader-ui],[data-concept-ui],.katex-html,script,style'))value+=walker.currentNode.data;
@@ -167,16 +238,18 @@
     const suspended=document.hidden||Boolean(window.ViewerDialogs?.active());
     for(const track of s.stream?.getAudioTracks()||[])track.enabled=s.ready&&!s.muted&&!suspended&&(!s.responding||s.mode==='none');
     s.voice?.pause(suspended);host.inert=suspended;
-    get('mute').setAttribute('aria-pressed',String(s.muted));get('mute').setAttribute('aria-label',s.muted?'Activar micrófono':'Silenciar micrófono');get('mute').textContent=s.muted?'🔇':'🎙';
+    get('mute').setAttribute('aria-pressed',String(s.muted));get('mute').setAttribute('aria-label',s.muted?'Activar micrófono':'Silenciar micrófono');get('mute').innerHTML=window.ViewerIcons.icon(s.muted?'sound-off':'microphone');
     if(s.ready&&!s.responding&&!s.speaking)status(suspended?'En pausa':s.muted?'Micrófono silenciado':'Podés preguntar',suspended?'paused':s.muted?'muted':'ready');
   }
   function release(s){
     clearSubtitles(s);
+    cancelAnimationFrame(borderFrame);borderFrame=0;
+    s.meterSource?.disconnect();s.meter?.disconnect();s.meterSink?.disconnect();
     s.abort.abort();clearTimeout(s.watchdog);clearTimeout(s.turnWatchdog);clearTimeout(s.disconnectTimer);
     s.stream?.getTracks().forEach(track=>track.stop());s.dc?.close();s.pc?.close();s.voice?.close();
     if(s.connectRequested)fetch('/api/philosopher/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:s.id}),keepalive:true}).catch(()=>{});
   }
-  function stop(){const old=session;session=null;clearTimeout(scrollTimer);if(old)release(old);host.hidden=true;sync();}
+  function stop(withCue=false){const old=session;session=null;clearTimeout(scrollTimer);if(old){if(withCue)cue(false);release(old);}host.hidden=true;sync();}
   function fail(s,error){
     if(session!==s)return;session=null;release(s);status(error.name==='NotAllowedError'?'Permití el micrófono y volvé a activar Sócrates desde el header.':error.message||'Se perdió la conversación. Volvé a activarla desde el header.','error');
     host.hidden=false;sync();
@@ -267,9 +340,9 @@
   }
   async function start(){
     if(!available())return;
-    stop();get('sound').hidden=true;
+    stop();cue(true);get('sound').hidden=true;
     host.hidden=false;status('Σκέφτομαι…','connecting');
-    const s={id:crypto.randomUUID(),abort:new AbortController(),ready:false,muted:false,mode:preferences.mode,voiceSettings:voicePreferences(),queue:Promise.resolve()};session=s;sync();
+    const s={id:crypto.randomUUID(),abort:new AbortController(),ready:false,muted:false,mode:preferences.mode,voiceSettings:voicePreferences(),queue:Promise.resolve()};session=s;sync();drawBorder(s);
     try{
       subtitles.dataset.mode=s.mode;
       s.voice=new window.PhilosopherVoice({mode:s.mode,
@@ -289,6 +362,7 @@
       if(session!==s){s.stream.getTracks().forEach(track=>track.stop());return;}
       s.stream.getAudioTracks().forEach(track=>track.enabled=false);
       await s.voice.ready;if(session!==s)return;
+      meter(s);
       s.pc=new RTCPeerConnection();
       s.pc.ontrack=e=>{if(session!==s)return;void s.voice.attach(e.streams[0]||new MediaStream([e.track])).catch(error=>fail(s,error));};
       s.pc.onconnectionstatechange=()=>{
@@ -312,20 +386,20 @@
     if(!session?.ready)return;clearTimeout(scrollTimer);
     scrollTimer=setTimeout(()=>{const s=session;if(!s?.ready)return;try{const snapshot=capture();if(!s.speaking&&!s.responding){update(s,snapshot);}}catch(error){fail(s,error);}},350);
   }
-  toggle.addEventListener('click',()=>session?stop():void start());
-  get('close').addEventListener('click',stop);
+  toggle.addEventListener('click',()=>session?stop(true):void start());
+  get('close').addEventListener('click',()=>stop(true));
   get('mute').addEventListener('click',()=>{const s=session;if(!s?.ready)return;s.muted=!s.muted;microphone(s);});
   get('sound').addEventListener('click',()=>{const s=session;if(s)s.voice.output.resume().then(()=>get('sound').hidden=true).catch(()=>status('El navegador bloqueó la voz. Revisá los permisos de sonido.','error'));});
   document.addEventListener('keydown',e=>{
     if(e.key!=='`'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.isComposing||e.target.closest?.('input,textarea,select,[contenteditable="true"]')||window.ViewerDialogs?.active())return;
-    e.preventDefault();e.stopImmediatePropagation();if(session)stop();else void start();
+    e.preventDefault();e.stopImmediatePropagation();if(session)stop(true);else void start();
   },true);
   document.addEventListener('viewer:md-ready',e=>{stop();context=e.detail;blocks=[];sync();});
   document.addEventListener('viewer:md-leave',()=>{stop();context=null;blocks=[];sync();});
   document.addEventListener('viewer:reading-view-changed',()=>{if(!available())stop();blocks=[];sync();});
-  document.addEventListener('viewer:audio-starting',stop);
+  document.addEventListener('viewer:audio-starting',()=>stop());
   viewport.addEventListener('scroll',schedule,{passive:true});viewport.addEventListener('toggle',()=>{if(session){rebuild();schedule();}},true);
-  window.addEventListener('resize',()=>{positionSubtitles();schedule();});window.addEventListener('pagehide',stop);
+  window.addEventListener('resize',()=>{positionSubtitles();schedule();});window.addEventListener('pagehide',()=>stop());
   document.addEventListener('visibilitychange',()=>{if(session)microphone(session);});
   new MutationObserver(()=>queueMicrotask(()=>{if(session){microphone(session);positionSubtitles();}})).observe(document.body,{attributes:true,attributeFilter:['hidden','open','class'],subtree:true});
   new ResizeObserver(()=>{if(session)positionSubtitles();}).observe(viewport);

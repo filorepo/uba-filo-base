@@ -7,7 +7,7 @@ from sk.openai_client import responses_create
 import concepts
 
 ROOT = Path("/Users/jcancela/Documents/education/uba-12001-historia-filo-antigua")
-PATHS = ["bibliografia/teorico-practico/kahn_acerca_de_la_lectura_de_heraclito.md","bibliografia/teorico/unidad_3/ficha_de_clase_gorgias_1_2026.md","bibliografia/teorico/unidad_3/ficha_de_clase_introduccion_a_la_sofistica_2026.md","bibliografia/teorico/unidad_3/ficha_de_clase_protagoras_i_2026.md","bibliografia/teorico/unidad_3/ficha_de_clase_protagoras_ii_2026.md","bibliografia/teorico/unidad_3/ficha_de_clase_gorgias_2_2026.md","bibliografia/teorico/unidad_2/seleccion_de_textos_preplatonicos_2_2026.md","bibliografia/teorico/unidad_4/canto_sperber_platon.md"]
+PATHS = ["bibliografia/teorico-practico/kahn_acerca_de_la_lectura_de_heraclito.md","bibliografia/teorico/unidad_3/FICHA_gorgias_1_2026.md","bibliografia/teorico/unidad_3/FICHA_introduccion_a_la_sofistica_2026.md","bibliografia/teorico/unidad_3/FICHA_protagoras_i_2026.md","bibliografia/teorico/unidad_3/FICHA_protagoras_ii_2026.md","bibliografia/teorico/unidad_3/FICHA_gorgias_2_2026.md","bibliografia/teorico/unidad_2/seleccion_de_textos_preplatonicos_2_2026.md","bibliografia/teorico/unidad_4/canto_sperber_platon.md"]
 def sk_json(system, user, *, schema_name, schema, timeout=240, max_output_tokens=5000, reasoning_effort=None):
     # sk supports JSON mode; validate the canonical schema locally as well.
     for attempt in range(3):

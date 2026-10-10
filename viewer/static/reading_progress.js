@@ -7,7 +7,7 @@
   const chips = document.createElement('div');
   chips.className = 'reading-progress-chips';
   chips.hidden = true;
-  chips.innerHTML = '<span class="reading-progress-chip" data-reading-time aria-label="Tiempo de lectura restante"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-reading-minutes></span></span><span class="reading-progress-chip" data-reading-completion aria-label="Progreso de lectura"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg><span data-reading-percent></span></span>';
+  chips.innerHTML = `<span class="reading-progress-chip" data-reading-time aria-label="Tiempo de lectura restante">${window.ViewerIcons.icon("calendar-check")}<span data-reading-minutes></span></span><span class="reading-progress-chip" data-reading-completion aria-label="Progreso de lectura">${window.ViewerIcons.icon("check-circle")}<span data-reading-percent></span></span>`;
   const zen = chips.cloneNode(true);
   zen.classList.add('reading-progress-zen');
   document.querySelector('.topbar').insertBefore(chips, document.querySelector('.topbar-actions'));

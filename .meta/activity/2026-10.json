@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "event_id": "d45e6824-956a-48dd-9e70-15f365ba5749",
+      "session_id": "e062a089-8b3b-4f31-a90f-7fc914141d9a",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "open",
+      "client_timestamp": "2026-10-10T14:37:06.798Z",
+      "server_timestamp": "2026-10-10T14:37:07.552001+00:00",
+      "payload": {}
+    },
+    {
+      "event_id": "23c1a4f7-87ab-4bf1-9d1d-d1ef0c1479bf",
+      "session_id": "e062a089-8b3b-4f31-a90f-7fc914141d9a",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "active_read",
+      "client_timestamp": "2026-10-10T14:37:07.537Z",
+      "server_timestamp": "2026-10-10T14:37:07.552082+00:00",
+      "payload": {
+        "start": 1791643026.798,
+        "end": 1791643027.536
+      }
+    },
+    {
+      "event_id": "90ba3b5e-83ee-4064-b153-353874097ce5",
+      "session_id": "a1bb754a-50f3-42e3-8faf-65f0e64c5d1c",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "open",
+      "client_timestamp": "2026-10-10T14:47:17.138Z",
+      "server_timestamp": "2026-10-10T14:47:17.862133+00:00",
+      "payload": {}
+    },
+    {
+      "event_id": "c8729ae9-476c-4341-b226-0022b0b12cfc",
+      "session_id": "a1bb754a-50f3-42e3-8faf-65f0e64c5d1c",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "active_read",
+      "client_timestamp": "2026-10-10T14:47:17.852Z",
+      "server_timestamp": "2026-10-10T14:47:17.862314+00:00",
+      "payload": {
+        "start": 1791643637.12,
+        "end": 1791643637.852
+      }
+    }
+  ]
+}

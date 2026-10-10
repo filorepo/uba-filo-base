@@ -25,7 +25,7 @@
       const caption = document.createElement('span');
       caption.className = 'repo-trigger-label';
       const arrow = document.createElement('span');
-      arrow.className = 'repo-trigger-chev'; arrow.textContent = '▾'; arrow.setAttribute('aria-hidden', 'true');
+      arrow.className = 'repo-trigger-chev'; arrow.innerHTML = window.ViewerIcons.icon('nav-arrow-down'); arrow.setAttribute('aria-hidden', 'true');
       trigger.append(caption, arrow);
       const menu = document.createElement('div');
       menu.className = 'repo-menu'; menu.id = `viewer-select-${++sequence}`;

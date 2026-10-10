@@ -6,7 +6,7 @@
 
 Distinga con ejemplos claros entre fragmentos (A) y testimonia (B) tal como se usan en la investigación presocrática. Para cada categoría, indique al menos dos problemas interpretativos típicos y proponga criterios para decidir si una afirmación debía considerarse fragmento o testimonio.
 
-**Trazabilidad:** 3/3 fuentes disponibles. Pasaje de control: [bibliografia/teorico-practico/ficha_de_clase_fuentes_2c_2026.md, línea 19](../../../../uba-12001-historia-filo-antigua/bibliografia/teorico-practico/ficha_de_clase_fuentes_2c_2026.md).
+**Trazabilidad:** 3/3 fuentes disponibles. Pasaje de control: [bibliografia/teorico-practico/FICHA_fuentes_2c_2026.md, línea 19](../../../../uba-12001-historia-filo-antigua/bibliografia/teorico-practico/FICHA_fuentes_2c_2026.md).
 
 **Concepto / gravedad:** Crítica. La consigna invierte DK: A son testimonios y B fragmentos; la propia respuesta usa la clasificación correcta. Corregir la consigna antes de evaluar. Ficha de fuentes, línea 19.
 
@@ -16,7 +16,7 @@ Distinga con ejemplos claros entre fragmentos (A) y testimonia (B) tal como se u
 
 Comente las dificultades filológicas que surgen en la edición de fragmentos presocráticos: variantes textuales, lacunas, reconstituciones hipotéticas, y la cuestión de la puntuación y división en versos/prosa. Proponga criterios de edición crítica para priorizar lecturas y notaciones en una edición moderna.
 
-**Trazabilidad:** 2/2 fuentes disponibles. Pasaje de control: [bibliografia/teorico-practico/ficha_de_clase_fuentes_2c_2026.md, línea 113](../../../../uba-12001-historia-filo-antigua/bibliografia/teorico-practico/ficha_de_clase_fuentes_2c_2026.md).
+**Trazabilidad:** 2/2 fuentes disponibles. Pasaje de control: [bibliografia/teorico-practico/FICHA_fuentes_2c_2026.md, línea 113](../../../../uba-12001-historia-filo-antigua/bibliografia/teorico-practico/FICHA_fuentes_2c_2026.md).
 
 **Concepto / gravedad:** Media. La respuesta agrega lectio difficilior y reglas editoriales genéricas: localizar pasajes que sostengan cada criterio y separar conjetura de texto transmitido.
 
@@ -26,7 +26,7 @@ Comente las dificultades filológicas que surgen en la edición de fragmentos pr
 
 Compare la crítica heraclítea de la erudición con otras críticas antiguas a la doxa (por ejemplo, la de Parménides o de los sofistas): ¿en qué coinciden y en qué divergen los diagnósticos sobre el saber común y la posibilidad de conocimiento? Fundamente la comparación en términos conceptuales (ontología, epistemología, metodología).
 
-**Trazabilidad:** 3/3 fuentes disponibles. Pasaje de control: [bibliografia/teorico-practico/ficha_de_clase_heraclito_i_2c_2026.md, línea 143](../../../../uba-12001-historia-filo-antigua/bibliografia/teorico-practico/ficha_de_clase_heraclito_i_2c_2026.md).
+**Trazabilidad:** 3/3 fuentes disponibles. Pasaje de control: [bibliografia/teorico-practico/FICHA_heraclito_i_2c_2026.md, línea 143](../../../../uba-12001-historia-filo-antigua/bibliografia/teorico-practico/FICHA_heraclito_i_2c_2026.md).
 
 **Concepto / gravedad:** Alta. La comparación reduce a Parménides a opiniones ilusorias y agrupa a los sofistas como relativistas. Distinguir autores y estatuto de la doxa con loci propios; la ficha de Heráclito sola no fundamenta ambos lados.
 
@@ -46,7 +46,7 @@ Compare la noción de logos en Parménides con el tratamiento del término en ot
 
 Explique el contexto histórico y cultural del siglo V a. C. que favoreció el surgimiento de los sofistas. ¿Qué cambios políticos, sociales y educativos se suelen señalar como relevantes y cómo se relacionan con la aparición de la sofística?
 
-**Trazabilidad:** 3/3 fuentes disponibles. Pasaje de control: [bibliografia/teorico/unidad_3/ficha_de_clase_introduccion_a_la_sofistica_2026.md, línea 81](../../../../uba-12001-historia-filo-antigua/bibliografia/teorico/unidad_3/ficha_de_clase_introduccion_a_la_sofistica_2026.md).
+**Trazabilidad:** 3/3 fuentes disponibles. Pasaje de control: [bibliografia/teorico/unidad_3/FICHA_introduccion_a_la_sofistica_2026.md, línea 81](../../../../uba-12001-historia-filo-antigua/bibliografia/teorico/unidad_3/FICHA_introduccion_a_la_sofistica_2026.md).
 
 **Concepto / gravedad:** Media. La isegoría está documentada; la causalidad atribuida a la Guerra del Peloponeso no debe explicar sin matices el surgimiento anterior de la sofística. Distinguir condiciones y cronología.
 

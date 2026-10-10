@@ -14,7 +14,7 @@ async page => {
   });
   await page.addInitScript(()=>{const Original=window.Audio; window.__speedAudios=[]; window.Audio=function(...args){const a=new Original(...args); window.__speedAudios.push(a);return a;};window.Audio.prototype=Original.prototype;});
   await page.goto('about:blank');
-  await page.goto('http://127.0.0.1:8765/#/12001/bibliografia/teorico-practico/ficha_de_clase_parmenides_1_20_08_26.md');
+  await page.goto('http://127.0.0.1:8765/#/12001/bibliografia/teorico-practico/FICHA_parmenides_1_20_08_26.md');
   await page.locator('#read-aloud-toggle:not([disabled])').waitFor();
   await page.locator('#read-aloud-toggle').click();
   await page.waitForFunction(()=>window.__speedAudios.at(-1)?.readyState>=1);

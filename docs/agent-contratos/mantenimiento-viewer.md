@@ -6,7 +6,7 @@ Este contrato consolida los cambios de organización, comentarios, autores, audi
 
 | Área | Comportamiento que debe persistir | Implementación/datos y referencia |
 | --- | --- | --- |
-| HOME | Retomar con título grande/negrita; fichas, anotaciones y calendario apilados a ancho completo. Navegación administrativa no reemplaza la lectura retomable. | `viewer/home.py`, `static/organization_ui.js`, `static/screens.css`; [calidad](viewer-calidad.md) |
+| HOME | Retomar con título grande/negrita; fichas, anotaciones y calendario apilados a ancho completo. El calendario termina en la semana que contiene la última actividad registrada, sin semanas posteriores vacías. Navegación administrativa no reemplaza la lectura retomable. | `viewer/home.py`, `static/organization_ui.js`, `static/screens.css`; [calidad](viewer-calidad.md) |
 | Parcial activo | Elección explícita por materia en HOME o «Usar como parcial activo» en Exámenes; navegar otra instancia no la cambia. Default cronológico si no hay elección válida. | `localStorage` → `uba-active-exam:<repo>`; `organization_ui.js` |
 | Progreso | Separar cobertura de lecturas y resultados de práctica. No atribuir práctica al parcial sin evidencia ni fabricar porcentajes sin alcance confirmado. Historial de diez intentos por página, notas ausentes conservadas. | `static/progress_model.js`, `learning.py`; [aprendizaje](aprendizaje.md), [lecturas](lecturas-parcial.md) |
 | TODO | Todas las tareas/completadas visibles, sin botón fijo ni bloque de otras tareas colapsado; contenedor sin borde. Prioridades manuales en HOME, hasta tres por materia. Conservar descripciones/sublistas y enlaces a Dudas. | `static/task_ui.js`, `task_context.py`; TODO de cada repo y metadata personal |
