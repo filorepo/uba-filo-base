@@ -179,6 +179,23 @@ def demote_headings(text: str, menu_title: str = "") -> str:
     return "\n".join(out).strip()
 
 
+def remove_simplify_selection_echo(text: str, selection: str, item_id: str) -> str:
+    """Keep the rewrite, but remove prompt scaffolding echoed by Simplificar."""
+    if item_id != "simplificar":
+        return text
+    marker = re.compile(r"(?im)^\s*(?:#{1,6}\s*)?Texto seleccionado\s*:?\s*$")
+    match = marker.search(text or "")
+    if not match:
+        return text
+    tail = (text[match.end():] or "").strip()
+    selected = (selection or "").strip()
+    if selected and selected not in tail and not re.search(
+        r"(?im)^\s*(?:#{1,6}\s*)?Contexto del documento abierto\s*:", tail
+    ):
+        return text
+    return text[: match.start()].rstrip()
+
+
 def compose_user_prompt(
     template: str, selection: str, source_block: str = ""
 ) -> str:
@@ -609,6 +626,7 @@ def generate_markdown(
             raw=generated["markdown"]; concept_map=validate_map(generated["concept_map"])
         else: raw = _call_openai(system, user)
         markdown = raw.strip() if chosen["id"] == "traducir" else demote_headings(raw, chosen["title"])
+        markdown = remove_simplify_selection_echo(markdown, selection, chosen["id"])
         markdown=resolve_output(markdown,references)
     except (RuntimeError, ValueError, KeyError) as exc:
         return {"error": str(exc)}

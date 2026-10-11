@@ -7,7 +7,7 @@ Primera capa operativa del análisis pedagógico: sesiones sugeridas, mapa tema 
 - HOME propone una sesión acotada al tiempo disponible. PROGRESO muestra cobertura orientativa del programa, sin convertir notas antiguas en dominio ni mezclar oral/escrito/taller/Lógica.
 - La práctica registra tiempo, confianza, ayuda y versiones. Ofrece pista y reintentos vinculados, sin sobrescribir la respuesta original.
 - La evaluación recibe fuentes recuperadas a lo largo de los documentos. Los errores conceptuales/argumentativos requieren citas comprobables; evidencia insuficiente produce nota nula, no cero. Coincidencia textual no equivale a validación de interpretación.
-- Super Guía permite responder por escrito u oralmente; la transcripción puede corregirse antes de enviar. Avisos de vigencia sin regeneración automática.
+- Evaluar permite responder por escrito u oralmente; la transcripción puede corregirse antes de enviar. Avisos de vigencia sin regeneración automática.
 - Referencias humanas separadas de la IA; pares y discrepancia media visibles, con anclas acotadas para evaluaciones siguientes. No se inventaron devoluciones docentes.
 - Lógica dispone de un verificador proposicional clásico determinista con contraejemplos. Primer orden y deducción natural quedan fuera de su alcance.
 - Configuración, esquema, APIs y mantenimiento en el [contrato de aprendizaje](../agent-contratos/aprendizaje.md) y [`prompts/learning.json`](../../prompts/learning.json).
@@ -15,7 +15,7 @@ Primera capa operativa del análisis pedagógico: sesiones sugeridas, mapa tema 
 ## Verificación
 
 - 49 pruebas Python y 11 JavaScript, con directorios temporales y respuestas IA simuladas: correctas.
-- 19 comprobaciones de navegador del flujo de aprendizaje: sesiones, modalidades, pistas, reparación, Super Guía oral, revisión de transcripción, liberación de micrófono, Lógica, matriz y ancho móvil.
+- 19 comprobaciones de navegador del flujo de aprendizaje: sesiones, modalidades, pistas, reparación, Evaluar oral, revisión de transcripción, liberación de micrófono, Lógica, matriz y ancho móvil.
 - 17 comprobaciones de regresión del viewer: foco, rutas, audio cacheado, saltos entre partes, scroll manual, conceptos, zen y móvil.
 - Sin llamadas pagas de generación ni modificación del historial académico real. El audio de regresión usa partes y alineaciones existentes.
 - Auditoría de material: cero JSON inválidos y cero anotaciones huérfanas. Persisten cinco referencias rotas preexistentes: una imagen OCR de Parménides, dos enlaces a capítulo de Gamut y dos rutas a Ion. No se modificaron como parte de esta entrega.

@@ -1,4 +1,4 @@
-/* Socrates voice companion. The personal API key never enters the browser. */
+/* Conversar voice companion. The personal API key never enters the browser. */
 (() => {
   'use strict';
   const viewport=document.getElementById('viewport');
@@ -21,7 +21,7 @@
   document.getElementById('philosopher-voice-style').value=preferences.style;
   function describeMode(){document.getElementById('philosopher-mode-description').textContent={
     subtitles:'Hasta dos líneas, con palabras sincronizadas con la voz y tiempo de lectura antes de cambiar la frase.',
-    none:'La voz empieza sin esperar los subtítulos. Podés interrumpir a Sócrates hablando para hacer otra pregunta. No se muestra texto.',
+    none:'La voz empieza sin esperar los subtítulos. Podés interrumpir a Conversar hablando para hacer otra pregunta. No se muestra texto.',
     word:'Se muestra únicamente la última palabra pronunciada, reemplazándola al llegar la siguiente. Usa la misma sincronización que las frases.'
   }[preferences.mode];}
   describeMode();
@@ -36,18 +36,18 @@
   settingsForm.addEventListener('change',()=>settingsForm.dispatchEvent(new Event('input')));
   document.addEventListener('DOMContentLoaded',()=>{for(const field of ['mode','voice','speed'])window.ViewerSelects?.enhance(document.getElementById('philosopher-'+field));});
   const host=document.createElement('section');
-  host.id='philosopher';host.className='philosopher';host.hidden=true;host.dataset.readerUi='philosopher';host.setAttribute('aria-label','Modo filosófico: Sócrates');
+  host.id='philosopher';host.className='philosopher';host.hidden=true;host.dataset.readerUi='philosopher';host.setAttribute('aria-label','Conversar');
   host.innerHTML=`<canvas id="philosopher-border" aria-hidden="true"></canvas>
     <div class="philosopher-controls">
       <span id="philosopher-status" role="status" aria-live="polite"></span>
-      <button id="philosopher-sound" type="button" class="icon-btn" aria-label="Escuchar a Sócrates" hidden>${window.ViewerIcons.icon("sound-high")}</button>
+      <button id="philosopher-sound" type="button" class="icon-btn" aria-label="Escuchar Conversar" hidden>${window.ViewerIcons.icon("sound-high")}</button>
       <button id="philosopher-mute" type="button" class="icon-btn" aria-label="Silenciar micrófono" aria-pressed="false">${window.ViewerIcons.icon("microphone")}</button>
       <button id="philosopher-close" type="button" class="icon-btn" aria-label="Cerrar modo filosófico">${window.ViewerIcons.icon("xmark")}</button>
     </div>`;
   document.body.append(host);
   const subtitles=document.createElement('div');
   subtitles.id='philosopher-subtitles';subtitles.className='philosopher-subtitles';subtitles.hidden=true;subtitles.dataset.readerUi='philosopher-subtitles';
-  subtitles.setAttribute('role','status');subtitles.setAttribute('aria-live','off');subtitles.setAttribute('aria-label','Subtítulos de Sócrates');
+  subtitles.setAttribute('role','status');subtitles.setAttribute('aria-live','off');subtitles.setAttribute('aria-label','Subtítulos de Conversar');
   document.body.append(subtitles);
   const get=id=>document.getElementById('philosopher-'+id);
   const border=get('border'),borderMask=document.createElement('canvas');let borderFrame=0,cueContext=null;
@@ -123,14 +123,14 @@
   }
   const text=node=>{
     const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let value='';
-    while(walker.nextNode())if(!walker.currentNode.parentElement?.closest('[data-reader-ui],[data-concept-ui],.katex-html,script,style'))value+=walker.currentNode.data;
+    while(walker.nextNode())if(!walker.currentNode.parentElement?.closest('[data-reader-ui]:not([data-reader-ui="comments"]),[data-concept-ui],.comments-summary-quote,.katex-html,script,style'))value+=walker.currentNode.data;
     return value.replace(/\s+/g,' ').trim();
   };
-  function available(){return Boolean(context?.reader?.isConnected&&!window.CommentsView?.isEnabled());}
+  function available(){return Boolean(context?.reader?.isConnected);}
   function sync(){
     toggle.disabled=!available();toggle.setAttribute('aria-pressed',String(Boolean(session)));
-    toggle.title=session?'Cerrar modo filosófico (`)':'Conversar con Sócrates (`)';
-    toggle.setAttribute('aria-label',session?'Cerrar modo filosófico':'Activar modo filosófico: Sócrates');
+    toggle.title=session?'Cerrar conversación':'Conversar';
+    toggle.setAttribute('aria-label',session?'Cerrar conversación':'Conversar');
     get('mute').disabled=!session?.ready;
   }
   function status(label,state='listening'){const node=get('status');if(node.textContent!==label)node.textContent=label;if(host.dataset.state!==state)host.dataset.state=state;}
@@ -196,17 +196,25 @@
   function rebuild(){
     blocks=[];if(!available())return;
     let page=null, outline={};
-    const selector='h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table';
+    const commentsOnly=Boolean(context.reader.querySelector('.comments-summary'));
+    const selector=commentsOnly?'.comments-summary-segment > div':'h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table';
     for(const node of context.reader.querySelectorAll(selector)){
-      if(node.closest('[data-reader-ui],[data-concept-ui],[hidden],details:not([open])'))continue;
+      if(commentsOnly ? !node.closest('.comments-summary-segment') : node.closest('[data-reader-ui],[data-concept-ui]'))continue;
+      if(node.closest('[hidden],details:not([open])'))continue;
       const parent=node.parentElement?.closest(selector);if(parent&&context.reader.contains(parent))continue;
+      if(commentsOnly){
+        const segment=node.closest('.comments-summary-segment');
+        const anchor=segment?.querySelector('.comments-summary-quote')?.textContent?.replace(/\s+/g,' ').trim() || text(node);
+        if(anchor)blocks.push({node,page:null,section:'',sourceAnchor:anchor});
+        continue;
+      }
       if(node.matches('.ocr-page')){const number=parseInt(node.textContent,10);if(Number.isFinite(number))page=number;continue;}
       if(/^H[1-6]$/.test(node.tagName)){const level=Number(node.tagName[1]);outline=Object.fromEntries(Object.entries(outline).filter(([key])=>Number(key)<level));outline[level]=text(node);}
       blocks.push({node,page,section:Object.values(outline).join(' › ')});
     }
   }
   function capture(){
-    if(!available())throw Error('Abrí un libro Markdown para conversar con Sócrates.');
+    if(!available())throw Error('Abrí un libro Markdown para usar Conversar.');
     if(!blocks.length)rebuild();if(!blocks.length)throw Error('No hay un pasaje de texto disponible.');
     const vp=viewport.getBoundingClientRect(),focus=vp.top+Math.min(160,vp.height*.22);
     let lo=0,hi=blocks.length;
@@ -217,7 +225,7 @@
       selection=selected.toString().slice(0,4000);const element=selected.anchorNode.nodeType===Node.ELEMENT_NODE?selected.anchorNode:selected.anchorNode.parentElement;
       const selectedIndex=blocks.findIndex(block=>block.node===element||block.node.contains(element));if(selectedIndex>=0)index=selectedIndex;
     }
-    const block=blocks[index];let anchor=text(block.node);
+    const block=blocks[index];let anchor=block.sourceAnchor||text(block.node);
     if(anchor.length>2000){
       const rect=block.node.getBoundingClientRect(),x=Math.max(vp.left+10,Math.min(vp.right-10,rect.left+80));
       const caret=document.caretRangeFromPoint?.(x,focus);
@@ -251,16 +259,16 @@
   }
   function stop(withCue=false){const old=session;session=null;clearTimeout(scrollTimer);if(old){if(withCue)cue(false);release(old);}host.hidden=true;sync();}
   function fail(s,error){
-    if(session!==s)return;session=null;release(s);status(error.name==='NotAllowedError'?'Permití el micrófono y volvé a activar Sócrates desde el header.':error.message||'Se perdió la conversación. Volvé a activarla desde el header.','error');
+    if(session!==s)return;session=null;release(s);const message=error.name==='NotAllowedError'?'Permití el micrófono y volvé a activar Conversar desde el header.':(error.message||'Se perdió la conversación. Volvé a activarla desde el header.').replace(/Sócrates|Socrates/g,'Conversar');status(message,'error');
     host.hidden=false;sync();
   }
   function watchTurn(s,delay=45000){
     clearTimeout(s.turnWatchdog);
-    s.turnWatchdog=setTimeout(()=>{if(session!==s||!s.responding)return;if(s.voice.paused){watchTurn(s,delay);return;}fail(s,Error('Sócrates no pudo completar la voz a tiempo. Volvé a activarlo y repetí la pregunta.'));},delay);
+    s.turnWatchdog=setTimeout(()=>{if(session!==s||!s.responding)return;if(s.voice.paused){watchTurn(s,delay);return;}fail(s,Error('Conversar no pudo completar la voz a tiempo. Volvé a activarlo y repetí la pregunta.'));},delay);
   }
   function requestResponse(s){
     s.mode=preferences.mode;s.responding=true;microphone(s);watchTurn(s);status('Σκέφτομαι…','thinking');
-    if(!send(s,{type:'response.create'}))fail(s,Error('La conexión de Sócrates no está lista. Volvé a activarlo.'));
+    if(!send(s,{type:'response.create'}))fail(s,Error('La conexión de Conversar no está lista. Volvé a activarlo.'));
   }
   function interruptResponse(s){
     const id=s.subtitleResponseId;
@@ -322,20 +330,20 @@
       case 'output_audio_buffer.stopped':s.voice.finish();break;
       case 'output_audio_buffer.cleared':s.voice.cancel();clearSubtitles(s);s.responding=false;clearTimeout(s.turnWatchdog);microphone(s);break;
       case 'response.done':
-        if(data.response?.status==='incomplete'){fail(s,Error(data.response.status_details?.reason==='max_output_tokens'?'La voz alcanzó el límite de la respuesta. Volvé a activar Sócrates y pedí una explicación más breve.':'OpenAI no completó la respuesta. Volvé a activar Sócrates.'));return;}
-        if(data.response?.status==='failed'){fail(s,Error('OpenAI no pudo generar la respuesta. Reactivá Sócrates desde el header.'));return;}
-        if(data.response?.status==='cancelled'){fail(s,Error('La respuesta fue cancelada antes de terminar. Volvé a activar Sócrates.'));return;}
+        if(data.response?.status==='incomplete'){fail(s,Error(data.response.status_details?.reason==='max_output_tokens'?'La voz alcanzó el límite de la respuesta. Volvé a activar Conversar y pedí una explicación más breve.':'OpenAI no completó la respuesta. Volvé a activar Conversar.'));return;}
+        if(data.response?.status==='failed'){fail(s,Error('OpenAI no pudo generar la respuesta. Reactivá Conversar desde el header.'));return;}
+        if(data.response?.status==='cancelled'){fail(s,Error('La respuesta fue cancelada antes de terminar. Volvé a activar Conversar.'));return;}
         {const calls=(data.response?.output||[]).filter(item=>item.type==='function_call');
           if(calls.length){
-            if((s.toolRounds=(s.toolRounds||0)+1)>3){fail(s,Error('Sócrates no pudo resolver la búsqueda en el libro. Volvé a preguntar con una referencia más concreta.'));return;}
+            if((s.toolRounds=(s.toolRounds||0)+1)>3){fail(s,Error('Conversar no pudo resolver la búsqueda en el libro. Volvé a preguntar con una referencia más concreta.'));return;}
             for(const item of calls)void tool(s,item);
-          }else if(!s.hasResponseAudio){fail(s,Error('Sócrates terminó el turno sin generar voz. Volvé a activarlo y repetí la pregunta.'));return;}
+          }else if(!s.hasResponseAudio){fail(s,Error('Conversar terminó el turno sin generar voz. Volvé a activarlo y repetí la pregunta.'));return;}
         }
 
         break;
       case 'error':
         if(data.error?.code==='response_cancel_not_active'||(s.truncateEventId&&data.error?.event_id===s.truncateEventId))return;
-        fail(s,Error('La conversación encontró un error de OpenAI. Reactivá Sócrates desde el header.'));break;
+        fail(s,Error('La conversación encontró un error de OpenAI. Reactivá Conversar desde el header.'));break;
     }
   }
   async function start(){
@@ -348,7 +356,7 @@
       s.voice=new window.PhilosopherVoice({mode:s.mode,
         align:(body,signal)=>api('align',{...body,session_id:s.id},s,signal),
         onCaption:words=>showSubtitles(s,words),
-        onState:state=>{if(session===s&&!s.speaking){if((state==='speaking'||state==='uncaptioned')&&!s.playbackStarted){s.playbackStarted=true;watchTurn(s,180000);}status(state==='speaking'?(s.mode==='none'?'Habla · podés interrumpir':'Sócrates habla…'):state==='uncaptioned'?'Sócrates habla (sin subtítulos)':s.hasResponseAudio?'Preparando voz…':'Σκέφτομαι…',state==='speaking'?'speaking':'thinking');}},
+        onState:state=>{if(session===s&&!s.speaking){if((state==='speaking'||state==='uncaptioned')&&!s.playbackStarted){s.playbackStarted=true;watchTurn(s,180000);}status(state==='speaking'?(s.mode==='none'?'Habla · podés interrumpir':'Conversar habla…'):state==='uncaptioned'?'Conversar habla (sin subtítulos)':s.hasResponseAudio?'Preparando voz…':'Σκέφτομαι…',state==='speaking'?'speaking':'thinking');}},
         onEnd:()=>{if(session!==s)return;s.responding=false;clearTimeout(s.turnWatchdog);microphone(s);},
         onError:error=>fail(s,error)
       });

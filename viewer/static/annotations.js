@@ -97,7 +97,7 @@
   function isUi(el) {
     if (!el || !el.closest) return false;
     return Boolean(
-      el.closest("#author-popup, #author-overlay, #ann-menu, #ann-hover, #ann-comment-overlay, #ann-concept-overlay, #ann-concept-list-overlay, #ann-edit-overlay, #ann-generate-menu, #ann-generate-overlay, [data-concept-ui], [data-reader-ui]")
+      el.closest("#author-popup, #author-overlay, #ann-menu, #ann-hover, #ann-comment-overlay, #ann-concept-overlay, #ann-concept-list-overlay, #ann-edit-overlay, #ann-generate-menu, #ann-generate-overlay, [data-concept-ui], [data-reader-ui]:not([data-reader-ui=\"comments\"])")
     );
   }
 
@@ -123,7 +123,7 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const parent = node.parentElement;
-        return parent && parent.closest("[data-concept-ui], [data-reader-ui]")
+        return parent && parent.closest("[data-concept-ui], [data-reader-ui]:not([data-reader-ui=\"comments\"])")
           ? NodeFilter.FILTER_REJECT
           : NodeFilter.FILTER_ACCEPT;
       },
@@ -382,7 +382,11 @@
     }
     const captured = captureRange(state.reader, range);
     if (!captured) return null;
-    return { range, ...captured };
+    const segment = commentsContent && (range.startContainer.parentElement || range.startContainer)
+      .closest?.(".comments-summary-segment");
+    const inCommentQuote = (range.startContainer.parentElement || range.startContainer)
+      .closest?.(".comments-summary-quote");
+    return { range, ...captured, parent_id: segment && !inCommentQuote ? segment.dataset.annId : undefined };
   }
 
   function showMenuForSelection() {
@@ -408,6 +412,7 @@
     state.pending.fullHighlightId = affected.length === 1 ? affected[0].id : null;
     if (full) full.hidden = !state.pending.fullHighlightId;
     if (els.highlightBtn) els.highlightBtn.hidden = Boolean(existing);
+    if (els.commentBtn) els.commentBtn.hidden = false;
     if (els.generateBtn) els.generateBtn.hidden = state.prompts.length === 0;
     hideGenerateMenu();
     placeFixed(els.menu, captured.range);
@@ -1335,6 +1340,7 @@
       quote: pending.quote,
       prefix: pending.prefix,
       suffix: pending.suffix,
+      ...(pending.parent_id ? {parent_id: pending.parent_id} : {}),
       created: nowIso(),
       updated: nowIso(),
     };
@@ -1361,7 +1367,9 @@
       mark.replaceWith(...mark.childNodes);
     });
     for (const parent of parents) if (parent.isConnected) parent.normalize();
-    applyAll(state.reader, state.annotations);
+    applyAll(state.reader, commentsContent
+      ? commentViewAnnotations()
+      : state.annotations.filter((ann) => !isNestedComment(ann)));
     document.dispatchEvent(new CustomEvent("viewer:annotations-ready",{detail:{reader:state.reader}}));
   }
 
@@ -1409,6 +1417,7 @@
       comment: els.input.value, created: existing?.created || nowIso(), updated: nowIso(),
       provenance: existing?.provenance || pending.provenance || {kind: "user"},
       concept_map:state.draftMap, media:state.draftMedia || [],
+      ...(existing?.parent_id || pending.parent_id ? {parent_id: existing?.parent_id || pending.parent_id} : {}),
     };
     state.annotations = previous.filter(a=>a.id!==ann.id).map(a=>ann.pinned && a.type === "comment" ? {...a,pinned:false}:a).concat(ann);
     if (els.saveBtn) { els.saveBtn.disabled = true; els.saveBtn.textContent="Guardando…"; }
@@ -1507,6 +1516,7 @@
       quote: pending.quote,
       prefix: pending.prefix,
       suffix: pending.suffix,
+      ...(pending.parent_id ? {parent_id: pending.parent_id} : {}),
       concept: text,
       created: nowIso(),
       updated: nowIso(),
@@ -1565,6 +1575,7 @@
   let commentsScroll = 0;
   let commentsReady = false;
   let commentsInitialScroll = 0;
+  let commentsSourceText = "";
   let commentsEntries = [];
   let commentsFilter = "";
   const commentsPositions = new Map();
@@ -1583,6 +1594,20 @@
     const key = commentsPositionKey();
     if (commentsPositions.has(key)) return commentsPositions.get(key);
     try { return Math.max(0, Number(sessionStorage.getItem(key)) || 0); } catch { return 0; }
+  }
+
+  function isNestedComment(ann) {
+    return ann?.type === "comment" && Boolean(ann.parent_id)
+      && state.annotations.some((candidate) => candidate.type === "comment" && candidate.id === ann.parent_id);
+  }
+
+  function commentViewAnnotations() {
+    return state.annotations.filter((ann) => (
+      ann.type !== "comment" && (
+        Boolean(ann.parent_id) ||
+        (commentsSourceText && findQuoteOffset(commentsSourceText, ann.quote, ann.prefix, ann.suffix) == null)
+      )
+    ));
   }
 
   function syncCommentsToggle() {
@@ -1658,6 +1683,7 @@
       const empty=document.createElement("p"); empty.textContent="No hay comentarios para esta vista. Presioná 8 para volver al texto."; summary.append(empty);
     }
     reader.replaceChildren(summary);
+    applyAll(reader, commentViewAnnotations());
     window.ViewerSelects?.enhance(filter);
     window.ReadAloud?.setContext(state.repoId, state.path, "comments", commentsFilter ? "Quitá el filtro para escuchar todos los comentarios" : "", commentsEntries.map(({ann})=>ann.id));
   }
@@ -1674,7 +1700,8 @@
       setConceptMode(false);
       window.ReadAloud?.stop();
       const text = buildTextMap(reader).text;
-      commentsEntries = window.AnnotationModel.ordered(text, state.annotations);
+      commentsSourceText = text;
+      commentsEntries = window.AnnotationModel.ordered(text, state.annotations.filter((ann) => !isNestedComment(ann)));
       try { commentsFilter = sessionStorage.getItem(commentsPositionKey()+":filter") || ""; } catch { commentsFilter = ""; }
       commentsContent = document.createDocumentFragment();
       while (reader.firstChild) commentsContent.append(reader.firstChild);
@@ -1691,6 +1718,7 @@
       const navigated = Math.abs(viewport.scrollTop - commentsInitialScroll) > 1;
       reader.replaceChildren(commentsContent);
       commentsContent = null;
+      commentsSourceText = "";
       viewport.scrollTop = commentsScroll;
       if (alignComment && commentId && navigated) {
         const group = commentById(commentId)?.group_id;
@@ -1745,7 +1773,7 @@
       if (state.reader !== reader) return;
       state.annotations = data.annotations || [];
       state.revision = data.revision;
-      applyAll(reader, state.annotations);
+      applyAll(reader, state.annotations.filter((ann) => !isNestedComment(ann)));
       document.dispatchEvent(new CustomEvent("viewer:annotations-ready",{detail:{reader}}));
       commentsReady = true;
       window.TaskUI?.ready(reader,repoId,path,state.annotations,showHover);
@@ -1897,8 +1925,6 @@
         }
       });
     }
-    const reviewButton=document.createElement('button');reviewButton.type='button';reviewButton.id='ann-hover-review';reviewButton.textContent='Repasar / practicar';document.getElementById('ann-hover-task')?.parentElement.append(reviewButton);
-    reviewButton.onclick=()=>{const ann=commentById(state.hoverId);if(ann)window.ContextReviewUI?.open({repoId:state.repoId,path:state.path,ann});hideHover();};
     document.getElementById('ann-hover-task')?.addEventListener('click',()=>{const ann=commentById(state.hoverId);if(ann)window.TaskUI?.capture({repoId:state.repoId,path:state.path,ann});hideHover();});
     document.getElementById("ann-hover-add")?.addEventListener("click", () => {
       const ann = commentById(state.hoverId);

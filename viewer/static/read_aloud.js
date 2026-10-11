@@ -81,6 +81,8 @@
     ui.status.textContent = message;
     ui.status.hidden = !message;
     ui.status.classList.toggle("is-error", error);
+    ui.status.classList.toggle("is-loading", Boolean(message) && !error && /Preparando audio/.test(message));
+    ui.status.setAttribute("role", error ? "alert" : "status");
   }
 
   function format(seconds) {
@@ -94,9 +96,15 @@
 
   function sync() {
     const s = session, active = Boolean(s), playing = Boolean(s?.audio && !s.audio.paused && !s.audio.ended);
+    const loadingIcon = ui.toggle?.querySelector('.iconoir-icon');
+    const loading = Boolean(s?.loading);
+    if (loadingIcon) {
+      loadingIcon.classList.toggle('iconoir-refresh-circle', loading);
+      loadingIcon.classList.toggle('iconoir-sound-high', !loading);
+    }
     ui.toggle.disabled = !context || Boolean(context.disabledReason);
     ui.toggle.setAttribute("aria-pressed", String(active));
-    ui.toggle.classList.toggle("is-loading", Boolean(s?.loading));
+    ui.toggle.classList.toggle("is-loading", loading);
     ui.toggle.title = context?.disabledReason || (active ? "Detener y ocultar lectura" : context?.mode === "comments" ? "Leer comentarios en voz alta (voz IA)" : "Leer texto en voz alta (voz IA)");
     ui.toggle.setAttribute("aria-label", ui.toggle.title);
     ui.player.hidden = !active;
@@ -153,18 +161,22 @@
     const wordCenter = rect.top + rect.height / 2;
     if (!force) {
       if (wordCenter >= top + (bottom - top) * 0.7) s.scrollPending = true;
-      // Comments often contain lists/tables or long blocks without periods.
-      // Keep the spoken line above the player even without a sentence boundary.
-      const lastVisibleLine = s.context?.mode === "comments" && wordCenter >= bottom - rect.height;
+      // Quotes, lists and long paragraphs can reach the player without a
+      // sentence-ending period. Once the current word is on the last usable
+      // line, wait for that word to finish and use the block boundary as a
+      // safe fallback for every reading mode.
+      const lastVisibleLine = wordCenter >= bottom - rect.height;
       const boundaryEnd = lastVisibleLine ? s.followWordEnd : s.followPointEnd;
       if (!s.scrollPending || boundaryEnd == null || s.audio.currentTime < boundaryEnd) return;
-      if (s.scrolledPoint === s.followPoint || performance.now() < (s.scrollUntil || 0)) return;
+      // The spoken point is the idempotency guard. A fixed time lock is not
+      // reliable under browser zoom or long smooth-scroll animations: it can
+      // suppress a new point even after the current word reaches the player.
+      if (s.scrolledPoint === s.followPoint) return;
     }
     const delta = wordCenter - center;
     if (Math.abs(delta) < 0.01) return;
     s.scrollPending = false;
     s.scrolledPoint = s.followPoint;
-    s.scrollUntil = performance.now() + 900;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     viewport.scrollTo({ top: Math.max(0, viewport.scrollTop + delta), behavior: force || reduced ? "instant" : "smooth" });
   }
@@ -255,7 +267,7 @@
     detachAudio(s); clearHighlight();
     s.part = part; s.loading = true;
     s.practiceEligible = offset === 0;
-    status("Preparando lectura…"); sync();
+    status("Preparando audio…"); sync();
     const current = () => session === s && s.operation === operation;
     try {
       const data = await fetchPart(s, part);
@@ -363,8 +375,8 @@
     const s = {context:{...context}, reader, abort:new AbortController(), operation:0,
       parts:new Map(), urls:[], durations:[], estimates:[], partWords:[], wordStarts:[], expected:[],
       part:0, audio:null, timing:null, loading:true, intent:true, follow:true, dirty:true,
-      lastTick:0, scrollUntil:0, preview:null, pendingTarget:null, practiced:new Set(), practiceHold:null};
-    session = s; sync(); status("Preparando lectura…");
+      lastTick:0, preview:null, pendingTarget:null, practiced:new Set(), practiceHold:null};
+    session = s; sync(); status("Preparando audio…");
     fetch(`/api/training?repo=${encodeURIComponent(s.context.repoId)}`, {signal:s.abort.signal}).then(responseJson).then(data => {
       const frequency = data.config?.audio?.default_every_parts;
       if (session === s && !s.practiceFrequencyChanged && [1,2,3,4,5].includes(frequency)) ui.practiceFrequency.value=String(frequency);
@@ -386,8 +398,11 @@
       const choice=options.choice || await window.AudioSettings.resolveSelection(s.context,s.abort.signal,options.forceOptions===true);
       if(session!==s)return;
       if(!choice){stop();status();return;}
+      // The server is authoritative for the comment projection when loading an
+      // existing generation. Sending the client-side ordering here can reject
+      // valid cached audio after a projection normalization.
       const manifest = choice.parts_text?choice:await fetch("/api/read-aloud", {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({repo:s.context.repoId,path:s.context.path,mode:s.context.mode || "text", comment_ids:s.context.commentIds,generation_id:choice.generation_id}), signal:s.abort.signal}).then(responseJson);
+        body:JSON.stringify({repo:s.context.repoId,path:s.context.path,mode:s.context.mode || "text",generation_id:choice.generation_id}), signal:s.abort.signal}).then(responseJson);
       if (session !== s) return;
       void refreshCache();
       if (s.context.mode === "comments" && manifest.mode !== "comments") {

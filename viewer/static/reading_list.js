@@ -41,7 +41,7 @@
           const value=select.value; select.disabled=true;
           const trigger=select.parentElement.querySelector('.repo-trigger'); if(trigger) trigger.disabled=true;
           message.textContent='Guardando…';
-          try { await api('/api/reading-progress',{repo,path:item.path,...(scoped?{item_id:item.item_id,tag:data.tag}:{}),[key]:value}); saved[key]=value; if(key==='state')window.StudyActivity?.stateChanged({repoId:repo,path:item.path},value);paint(); message.textContent='Guardado'; }
+          try { await api('/api/reading-progress',{repo,path:item.path,...(scoped?{item_id:item.item_id,tag:data.tag}:{}),[key]:value}); saved[key]=value; if(key==='state'){window.StudyActivity?.stateChanged({repoId:repo,path:item.path},value);window.dispatchEvent(new CustomEvent('viewer:reading-progress-changed',{detail:{repo,path:item.path,tag:data.tag}}));}paint(); message.textContent='Guardado'; }
           catch(error) { select.value=saved[key]; select.dispatchEvent(new Event('reading:sync')); message.textContent=error.message; }
           finally { select.disabled=false; if(trigger) trigger.disabled=false; }
         });

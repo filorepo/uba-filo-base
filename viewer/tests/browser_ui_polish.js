@@ -60,10 +60,10 @@ async (page) => {
     await page.locator('.todo-inline-danger').first().waitFor();
     await page.locator('.todo-inline-danger').first().hover();
     check(await page.locator('.todo-inline-danger').first().evaluate(el => getComputedStyle(el).color === 'rgb(143, 21, 21)' && getComputedStyle(el).backgroundColor === 'rgb(253, 236, 234)'), 'Borrar mantiene contraste al hover oscuro');
-    await page.goto('http://127.0.0.1:8765/#/12001/__super_guia__');
-    await page.locator('#super-guide-regenerate').waitFor();
-    check(await page.locator('#super-guide-regenerate svg').count() === 1, 'Regenerar conserva flecha vectorial al montar guía');
-    check(await page.locator('#super-guide-regenerate').evaluate(el => getComputedStyle(el).alignItems === 'center' && el.querySelector('svg').getBoundingClientRect().width === 23), 'Flecha grande y centrada');
+    await page.goto('http://127.0.0.1:8765/#/12001/__evaluar__');
+    await page.locator('#evaluate-config').waitFor();
+    check(await page.locator('#evaluate-level').count() === 1, 'EVALUAR muestra el selector de dificultad');
+    check(await page.locator('[name=evaluate-mode]').count() === 2, 'EVALUAR ofrece modalidad escrita y oral');
     check(errors.length === 0, 'Sin errores JavaScript');
     return {checks};
   } catch(e) { return {checks, failure:e.message, errors}; }

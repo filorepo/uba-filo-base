@@ -7,7 +7,7 @@
   function unwrap(reader){reader.querySelectorAll('span.syn-author').forEach(span=>{span.replaceWith(...span.childNodes);});}
   function apply(){
     const reader=context?.reader;if(!reader?.isConnected||context.comments)return;
-    if(!/^(bibliografia|resumenes|super_guia)\//.test(context.path||'')&&!/^cursada\/.+\/.+\.md$/.test(context.path||'')){unwrap(reader);reader.querySelector('.reader-authors')?.remove();return;}
+    if(!/^(bibliografia|resumenes|evaluar)\//.test(context.path||'')&&!/^cursada\/.+\/.+\.md$/.test(context.path||'')){unwrap(reader);reader.querySelector('.reader-authors')?.remove();return;}
     unwrap(reader);
     const blocks=new Map(),walker=document.createTreeWalker(reader,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()){

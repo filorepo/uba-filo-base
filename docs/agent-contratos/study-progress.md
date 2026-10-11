@@ -21,7 +21,7 @@ La configuración contiene:
 - `exam_calibration`: registro breve de exámenes revisados y patrones observados, que permite perfeccionar el prompt sin hardcodear consignas;
 - `generation.system` / `generation.prompt`: creación de una pregunta y respuesta ideal interna;
 - `evaluation.system` / `evaluation.prompt` / `evaluation.rubric`: corrección rigurosa, proporcional y realista de 1 a 10.
-- `oral.transcription_model` / `oral.transcription_prompt`: modelo y vocabulario orientativo para transcribir respuestas habladas desde la Super Guía;
+- `oral.transcription_model` / `oral.transcription_prompt`: modelo y vocabulario orientativo para transcribir respuestas habladas desde la Evaluar;
 - `oral.evaluation_instruction`: criterio específico para corregir la transcripción sin atribuirle al estudiante errores plausibles del reconocimiento de voz.
 
 Placeholders de generación: `{course}`, `{complexity}`, `{complexity_description}`, `{complexity_instruction}`, `{focus}`, `{program_path}`, `{program}`, `{source_path}`, `{source}`, `{example_exam_paths}`, `{example_exams}`, `{exam_calibration}`, `{recent_questions}`.
@@ -65,7 +65,7 @@ El programa conserva prioridad temática: un examen histórico no habilita por s
 
 Una pregunta se guarda primero con `status: pending`. Al evaluar, el mismo registro recibe respuesta, puntaje entero 1–10 (o `null` si la evidencia es insuficiente), review, aciertos, omisiones y orientación de corrección. La respuesta ideal no se muestra antes de la entrega. Cada reintento crea otro registro y mantiene vínculo con el original; guardar condiciones, referencias/versiones y evidencia según el contrato de aprendizaje.
 
-Las respuestas orales iniciadas desde la Super Guía siguen exactamente el mismo esquema. El servidor busca la consigna en `.meta/super_guia.json`, usa la respuesta de la guía como respuesta ideal, fija `default_complexity` —por convención **Nivel parcial**— y persiste `answer_mode: "oral"`, `origin: "super_guia"`, el tema y el índice de pregunta. El audio se envía a OpenAI para transcripción pero no se guarda; en el historial queda únicamente el texto transcripto y su evaluación.
+Las respuestas orales iniciadas desde EVALUAR siguen exactamente el mismo esquema que la práctica oral. La pregunta se genera para el parcial y dificultad elegidos; el audio se envía a OpenAI para transcripción pero no se guarda. En el historial quedan únicamente el texto revisado, las condiciones y la evaluación.
 
 Cuando `answer_mode` es `oral`, el backend agrega obligatoriamente `oral.evaluation_instruction` al prompt de evaluación. Debe corregirse como exposición oral espontánea: no se penalizan errores de dicción, pronunciación, segmentación, grafía o reconocimiento; tampoco muletillas, pausas, falsos comienzos, autocorrecciones, sintaxis oral ni reiteraciones. Una idea repetida cuenta una vez, pero la repetición no resta. La forma solo incide si vuelve realmente ininteligible o contradictorio el argumento. Se mantiene el rigor sobre errores conceptuales claros, ausencia de una operación pedida, falta sustantiva de fundamentación y omisiones centrales. Ante ambigüedad entre error del estudiante y error de transcripción o dicción, explicitar la duda y no penalizar.
 
@@ -74,10 +74,10 @@ Cuando `answer_mode` es `oral`, el backend agrega obligatoriamente `oral.evaluat
 - 🧠 en la barra superior (también con `\`): materia, buscador de archivo/libro como fuente específica, enfoque libre y complejidad. El programa vigente siempre se incorpora automáticamente.
 - El slider abre en `default_complexity`; el valor recomendado es el nivel calibrado como **Nivel parcial** a partir de los exámenes reales disponibles.
 - **PROGRESO** debajo de HOME: KPIs, evolución diaria, rendimiento por complejidad/materia e historial completo.
-- 🎙️ / ✍ junto a cada consigna de **SUPER GUÍA**: abre la misma práctica oral/escrita con la pregunta existente, sin generación paga de consigna. En oral se graba, detiene, transcribe y permite revisar antes de evaluar; el resultado se agrega a PROGRESO como Nivel parcial. Una respuesta de la guía abierta en la página se registra como ayuda.
+- **EVALUAR**: configura parcial, dificultad y modalidad, genera una consigna nueva y abre el mismo flujo oral/escrito. El resultado se agrega a PROGRESO.
 - Bookmark en la barra superior: toggle del documento actual.
 - HOME de cada materia: lista de bookmarks, links y acción para quitarlos.
 
 Modelo y credencial: mismos que Generar (`SK_LLM_MODEL` / `VIEWER_LLM_MODEL`, default `gpt-5-mini`; `OPENAI_API_KEY`).
 
-La transcripción usa el modelo configurado en `oral.transcription_model` (default `gpt-4o-transcribe`) mediante `/v1/audio/transcriptions`. El flujo actual usa `POST /api/study-guide-question`, `/api/study-transcribe` y `/api/study-evaluate`; admite hasta 12 MiB de audio (`webm`, `mp4`/`m4a`, `mpeg`/`mp3` o `wav`). Se conserva `POST /api/super-guide-oral` por compatibilidad. Una consigna de guía debe existir en su checkpoint. Si se cambia el formato de persistencia, conservar compatibilidad con intentos escritos anteriores.
+La transcripción usa el modelo configurado en `oral.transcription_model` (default `gpt-4o-transcribe`) mediante `/v1/audio/transcriptions`. El flujo usa `POST /api/study-question`, `/api/study-transcribe` y `/api/study-evaluate`; admite hasta 12 MiB de audio (`webm`, `mp4`/`m4a`, `mpeg`/`mp3` o `wav`).

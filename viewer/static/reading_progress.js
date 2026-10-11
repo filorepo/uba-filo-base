@@ -10,8 +10,14 @@
   chips.innerHTML = `<span class="reading-progress-chip" data-reading-time aria-label="Tiempo de lectura restante">${window.ViewerIcons.icon("calendar-check")}<span data-reading-minutes></span></span><span class="reading-progress-chip" data-reading-completion aria-label="Progreso de lectura">${window.ViewerIcons.icon("check-circle")}<span data-reading-percent></span></span>`;
   const zen = chips.cloneNode(true);
   zen.classList.add('reading-progress-zen');
-  document.querySelector('.topbar').insertBefore(chips, document.querySelector('.topbar-actions'));
   document.querySelector('.main').append(zen);
+
+  function placeInline() {
+    const title = document.querySelector('.crumb-document');
+    if (!title) return false;
+    if (chips.parentElement !== title) title.append(chips);
+    return true;
+  }
 
   function countWords() {
     if (!reader) return;
@@ -27,7 +33,7 @@
 
   function update() {
     frame = 0;
-    if (!reader?.isConnected) { chips.hidden = zen.hidden = true; return; }
+    if (!reader?.isConnected || !placeInline()) { chips.hidden = zen.hidden = true; return; }
     const extent = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
     const fraction = extent ? (extent - viewport.scrollTop <= 1 ? 1 : Math.max(0, Math.min(1, viewport.scrollTop / extent))) : 0;
     const percent = Math.floor(fraction * 100);
@@ -49,6 +55,8 @@
     observer?.disconnect();
     clearTimeout(countTimer);
     reader = next;
+    if (!reader) chips.hidden = true;
+    placeInline();
     countWords();
     if (reader) {
       observer = new MutationObserver(records => {

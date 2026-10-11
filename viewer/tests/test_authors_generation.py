@@ -104,6 +104,28 @@ class GenerationTests(unittest.TestCase):
             self.assertEqual(generate.generate_markdown(self.root,'traducir','# Title\n\nNegation.')['markdown'],'# Título\n\nNegación.')
             self.assertIn('error',generate.generate_markdown(self.root,'explicar','x'*24001));self.assertEqual(call.call_count,1)
 
+    def test_simplify_does_not_append_selected_text(self):
+        selection = 'La selección original del pasaje.'
+        prompt_path = self.root / 'prompts/viewer_generate.json'
+        prompt_data = json.loads(prompt_path.read_text())
+        prompt_data['items'].append({'id': 'simplificar', 'title': 'Simplificar', 'prompt': '{{selection}}'})
+        prompt_path.write_text(json.dumps(prompt_data))
+        generated = (
+            '### Texto simplificado\n\n'
+            'El pasaje explicado con palabras más sencillas.\n\n'
+            'Texto seleccionado:\n'
+            f'{selection}\n\n'
+            'Contexto del documento abierto:\n'
+            'Documento de prueba.'
+        )
+        with patch.object(generate, '_call_openai', return_value=generated):
+            result = generate.generate_markdown(self.root, 'simplificar', selection)
+        self.assertEqual(
+            result['markdown'],
+            '### Texto simplificado\n\nEl pasaje explicado con palabras más sencillas.',
+        )
+        self.assertNotIn(selection, result['markdown'])
+
 class RichDataTests(unittest.TestCase):
     def test_media_reference_validation_and_ids(self):
         item={'kind':'video','title':'Una explicación','url':'https://example.org/video','source_url':'https://example.org/source'}

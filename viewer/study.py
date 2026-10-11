@@ -426,174 +426,6 @@ def transcribe_oral_answer(
     return text
 
 
-def _super_guide_question(repo_root: Path, question_text: str, question_id: str = "") -> dict[str, Any] | None:
-    state = _read_json(repo_root / ".meta/super_guia.json", {})
-    needle = re.sub(r"\s+", " ", question_text or "").strip()
-    topics = state.get("topics") if isinstance(state.get("topics"), dict) else {}
-    for topic_id, topic in topics.items():
-        if not isinstance(topic, dict):
-            continue
-        questions = topic.get("questions") if isinstance(topic.get("questions"), list) else []
-        answers = topic.get("answers") if isinstance(topic.get("answers"), list) else []
-        for index, question in enumerate(questions):
-            if not isinstance(question, dict):
-                continue
-            candidate = re.sub(r"\s+", " ", str(question.get("question") or "")).strip()
-            import guide_editor
-            if (guide_editor.qid(topic_id,index,question) != question_id if question_id else candidate != needle) or index >= len(answers) or not isinstance(answers[index], dict):
-                continue
-            return {
-                "state": state,
-                "topic_id": topic_id,
-                "topic": topic,
-                "question": question,
-                "answer": answers[index],
-                "index": index + 1,
-            }
-    return None
-
-
-@public_operation
-def create_guide_question(repo_root: Path, *, repo_id: str, course_label: str, question_text: str,
-                          profile_id: str = "written", answer_seen: bool = False, question_id: str = "") -> dict:
-    found = _super_guide_question(repo_root, question_text, question_id)
-    if not found:
-        return {"error": "La pregunta no pertenece a la Super Guía vigente"}
-    import guide_editor
-    try: editorial=guide_editor.check(repo_root,question_id or None,question_text)
-    except (ValueError,OSError) as exc:return {"error":str(exc)}
-    question_text=editorial['question']
-    cfg = load_config(repo_root)
-    if "error" in cfg:
-        return cfg
-    options = learning.public_config(repo_root, repo_id)
-    profile = next((p for p in options["profiles"] if p["id"] == profile_id), None)
-    if not profile:
-        return {"error": "Modalidad inválida"}
-    topic, question, answer = found["topic"], found["question"], found["answer"]
-    program_path, program_text = _program_context(repo_root)
-    # A changed program must not silently reuse identically named topic ids.
-    current_topics = learning.topics(program_text)
-    checkpoint_topic = next((t for t in current_topics if t["id"] == found["topic_id"]), None)
-    topic_matches = checkpoint_topic and learning.normalized(checkpoint_topic["title"]) == learning.normalized(topic.get("title", ""))
-    evidence = learning.retrieve(repo_root, question_text + " " + topic.get("title", ""), answer.get("sources", []))
-    if not evidence:
-        return {"error": "Faltan fuentes para fundamentar esta pregunta"}
-    level = next(l for l in cfg["complexity_levels"] if l["value"] == cfg["default_complexity"])
-    record = {"id": str(uuid.uuid4()), "repo": repo_id, "course": course_label, "created_at": _now(), "status": "pending",
-        "complexity": level["value"], "complexity_label": level["label"], "program_path": found["state"].get("program_path", ""),
-        "program_hash": learning.digest(program_text) if topic_matches else "",
-        "question": question_text, "topic_id": found["topic_id"], "topic": topic.get("title", ""),
-        "skill_id": learning.skill_from_operations(question.get("operations", [])), "skill_label": " / ".join(question.get("operations", [])),
-        "profile_id": profile_id, "profile_label": profile["label"], "profile_instruction": profile["instruction"],
-        "time_budget": profile["minutes"], "answer_mode": "oral" if profile_id == "oral" else "written", "origin": "super_guia",
-        "source_path": "super_guia/README.md", "source_basis": "Fuentes locales recuperadas", "evidence": evidence,
-        "expected_points": question.get("operations", []), "ideal_answer": editorial["answer"], "guide_question_id": editorial["id"], "guide_basis_hash": editorial["key_hash"],
-        "conditions": {"assistance": "answer" if answer_seen else "unknown", "answer_seen": answer_seen},
-        "example_exam_paths": found["state"].get("example_exam_paths", []), "generation_version": found["state"].get("prompt_version"),
-        "generation_hash": found["state"].get("config_hash"), "learning_version": learning.config(repo_root)["version"]}
-    _store_attempt(repo_root, record)
-    return _public_attempt(record, include_key=False)
-
-
-@public_operation
-def evaluate_super_guide_oral(
-    repo_root: Path,
-    *,
-    repo_id: str,
-    course_label: str,
-    question_text: str,
-    audio_base64: str,
-    mime_type: str,
-    conditions=None,
-) -> dict[str, Any]:
-    config = load_config(repo_root)
-    if "error" in config:
-        return {"error": config["error"]}
-    import guide_editor
-    try:editorial=guide_editor.check(repo_root,text=question_text)
-    except (ValueError,OSError) as exc:return {"error":str(exc)}
-    found = _super_guide_question(repo_root, question_text, editorial["id"])
-    question_text=editorial["question"]
-    if not found:
-        return {"error": "La pregunta no pertenece a la Super Guía vigente."}
-    try:
-        audio = base64.b64decode(audio_base64 or "", validate=True)
-    except (ValueError, TypeError):
-        return {"error": "La grabación recibida es inválida."}
-    oral = config.get("oral") if isinstance(config.get("oral"), dict) else {}
-    model = str(oral.get("transcription_model") or "gpt-4o-transcribe").strip()
-    vocabulary = str(oral.get("transcription_prompt") or "").strip()
-    prompt = f"{vocabulary}\nPregunta de examen: {question_text}".strip()
-    try:
-        transcript = transcribe_oral_answer(
-            audio, mime_type=mime_type, model=model, prompt=prompt
-        )
-    except RuntimeError as exc:
-        return {"error": str(exc)}
-
-    level = next(
-        (
-            item
-            for item in config["complexity_levels"]
-            if item["value"] == config["default_complexity"]
-        ),
-        None,
-    )
-    if level is None:
-        return {"error": "No se encontró el nivel estándar de parcial."}
-    question = found["question"]
-    topic = found["topic"]
-    guide_answer = {**found["answer"],"answer":editorial["answer"]}
-    expected = [str(value).strip() for value in question.get("operations", []) if str(value).strip()]
-    scope = str(question.get("scope") or "").strip()
-    if scope:
-        expected.insert(0, f"Cubrir el alcance indicado: {scope}")
-    if len(expected) < 2:
-        expected.append("Responder integralmente la consigna con precisión conceptual.")
-    sources = [str(value) for value in guide_answer.get("sources", []) if str(value).strip()]
-    record = {
-        "id": str(uuid.uuid4()),
-        "repo": repo_id,
-        "course": course_label,
-        "created_at": _now(),
-        "status": "pending",
-        "complexity": level["value"],
-        "complexity_label": level["label"],
-        "program_path": str(found["state"].get("program_path") or ""),
-        "source_path": "super_guia/README.md",
-        "example_exam_paths": found["state"].get("example_exam_paths") or [],
-        "focus": f"Super Guía · {topic.get('code', '')} — {topic.get('title', '')}",
-        "topic": str(topic.get("title") or "").strip(),
-        "source_basis": " · ".join(sources),
-        "question":question_text, "guide_question_id":editorial["id"], "guide_basis_hash":editorial["key_hash"],
-        "expected_points": expected,
-        "ideal_answer": str(guide_answer.get("answer") or "").strip(),
-        "answer_mode": "oral",
-        "origin": "super_guia",
-        "oral_transcription_model": model,
-        "super_guide_topic_id": found["topic_id"],
-        "super_guide_question_index": found["index"],
-        "topic_id": found["topic_id"],
-        "skill_id": learning.skill_from_operations(question.get("operations", [])),
-        "skill_label": " / ".join(question.get("operations", [])),
-        "profile_id": "oral",
-        "profile_label": "Oral y repreguntas",
-        "profile_instruction": next(p["instruction"] for p in learning.config(repo_root)["profiles"] if p["id"] == "oral"),
-        "evidence": learning.retrieve(repo_root, question_text + " " + topic.get("title", ""), sources),
-        "conditions": {"assistance": "unknown"},
-    }
-    history = load_progress(repo_root)
-    try:
-        _store_attempt(repo_root, record)
-    except OSError as exc:
-        return {"error": str(exc)}
-    evaluated = evaluate_answer(repo_root, attempt_id=record["id"], answer=transcript, conditions=conditions)
-    if "error" not in evaluated:
-        evaluated["transcript"] = transcript
-    return evaluated
-
-
 @public_operation
 def create_question(
     repo_root: Path,
@@ -617,15 +449,7 @@ def create_question(
     audio_part: int = -1,
     audio_generation_id: str | None = None,
     audio_round: dict | None = None,
-    comment_origin: dict | None = None,
 ) -> dict[str, Any]:
-    if comment_origin:
-        if not isinstance(comment_origin,dict):return {"error":"Origen de comentario inválido"}
-        import context_review
-        try:
-            note=context_review.comment(repo_root,comment_origin.get('path'),comment_origin.get('comment_id'))
-            source_path=comment_origin['path'];focus='Reconstruí el argumento, sus premisas, conclusión y objeciones. Pasaje: '+note.get('quote','')
-        except (ValueError,OSError,TypeError) as exc:return {'error':str(exc)}
     config = load_config(repo_root)
     if "error" in config:
         return {"error": config["error"]}
@@ -831,16 +655,31 @@ def create_question(
         "expected_points": expected,
         "ideal_answer": ideal,
     }
-    if comment_origin:
-        record['comment_origin']={**comment_origin,'comment_hash':learning.digest(note.get('comment',''))}
-        record['origin']='comment_practice'
-        record['conditions']['answer_seen']=bool(comment_origin.get('answer_seen'))
-        if comment_origin.get('answer_seen'):record['conditions']['assistance']='answer'
     history["attempts"].append(record)
     try:
         _store_attempt(repo_root, record)
     except OSError as exc:
         return {"error": str(exc)}
+    return _public_attempt(record, include_key=False)
+
+
+@public_operation
+def expire_attempt(repo_root: Path, attempt_id: str) -> dict[str, Any]:
+    """Close a timed written evaluation without invoking the model."""
+    with file_lock(_history_path(repo_root)):
+        history = load_progress(repo_root)
+        record = next((item for item in history["attempts"] if item.get("id") == attempt_id), None)
+        if record is None:
+            return {"error": "pregunta no encontrada"}
+        if record.get("status") != "pending":
+            return _public_attempt(record, include_key=record.get("status") == "evaluated")
+        record.update({"status": "evaluated", "answer": "", "score": 1,
+            "verdict": "Tiempo agotado: evaluación perdida sin entrega.",
+            "review": "El límite de 30 minutos terminó antes de entregar una respuesta.",
+            "strengths": [], "omissions": ["No se entregó una respuesta dentro del tiempo establecido."],
+            "correction": "", "evidence_status": "time_limit", "evaluated_at": _now(),
+            "conditions": {**record.get("conditions", {}), "elapsed_seconds": 1800, "time_limit_expired": True}})
+        _save_progress(repo_root, history)
     return _public_attempt(record, include_key=False)
 
 
@@ -858,12 +697,6 @@ def evaluate_answer(repo_root: Path, *, attempt_id: str, answer: str, conditions
     record = next((item for item in history["attempts"] if item.get("id") == attempt_id), None)
     if record is None:
         return {"error": "pregunta no encontrada"}
-    if record.get("origin") == "super_guia":
-        import guide_editor
-        try:
-            current=guide_editor.check(repo_root,record.get("guide_question_id"),record.get("question"))
-            if record.get("guide_basis_hash") and current["key_hash"]!=record["guide_basis_hash"]:return {"error":"La clave cambió; creá un nuevo intento sin sobrescribir el anterior"}
-        except (ValueError,OSError) as exc:return {"error":str(exc)}
     if record.get("status") == "evaluated":
         return {"error": "esta respuesta ya fue evaluada"}
     if record.get("simulation_id") and not record.get("simulation_submitted"):
@@ -1042,6 +875,16 @@ def transcribe_attempt(repo_root: Path, attempt_id: str, audio_base64: str, mime
     except (ValueError, RuntimeError) as exc:
         return {"error": str(exc)}
 
+    try:
+        audio = base64.b64decode(audio_base64, validate=True)
+        oral = load_config(repo_root).get("oral", {})
+        transcript = transcribe_oral_answer(audio, mime_type=mime_type,
+            model=oral.get("transcription_model", "gpt-4o-transcribe"),
+            prompt=oral.get("transcription_prompt", "") + "\nConsigna: " + record["question"])
+        return {"transcript": transcript}
+    except (ValueError, RuntimeError) as exc:
+        return {"error": str(exc)}
+
 
 @public_operation
 def human_review(repo_root: Path, attempt_id: str, score, note: str) -> dict:
@@ -1061,17 +904,8 @@ def human_review(repo_root: Path, attempt_id: str, score, note: str) -> dict:
 @public_operation
 def public_progress(repo_root: Path) -> dict[str, Any]:
     payload = load_progress(repo_root)
-    attempts=[_public_attempt(item,include_key=item.get('status')=='evaluated') for item in payload['attempts']]
-    guide_rows=None
-    for item in attempts:
-        if item.get('origin')!='super_guia':continue
-        try:
-            import guide_editor
-            if guide_rows is None:guide_rows=guide_editor.rows(repo_root)
-            matches=[r for r in guide_rows if (r['id']==item['guide_question_id'] if item.get('guide_question_id') else r['original_question']==item.get('question'))]
-            if len(matches)!=1 or matches[0]['status'] in ('invalid','needs_review') or (item.get('guide_basis_hash') and item['guide_basis_hash']!=matches[0]['key_hash']):item['guide_warning']='La clave actual cambió o requiere revisión. Este intento y su nota se conservan.'
-        except (ValueError,OSError):item['guide_warning']='No se pudo comprobar la clave actual; la nota histórica se conserva.'
-    return {'version':payload['version'],'attempts':attempts}
+    attempts = [_public_attempt(item, include_key=item.get("status") == "evaluated") for item in payload["attempts"]]
+    return {"version": payload["version"], "attempts": attempts}
 
 
 def load_bookmarks(repo_root: Path) -> dict[str, Any]:

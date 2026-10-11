@@ -17,29 +17,29 @@ Rutas relativas a uba-filo-base. Las líneas corresponden al checkout inspeccion
 | C07 | [read_aloud.py](../../../viewer/read_aloud.py), _config 45, markdown_to_speech_text 82, _prepare_manifest 198 | Configuración de voz, limpieza con regex y caché permanente por ruta |
 | C08 | [study.js](../../../viewer/static/study.js), renderProgress 872 | Historial completo en orden inverso del array; estadísticas de notas independientes del avance de lectura |
 | C09 | [reading_list.py](../../../viewer/reading_list.py) y [contrato de lecturas](../../agent-contratos/lecturas-parcial.md) | Seis estados autoevaluados; progreso por path compartido entre parciales; faltantes path=null |
-| C10 | [app.js](../../../viewer/static/app.js), openSuperGuide 1583, openExamenes 2293, openCursada 2853 | Montaje actual de las pantallas y de un único lector |
+| C10 | [app.js](../../../viewer/static/app.js), openEvaluate 1583, openExamenes 2293, openCursada 2853 | Montaje actual de las pantallas y de un único lector |
 | C11 | app.js, openFile, rama HTML aproximadamente 3325 | Iframe del HTML personalizado; en la rama inspeccionada no se asigna sandbox |
 | C12 | [home.py](../../../viewer/home.py), parse_tps_md 805 | Parser de Path actualmente extrae el texto del enlace; el destino real necesita una convención inequívoca |
 | C13 | [index.html](../../../viewer/static/index.html), settings-tabs 366 | Ajustes tiene General y Tags; falta tab Audio |
-| C14 | [learning.py](../../../viewer/learning.py), [training.py](../../../viewer/training.py) y sus contratos | Repaso, ayuda declarada, perfiles, simulacros, OCR y comprensión oral ya implementados |
+| C14 | [learning.py](../../../viewer/learning.py), [training.py](../../../viewer/training.py) y sus contratos | Ayuda declarada, perfiles, simulacros, OCR y comprensión oral ya implementados |
 
 Las modificaciones previas incluían docs/agent-contratos/examenes-ejemplo.md, viewer-generate.md, prompts/EXAMPLE_EXAM_PROMPT.md, templates/TEMPLATE_VIEWER_GENERATE.json, viewer/README.md, generate.py, home.py, annotations.js, app.js, index.html y style.css, además de bytecode y dos carpetas nuevas de caché TTS. Son contexto de trabajo, no cambios realizados por este plan.
 
 ### Inspección de interfaz
 
-Se abrió el cuadro sinóptico solicitado, HOME, EXÁMENES, Super Guía, CURSADA, BIBLIOGRAFÍA y una ficha de Heráclito con modo 8. Se inspeccionaron vistas estrechas y de escritorio en el navegador integrado. No equivale a una matriz completa de móvil, todos los temas y todos los navegadores.
+Se abrió el cuadro sinóptico solicitado, HOME, EXÁMENES, Evaluar, CURSADA, BIBLIOGRAFÍA y una ficha de Heráclito con modo 8. Se inspeccionaron vistas estrechas y de escritorio en el navegador integrado. No equivale a una matriz completa de móvil, todos los temas y todos los navegadores.
 
 - **Cuadro sinóptico:** tiene buscador, ramas plegables, impresión y una versión Markdown. Es un ejemplo real de recurso transversal, no solamente resumen de un libro. Su contenido menciona un corte de materiales de septiembre; no extrapolar ese alcance al siguiente parcial.
 - **HOME:** el bloque «Estudiar con un propósito» domina el primer pantallazo; el resto obliga a desplazarse. Aparecen TPs, evaluaciones, fichas, anotaciones y calendario. La oportunidad es jerarquizar continuidad, no sumar otra gran tarjeta de recomendaciones.
 - **EXÁMENES:** ejemplos históricos preceden a la tabla con contenido por instancia. Coincide con la fricción relatada por el usuario.
-- **Super Guía:** documento muy largo, índice y metadatos antes de preguntas; el sistema ya muestra aviso de fuentes cambiadas. Ese aviso es evidencia de vigencia pendiente, no prueba de que todas las respuestas sean incorrectas.
+- **Evaluar:** documento muy largo, índice y metadatos antes de preguntas; el sistema ya muestra aviso de fuentes cambiadas. Ese aviso es evidencia de vigencia pendiente, no prueba de que todas las respuestas sean incorrectas.
 - **CURSADA:** listas de recursos por fila útiles, pero fechas estrechas pueden partirse; abundan rótulos genéricos «apunte», «audio», «notas.md». Mejorar títulos y agrupar por sesión permite escanear sin tocar archivos.
 - **BIBLIOGRAFÍA:** notas sobre implementación y preview ocupan una zona de consulta académica. Catálogo visual y documentación técnica deben tener destinos distintos.
 - **Modo 8:** un comentario inicial ya contiene un mapa amplio de Heráclito. Esto confirma el uso del comentario como documento de estudio asociado; no imponer límites breves a lo que el usuario pega.
 
-### Muestreo académico de Super Guía
+### Muestreo académico de Evaluar
 
-Hallazgo localizado en Antigua, super_guia/README.md, línea 440: una pregunta llama A a fragmentos y B a testimonia. La ficha bibliografia/teorico-practico/FICHA_fuentes_2c_2026.md, líneas 19 y 245, distingue A como testimonios, B como fragmentos y C como imitaciones. La misma pregunta aparece en .meta/super_guia.json.
+Hallazgo localizado en Antigua, evaluar/README.md, línea 440: una pregunta llama A a fragmentos y B a testimonia. La ficha bibliografia/teorico-practico/FICHA_fuentes_2c_2026.md, líneas 19 y 245, distingue A como testimonios, B como fragmentos y C como imitaciones. La misma pregunta aparece en .meta/evaluar.json.
 
 Esto prueba **un error de premisa en una consigna**, no una tasa de error de toda la guía. Debe corregirse conjuntamente pregunta, clave relacionada y checkpoint en una futura tarea, conservando el historial y señalando posibles evaluaciones afectadas para revisión; nunca recalificar intentos pasados silenciosamente. T23 incluye este caso como prueba editorial.
 
@@ -77,7 +77,6 @@ Karpicke y Blunt compararon recuperación activa con estudio elaborativo mediant
 
 La síntesis de Cepeda y colaboradores estudia la distribución de la práctica y muestra que sus efectos dependen, entre otros factores, del intervalo de retención. No proporciona una fórmula universal de calendario para esta carrera. [Artículo de 2006](https://augmentingcognition.com/assets/Cepeda2006.pdf).
 
-**Inferencia de producto:** reutilizar el repaso configurable existente para dudas o errores que el usuario elija. Mostrar «volver a intentar» y la fecha de última práctica; no presentar el cálculo heurístico como probabilidad de recordar o aprobar. Los intervalos iniciales son decisiones de producto ajustables.
 
 ### Multimedia explicativa
 

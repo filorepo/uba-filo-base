@@ -28,11 +28,11 @@ def voice_settings(value):
     if value is None:
         return {}
     if not isinstance(value, dict) or set(value) - {"voice", "speed", "style"}:
-        raise ValueError("Ajustes de voz de Sócrates inválidos")
+        raise ValueError("Ajustes de voz de Conversar inválidos")
     if "voice" in value and (not isinstance(value["voice"], str) or value["voice"] not in {"alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse", "marin", "cedar"}):
         raise ValueError("Voz Realtime inválida")
     if "speed" in value and (type(value["speed"]) not in (int, float) or not math.isfinite(value["speed"]) or not .5 <= value["speed"] <= 1.2):
-        raise ValueError("Velocidad de Sócrates inválida (0.5 a 1.2)")
+        raise ValueError("Velocidad de Conversar inválida (0.5 a 1.2)")
     if "style" in value and (not isinstance(value["style"], str) or len(value["style"]) > 1000):
         raise ValueError("Tono de voz inválido")
     return dict(value)
@@ -46,9 +46,9 @@ def config(base: Path):
     value = json.loads((base / "prompts/philosopher.json").read_text(encoding="utf-8"))
     for name in ("model", "voice", "transcription_model", "instructions"):
         if not isinstance(value.get(name), str) or not value[name].strip():
-            raise ValueError(f"Configuración de Sócrates inválida: {name}")
+            raise ValueError(f"Configuración de Conversar inválida: {name}")
     if not re.fullmatch(r"[a-zA-Z0-9._-]{1,100}", value["model"]):
-        raise ValueError("Modelo de Sócrates inválido")
+        raise ValueError("Modelo de Conversar inválido")
     if value["voice"] not in {"alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse", "marin", "cedar"}:
         raise ValueError("Voz Realtime inválida")
     if type(value.get("max_output_tokens")) is not int or not 100 <= value["max_output_tokens"] <= 4096:
@@ -57,7 +57,7 @@ def config(base: Path):
         raise ValueError("Instrucciones demasiado largas")
     speed = value.get("speed", 1.0)
     if type(speed) not in (int, float) or not math.isfinite(speed) or not .5 <= speed <= 1.2:
-        raise ValueError("Velocidad de Sócrates inválida (0.5 a 1.2)")
+        raise ValueError("Velocidad de Conversar inválida (0.5 a 1.2)")
     for name in ("conversation_instructions", "fluent_conversation_instructions"):
         conversation = value.get(name, "")
         if not isinstance(conversation, str) or len(conversation) > 8000:
@@ -71,7 +71,7 @@ def _index(path: str, mtime: int, size: int):
         import markdown
         from bs4 import BeautifulSoup
     except ImportError:
-        raise RuntimeError("Sócrates requiere los paquetes markdown y beautifulsoup4 en el entorno del viewer") from None
+        raise RuntimeError("Conversar requiere los paquetes markdown y beautifulsoup4 en el entorno del viewer") from None
     source = Path(path).read_text(encoding="utf-8")
     source = re.sub(r"\A---\s*\n.*?\n---\s*(?:\n|\Z)", "", source, flags=re.S)
     soup = BeautifulSoup(markdown.markdown(source, extensions=["extra", "sane_lists"]), "html.parser")
@@ -104,7 +104,7 @@ def _index(path: str, mtime: int, size: int):
 def index(source: Path):
     stat = source.stat()
     if stat.st_size > 25_000_000:
-        raise ValueError("Este documento supera el tamaño admitido por Sócrates")
+        raise ValueError("Este documento supera el tamaño admitido por Conversar")
     return _index(str(source), stat.st_mtime_ns, stat.st_size)
 
 
@@ -137,7 +137,7 @@ def context(source: Path, body: dict, base: Path):
         if not nearby and section:
             nearby = [i for i, row in enumerate(rows) if normalize(section).split(" › ")[-1] in row["section"]]
         if not nearby:
-            raise ValueError("No se pudo ubicar el pasaje en el libro. Volvé al texto y activá Sócrates desde un párrafo.")
+            raise ValueError("No se pudo ubicar el pasaje en el libro. Volvé al texto y activá Conversar desde un párrafo.")
         focus, exact = nearby[0], False
     row = rows[focus]
     # A very long paragraph is cropped around the actual anchor, never at book start.
@@ -218,7 +218,7 @@ def _request(url, data, content_type="application/json"):
         message = {401: "OpenAI rechazó la clave personal del viewer.", 403: "La cuenta no tiene acceso al modelo Realtime configurado.", 429: "OpenAI informó un límite de uso o saldo insuficiente."}.get(code, f"OpenAI no pudo completar la conversación (HTTP {code}).")
         raise RuntimeError(message) from None
     except (urllib.error.URLError, TimeoutError, OSError, UnicodeError):
-        raise RuntimeError("No se pudo conectar con OpenAI. Revisá la conexión y volvé a activar Sócrates.") from None
+        raise RuntimeError("No se pudo conectar con OpenAI. Revisá la conexión y volvé a activar Conversar.") from None
 
 
 def _ident(value):
@@ -271,7 +271,7 @@ def connect(source: Path, body: dict, base: Path):
         if ident in _calls:
             raise ValueError("Esta conversación ya fue iniciada o cancelada")
         if len(_calls) >= 128:
-            raise RuntimeError("Hay demasiadas conversaciones abiertas. Cerrá Sócrates y esperá un momento.")
+            raise RuntimeError("Hay demasiadas conversaciones abiertas. Cerrá Conversar y esperá un momento.")
         entry = {"call": None, "closed": False, "expires": time.monotonic() + 3700}
         _calls[ident] = entry
     boundary = "socrates-" + uuid4().hex

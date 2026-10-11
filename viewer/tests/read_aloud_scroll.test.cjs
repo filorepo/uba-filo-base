@@ -7,7 +7,7 @@ const source = fs.readFileSync(require('node:path').join(__dirname, '../static/r
 const fn = source.slice(source.indexOf('  function scrollToRange('), source.indexOf('  function track('));
 function run(y, options = {}) {
   const calls = [];
-  const s = {follow:true, scrollUntil:0, followPointEnd:1, followPoint:'0:1', audio:{currentTime:2}, ...options.session};
+  const s = {follow:true, followPointEnd:1, followPoint:'0:1', audio:{currentTime:2}, ...options.session};
   const scope = {
     window:{ViewerDialogs:{active:()=>!!options.modal}},
     document:{querySelector:()=>null},
@@ -55,18 +55,22 @@ test('waits for a period and for the spoken word to finish',()=>{
   assert.equal(run(600,{session:{followPointEnd:3}}).length,0);
   assert.equal(run(600,{session:{followPointEnd:2}}).length,1);
 });
-test('does not restart smooth movement every frame or at a nearby period',()=>{
+test('does not restart smooth movement every frame but follows a new spoken point',()=>{
   assert.equal(run(600,{session:{scrolledPoint:'0:1'}}).length,0);
-  assert.equal(run(600,{session:{scrollUntil:1500}}).length,0);
+  assert.equal(run(600,{session:{scrolledPoint:'0:1',followPoint:'0:2'}}).length,1);
+});
+
+test('long text and quotes can advance at the end of the usable line without a period',()=>{
+  assert.equal(run(700,{session:{followPointEnd:null,followWordEnd:2}}).length,1);
 });
 
 
-test('comments without periods advance before the spoken line leaves the usable area',()=>{
+test('blocks without periods advance before the spoken line leaves the usable area',()=>{
   const session={context:{mode:'comments'},followPointEnd:null,followWordEnd:2};
   assert.equal(run(600,{session}).length,0);
   assert.equal(run(700,{session:{...session,followWordEnd:3}}).length,0);
   assert.equal(run(700,{session}).length,1);
-  assert.equal(run(700,{session:{...session,context:{mode:'text'}}}).length,0);
+  assert.equal(run(700,{session:{...session,context:{mode:'text'}}}).length,1);
 });
 
 test('comment block endings trigger following after the threshold; normal text still waits for periods',()=>{

@@ -18,14 +18,14 @@
 
   /** Materias con atajo/sección EJERCICIOS. Fuente de verdad de la allowlist. Hoy: Lógica. */
   const EJERCICIOS_REPOS = ["12005"];
-  /** La Super Guía se habilita sólo donde existe programa y configuración curada. */
-  const SUPER_GUIA_REPOS = ["12001", "12012"];
+  /** EVALUAR se habilita donde hay programa y configuración académica curada. */
+  const EVALUAR_REPOS = ["12001", "12012"];
 
   const SHORTCUTS = [
     { icon: "book-stack", label: "LIBROS", path: "__biblioteca__", repos: ["extras"] },
     { icon: "home", label: "HOME", path: "__home__" },
     { icon: "stats-up-square", label: "PROGRESO", path: "__progress__" },
-    { icon: "network", label: "SUPER GUÍA", path: "__super_guia__", repos: SUPER_GUIA_REPOS },
+    { icon: "badge-check", label: "EVALUAR", path: "__evaluar__", repos: EVALUAR_REPOS },
     { icon: "check-circle", label: "TODO", path: "__todo__" },
     { icon: "book", label: "README", path: "README.md" },
     { icon: "calendar", label: "CRONOGRAMA", path: "CRONOGRAMA.md", repos: "materia" },
@@ -34,7 +34,6 @@
     { icon: "calculator", label: "EJERCICIOS", path: "ejercicios/README.md", repos: EJERCICIOS_REPOS },
     { icon: "spark", label: "RECURSOS", path: "__recursos__", repos: "materia" },
     { icon: "badge-check", label: "EXAMENES", path: "__examenes__" },
-    { icon: "refresh-circle", label: "REPASO", path: "__repaso__", repos: "materia" },
     { icon: "book-stack", label: "BIBLIOGRAFIA", path: "__biblioteca__", repos: "materia" },
     { icon: "folder", label: "ADMINISTRACION", path: "administracion", repos: "materia" },
     { icon: "chat-lines", label: "PROMPTS", path: "__prompts__" },
@@ -196,7 +195,6 @@
     restoringPos: false,
     archivosOpen: false,
     zenMode: false,
-    oralRecording: null,
   };
 
   const els = {
@@ -208,7 +206,6 @@
     sections: document.getElementById("sections"),
     crumb: document.getElementById("crumb"),
     viewport: document.getElementById("viewport"),
-    sidebarToggle: document.getElementById("sidebar-toggle"),
     sidebarResize: document.getElementById("sidebar-resize"),
     searchOpen: document.getElementById("search-open"),
     searchClose: document.getElementById("search-close"),
@@ -220,7 +217,6 @@
     copyMd: document.getElementById("copy-md"),
     exportPdf: document.getElementById("export-pdf"),
     exportDocx: document.getElementById("export-docx"),
-    superGuideRegenerate: document.getElementById("super-guide-regenerate"),
     docActions: document.getElementById("doc-actions"),
     zenToggle: document.getElementById("zen-mode-toggle"),
     helpOverlay: document.getElementById("help-overlay"),
@@ -331,7 +327,7 @@
       path === "__home__" ||
       path === "__todo__" ||
       path === "__progress__" ||
-      path === "__super_guia__" ||
+      path === "__evaluar__" ||
       path === "__recursos__" ||
       path === "__examenes__" ||
       path === "__cursada__" ||
@@ -506,7 +502,7 @@
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
     const label = repo ? `${repo.label}` : repoId;
-    const screenTitles = {__autores__:"AUTORES",__repaso__:"REPASO",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __super_guia__: "SUPER GUÍA", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TPs", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
+    const screenTitles = {__autores__:"AUTORES",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __evaluar__: "EVALUAR", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TPs", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
     const title = screenTitles[path] || (path?.startsWith("__biblioteca__/") ? (repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA") : null) || (path?.startsWith("__examenes__/") ? "EXÁMENES" : null) || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
     document.title = path === '__autores__' ? 'Autores' : `${title} · ${repo?.label || "UBA Filo"}`;
     els.crumb.title = path ? `${label} · ${path}` : label;
@@ -522,8 +518,8 @@
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · PROGRESO`;
       return;
     }
-    if (path === "__super_guia__") {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · SUPER GUÍA`;
+    if (path === "__evaluar__") {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · EVALUAR`;
       return;
     }
     if (path === "__examenes__" || path?.startsWith("__examenes__/")) {
@@ -550,7 +546,7 @@
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · Contenido`;
       return;
     }
-    els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong><span class="crumb-document">${escapeHtml(readableName(path.split("/").pop()))}</span>`;
+    els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong><span class="crumb-document"><span class="crumb-document-label">${escapeHtml(readableName(path.split("/").pop()))}</span></span>`;
   }
 
   function readableName(value) {
@@ -570,176 +566,6 @@
       .replace(/"/g, "&quot;");
   }
 
-  function cancelOralRecording() {
-    const session = state.oralRecording;
-    if (!session) return;
-    session.cancelled = true;
-    if (session.timer) window.clearInterval(session.timer);
-    if (session.limitTimer) window.clearTimeout(session.limitTimer);
-    if (session.controller) session.controller.abort();
-    session.stream?.getTracks().forEach((track) => track.stop());
-    if (session.recorder?.state && session.recorder.state !== "inactive") {
-      try { session.recorder.stop(); } catch { /* already stopping */ }
-    }
-    state.oralRecording = null;
-  }
-
-  function blobAsBase64(blob) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error("No se pudo preparar la grabación."));
-      reader.onload = () => resolve(String(reader.result || "").split(",", 2)[1] || "");
-      reader.readAsDataURL(blob);
-    });
-  }
-
-  function renderOralEvaluation(panel, attempt) {
-    const score = attempt.score == null ? null : Number(attempt.score);
-    const cls = score >= 8 ? "is-high" : score >= 4 ? "is-mid" : "is-low";
-    const list = (title, values) => {
-      if (!Array.isArray(values) || !values.length) return "";
-      return `<section><h5>${escapeHtml(title)}</h5><ul>${values
-        .map((value) => `<li>${escapeHtml(value)}</li>`).join("")}</ul></section>`;
-    };
-    panel.innerHTML = `
-      <div class="super-guide-oral-score study-score ${cls}"><strong>${score ?? "—"}</strong><span>${score == null ? "Sin nota fiable" : "/ 10 · orientativa"}</span></div>
-      <div class="super-guide-oral-feedback">
-        <p class="study-verdict">${escapeHtml(attempt.verdict || "")}</p>
-        <details><summary>Ver transcripción de mi respuesta</summary><p>${escapeHtml(attempt.transcript || attempt.answer || "")}</p></details>
-        <div class="study-review">${window.ViewerMarkdown.html(attempt.review || "")}</div>
-        <div class="study-feedback-grid">
-          ${list("Aciertos", attempt.strengths)}
-          ${list("Omisiones y errores", attempt.omissions)}
-        </div>
-        <details class="study-correction"><summary>Ver respuesta corregida</summary>${window.ViewerMarkdown.html(attempt.correction || "")}</details>
-        <p class="muted">Respuesta oral y evaluación guardadas en PROGRESO como Nivel parcial.</p>
-      </div>`;
-    window.StudyUI?.appendLearningFeedback(panel, attempt);
-    panel.hidden = false;
-  }
-
-  async function startSuperGuideOral(repoId, question, button, panel) {
-    const active = state.oralRecording;
-    if (active) {
-      if (active.button === button && active.phase === "recording") {
-        active.recorder.stop();
-        return;
-      }
-      panel.hidden = false;
-      panel.innerHTML = '<p class="error">Terminá la respuesta oral que ya está en curso.</p>';
-      return;
-    }
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      panel.hidden = false;
-      panel.innerHTML = '<p class="error">Este navegador no permite grabar audio desde esta página.</p>';
-      return;
-    }
-    panel.hidden = false;
-    panel.innerHTML = '<p class="muted">Solicitando acceso al micrófono…</p>';
-    const session = {
-      button,
-      panel,
-      recorder: null,
-      stream: null,
-      chunks: [],
-      startedAt: 0,
-      phase: "requesting",
-      cancelled: false,
-      timer: null,
-      limitTimer: null,
-      controller: null,
-    };
-    state.oralRecording = session;
-    let stream;
-    try {
-      window.Philosopher?.stop();
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (err) {
-      if (!session.cancelled) {
-        panel.innerHTML = `<p class="error">${escapeHtml(
-          err?.name === "NotAllowedError"
-            ? "No se habilitó el micrófono. Permití el acceso en el navegador e intentá nuevamente."
-            : err?.message || "No se pudo abrir el micrófono."
-        )}</p>`;
-      }
-      if (state.oralRecording === session) state.oralRecording = null;
-      return;
-    }
-    if (session.cancelled || state.oralRecording !== session) {
-      stream.getTracks().forEach((track) => track.stop());
-      return;
-    }
-    const preferredTypes = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"];
-    const mimeType = preferredTypes.find((value) => MediaRecorder.isTypeSupported(value)) || "";
-    let recorder;
-    try {
-      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-    } catch (err) {
-      stream.getTracks().forEach((track) => track.stop());
-      panel.innerHTML = `<p class="error">${escapeHtml(err?.message || "No se pudo iniciar la grabación.")}</p>`;
-      if (state.oralRecording === session) state.oralRecording = null;
-      return;
-    }
-    session.recorder = recorder;
-    session.stream = stream;
-    session.startedAt = Date.now();
-    session.phase = "recording";
-    const paintElapsed = () => {
-      const seconds = Math.floor((Date.now() - session.startedAt) / 1000);
-      const minutes = Math.floor(seconds / 60);
-      button.innerHTML = `${window.ViewerIcons.icon("xmark-square")} Detener y evaluar · ${minutes}:${String(seconds % 60).padStart(2, "0")}`;
-    };
-    recorder.addEventListener("dataavailable", (event) => {
-      if (event.data?.size) session.chunks.push(event.data);
-    });
-    recorder.addEventListener("stop", async () => {
-      if (session.timer) window.clearInterval(session.timer);
-      if (session.limitTimer) window.clearTimeout(session.limitTimer);
-      stream.getTracks().forEach((track) => track.stop());
-      button.classList.remove("is-recording");
-      if (session.cancelled) return;
-      session.phase = "evaluating";
-      button.disabled = true;
-      button.innerHTML = '<span class="study-spinner study-action-spinner" aria-hidden="true"></span> Transcribiendo y evaluando…';
-      panel.innerHTML = '<p class="muted">Transcribiendo la respuesta y aplicando la rúbrica estricta…</p>';
-      try {
-        const blob = new Blob(session.chunks, { type: recorder.mimeType || mimeType || "audio/webm" });
-        const audioBase64 = await blobAsBase64(blob);
-        session.controller = new AbortController();
-        const response = await fetch("/api/super-guide-oral", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: session.controller.signal,
-          body: JSON.stringify({
-            repo: repoId,
-            question,
-            mime_type: blob.type,
-            audio_base64: audioBase64,
-            conditions: {assistance: button.dataset.answerSeen === "true" ? "answer" : "unknown", elapsed_seconds: Math.round((Date.now() - session.startedAt) / 1000)},
-          }),
-        });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok || payload.error) throw new Error(payload.error || response.statusText);
-        if (!session.cancelled) renderOralEvaluation(panel, payload);
-      } catch (err) {
-        if (!session.cancelled && err?.name !== "AbortError") {
-          panel.innerHTML = `<p class="error">${escapeHtml(err?.message || "No se pudo evaluar la respuesta oral.")}</p>`;
-        }
-      } finally {
-        if (state.oralRecording === session) state.oralRecording = null;
-        button.disabled = false;
-        button.innerHTML = `${window.ViewerIcons.icon("microphone")} Responder nuevamente`;
-      }
-    });
-    recorder.start(1_000);
-    button.classList.add("is-recording");
-    paintElapsed();
-    session.timer = window.setInterval(paintElapsed, 1_000);
-    session.limitTimer = window.setTimeout(() => {
-      if (recorder.state === "recording") recorder.stop();
-    }, 10 * 60 * 1_000);
-    panel.innerHTML = '<p class="super-guide-oral-live"><span aria-hidden="true"></span> Grabando. Desarrollá la respuesta y luego presioná “Detener y evaluar”.</p>';
-  }
 
   function stripYamlFrontmatter(md) {
     const m = String(md).match(/^---\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/);
@@ -755,9 +581,6 @@
 
   function setSidebarCollapsed(collapsed) {
     document.body.classList.toggle("sidebar-collapsed", collapsed);
-    els.sidebarToggle.setAttribute("aria-pressed", collapsed ? "true" : "false");
-    els.sidebarToggle.title = collapsed ? "Mostrar menú" : "Colapsar menú";
-    els.sidebarToggle.setAttribute("aria-label", els.sidebarToggle.title);
     sidebarFitGen += 1;
     if (!collapsed) {
       setSidebarWidth(SIDEBAR_DEFAULT);
@@ -1060,10 +883,6 @@
 
   function hideOpenEditor() {
     if (els.docActions) els.docActions.hidden = true;
-    if (els.superGuideRegenerate) {
-      els.superGuideRegenerate.hidden = true;
-      els.superGuideRegenerate.onclick = null;
-    }
     if (els.openEditor) {
       els.openEditor.hidden = true;
       els.openEditor.dataset.repo = "";
@@ -1193,7 +1012,6 @@
     window.HomeLayout?.disconnect();
     state.mdContext = null;
     document.getElementById("mark-open").disabled = true;
-    cancelOralRecording();
     window.ReadAloud?.stop();
     setZenMode(false, false);
     syncZenToggle(false);
@@ -1659,237 +1477,63 @@
     }
   }
 
-  async function openSuperGuide(repoId, historyMode = "push") {
+  async function openEvaluate(repoId, historyMode = "push") {
     rememberMdPos();
     const gen = ++state.fileGen;
-    const mdPath = "super_guia/README.md";
     state.repoId = repoId;
-    state.path = "__super_guia__";
-    setHash(repoId, "__super_guia__", historyMode);
-    setCrumb(repoId, "__super_guia__");
-    markActive("__super_guia__");
+    state.path = "__evaluar__";
+    setHash(repoId, "__evaluar__", historyMode);
+    setCrumb(repoId, "__evaluar__");
+    markActive("__evaluar__");
     resetSidebarWidth();
     hideOpenEditor();
     notifyMdLeave();
-    const wrap = document.createElement("div");
-    wrap.className = "super-guide-page";
-    wrap.innerHTML = '<div class="empty"><p>Cargando SUPER GUÍA…</p></div>';
-    els.viewport.replaceChildren(wrap);
-
-    const renderStatus = (status) => {
-      const job = status.job || {};
-      const running = job.status === "running";
-      const completed = Number(job.completed || 0);
-      const total = Number(job.total || 0);
-      const percent = total ? Math.round((completed / total) * 100) : 0;
-      const generatedDate = status.generated_at ? new Date(status.generated_at) : null;
-      const generatedLabel = generatedDate && !Number.isNaN(generatedDate.getTime())
-        ? generatedDate.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })
-        : status.generated_at || "sin fecha";
-      const head = document.createElement("header");
-      head.className = "super-guide-head";
-      head.innerHTML = `
-        <div>
-          <p class="study-kicker">Programa + fuentes + exámenes reales</p>
-          <h1>SUPER GUÍA</h1>
-          <p class="home-lead">Mapa exhaustivo de temas, preguntas posibles y respuestas fundamentadas.</p>
-        </div>
-        <button type="button" class="ann-btn-primary super-guide-generate" ${running ? "disabled" : ""}>
-          ${running ? '<span class="study-spinner study-action-spinner" aria-hidden="true"></span> Generando…' : status.exists ? "Regenerar guía" : "Generar guía"}
-        </button>`;
-      const statusBox = document.createElement("div");
-      statusBox.className = `super-guide-status ${job.status ? `is-${job.status}` : ""}`;
-      if (running) {
-        statusBox.innerHTML = `
-          <div class="super-guide-progress"><span style="width:${percent}%"></span></div>
-          <p><strong>${completed}/${total || "…"}</strong> · ${escapeHtml(job.message || "Generando…")}</p>`;
-      } else if (job.status === "error") {
-        statusBox.innerHTML = `<p class="error">${escapeHtml(job.error || job.message || "No se pudo generar la guía.")}</p>`;
-      } else if (status.exists) {
-        statusBox.innerHTML = `<p class="muted">Última generación: ${escapeHtml(generatedLabel)} · prompt v${escapeHtml(status.prompt_version || 1)}</p>`;
-      } else {
-        statusBox.innerHTML = `<p class="muted">Todavía no existe el Markdown. La primera generación puede tardar varios minutos y se guarda por núcleo.</p>`;
-      }
-      return { head, statusBox };
+    const page = document.createElement("main");
+    page.className = "evaluate-page";
+    page.innerHTML = `
+      <header class="evaluate-hero">
+        <div><p class="study-kicker">Simulación individual con devolución uniforme</p><h1>EVALUAR</h1>
+        <p>Configurá una pregunta de examen. La nota es orientativa y queda registrada en PROGRESO.</p></div>
+        <span class="evaluate-hero-icon" aria-hidden="true">${window.ViewerIcons.icon("badge-check")}</span>
+      </header>
+      <form class="evaluate-config" id="evaluate-config">
+        <label>Parcial <select id="evaluate-exam"><option value="">Ambos parciales</option><option value="primer_parcial">Primer parcial</option><option value="segundo_parcial">Segundo parcial</option></select></label>
+        <div class="evaluate-difficulty"><div><label for="evaluate-level">Dificultad</label><strong id="evaluate-level-label">3 · Nivel parcial</strong></div><input id="evaluate-level" type="range" min="1" max="5" step="1" value="3"><div class="study-range-labels"><span>1 · inicial</span><span>5 · excepcional</span></div></div>
+        <fieldset><legend>Modo de evaluación</legend><label><input type="radio" name="evaluate-mode" value="written" checked> ${window.ViewerIcons.icon("page-edit")} Escrito</label><label><input type="radio" name="evaluate-mode" value="oral"> ${window.ViewerIcons.icon("microphone")} Oral</label></fieldset>
+        <p class="evaluate-mode-note" id="evaluate-mode-note">Disponés de 30 minutos. Al agotarse el tiempo, la entrega se cierra.</p>
+        <button class="ann-btn-primary evaluate-start" type="submit">Iniciar evaluación</button>
+      </form>
+      <section class="evaluate-history"><div class="evaluate-history-head"><div><p class="study-kicker">Intentos anteriores</p><h2>Preguntas y resultados</h2></div><input id="evaluate-search" type="search" placeholder="Buscar por pregunta, tema o devolución…"></div><div id="evaluate-results"><p class="muted">Cargando historial…</p></div><nav class="evaluate-pages" aria-label="Páginas del historial"><button id="evaluate-prev" type="button">Anterior</button><span id="evaluate-page"></span><button id="evaluate-next" type="button">Siguiente</button></nav></section>`;
+    els.viewport.replaceChildren(page);
+    window.ViewerSelects?.enhance(page.querySelector("#evaluate-exam"));
+    const level = page.querySelector("#evaluate-level"), levelLabel = page.querySelector("#evaluate-level-label");
+    const levelNames = ["", "Reconocimiento", "Comprensión", "Nivel parcial", "Integración", "Excepcional"];
+    level.oninput = () => { levelLabel.textContent = `${level.value} · ${levelNames[level.value]}`; };
+    page.querySelectorAll('[name="evaluate-mode"]').forEach(input => input.onchange = () => {
+      page.querySelector("#evaluate-mode-note").textContent = input.value === "oral" && input.checked
+        ? "Conversación oral guiada: podés revisar la transcripción y responder una repregunta antes de cerrar la evaluación."
+        : "Disponés de 30 minutos. Al agotarse el tiempo, la entrega se cierra.";
+    });
+    page.querySelector("#evaluate-config").onsubmit = event => {
+      event.preventDefault();
+      const exam = page.querySelector("#evaluate-exam").value;
+      const mode = page.querySelector('[name="evaluate-mode"]:checked').value;
+      const labels = {primer_parcial:"primer parcial", segundo_parcial:"segundo parcial"};
+      window.StudyUI?.openStudy({repo:repoId, complexity:Number(level.value), profile_id:mode,
+        focus:exam ? `Evaluación del ${labels[exam]}. Considerá exclusivamente su alcance vigente.` : "Evaluación integradora de ambos parciales.",
+        time_budget:mode === "written" ? 30 : 10, strictSeconds:mode === "written" ? 1800 : 0,
+        autoGenerate:true, title:mode === "oral" ? "Evaluación oral" : "Evaluación escrita", nextLabel:"Cerrar evaluación",
+        onEvaluated:()=>loadHistory()});
     };
-
-    const buildReader = (content) => {
-      const reader = document.createElement("article");
-      reader.className = "reader super-guide-reader";
-      const html = window.ViewerMarkdown.html(stripYamlFrontmatter(content || ""));
-      reader.innerHTML = rewriteMdLinks(html, repoId, mdPath);
-      const headingSlug = (value) =>
-        String(value || "")
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "");
-      reader.querySelectorAll("h2, h3, h4").forEach((heading) => {
-        if (!heading.id) heading.id = headingSlug(heading.textContent);
-      });
-      reader.querySelectorAll('a[href^="#"]:not([href^="#/"])').forEach((link) => {
-        link.addEventListener("click", (event) => {
-          const id = decodeURIComponent(link.getAttribute("href").slice(1));
-          const target = [...reader.querySelectorAll("h2, h3, h4")].find(
-            (heading) => heading.id === id
-          );
-          if (!target) return;
-          event.preventDefault();
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-      });
-      reader.querySelectorAll("h4").forEach((heading) => {
-        const question = String(heading.textContent || "").replace(/^\d+\.\s*/, "").trim();
-        if (!question) return;
-        const controls = document.createElement("div");
-        controls.className = "super-guide-oral-controls";
-        controls.dataset.readerUi = "oral-answer";
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "super-guide-oral-button";
-        button.innerHTML = `${window.ViewerIcons.icon("microphone")} Responder oralmente`;
-        button.setAttribute("aria-label", "Responder oralmente esta pregunta");
-        let sibling = heading.nextElementSibling;
-        while (sibling && sibling.tagName !== "H4" && sibling.tagName !== "H3" && sibling.tagName !== "H2") {
-          if (sibling.tagName === "DETAILS") {
-            if (sibling.open) button.dataset.answerSeen = "true";
-            sibling.addEventListener("toggle", event => { if (event.target.open) button.dataset.answerSeen = "true"; });
-          }
-          sibling = sibling.nextElementSibling;
-        }
-        const panel = document.createElement("section");
-        panel.className = "super-guide-oral-result";
-        panel.dataset.readerUi = "oral-answer";
-        panel.hidden = true;
-        controls.appendChild(button);
-        heading.insertAdjacentElement("afterend", controls);
-        controls.insertAdjacentElement("afterend", panel);
-        const written = document.createElement("button");
-        written.type = "button";
-        written.className = "super-guide-oral-button";
-        written.textContent = "✍ Practicar por escrito";
-        controls.appendChild(written);
-        const practice = profile => window.StudyUI?.openStudy({repo: repoId, guide_question: question, profile_id: profile,guide_question_id:heading.dataset.guideId,
-          answer_seen: button.dataset.answerSeen === "true"});
-        button.addEventListener("click", () => practice("oral"));
-        written.addEventListener("click", () => practice("written"));
-      });
-      enhanceResourceSeparators(reader);
-      return reader;
-    };
-
-    const startRegeneration = async (button, statusBox = null) => {
-      if (!window.confirm("¿Regenerar toda la Super Guía con los prompts y fuentes actuales? Consume API para preguntas, revisión de premisas y respuestas.")) return;
-      const originalIcon = button.innerHTML;
-      button.disabled = true;
-      button.innerHTML = '<span class="study-spinner study-action-spinner" aria-hidden="true"></span>';
-      try {
-        const response = await fetch("/api/super-guide-generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ repo: repoId, replace: true }),
-        });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok || payload.error) throw new Error(payload.error || response.statusText);
-        await openSuperGuide(repoId, "replace");
-      } catch (err) {
-        button.disabled = false;
-        button.title = err.message || "No se pudo regenerar la guía";
-        if (statusBox) statusBox.innerHTML = `<p class="error">${escapeHtml(err.message || String(err))}</p>`;
-      } finally {
-        button.innerHTML = originalIcon;
-      }
-    };
-
-    try {
-      const status = await api(`/api/super-guide?repo=${encodeURIComponent(repoId)}`);
-      if (gen !== state.fileGen) return;
-      if (status.exists) {
-        const file = await api(
-          `/api/file?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent(mdPath)}`
-        );
-        if (gen !== state.fileGen) return;
-        const reader = buildReader(file.content);
-        if (status.freshness && status.freshness !== "current") {
-          const notice = document.createElement("p");
-          notice.className = "muted";
-          notice.dataset.readerUi = "guide-freshness";
-          notice.textContent = status.freshness === "stale" ? "Hay fuentes o instrucciones más recientes que esta guía." : "Esta guía fue creada antes del control de versiones de fuentes.";notice.classList.add("guide-freshness-note");
-          reader.prepend(notice);
-        }
-        if(status.job?.status==='running'){
-          const progress=document.createElement('p');progress.dataset.readerUi='guide-job';progress.textContent='Generación en curso. Esta versión se conserva mientras termina.';reader.prepend(progress);
-          const poll=async()=>{if(gen!==state.fileGen||!reader.isConnected)return;try{const next=await api(`/api/super-guide?repo=${encodeURIComponent(repoId)}`);if(gen!==state.fileGen||!reader.isConnected)return;if(next.job?.status==='running'){progress.textContent=next.job.message||'Generando…';setTimeout(poll,2400);}else{progress.textContent=next.job?.error||'Generación terminada. ';const load=document.createElement('button');load.textContent='Cargar versión actual';load.onclick=()=>openSuperGuide(repoId,'replace');progress.append(load);}}catch(e){progress.textContent=e.message;}};setTimeout(poll,2400);
-        }
-        els.viewport.replaceChildren(reader);
-        await window.GuideUI.mount(reader,repoId,()=>gen===state.fileGen);
-        if(gen!==state.fileGen)return;
-        if(status.job?.status==='running')reader.querySelectorAll('.super-guide-oral-controls button').forEach(b=>b.disabled=true);
-        renderKatex(reader);
-        showOpenEditor(repoId, mdPath);
-        if (els.superGuideRegenerate) {
-          els.superGuideRegenerate.hidden = false;
-          els.superGuideRegenerate.disabled = false;
-          els.superGuideRegenerate.onclick = () => startRegeneration(els.superGuideRegenerate);
-        }
-        // Desde aquí se comporta como el Markdown real (posición, bookmarks y anotaciones),
-        // aunque la URL conserve el atajo virtual de SUPER GUÍA.
-        state.path = mdPath;
-        notifyMdReady(repoId, mdPath, reader);
-        markShown(repoId, "__super_guia__");
-        return;
-      }
-      wrap.replaceChildren();
-      const { head, statusBox } = renderStatus(status);
-      wrap.append(head, statusBox);
-      if (status.exists) {
-        const file = await api(
-          `/api/file?repo=${encodeURIComponent(repoId)}&path=${encodeURIComponent(mdPath)}`
-        );
-        if (gen !== state.fileGen) return;
-        const reader = buildReader(file.content);
-        wrap.appendChild(reader);
-        renderKatex(reader);
-        showOpenEditor(repoId, mdPath);
-        notifyMdReady(repoId, mdPath, reader);
-      }
-      const button = head.querySelector(".super-guide-generate");
-      button?.addEventListener("click", async () => {
-        if (status.exists) {
-          await startRegeneration(button, statusBox);
-          return;
-        }
-        button.disabled = true;
-        button.innerHTML = '<span class="study-spinner study-action-spinner" aria-hidden="true"></span> Preparando…';
-        try {
-          const response = await fetch("/api/super-guide-generate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ repo: repoId, replace: Boolean(status.exists) }),
-          });
-          const payload = await response.json().catch(() => ({}));
-          if (!response.ok || payload.error) throw new Error(payload.error || response.statusText);
-          await openSuperGuide(repoId, "replace");
-        } catch (err) {
-          button.disabled = false;
-          button.textContent = status.exists ? "Regenerar guía" : "Generar guía";
-          statusBox.innerHTML = `<p class="error">${escapeHtml(err.message || String(err))}</p>`;
-        }
-      });
-      markShown(repoId, "__super_guia__");
-
-      if (status.job?.status === "running") {
-        await new Promise((resolve) => setTimeout(resolve, 1800));
-        if (gen === state.fileGen && state.path === "__super_guia__") {
-          await openSuperGuide(repoId, "replace");
-        }
-      }
-    } catch (err) {
-      if (gen !== state.fileGen) return;
-      showError(err.message || String(err));
-    }
+    let attempts=[], offset=0;
+    const result=page.querySelector("#evaluate-results"), search=page.querySelector("#evaluate-search");
+    const paint=()=>{const q=search.value.trim().toLowerCase();const filtered=attempts.filter(a=>`${a.question||''} ${a.topic||''} ${a.verdict||''}`.toLowerCase().includes(q));offset=Math.min(offset,Math.max(0,Math.ceil(filtered.length/10)-1)*10);result.innerHTML=filtered.slice(offset,offset+10).map(a=>`<article class="evaluate-attempt"><div><span>${escapeHtml(a.profile_label||a.answer_mode||"")}</span><span>${escapeHtml(a.complexity_label||"")}</span><span>${escapeHtml(a.created_at?new Date(a.created_at).toLocaleDateString("es-AR"):"")}</span></div><h3>${escapeHtml(a.question||"Pregunta sin texto")}</h3><p>${a.status==="evaluated"?`<strong>${a.score==null?"—":escapeHtml(a.score)+"/10"}</strong> · ${escapeHtml(a.verdict||"Evaluada")}`:"Pendiente"}</p></article>`).join("")||'<p class="muted">No hay preguntas que coincidan.</p>';page.querySelector("#evaluate-page").textContent=filtered.length?`${offset+1}–${Math.min(offset+10,filtered.length)} de ${filtered.length}`:"0 resultados";page.querySelector("#evaluate-prev").disabled=!offset;page.querySelector("#evaluate-next").disabled=offset+10>=filtered.length;};
+    async function loadHistory(){try{const data=await api(`/api/progress?repo=${encodeURIComponent(repoId)}`);if(gen!==state.fileGen)return;attempts=(data.attempts||[]).filter(a=>a.question).sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));paint();}catch(e){result.innerHTML=`<p class="error">${escapeHtml(e.message)}</p>`;}}
+    search.oninput=()=>{offset=0;paint();};page.querySelector("#evaluate-prev").onclick=()=>{offset=Math.max(0,offset-10);paint();};page.querySelector("#evaluate-next").onclick=()=>{offset+=10;paint();};
+    await loadHistory();
+    markShown(repoId,"__evaluar__");
   }
+
 
   function renderHome(data) {
     const wrap = document.createElement("div");
@@ -3298,7 +2942,6 @@
   }
 
   async function openFile(repoId, path, historyMode = "push") {
-    if(path==='__repaso__'){await openOrganization(repoId,path,historyMode,(host,valid)=>window.ContextReviewUI.mount(host,repoId,valid));return;}
     if(path==='__biblioteca__'||path?.startsWith('__biblioteca__/')) {await openLibrary(repoId,path,historyMode);return;}
     if(path==='__tps__') {await openOrganization(repoId,path,historyMode,(host,valid)=>window.CourseworkUI.tps(host,repoId,valid));return;}
     if(path==='__prompts__') {await openOrganization(repoId,path,historyMode,(host,valid)=>window.PromptConfigUI.mount(host,repoId,valid));return;}
@@ -3319,8 +2962,8 @@
       await openProgress(repoId, historyMode);
       return;
     }
-    if (path === "__super_guia__") {
-      await openSuperGuide(repoId, historyMode);
+    if (path === "__evaluar__") {
+      await openEvaluate(repoId, historyMode);
       return;
     }
     if (path === "__examenes__" || path?.startsWith("__examenes__/")) {
@@ -3489,8 +3132,8 @@
       await openHome(repoId);
     } else if (path === "__progress__") {
       await openProgress(repoId);
-    } else if (path === "__super_guia__") {
-      await openSuperGuide(repoId);
+    } else if (path === "__evaluar__") {
+      await openEvaluate(repoId);
     } else if (path === "__todo__") {
       await openTodos(repoId);
     } else if (path === "__examenes__" || path?.startsWith("__examenes__/")) {
@@ -3544,7 +3187,7 @@
       btn.addEventListener("click", () => {
         if (item.path === "__home__") openHome(repoId);
         else if (item.path === "__progress__") openProgress(repoId);
-        else if (item.path === "__super_guia__") openSuperGuide(repoId);
+        else if (item.path === "__evaluar__") openEvaluate(repoId);
         else if (item.path === "__todo__") openTodos(repoId);
         else if (item.path === "__examenes__") openExamenes(repoId);
         else if (item.path === "__cursada__") openCursada(repoId);
@@ -3779,7 +3422,7 @@
     if (
       id === state.shownRepoId &&
       (path || null) === (state.shownPath || null) &&
-      els.viewport.querySelector(".home, .progress-page, .super-guide-page, .todo-page, .tag-pack, .reader, .html-frame, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
+      els.viewport.querySelector(".home, .progress-page, .todo-page, .tag-pack, .reader, .html-frame, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
     ) {
       return;
     }
@@ -3791,7 +3434,7 @@
     if (seq !== state.bootSeq) return;
     if (!path || path === "__home__") await openHome(id, "replace");
     else if (path === "__progress__") await openProgress(id, "replace");
-    else if (path === "__super_guia__") await openSuperGuide(id, "replace");
+    else if (path === "__evaluar__") await openEvaluate(id, "replace");
     else if (path === "__todo__") await openTodos(id, "replace");
     else if (path === "__examenes__" || path?.startsWith("__examenes__/")) await openExamenes(id, "replace",path);
     else if (path === "__cursada__" || path === "cursada/README.md") await openCursada(id, "replace");
@@ -3830,7 +3473,6 @@
       ev.stopPropagation();
       toggleRepoMenu();
     });
-    els.sidebarToggle.addEventListener("click", toggleSidebar);
     bindSidebarResize();
     els.openEditor.addEventListener("click", openInEditor);
     if (els.copyMd) els.copyMd.addEventListener("click", copyMdSource);

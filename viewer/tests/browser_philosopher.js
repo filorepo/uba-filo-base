@@ -73,7 +73,7 @@ async page => {
     await page.waitForFunction(()=>document.querySelector('#philosopher-subtitles').textContent==='La');
     await page.evaluate(()=>voiceAudio.hooks.onCaption(['La','educación','exige','volver','a','mirar.']));
     check(await page.locator('#philosopher-subtitles').textContent().then(x=>x==='La educación exige volver a mirar.'),'Voice response appears as live subtitles');
-    check(await page.locator('#philosopher-subtitles').isVisible(),'Subtitles are visible while Socrates speaks');
+    check(await page.locator('#philosopher-subtitles').isVisible(),'Subtitles are visible while Conversar speaks');
     check(await page.evaluate(()=>{const r=document.querySelector('.reader').getBoundingClientRect(),s=document.querySelector('#philosopher-subtitles'),rect=s.getBoundingClientRect();return Math.abs(parseFloat(s.style.left)-(r.left+r.right)/2)<1&&rect.left>=r.left-1&&rect.right<=r.right+1&&parseFloat(s.style.paddingInline)>=30;}),'Subtitles stay centered and padded inside the document');
     check(await page.evaluate(()=>{rtcEvent({type:'input_audio_buffer.speech_started'});return !micTracks.at(-1).enabled&&document.querySelector('#philosopher-subtitles').textContent==='La educación exige volver a mirar.';}),'Late speech events cannot interrupt playback');
     await page.evaluate(()=>rtcEvent({type:'response.done',response:{status:'completed',output:[]}}));
@@ -82,7 +82,7 @@ async page => {
     check(await page.evaluate(()=>micTracks.at(-1).enabled&&document.querySelector('#philosopher').dataset.state==='ready'&&document.querySelector('#philosopher-status').textContent==='Podés preguntar'),'Completed playback enables microphone and visibly invites next question');
     check(await page.evaluate(()=>{const status=document.querySelector('#philosopher-status');return getComputedStyle(status).fontWeight==='600'&&getComputedStyle(status).color==='rgb(255, 255, 255)';}),'Ready state remains legible on the top edge');
     await page.locator('#philosopher').screenshot({path:'output/playwright/socrates-ready.png'});
-    check(await page.locator('#philosopher-subtitles').textContent().then(x=>x.endsWith('mirar.')),'Final subtitle survives audio end');
+    check(await page.locator('#philosopher-subtitles').textContent().then(x=>x.endsWith('mirar.')),'Final subtitle survives Conversar audio end');
     await page.waitForFunction(()=>document.querySelector('#philosopher-subtitles').hidden);
     await page.locator('#philosopher-mute').click();
     check(await page.evaluate(()=>!micTracks.at(-1).enabled),'Mute disables microphone track');
@@ -107,7 +107,7 @@ async page => {
     await page.evaluate(()=>{rtcEvent({type:'output_audio_buffer.stopped'});rtcLog=[];});
     await page.evaluate(()=>rtcEvent({type:'response.done',response:{output:[{type:'function_call',name:'buscar_en_libro',call_id:'tool1',arguments:'{"query":"educación"}'}]}}));
     await page.waitForFunction(()=>rtcLog.some(x=>x.item?.type==='function_call_output'));
-    check(requests.some(x=>x.name==='search'&&x.body.path===path),'Socrates tool searches whole current book');
+    check(requests.some(x=>x.name==='search'&&x.body.path===path),'Conversar tool searches whole current book');
     await page.evaluate(()=>rtcEvent({type:'output_audio_buffer.stopped'}));
     await page.locator('#philosopher-mute').blur();await page.keyboard.press('z');
     await page.waitForFunction(()=>document.body.classList.contains('zen-mode'));
@@ -128,7 +128,7 @@ async page => {
     check(await page.locator('#philosopher-status').textContent().then(x=>x.includes('Permití')),'Microphone denial is recoverable');
     await page.evaluate(()=>window.micError=false);await page.locator('#philosopher-toggle').click();await connected();
     await page.evaluate(()=>document.dispatchEvent(new CustomEvent('viewer:audio-starting')));
-    check(await page.evaluate(()=>!Philosopher.isEnabled()&&micTracks.at(-1).stopped),'Starting narration closes Socrates');
+    check(await page.evaluate(()=>!Philosopher.isEnabled()&&micTracks.at(-1).stopped),'Starting narration closes Conversar');
     await page.evaluate(()=>window.delayMic=true);await page.locator('#philosopher-toggle').click();
     await page.waitForFunction(()=>Boolean(window.resolveMic));await page.locator('#philosopher-close').click();
     await page.evaluate(()=>{resolveMic();delayMic=false;});
@@ -140,8 +140,10 @@ async page => {
     check(await page.evaluate(()=>micTracks.at(-1).stopped),'Connection failure releases microphone');
     await page.locator('#philosopher-toggle').click();await connected();
     await page.keyboard.press('8');
+    await page.waitForFunction(()=>!document.querySelector('#philosopher-toggle').disabled);
+    check(await page.evaluate(()=>!document.querySelector('#philosopher-toggle').disabled),'Comments view keeps Conversar available');
+    await page.locator('#philosopher-toggle').click();
     await page.waitForFunction(()=>!Philosopher.isEnabled());
-    check(await page.evaluate(()=>document.querySelector('#philosopher-toggle').disabled&&micTracks.at(-1).stopped),'Comments view closes voice and disables philosopher control');
     await page.keyboard.press('8');
     await page.locator('#philosopher-toggle').click();await connected();
     await page.evaluate(()=>location.hash='#/12001');
@@ -150,15 +152,15 @@ async page => {
     await page.goto('http://127.0.0.1:8765/#/12001/'+path);await page.locator('#viewport > .reader').waitFor();
     await page.locator('#settings-open').click();await page.locator('[data-tab="socrates"]').click();
     const choose=async(label,option)=>{await page.getByRole('button',{name:new RegExp('^'+label+':')}).click();await page.getByRole('option',{name:option,exact:true}).click();};
-    await choose('Modo de conversación con Sócrates','Voz fluida, sin subtítulos');
-    await choose('Voz de Sócrates','Ash');await choose('Velocidad de Sócrates','1,1×');
+    await choose('Modo de Conversar','Voz fluida, sin subtítulos');
+    await choose('Voz de Conversar','Ash');await choose('Velocidad de Conversar','1,1×');
     await page.locator('#philosopher-voice-style').fill('Voz grave, cálida y sin teatralidad.');
-    check(await page.evaluate(()=>{const prefs=JSON.parse(localStorage.getItem('uba-philosopher-settings'));return prefs.mode==='none'&&prefs.voice==='ash'&&prefs.speed==='1.1'&&prefs.style.includes('grave');}),'Socrates settings tab saves mode and voice preferences');
+    check(await page.evaluate(()=>{const prefs=JSON.parse(localStorage.getItem('uba-philosopher-settings'));return prefs.mode==='none'&&prefs.voice==='ash'&&prefs.speed==='1.1'&&prefs.style.includes('grave');}),'Conversar settings tab saves mode and voice preferences');
     await page.locator('#settings-close').click();await page.locator('#philosopher-toggle').click();await connected();
     check(requests.at(-1).body.voice_settings.voice==='ash'&&requests.at(-1).body.voice_settings.speed===1.1,'Personal voice settings reach connection request');
     await page.evaluate(()=>{rtcEvent({type:'response.created',response:{id:'fluent1'}});rtcEvent({type:'output_audio_buffer.started',response_id:'fluent1'});voiceAudio.hooks.onCaption(['No','mostrar']);});
     check(await page.evaluate(()=>voiceAudio.mode==='none'&&document.querySelector('#philosopher-subtitles').hidden),'No-subtitle mode hides text throughout the response');
-    check(await page.evaluate(()=>micTracks.at(-1).enabled),'Fluent mode keeps microphone active during Socrates response');
+    check(await page.evaluate(()=>micTracks.at(-1).enabled),'Fluent mode keeps microphone active during Conversar response');
     await page.evaluate(()=>{rtcLog=[];rtcEvent({type:'input_audio_buffer.speech_started'});});
     check(await page.evaluate(()=>rtcLog.some(x=>x.type==='response.cancel'&&x.response_id==='fluent1')&&rtcLog.some(x=>x.type==='output_audio_buffer.clear')&&document.querySelector('#philosopher-status').textContent==='Te escucho…'),'Speaking cancels fluent response, clears remote audio and listens');
     await page.evaluate(()=>{rtcEvent({type:'response.done',response:{id:'fluent1',status:'cancelled'}});rtcEvent({type:'output_audio_buffer.cleared',response_id:'fluent1'});rtcEvent({type:'output_audio_buffer.stopped',response_id:'fluent1'});});
@@ -168,7 +170,7 @@ async page => {
     await page.evaluate(()=>{rtcEvent({type:'response.created',response:{id:'fluent2'}});rtcEvent({type:'output_audio_buffer.started',response_id:'fluent2'});});
     check(await page.evaluate(()=>Philosopher.isEnabled()&&voiceAudio.mode==='none'&&micTracks.at(-1).enabled),'Interrupted fluent conversation answers the following question');
     await page.locator('#settings-open').click();await page.locator('[data-tab="socrates"]').click();
-    await choose('Modo de conversación con Sócrates','Una palabra a la vez');
+    await choose('Modo de Conversar','Una palabra a la vez');
     check(await page.evaluate(()=>voiceAudio.mode==='none'),'Changing mode preserves the response already playing');
     await page.locator('#settings-close').click();
     await page.evaluate(()=>{rtcEvent({type:'output_audio_buffer.stopped'});rtcEvent({type:'response.created'});rtcEvent({type:'output_audio_buffer.started'});voiceAudio.hooks.onCaption(['Una','palabra']);});

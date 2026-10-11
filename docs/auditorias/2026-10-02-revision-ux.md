@@ -10,14 +10,13 @@ Revisión de los siete incrementos contra el pedido original, el plan y los prob
 | Parcial activo | Selector explícito en HOME, persistente por materia. Se distingue del parcial visitado en Exámenes. Sin elección manual se toma la próxima evaluación: segundo parcial de Antigua, 31/10/2026. |
 | HOME / tres columnas | Fichas, anotaciones y calendario quedan visibles, apilados y a ancho completo. |
 | Progreso | Distribución de estados y cantidades de lecturas, práctica separada y actividad opcional. Incluye listas legacy por etiquetas: ya no informa 0/0 cuando sí hay materiales. Sin porcentaje obligatorio cuando falta alcance confirmado. Historial de diez, filtros de modalidad/ayuda y notas ausentes conservadas; cero sigue siendo una nota válida. |
-| Super Guía | Buscador e índice compactos, botones coherentes y respuestas inicialmente ocultas. La corrección editorial se habilita desde Opciones; se elimina el ambiguo “Revisar clave” del flujo principal. Se conserva el lector, las preguntas y la revisión con diff/conflictos. |
+| Evaluar | Buscador e índice compactos, botones coherentes y respuestas inicialmente ocultas. La corrección editorial se habilita desde Opciones; se elimina el ambiguo “Revisar clave” del flujo principal. Se conserva el lector, las preguntas y la revisión con diff/conflictos. |
 | TODO | Lista completa, incluidas tareas terminadas. Añadir queda en el flujo normal. Priorizar es una acción secundaria explícita; HOME sólo muestra prioridades cuando existen. |
 | Cronograma | Se elimina la inyección de autores en documentos administrativos. Las apariciones siguen funcionando dentro del material de estudio. |
 | Cursada | Tema significativo de la clase, fecha, apunte, notas y grabación. Buscar/tipo/fecha funcionan; Quitar filtros sólo aparece cuando corresponde. Índice original accesible. |
 | TPs | Tarjetas con jerarquía, fechas, estado original, carácter optativo y enlaces directos a desarrollo y consigna. |
 | Recursos | Búsqueda por título, tema y ruta, tolerando acentos. Tipos y parciales derivan de opciones reales. Tarjetas clicables. Añadir material reemplaza la acción confusa de registro y mantiene revisión antes de guardar. |
 | Exámenes | Lecturas primero, encabezado conciso, texto neutral y contraste comprobado en ambos temas. Colores de estado quedan como indicación lateral. Pestañas accesibles con teclado. |
-| Repaso | Se denomina “Repaso de comentarios”, explica qué hace y cómo empezar. Autoevaluación voluntaria y respuestas ocultas hasta revelar. |
 | Bibliografía | Tarjetas enteras clicables, formatos independientes y filtros alineados. 26 asociaciones exactas de libros a portadas de internet, con enlace de procedencia. Si no hay portada disponible, vista del PDF local cuando existe; título visible durante carga o fallos. |
 | Prompts | Nombres de acciones comprensibles y texto editable como foco. JSON, restauración y prueba con fragmento son secundarios. Se conservan validación, previsualización, revisión de cambios y recuperación ante conflictos. |
 | Menú izquierdo | Barra de scroll oculta en menú expandido y colapsado, manteniendo desplazamiento con rueda, trackpad y teclado. |
@@ -32,7 +31,7 @@ Las miniaturas locales requieren `pdftoppm`, disponible en esta máquina. Se alm
 ## Verificación
 
 - **169 pruebas Python** y **48 pruebas JavaScript** aprobadas.
-- **370 comprobaciones de navegador** aprobadas en 11 suites: UX (88), organización (40), biblioteca/cursada/TPs/prompts (47), guía/repaso/cuaderno (30), comentarios múltiples (32), versiones de audio (23), autores y contenido rico (45), tablas (27), comentarios Zen (6), HTML aislado (13), aprendizaje escrito/oral (19).
+- **370 comprobaciones de navegador** aprobadas en 11 suites: UX (88), organización (40), biblioteca/cursada/TPs/prompts (47), guía/cuaderno (30), comentarios múltiples (32), versiones de audio (23), autores y contenido rico (45), tablas (27), comentarios Zen (6), HTML aislado (13), aprendizaje escrito/oral (19).
 - Las doce pantallas principales se comprobaron a 1440 y 390 px, en claro y oscuro, sin desbordamiento horizontal ni fallos de API/JavaScript. Contraste de títulos de lecturas de Exámenes ≥ 4,5:1. Portadas remotas comprobadas en el navegador, además de fallback y acciones de formato.
 - Audio: usar caché existente, cancelar y generar una nueva versión siguen siendo decisiones distintas. Ninguna muestra o transcripción real se pagó durante QA; las rutas de proveedor y escrituras fueron interceptadas con fixtures.
 - Comentarios, mapas, medios, conflictos de revisión, práctica oral simulada, teclado, un único lector y salida de Zen verificados.

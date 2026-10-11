@@ -41,8 +41,6 @@ import reading_list
 import resources
 import library
 import coursework
-import guide_editor
-import context_review
 import prompt_files
 import prompt_config
 import exams as exam_catalog
@@ -68,10 +66,9 @@ from study import (
     study_hint,
     human_review,
     transcribe_attempt,
-    create_guide_question,
     create_question,
+    expire_attempt,
     evaluate_answer,
-    evaluate_super_guide_oral,
     load_bookmarks,
     public_config as public_study_config,
     public_progress,
@@ -79,7 +76,6 @@ from study import (
     source_catalog,
     toggle_bookmark,
 )
-from super_guide import public_status as public_super_guide_status, start_generation as start_super_guide
 from comment_audio import comment_audio_source
 from read_aloud import generate_part as generate_read_aloud_part
 from read_aloud import generate_alignment as generate_read_aloud_alignment
@@ -108,8 +104,6 @@ REPO_CATALOG: list[dict[str, str]] = [
         "dirname": "uba-12012-fundamentos-filo",
     },
 ]
-
-SUPER_GUIDE_REPOS = {"12001", "12012"}
 
 IGNORE_NAMES = TREE_IGNORE
 
@@ -713,14 +707,6 @@ class ViewerHandler(BaseHTTPRequestHandler):
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
 
-        if path in ('/api/guide-editor','/api/context-review','/api/error-notebook'):
-            try:
-                repo=(qs.get('repo') or [''])[0];info=repo_map().get(repo)
-                if not info or not info['exists'] or (path=='/api/guide-editor' and repo not in SUPER_GUIDE_REPOS):raise ValueError('Materia no habilitada')
-                payload=guide_editor.catalog(info['root']) if path=='/api/guide-editor' else context_review.catalog(info['root']) if path=='/api/context-review' else context_review.errors(info['root'])
-                self._send_json(payload)
-            except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
-            return
         if path == "/api/repos":
             repos = []
             for r in repo_map().values():
@@ -991,17 +977,6 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload)
             return
 
-        if path == "/api/super-guide":
-            repo = (qs.get("repo") or [""])[0]
-            info = repo_map().get(repo)
-            if not info or not info["exists"] or repo not in SUPER_GUIDE_REPOS:
-                self._send_json({"error": "Super Guía no habilitada para esta materia"}, 404)
-                return
-            payload = public_super_guide_status(info["root"])
-            payload.update({"repo": info["id"], "label": info["label"]})
-            self._send_json(payload)
-            return
-
         if path == "/api/progress":
             repo = (qs.get("repo") or [""])[0]
             repos = repo_map()
@@ -1230,9 +1205,9 @@ class ViewerHandler(BaseHTTPRequestHandler):
             else GENERATE_MAX_BODY
             if path == "/api/generate"
             else ORAL_STUDY_MAX_BODY
-            if path in {"/api/super-guide-oral", "/api/study-transcribe", "/api/study-manuscript"}
+            if path in {"/api/study-transcribe", "/api/study-manuscript"}
             else STUDY_MAX_BODY
-            if path in {"/api/study-question", "/api/study-guide-question", "/api/study-evaluate", "/api/study-hint", "/api/study-human-review", "/api/bookmarks", "/api/super-guide-generate"}
+            if path in {"/api/study-question", "/api/study-evaluate", "/api/study-expire", "/api/study-hint", "/api/study-human-review", "/api/bookmarks"}
             else EDIT_MD_MAX_BODY
             if path == "/api/edit-md"
             else READ_ALOUD_MAX_BODY
@@ -1244,7 +1219,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
         if path in {"/api/philosopher/connect", "/api/philosopher/context", "/api/philosopher/search", "/api/philosopher/stop", "/api/philosopher/align"}:
             origin = self.headers.get("Origin")
             if self.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and urllib.parse.urlparse(origin).netloc != self.headers.get("Host")):
-                self._send_json({"error": "Sócrates requiere el origen local del viewer"}, 403)
+                self._send_json({"error": "Conversar requiere el origen local del viewer"}, 403)
                 return
             try:
                 if err or not isinstance(body, dict):
@@ -1395,7 +1370,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(result, status)
             return
 
-        if path in {"/api/study-question", "/api/study-guide-question", "/api/study-evaluate", "/api/study-hint", "/api/study-human-review", "/api/study-transcribe", "/api/bookmarks", "/api/super-guide-generate", "/api/super-guide-oral"}:
+        if path in {"/api/study-question", "/api/study-evaluate", "/api/study-expire", "/api/study-hint", "/api/study-human-review", "/api/study-transcribe", "/api/bookmarks"}:
             if err:
                 self._send_json({"error": err}, 400)
                 return
@@ -1407,41 +1382,12 @@ class ViewerHandler(BaseHTTPRequestHandler):
             if not info or not info["exists"] or repo == "base":
                 self._send_json({"error": "materia no encontrada"}, 404)
                 return
-            if path in ("/api/study-guide-question","/api/super-guide-oral") and repo not in SUPER_GUIDE_REPOS:
-                self._send_json({"error":"Super Guía no habilitada para esta materia"},404);return
-            if path == "/api/study-guide-question":
-                payload = create_guide_question(info["root"], repo_id=repo, course_label=str(info.get("label") or ""),
-                    question_text=str(body.get("guide_question") or ""), profile_id=str(body.get("profile_id") or "written"),
-                    answer_seen=body.get("answer_seen") is True,question_id=str(body.get("question_id") or ""))
-            elif path == "/api/study-transcribe":
+            if path == "/api/study-transcribe":
                 payload = transcribe_attempt(info["root"], str(body.get("attempt_id") or ""), str(body.get("audio_base64") or ""), str(body.get("mime_type") or ""))
             elif path == "/api/study-hint":
                 payload = study_hint(info["root"], str(body.get("attempt_id") or ""))
             elif path == "/api/study-human-review":
                 payload = human_review(info["root"], str(body.get("attempt_id") or ""), body.get("score"), str(body.get("note") or ""))
-            elif path == "/api/super-guide-generate":
-                if repo not in SUPER_GUIDE_REPOS:
-                    self._send_json({"error": "Super Guía no habilitada para esta materia"}, 404)
-                    return
-                payload = start_super_guide(
-                    info["root"],
-                    repo_id=info["id"],
-                    course_label=str(info.get("label") or ""),
-                    replace=bool(body.get("replace")),
-                )
-            elif path == "/api/super-guide-oral":
-                if repo not in SUPER_GUIDE_REPOS:
-                    self._send_json({"error": "Super Guía no habilitada para esta materia"}, 404)
-                    return
-                payload = evaluate_super_guide_oral(
-                    info["root"],
-                    repo_id=info["id"],
-                    course_label=str(info.get("label") or ""),
-                    question_text=str(body.get("question") or ""),
-                    audio_base64=str(body.get("audio_base64") or ""),
-                    mime_type=str(body.get("mime_type") or ""),
-                    conditions=body.get("conditions"),
-                )
             elif path == "/api/study-question":
                 try:
                     complexity = int(body.get("complexity"))
@@ -1453,7 +1399,6 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     repo_id=info["id"],
                     course_label=str(info.get("label") or ""),
                     complexity=complexity,
-                    comment_origin=body.get("comment_origin"),
                     source_path=str(body.get("source_path") or "").strip(),
                     focus=str(body.get("focus") or "").strip(),
                     topic_id=str(body.get("topic_id") or ""),
@@ -1471,6 +1416,8 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     answer=str(body.get("answer") or ""),
                     conditions=body.get("conditions"),
                 )
+            elif path == "/api/study-expire":
+                payload = expire_attempt(info["root"], str(body.get("attempt_id") or "").strip())
             else:
                 action = str(body.get("action") or "toggle").strip().lower()
                 if action == "remove":
@@ -1526,26 +1473,6 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(saved)
             return
 
-        if path in ('/api/guide-preview','/api/guide-review','/api/guide-impact','/api/guide-regenerate','/api/context-review'):
-            try:
-                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
-                repo=body.get('repo');info=repo_map().get(repo)
-                if not info or not info['exists'] or (path.startswith('/api/guide-') and repo not in SUPER_GUIDE_REPOS):raise ValueError('Materia no habilitada')
-                root=info['root']
-                if path=='/api/guide-preview':payload=guide_editor.preview(root,body)
-                elif path=='/api/guide-review':
-                    if body.get('confirm') is not True:raise ValueError('Revisá antes de confirmar')
-                    payload=guide_editor.save(root,body)
-                elif path=='/api/guide-impact':payload=guide_editor.impact(root,body)
-                elif path=='/api/guide-regenerate':
-                    if body.get('confirm_api') is not True:raise ValueError('Confirmación de consumo API requerida')
-                    guide_editor.impact(root,body)
-                    payload=start_super_guide(root,repo_id=repo,course_label=info['label'],replace=False,selection=body)
-                else:payload=context_review.save(root,body)
-                self._send_json(payload)
-            except RuntimeError as exc:self._send_json({'error':str(exc)},409)
-            except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
-            return
         if path in ('/api/prompt-preview','/api/prompt-sample'):
             try:
                 if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')

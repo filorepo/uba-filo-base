@@ -13,6 +13,8 @@ La ruta `__tag__/<instancia>` muestra la lista de materiales con enlaces al Mark
 
 ## Cuadros y resúmenes del parcial
 
+La sección EXÁMENES puede mostrar un resumen temporal de avance para la instancia activa. Cuenta como completado el tiempo estimado de estados **Leído**, **Aprendido** e **Incorporado**; muestra por separado el porcentaje temporal en **Iniciado** y excluye **Omitido** del denominador. La estimación se basa en 200 palabras por minuto sobre Markdown/TXT/HTML local, o en `estimated_minutes`/`minutes` del manifiesto si existe. Los archivos sin texto medible se informan aparte y no se convierten en minutos ficticios. Es un indicador de cobertura auto-reportada, no certifica comprensión ni aprendizaje.
+
 Los cuadros HTML se enlazan desde `resumenes/README.md`. El viewer abre sus rutas como contenido del área principal, conservando la navegación de la app y los estilos y controles del documento. No se agregan a la lista de libros ni al progreso de lectura.
 
 ## Interfaz y bookmarks

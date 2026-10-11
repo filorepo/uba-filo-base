@@ -45,6 +45,16 @@ class CommentAudioTests(unittest.TestCase):
             notes[0]['comment']='Cambio'
             self.assertNotEqual(projection.projection_hash,comment_audio_source(source,notes).projection_hash)
 
+    def test_nested_comments_are_excluded_from_projection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source=Path(directory)/'book.md'
+            source.write_text('Pasaje.', encoding='utf-8')
+            notes=[{'id':'root','type':'comment','quote':'Pasaje.','comment':'Nota principal'},
+                   {'id':'child','type':'comment','parent_id':'root','quote':'Nota principal','comment':'Respuesta'}]
+            projection=comment_audio_source(source,notes)
+            self.assertEqual(projection.comment_ids,('root',))
+            self.assertNotIn('Respuesta',projection.text)
+
     def test_empty_comments_do_not_generate_title_only_audio(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()

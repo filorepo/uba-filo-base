@@ -50,9 +50,6 @@ def config(root, *, overrides=None, global_config=None):
             raise ValueError(f"Identificadores duplicados en {name}")
     if any(type(p.get("minutes")) is not int or not 1 <= p["minutes"] <= 180 for p in value["profiles"]):
         raise ValueError("Cada perfil debe definir minutes entre 1 y 180")
-    days = value.get("review_days")
-    if not isinstance(days, list) or not days or any(type(d) is not int or d < 1 for d in days) or days != sorted(set(days)):
-        raise ValueError("review_days debe contener días positivos crecientes, sin duplicados")
     if type(value.get("success_score")) is not int or not 1 <= value["success_score"] <= 10:
         raise ValueError("success_score debe estar entre 1 y 10")
     if not isinstance(value.get("courses"), dict):
@@ -73,8 +70,6 @@ def public_config(root, repo_id):
 
 
 def topics(program_text):
-    # Import lazily: super_guide uses study's program helpers.
-    from super_guide import parse_program_topics
     try:
         return parse_program_topics(program_text)
     except RuntimeError:
@@ -87,6 +82,40 @@ def topics(program_text):
             return parse_program_topics("c. Contenidos:\n" + section + "\nd. Bibliografía\n")
         except RuntimeError:
             return []
+
+
+def _flatten_topic_text(text):
+    text = re.sub(r"-\s*\n\s*(?=\w)", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def parse_program_topics(program_text):
+    start = re.search(r"(?im)^\s*c\.\s+Contenidos\s*:\s*$", program_text)
+    if not start:
+        raise RuntimeError("No se encontró la sección de contenidos del programa.")
+    tail = program_text[start.end():]
+    end = re.search(r"(?im)^\s*d\.\s+(?:Fuentes|Bibliograf[ií]a)", tail)
+    section = tail[:end.start()] if end else tail
+    units = list(re.finditer(r"(?im)^\s*Unidad\s+(\d+)\s*:\s*([^\n]+)", section))
+    result = []
+    for index, match in enumerate(units):
+        unit, unit_title = match.group(1), _flatten_topic_text(match.group(2))
+        stop = units[index + 1].start() if index + 1 < len(units) else len(section)
+        body = section[match.end():stop]
+        parts = list(re.finditer(r"(?m)^\s*(\d+\.\d+)\.?\s+", body)) or list(re.finditer(r"(?m)^\s*([a-z])\)\s+", body))
+        if not parts:
+            parts = [None]
+        for part_index, part in enumerate(parts):
+            part_end = parts[part_index + 1].start() if part_index + 1 < len(parts) else len(body)
+            description = _flatten_topic_text(body[part.end() if part else 0:part_end])
+            if not description:
+                continue
+            code = part.group(1) if part else unit
+            result.append({"id": f"u{unit}-{code.replace('.', '-')}" if part else f"u{unit}", "unit": unit,
+                "unit_title": unit_title, "code": code, "title": description.split(". ", 1)[0].rstrip("."), "description": description})
+    if not result:
+        raise RuntimeError("El programa no produjo núcleos temáticos.")
+    return result
 
 
 def choose_topic(catalog, topic_id="", query=""):
@@ -224,7 +253,6 @@ def projection(root, catalog, attempts, profile_id="written", now=None, program_
     cfg = config(root)
     now = now or datetime.now(timezone.utc)
     threshold = cfg["success_score"]
-    intervals = cfg["review_days"]
     cells, recommendations = [], []
     for topic in catalog:
         for skill in cfg["skills"]:
@@ -254,7 +282,7 @@ def projection(root, catalog, attempts, profile_id="written", now=None, program_
                     label = "Variante resuelta"
             last = usable[-1] if usable else None
             when = moment(last.get("answered_at")) if last else None
-            days = intervals[min(max(len(distinct_days) - 1, 0), len(intervals) - 1)] if label not in {"En reparación", "Con ayuda"} else intervals[0]
+            days = 1 if label in {"En reparación", "Con ayuda"} else max(1, len(distinct_days))
             due = when + timedelta(days=days) if when else now
             cell = {"topic_id": topic["id"], "topic": topic["title"], "skill_id": skill["id"], "skill": skill["label"],
                     "profile_id": profile_id, "state": label, "attempts": len(records), "due_at": due.isoformat(),

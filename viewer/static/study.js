@@ -119,7 +119,7 @@
       els.evaluate.classList.toggle("is-loading", busy);
       els.evaluate.innerHTML = busy
         ? '<span class="study-spinner study-action-spinner" aria-hidden="true"></span><span>Evaluando…</span>'
-        : "Evaluar respuesta";
+        : state.preset.strictSeconds ? "Entregar" : "Evaluar respuesta";
     }
     [els.generate, els.evaluate, els.newQuestion, els.repoTrigger, els.sourceSearch, els.sourceClear, els.focus, els.complexity].forEach((el) => {
       if (el) el.disabled = Boolean(active);
@@ -325,6 +325,7 @@
         els.complexity.value = levelFor(configuredDefault)
           ? configuredDefault
           : levels[Math.floor(levels.length / 2)].value;
+        if (levelFor(Number(state.preset.complexity))) els.complexity.value = Number(state.preset.complexity);
       }
       fillSources(state.config.sources || []);
       const options = (items, selected) => items.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === selected ? "selected" : ""}>${escapeHtml(item.label || item.title)}</option>`).join("");
@@ -363,7 +364,7 @@
       if (state.preset.attempt) { presentAttempt(state.preset.attempt); setLoading(false); return; }
       if(state.preset.source_path)els.source.value=state.preset.source_path;
       if (state.preset.focus) els.focus.value = state.preset.focus;
-      if (state.preset.parent_id || state.preset.guide_question || state.preset.audio_path || state.preset.comment_origin) await generateQuestion({preventDefault() {}});
+      if (state.preset.parent_id || state.preset.audio_path || state.preset.autoGenerate) await generateQuestion({preventDefault() {}});
     } catch (err) {
       showError(err.message || String(err));
     }
@@ -375,7 +376,7 @@
     showError("");
     setLoading(true, "Generando una pregunta desde el programa vigente…", "generate");
     try {
-      const attempt = await api(state.preset.audio_path ? "/api/study-audio-question" : state.preset.guide_question ? "/api/study-guide-question" : "/api/study-question", {
+      const attempt = await api(state.preset.audio_path ? "/api/study-audio-question" : "/api/study-question", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -389,10 +390,6 @@
           time_budget: Number(els.minutes.value),
           parent_id: state.preset.parent_id || "",
           retry_kind: state.preset.retry_kind || "",
-          guide_question: state.preset.guide_question || "",
-          question_id:state.preset.guide_question_id || "",
-          comment_origin:state.preset.comment_origin || null,
-          answer_seen: Boolean(state.preset.answer_seen),
           plan_id: state.preset.plan_id || "",
           path: state.preset.audio_path || "",
           part: state.preset.audio_part,
@@ -410,15 +407,33 @@
 
   function presentAttempt(attempt) {
       state.attempt = attempt;
-      document.getElementById('study-title').textContent = state.preset.roundPosition ? `Comprensión oral · ${state.preset.roundPosition}/3` : 'Pregunta de estudio';
+      document.getElementById('study-title').textContent = state.preset.title || (state.preset.roundPosition ? `Comprensión oral · ${state.preset.roundPosition}/3` : 'Pregunta de estudio');
       els.overlay.querySelector('.study-modal').scrollTop = 0;
       state.handwritingCleanup?.();
       state.handwritingCleanup = window.HandwritingUI?.mount(document.getElementById("study-handwriting"), {repo:attempt.repo, attemptId:attempt.id, setText:text=>{els.answer.value=text; els.answer.focus();}});
       document.getElementById("study-record").hidden = attempt.profile_id !== "oral";
       document.getElementById("study-record-note").hidden = attempt.profile_id !== "oral";
       state.startedAt = Date.now();
+      els.evaluate.textContent = state.preset.strictSeconds ? "Entregar" : "Evaluar respuesta";
       clearInterval(state.clock);
-      const clock = () => { document.getElementById("study-clock").textContent = `Tiempo: ${Math.floor((Date.now() - state.startedAt) / 60000)} min · referencia ${attempt.time_budget || "—"} min (no es un límite oficial)`; };
+      const clock = () => {
+        const elapsed = Math.floor((Date.now() - state.startedAt) / 1000), strict = Number(state.preset.strictSeconds || 0);
+        if (strict) {
+          const left = Math.max(0, strict - elapsed), mm = String(Math.floor(left / 60)).padStart(2,"0"), ss = String(left % 60).padStart(2,"0");
+          document.getElementById("study-clock").textContent = `Tiempo restante: ${mm}:${ss}`;
+          document.getElementById("study-clock").classList.toggle("is-urgent", left <= 300);
+          if (!left) {
+            clearInterval(state.clock); els.answer.disabled = true; els.evaluate.disabled = true;
+            showError("Tiempo agotado. La evaluación escrita se cerró sin entrega.");
+            if (!state.attempt.expiring) {
+              state.attempt.expiring = true;
+              api("/api/study-expire", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({repo:state.attempt.repo, attempt_id:state.attempt.id})})
+                .then(expired => { state.attempt = expired; state.preset.onEvaluated?.(expired); renderEvaluation(expired); })
+                .catch(error => showError(`Tiempo agotado. ${error.message}`));
+            }
+          }
+        } else document.getElementById("study-clock").textContent = `Tiempo: ${Math.floor(elapsed / 60)} min · referencia ${attempt.time_budget || "—"} min`;
+      };
       clock();
       state.clock = setInterval(clock, 1000);
       els.form.hidden = true;
@@ -437,9 +452,6 @@
         .map((value) => `<span>${escapeHtml(value)}</span>`)
         .join("");
       els.question.textContent = attempt.question || "";
-      document.getElementById('study-origin-return')?.remove();
-      if(attempt.comment_origin){const a=document.createElement('a');a.id='study-origin-return';a.textContent='Volver al comentario y al pasaje';a.href=window.TaskUI.link(attempt.repo,attempt.comment_origin.path,attempt.comment_origin.comment_id);a.onclick=()=>document.getElementById('study-close').click();els.question.after(a);}
-
       els.assistance.value = attempt.conditions?.answer_seen ? "answer" : "unknown";
       els.answer.value = state.preset.draft || attempt.answer || "";
       els.newQuestion.textContent = state.preset.nextLabel || 'Otra pregunta';
@@ -636,7 +648,7 @@
     wrap.innerHTML = `<p><strong>Próximo paso:</strong> ${escapeHtml(attempt.next_step || "Volvé a resolver sin consultar la corrección.")}</p>
       ${attempt.evidence_status === "insufficient" ? '<p class="muted">No hay respaldo suficiente para asignar una nota fiable. La devolución requiere revisión; no se cuenta como evidencia de preparación.</p>' : ''}
       <div class="learning-actions"><button type="button" class="ann-btn-secondary" data-retry="repair">Reformular esta respuesta</button><button type="button" class="ann-btn-secondary" data-retry="variant">Practicar una variante</button>${attempt.profile_id === "oral" || attempt.answer_mode === "oral" ? '<button type="button" class="ann-btn-secondary" data-retry="followup">Responder una repregunta</button>' : ''}</div>
-      <p class="muted">Reformular cuenta como reparación con ayuda. Una variante sin ayuda se registra aparte; los repasos posteriores aparecen en tu próxima sesión.</p>
+      <p class="muted">Reformular cuenta como reparación con ayuda. Una variante sin ayuda se registra aparte.</p>
       <details><summary>Criterios y respaldo de la devolución</summary>
       ${[ ["Indispensable", attempt.essential], ["Sólido", attempt.solid], ["Excelente", attempt.excellent] ].filter(([,v]) => v).map(([k,v]) => `<p><strong>${k}:</strong> ${escapeHtml(v)}</p>`).join("")}
       ${(attempt.findings || []).map(f => `<p><strong>${escapeHtml(kinds[f.kind] || f.kind)}:</strong> ${escapeHtml(f.message)}</p>${f.citation_verified ? `<blockquote>${escapeHtml(f.evidence_quote)}</blockquote><small>Extracto ${escapeHtml(f.evidence_id)} · coincidencia textual verificada, no validación automática de la interpretación.</small>` : ''}`).join("")}
@@ -648,8 +660,8 @@
     wrap.querySelectorAll("[data-retry]").forEach(button => button.addEventListener("click", () => openStudy({
       repo: attempt.repo, topic_id: attempt.topic_id, skill_id: attempt.skill_id,
       profile_id: attempt.profile_id || (attempt.answer_mode === "oral" ? "oral" : "written"),
-      source_path: attempt.source_path === "super_guia/README.md" ? "" : attempt.source_path,
-      comment_origin:attempt.comment_origin, parent_id: attempt.id, retry_kind: button.dataset.retry, focus: attempt.focus, time_budget: attempt.time_budget,
+      source_path: attempt.source_path,
+      parent_id: attempt.id, retry_kind: button.dataset.retry, focus: attempt.focus, time_budget: attempt.time_budget,
     })));
     wrap.querySelector(".human-save").addEventListener("click", async e => {
       e.target.disabled = true;

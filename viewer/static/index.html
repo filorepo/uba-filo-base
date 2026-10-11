@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=20261010-iconoir1" />
-  <link rel="stylesheet" href="/ui.css?v=20261010-iconoir1" />
+  <link rel="stylesheet" href="/style.css?v=20261011-sidebar-density1" />
+  <link rel="stylesheet" href="/ui.css?v=20261011-sidebar-density1" />
   <link rel="stylesheet" href="/iconoir.css?v=7.12.1-local" />
   <link rel="stylesheet" href="/authors.css?v=20261004-catalog9" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -26,38 +26,36 @@
   <script defer src="/home_layout.js?v=20261002-audio6"></script>
   <script defer src="/dialogs.js?v=20261002-audio6"></script>
   <script defer src="/audio_settings.js?v=20261002-direct-20261002-audio6"></script>
-  <script defer src="/read_aloud.js?v=20261007-socrates1"></script>
+  <script defer src="/read_aloud.js?v=20261010-comment-audio-projection1"></script>
   <script defer src="/progress_model.js?v=20261002-audio6"></script>
-  <script defer src="/organization_ui.js?v=20261010-iconoir1"></script>
+  <script defer src="/organization_ui.js?v=20261010-reading-advance1"></script>
   <script defer src="/study_activity.js?v=20261002-audio6"></script>
-  <script defer src="/continuity.js?v=20261002-audio6"></script>
+  <script defer src="/continuity.js?v=20261010-restore-comments2"></script>
   <script defer src="/task_ui.js?v=20261002-audio6"></script>
   <script defer src="/library_ui.js?v=20261006-extras1"></script>
   <script defer src="/coursework_ui.js?v=20261002-audio6"></script>
   <script defer src="/prompt_config_ui.js?v=20261002-prompts8"></script>
-  <script defer src="/guide_ui.js?v=20261002-audio6"></script>
   <script defer src="/zen_notebook.js?v=20261010-iconoir1"></script>
-  <script defer src="/context_review_ui.js?v=20261002-audio6"></script>
   <link rel="stylesheet" href="/philosopher.css?v=20261008-rainbow-border1" />
   <script defer src="/philosopher_audio.js?v=20261008-quality1"></script>
-  <script defer src="/philosopher.js?v=20261010-iconoir1"></script>
-  <script defer src="/app.js?v=20261010-iconoir1"></script>
+  <script defer src="/philosopher.js?v=20261010-conversar-comments3"></script>
+  <script defer src="/app.js?v=20261011-evaluar1"></script>
   <script defer src="/author_model.js?v=20261007-long-md1"></script>
   <script defer src="/authors_ui.js?v=20261010-iconoir1"></script>
   <script defer src="/synthetic_annotations.js?v=20261007-long-md1"></script>
   <script defer src="/annotation_model.js?v=20261002-audio6"></script>
-  <script defer src="/annotations.js?v=20261007-long-md1"></script>
-  <script defer src="/reading_progress.js?v=20261010-iconoir1"></script>
+  <script defer src="/annotations.js?v=20261010-comments-selection5"></script>
+  <script defer src="/reading_progress.js?v=20261010-inline-progress2"></script>
   <script defer src="/content_tags.js?v=20261010-iconoir1"></script>
-  <script defer src="/study.js?v=20261010-iconoir1"></script>
+  <script defer src="/study.js?v=20261011-evaluar1"></script>
   <script defer src="/logic_check.js?v=20261002-audio6"></script>
   <script defer src="/selects.js?v=20261010-iconoir1"></script>
-  <script defer src="/reading_list.js?v=20261002-audio6"></script>
+  <script defer src="/reading_list.js?v=20261010-reading-advance1"></script>
   <link rel="stylesheet" href="/reading_list.css?v=20261008-dropdown-stack" />
   <script defer src="/learning_ui.js?v=20261002-audio6"></script>
   <script defer src="/training_ui.js?v=20261002-audio6"></script>
   <link rel="stylesheet" href="/learning.css?v=20261002-audio6" />
-  <link rel="stylesheet" href="/screens.css?v=20261007-exam-hover" />
+  <link rel="stylesheet" href="/screens.css?v=20261010-reading-advance1" />
 </head>
 <body>
   <div class="shell">
@@ -67,13 +65,9 @@
           <img class="brand-logo" src="/uba-logo.svg" alt="Universidad de Buenos Aires" width="36" height="36" />
           <p class="brand-mark">UBA Filosofía</p>
         </div>
-        <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle" title="Colapsar menú" aria-label="Colapsar menú" aria-pressed="false">
-          <span class="sidebar-toggle-icon" data-icon="menu"></span>
-        </button>
       </header>
 
       <div class="repo-picker sidebar-repo-picker" id="repo-picker">
-          <span class="repo-label">Materia</span>
           <button type="button" class="repo-trigger" id="repo-trigger" aria-haspopup="listbox" aria-expanded="false">
             <span class="repo-trigger-label" id="repo-trigger-label">Elegí…</span>
             <span class="repo-trigger-chev" aria-hidden="true" data-icon="nav-arrow-down"></span>
@@ -85,10 +79,6 @@
         <nav class="shortcuts" id="shortcuts" aria-label="Atajos"></nav>
         <nav class="sections" id="sections" aria-label="Secciones"></nav>
       </div>
-      <div class="brand-footer" aria-label="Universidad de Buenos Aires, Filosofía">
-        <img class="brand-logo" src="/uba-logo.svg" alt="" width="36" height="36" />
-        <span class="brand-mark"><span>UBA</span><span>Filosofía</span></span>
-      </div>
       <div class="sidebar-resize" id="sidebar-resize" title="Arrastrá para ensanchar"></div>
     </aside>
 
@@ -98,7 +88,7 @@
           <span class="crumb-muted">Elegí un archivo</span>
         </div>
         <div class="topbar-actions">
-          <button type="button" class="icon-btn" id="philosopher-toggle" title="Conversar con Sócrates (`)" aria-label="Activar modo filosófico: Sócrates" aria-pressed="false" disabled><span class="philosopher-icon" aria-hidden="true"></span></button>
+          <button type="button" class="icon-btn" id="philosopher-toggle" title="Conversar" aria-label="Conversar" aria-pressed="false" disabled><span class="philosopher-icon" aria-hidden="true"></span></button>
           <button type="button" class="icon-btn read-aloud-btn" id="read-aloud-toggle" title="Iniciar lectura con voz generada por IA" aria-label="Iniciar lectura del Markdown con voz generada por IA" aria-pressed="false" disabled>
             <span data-icon="sound-high"></span>
           </button>
@@ -120,7 +110,7 @@
           <button type="button" class="icon-btn" id="settings-open" title="Ajustes" aria-label="Ajustes"><span data-icon="settings"></span></button>
         </div>
       </header>
-      <div class="read-aloud-status" id="read-aloud-status" role="status" aria-live="polite" hidden></div>
+      <div class="read-aloud-status read-aloud-toast" id="read-aloud-status" role="status" aria-live="polite" hidden></div>
       <section class="read-aloud-player" id="read-aloud-player" aria-label="Control de lectura en voz alta" hidden>
         <button type="button" id="read-aloud-follow" class="read-aloud-follow" hidden>Volver a la lectura</button>
         <div class="read-aloud-toolbar">
@@ -185,7 +175,6 @@
           <span data-icon="copy"></span>
         </button>
         <button type="button" class="doc-action-btn doc-action-popups-off" id="ann-popups-off" hidden title="Popups de comentarios desactivados (t para reactivar)" aria-label="Popups desactivados" aria-pressed="true"><span data-icon="xmark"></span></button>
-        <button type="button" class="doc-action-btn" id="super-guide-regenerate" hidden title="Regenerar Super Guía" aria-label="Regenerar Super Guía"><span data-icon="refresh-circle"></span></button>
         <button type="button" class="doc-action-btn doc-action-pdf" id="export-pdf" title="Exportar a PDF" aria-label="Exportar a PDF" data-file-icon=".pdf"></button>
         <button type="button" class="doc-action-btn doc-action-docx" id="export-docx" title="Exportar a Word (.docx)" aria-label="Exportar a Word" data-file-icon=".docx"></button>
         <button type="button" class="doc-action-btn" id="open-editor" title="Abrir en Cursor" aria-label="Abrir en Cursor">
@@ -315,7 +304,7 @@
           <tr><td><kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
           <tr><td><span data-icon="sound-high"></span></td><td>Iniciar lectura con voz IA y abrir el reproductor flotante (play/pausa, ±30 s y posición). Otro click detiene y oculta. El scroll manual suspende el seguimiento; «Volver a la lectura» lo reanuda.</td></tr>
           <tr><td><kbd>\</kbd></td><td>Abrir una nueva pregunta de estudio</td></tr>
-          <tr><td><kbd>`</kbd></td><td>Activar / desactivar el modo filosófico: conversar por voz con Sócrates sobre el pasaje actual</td></tr>
+          <tr><td><kbd>`</kbd></td><td>Activar / desactivar Conversar por voz sobre el pasaje actual</td></tr>
           <tr><td><kbd>x</kbd></td><td>Activar o desactivar el modo conceptos</td></tr>
           <tr><td><kbd>x</kbd> <kbd>x</kbd></td><td>Ver todos los conceptos del documento</td></tr>
           <tr><td><kbd>z</kbd></td><td>Activar o desactivar el modo zen en pantalla completa</td></tr>
@@ -388,7 +377,7 @@
         <button type="button" class="settings-tab is-active" data-tab="general">General</button>
         <button type="button" class="settings-tab" data-tab="tags">Tags</button>
         <button type="button" class="settings-tab" data-tab="audio">Audio</button>
-        <button type="button" class="settings-tab" data-tab="socrates">Realtime Voice</button>
+        <button type="button" class="settings-tab" data-tab="socrates">Conversar</button>
         <button type="button" class="settings-tab" data-tab="activity">Actividad</button>
       </div>
       <div class="settings-scroll">
@@ -444,7 +433,7 @@
           <form id="philosopher-settings" class="philosopher-settings">
             <h3>Conversación por voz</h3>
             <label>Modo de conversación
-              <select id="philosopher-mode" aria-label="Modo de conversación con Sócrates">
+              <select id="philosopher-mode" aria-label="Modo de Conversar">
                 <option value="subtitles">Subtítulos por frases</option>
                 <option value="none">Voz fluida, sin subtítulos</option>
                 <option value="word">Una palabra a la vez</option>
@@ -453,7 +442,7 @@
             <p id="philosopher-mode-description" class="muted"></p>
             <h3>Voz</h3>
             <label>Voz
-              <select id="philosopher-voice" aria-label="Voz de Sócrates">
+              <select id="philosopher-voice" aria-label="Voz de Conversar">
                 <option value="">Usar la voz del prompt (Cedar por defecto)</option>
                 <option value="cedar">Cedar</option><option value="marin">Marin</option>
                 <option value="alloy">Alloy</option><option value="ash">Ash</option>
@@ -463,7 +452,7 @@
               </select>
             </label>
             <label>Velocidad
-              <select id="philosopher-speed" aria-label="Velocidad de Sócrates">
+              <select id="philosopher-speed" aria-label="Velocidad de Conversar">
                 <option value="">Usar la velocidad del prompt (1× por defecto)</option>
                 <option value="0.5">0,5×</option><option value="0.7">0,7×</option><option value="0.8">0,8×</option>
                 <option value="0.9">0,9×</option><option value="1">1×</option><option value="1.1">1,1×</option><option value="1.2">1,2×</option>

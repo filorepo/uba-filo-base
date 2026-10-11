@@ -2,7 +2,6 @@
   "version": 2,
   "oral_evaluation": "La respuesta oral es una transcripción automática, aunque el estudiante haya podido revisarla. Evaluá el sentido conceptual recuperable, no la calidad de escritura del transcriptor. No restes puntos ni presentes como descuido del estudiante errores plausibles de nombres propios, términos griegos, segmentación (por ejemplo Enjonia por es en Jonia), ortografía, tildes, puntuación o dicción. Tampoco penalices muletillas, reiteraciones, falsos comienzos, sintaxis oral o autocorrecciones: una idea repetida cuenta una vez, sin restar. Interpretá el término por contexto cuando sea inequívoco, sin inventar contenido ausente. Si una ambigüedad afecta el núcleo, explicitá la duda y pedí aclaración; no la conviertas en error conceptual confirmado. Si impide evaluar, evidence_status insufficient y score null. Conservá el rigor sobre errores conceptuales inequívocos y operaciones centrales solicitadas que faltan. Estos criterios rigen también en review, omissions, findings y consejos, no sólo en la nota.",
   "success_score": 7,
-  "review_days": [1, 3, 7, 14],
   "skills": [
     {"id": "explain", "label": "Explicar", "instruction": "Explicar la tesis o distinción central con precisión y fundamento."},
     {"id": "reconstruct", "label": "Reconstruir", "instruction": "Reconstruir premisas, pasos y conclusión; distinguir lo demostrado de lo supuesto."},

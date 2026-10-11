@@ -1,6 +1,6 @@
 # Quinto incremento: Biblioteca, Cursada, TPs y editor de prompts
 
-Entregado: 02/10/2026, Argentina. T19–T22 completas. Incremento 5 de 7; restan Super Guía/Zen y repaso/Carrera Filo/validación final.
+Entregado: 02/10/2026, Argentina. T19–T22 completas. Incremento 5 de 7; restan Evaluar/Zen y repaso/Carrera Filo/validación final.
 
 ## Comportamiento
 
@@ -10,7 +10,7 @@ CURSADA deriva sesiones de las tablas de `cursada/README.md`, deduplica por fech
 
 TPs muestra una tarjeta por consigna con estado declarado, fechas, modalidad y enlaces separados a enunciado/desarrollo. Corrige el parser para utilizar el destino Markdown relativo al índice, incluso cuando el rótulo parece otra ruta; admite rutas legacy, carpetas y espacios escapados. Antigua mantiene sus cuatro consignas optativas. Un archivo disponible no confirma entrega; fechas contradictorias no se corrigen por inferencia. Índice y calificaciones originales siguen accesibles.
 
-PROMPTS ofrece edición guiada y JSON avanzado para ocho funciones: acciones/política de comentarios, conceptos, preguntas/evaluación, Super Guía, aprendizaje, entrenamiento y Audio. Inventario por materia/ámbito, fuente y configuración efectiva respetando el merge real de cada loader. JSON, esquema, IDs y placeholders se validan antes de revisar el diff y confirmar. Preview local no escribe ni consume API; exige la revisión actual. Guardado atómico bajo lock, SHA, respaldo exacto y conflicto 409 conservando borrador. Restaurar carga un borrador y luego crea revisión nueva. `config_version` aumenta; `version` conserva el significado del esquema. Ajustes Audio comparte esta persistencia. Overrides de entorno de Audio se muestran y bloquean un guardado que no tendría efecto.
+PROMPTS ofrece edición guiada y JSON avanzado para ocho funciones: acciones/política de comentarios, conceptos, preguntas/evaluación, Evaluar, aprendizaje, entrenamiento y Audio. Inventario por materia/ámbito, fuente y configuración efectiva respetando el merge real de cada loader. JSON, esquema, IDs y placeholders se validan antes de revisar el diff y confirmar. Preview local no escribe ni consume API; exige la revisión actual. Guardado atómico bajo lock, SHA, respaldo exacto y conflicto 409 conservando borrador. Restaurar carga un borrador y luego crea revisión nueva. `config_version` aumenta; `version` conserva el significado del esquema. Ajustes Audio comparte esta persistencia. Overrides de entorno de Audio se muestran y bloquean un guardado que no tendría efecto.
 
 Muestras de comentarios requieren fragmento, configuración guardada vigente y botón explícito con consumo visible; no persisten anotaciones. Audio conserva su panel de muestras. Las demás funciones disponen de preview local y se generan/evalúan desde su flujo habitual. Los prompts Markdown de transcripción/clase permanecen en el listado original; no se incorpora un editor arbitrario de archivos. Borradores sobreviven a navegación SPA, no a recarga completa.
 
@@ -26,6 +26,6 @@ Guardar configuración no borra ni regenera audio, preguntas, guías o anotacion
 
 ## Archivos principales
 
-Backend: `library.py`, `coursework.py`, `prompt_config.py`, `config_store.py`, `home.py`, `audio_settings.py`, `serve.py` y loaders de generación/aprendizaje/entrenamiento/preguntas/Super Guía. Frontend: `library_ui.js`, `coursework_ui.js`, `prompt_config_ui.js`, `app.js`, `index.html`, `ui.css`. Pruebas: `test_increment5.py`, `browser_increment5.js` y adaptación de la prueba de tablas a Ver todo de HOME.
+Backend: `library.py`, `coursework.py`, `prompt_config.py`, `config_store.py`, `home.py`, `audio_settings.py`, `serve.py` y loaders de generación/aprendizaje/entrenamiento/preguntas/Evaluar. Frontend: `library_ui.js`, `coursework_ui.js`, `prompt_config_ui.js`, `app.js`, `index.html`, `ui.css`. Pruebas: `test_increment5.py`, `browser_increment5.js` y adaptación de la prueba de tablas a Ver todo de HOME.
 
 Reversión de presentación: abrir índices y carpetas originales. Reversión de configuración: cargar respaldo, revisar y confirmar una nueva revisión. No retirar fuentes ni borrar cachés.

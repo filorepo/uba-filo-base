@@ -35,7 +35,11 @@ def comment_audio_source(source, annotations):
         scores = [(i, (3 if prefix and document[:i].endswith(prefix) else 1 if prefix and document[:i].endswith(prefix[-16:]) else 0) + (3 if suffix and document[i+len(quote):].startswith(suffix) else 1 if suffix and document[i+len(quote):].startswith(suffix[:16]) else 0)) for i in hits]
         scores.sort(key=lambda pair: -pair[1])
         return scores[0][0] if scores and (len(scores) == 1 or scores[0][1] > scores[1][1]) else float("inf")
-    comments = sorted((a for a in annotations if a.get("type") == "comment"), key=lambda a: (not bool(a.get("pinned")), position(a), a.get("order", 0), a.get("created", ""), a.get("id", "")))
+    comment_ids = {a.get("id") for a in annotations if a.get("type") == "comment"}
+    comments = sorted((a for a in annotations
+                       if a.get("type") == "comment"
+                       and not (a.get("parent_id") and a.get("parent_id") in comment_ids)),
+                      key=lambda a: (not bool(a.get("pinned")), position(a), a.get("order", 0), a.get("created", ""), a.get("id", "")))
     if not any(str(a.get("comment", "")).strip() for a in comments):
         return CommentSource("")
     return CommentSource("# Comentarios\n\n" + "\n\n".join(

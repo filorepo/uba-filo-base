@@ -1,10 +1,10 @@
 # Contrato — Preparación y práctica con evidencia
 
-Esta capa convierte el material existente en sesiones de recuperación activa. No reemplaza el programa, la evaluación docente, CALIFICACIONES ni el historial anterior. Complementa los contratos de [práctica](study-progress.md), [Super Guía](super-guia.md) y [calidad](viewer-calidad.md).
+Esta capa convierte el material existente en sesiones de recuperación activa. No reemplaza el programa, la evaluación docente, CALIFICACIONES ni el historial anterior. Complementa los contratos de [práctica](study-progress.md), [Evaluar](evaluar.md) y [calidad](viewer-calidad.md).
 
 ## Flujo visible
 
-1. **HOME → Tu próxima sesión:** elegir modalidad y 20/40/60 minutos. Propone hasta cuatro prácticas según dificultades, repasos pendientes y diversidad de temas. El tiempo es orientativo, no el tiempo oficial de un examen; no reserva sesiones ni genera contenido automáticamente.
+1. **HOME → Tu próxima sesión:** elegir modalidad y 20/40/60 minutos. Propone hasta cuatro prácticas según dificultades y diversidad de temas. El tiempo es orientativo, no el tiempo oficial de un examen; no reserva sesiones ni genera contenido automáticamente.
 2. **Mapa de preparación:** tema del programa × operación intelectual, separado por modalidad. Cada celda abre la práctica correspondiente. También aparece expandido en PROGRESO.
 3. **🧠 / `\`:** tema, habilidad, modalidad, tiempo, fuente, enfoque y dificultad. El cronómetro no entrega automáticamente la respuesta ni penaliza por excederse.
 4. **Respuesta:** puede solicitarse una pista y declarar consulta de fuentes, respuesta vista, trabajo sin ayuda o condiciones no registradas. Se captura confianza de 1 a 5 para el historial. En oral, detener y transcribir; revisar el texto antes de evaluar.
@@ -15,7 +15,7 @@ Esta capa convierte el material existente en sesiones de recuperación activa. N
 
 | Pieza | Responsabilidad |
 | --- | --- |
-| `uba-filo-base/prompts/learning.json` | Política compartida: operaciones, perfiles, instrucciones de generación/evaluación/pista/variante, umbral y días de repaso |
+| `uba-filo-base/prompts/learning.json` | Política compartida: operaciones, perfiles, instrucciones de generación/evaluación/pista/variante y umbral |
 | `<materia>/prompts/learning.json` (opcional) | Override por claves de primer nivel; una lista u objeto reemplaza la clave completa, no hace merge profundo |
 | `<materia>/prompts/study_questions.json` | Dificultad, rúbrica académica, corpus histórico de exámenes, vocabulario de transcripción |
 | `viewer/learning.py` | Parseo de temas, recuperación de fragmentos, validación de configuración y proyección conservadora; sin llamadas IA ni escrituras |
@@ -52,9 +52,9 @@ Campos nuevos: `topic_id`, `skill_id`, `profile_id`, `time_budget`, `conditions`
 
 Cada reformulación/variante/repregunta es **otro intento**, vinculado al original. Reformular después de leer la corrección es práctica asistida, no prueba de transferencia. Variantes exactamente iguales a su antecedente se rechazan. El original evaluado no se sobrescribe.
 
-Estados orientativos: **No comprobado**, **Condiciones no registradas**, **Con ayuda**, **En reparación**, **Sin ayuda**, **Repetido en el tiempo**, **Variante resuelta**. Los intentos orales y escritos no se mezclan. Repetición temporal exige al menos 24 horas entre éxitos; dos respuestas inmediatas no la prueban. Umbral inicial 7 y repaso a 1/3/7/14 días son heurísticas configurables, no estándares oficiales de aprobación ni un modelo validado de memoria.
+Estados orientativos: **No comprobado**, **Condiciones no registradas**, **Con ayuda**, **En reparación**, **Sin ayuda**, **Repetido en el tiempo**, **Variante resuelta**. Los intentos orales y escritos no se mezclan. Repetición temporal exige al menos 24 horas entre éxitos; dos respuestas inmediatas no la prueban. Umbral inicial 7 y estas etiquetas son heurísticas configurables, no estándares oficiales de aprobación ni un modelo validado de memoria.
 
-Los intentos antiguos sin etiquetas/condiciones/evidencia se conservan; no inferir esos datos ni promover dominio a partir de notas legacy. El mapa sólo cuenta intentos asociados al hash del programa actual; un cambio de programa no reutiliza silenciosamente sus identificadores de tema. Las preguntas de Super Guía requieren coincidencia de identificador y título con el tema vigente para quedar clasificadas. El promedio general sigue siendo descriptivo: no probabilidad de aprobar. Los resultados de distintas versiones pueden no ser comparables.
+Los intentos antiguos sin etiquetas/condiciones/evidencia se conservan; no inferir esos datos ni promover dominio a partir de notas legacy. El mapa sólo cuenta intentos asociados al hash del programa actual; un cambio de programa no reutiliza silenciosamente sus identificadores de tema. Las preguntas de Evaluar requieren coincidencia de identificador y título con el tema vigente para quedar clasificadas. El promedio general sigue siendo descriptivo: no probabilidad de aprobar. Los resultados de distintas versiones pueden no ser comparables.
 
 ## Calibración humana
 
@@ -70,7 +70,7 @@ PROGRESO permite agregar referencias reales con procedencia. La siguiente evalua
 - `POST /api/study-evaluate`: respuesta revisada y condiciones.
 - `POST /api/study-human-review`: agrega referencia humana sin sobrescribir la nota IA.
 
-El endpoint oral anterior de Super Guía se mantiene por compatibilidad, pero la interfaz nueva usa crear → grabar → transcribir → revisar → evaluar. Cerrar el modal libera micrófono y cancela la transcripción local pendiente; una solicitud ya enviada al proveedor puede haber consumido API.
+El endpoint oral anterior de Evaluar se mantiene por compatibilidad, pero la interfaz nueva usa crear → grabar → transcribir → revisar → evaluar. Cerrar el modal libera micrófono y cancela la transcripción local pendiente; una solicitud ya enviada al proveedor puede haber consumido API.
 
 ### Grabación oral: recuperación y criterio compartido
 
@@ -94,11 +94,3 @@ node viewer/tests/run_browser_smoke.cjs /ruta/a/playwright_cli.sh browser_learni
 La prueba de navegador bloquea/intercepta los POST de API: no genera preguntas pagas ni escribe en el historial académico real. Probar también el smoke de audio/lectura del contrato de calidad. No regenerar guías o conceptos como efecto colateral de probar la UI.
 
 Los planes por parcial confirmado, simulacros completos, OCR de manuscritos y pausas de práctica en audio se implementaron como extensión. Su configuración, esquema, flujo de recuperación y pruebas están en [entrenamiento de examen](entrenamiento-examen.md). No confundir su implementación con una validación empírica de las notas IA.
-
-## Pilotos contextuales opt-in (incremento 7)
-
-Repasar un comentario conserva ID, ruta y hash; el cuerpo se oculta hasta revelar. La autoevaluación voluntaria fácil/difícil/más adelante agrega eventos en `.meta/context_review.json`, usa `learning.review_days` y permanece independiente de notas/progreso académico. Comentario editado o fuente perdida se señala. No convertir todos los comentarios en tarjetas.
-
-Práctica desde comentario requiere acción explícita y reutiliza `study.py`: `comment_origin` valida comentario/fuente y registra ayuda vista; la fuente del intento es la del comentario. Reintentar preserva origen y crea otro intento. Volver abre la fuente y el comentario por ID estable. La reconstrucción de argumentos se solicita con premisas, conclusión y objeciones en este motor compartido, sin otra rúbrica.
-
-El cuaderno proyecta sólo hallazgos cuya `evidence_quote` está literalmente en `evidence.excerpt`. Los presenta como interpretación por revisar, no errores ya confirmados. Preserva `score: null` y notas históricas. La utilidad sostenida del repaso requiere valoración personal; la suite comprueba contratos y seguridad de datos, no mejora pedagógica.

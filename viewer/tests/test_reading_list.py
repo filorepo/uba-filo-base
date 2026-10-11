@@ -38,3 +38,21 @@ class ReadingListTests(unittest.TestCase):
         p.write_text('broken')
         with self.assertRaises(ValueError): reading.update(self.root,{'path':'book.md','state':'Leído'})
         self.assertEqual(p.read_text(),'broken')
+
+    def test_advancement_weights_read_states_and_omits_omitted(self):
+        for name in ('read.md', 'started.md', 'later.md', 'omitted.md'):
+            (self.root / name).write_text('palabra ' * 200, encoding='utf-8')
+        manifest = {'items': [{'path': name} for name in ('read.md', 'started.md', 'later.md', 'omitted.md')]}
+        progress = {
+            'read.md': {'state': 'Incorporado'},
+            'started.md': {'state': 'Iniciado'},
+            'later.md': {'state': 'Por leer'},
+            'omitted.md': {'state': 'Omitido'},
+        }
+        result = reading.advancement(self.root, manifest, progress)
+        self.assertEqual(result['active_minutes'], 3)
+        self.assertEqual(result['completed_minutes'], 1)
+        self.assertEqual(result['started_minutes'], 1)
+        self.assertEqual(result['percentage'], 33)
+        self.assertEqual(result['started_percentage'], 33)
+        self.assertEqual(result['reading_minutes']['Omitido'], 0)

@@ -46,7 +46,7 @@
       this.silence=quiet?(this.silence||0)+samples.length:0;
       const rate=this.capture.sampleRate;
       this.silentSamples=quiet?this.silentSamples+samples.length:0;
-      if(this.silentSamples>=rate*20){this.onError(Error('La conexión no está entregando voz audible. Volvé a activar Sócrates.'));return;}
+      if(this.silentSamples>=rate*20){this.onError(Error('La conexión no está entregando voz audible. Volvé a activar Conversar.'));return;}
       if(this.mode==='none'){this.flush();return;}
       // Prefer pauses between phrases; hard cuts retain context for recognition.
       if(this.length>=rate*8||(this.length>=rate*4&&this.silence>=rate*.2))this.flush();

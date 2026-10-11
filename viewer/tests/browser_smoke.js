@@ -45,7 +45,7 @@ async (page) => {
   await page.waitForFunction(() => !document.querySelector(".shell").inert);
   check(await page.evaluate(() => document.activeElement.id === "settings-open"), "Focus not restored");
   checks.push("modal focus trap and restoration");
-  for (const hash of ["12001/__progress__","12001/__cursada__","12012/__examenes__","12012/__super_guia__","12012/__tag__/primer_parcial","12005/ejercicios/guia_de_ejercicios/resolucion.md"]) {
+  for (const hash of ["12001/__progress__","12001/__cursada__","12012/__examenes__","12012/__evaluar__","12012/__tag__/primer_parcial","12005/ejercicios/guia_de_ejercicios/resolucion.md"]) {
     await page.goto(`${base}#/${hash}`);
     await page.waitForFunction(() => document.querySelector("#viewport")?.innerText.trim().length > 120);
     check(await page.locator("#viewport").evaluate(el => el.scrollWidth <= el.clientWidth + 1), `Overflow: ${hash}`);

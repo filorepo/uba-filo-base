@@ -1,6 +1,6 @@
 # Cuarto incremento: Recursos, parciales, progreso, HOME y TODO
 
-Entregado: 02/10/2026, Argentina. Alcance: T13–T18, incluyendo actividad local opcional. Incremento 4 de los 7 acordados; restan 3: biblioteca/Cursada/TPs/prompts, Super Guía/Zen y repaso/Carrera Filo/validación.
+Entregado: 02/10/2026, Argentina. Alcance: T13–T18, incluyendo actividad local opcional. Incremento 4 de los 7 acordados; restan 3: biblioteca/Cursada/TPs/prompts, Evaluar/Zen y repaso/Carrera Filo/validación.
 
 ## Comportamiento
 

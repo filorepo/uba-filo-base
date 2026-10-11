@@ -1,10 +1,7 @@
-# Incremento 7 — Repaso contextual, Carrera e integración
+# Incremento 7 — Carrera e integración
 
 Implementado el 2 de octubre de 2026. T25, T26 y T27. Cierre de la secuencia: 7/7.
 
-Desde un comentario, **Repasar / practicar** permite intentar recordar, revelar y registrar voluntariamente fácil/difícil/más adelante. Se reutilizan los intervalos configurados de repaso, con eventos separados de las notas. El comentario sigue largo y editable. Generar práctica es explícito, informa consumo API, reutiliza el motor y guarda origen por ID, fuente y ayuda vista. Volver resuelve el mismo comentario, incluso dentro de respuestas plegadas. REPASO señala comentarios editados y fuentes perdidas.
-
-El cuaderno reúne hallazgos con cita literal verificable y permite volver a la fuente o intentar una variante. No convierte una inferencia automática en error confirmado ni inventa notas cuando son `null`. Los pilotos están disponibles bajo elección explícita; su utilidad sostenida requiere valoración personal, sin promesas de aprendizaje.
 
 Carrera Filo añade búsqueda de fichas, apariciones por materia y recursos locales relacionados, paginados. Los vínculos son coincidencias textuales o fuentes compartidas, no equivalencias conceptuales. Abrir una aparición enfoca la marca del autor después de reconstruir anotaciones. La proyección valida fuentes y mtime/tamaño; no deduce materias aprobadas ni correlatividades.
 

@@ -1,14 +1,13 @@
 """Allowlisted prompt editor: pure effective previews and revisioned reversible writes."""
 import copy,difflib,hashlib,json,re,string
 from pathlib import Path
-import audio_settings,config_store,generate,learning,training,study,super_guide,concepts
+import audio_settings,config_store,generate,learning,training,study,concepts
 from storage import file_lock
 SPECS={
  'viewer_generate':('Comentarios: acciones',1,'TEMPLATE_VIEWER_GENERATE.json','subject'),
  'comment_generation':('Comentarios: política',1,None,'shared'),
  'viewer_concepts':('Conceptos',2,'TEMPLATE_VIEWER_CONCEPTS.json','subject'),
  'study_questions':('Preguntas y evaluación',6,'TEMPLATE_STUDY_QUESTIONS.json','subject'),
- 'super_guia':('Super Guía',1,'TEMPLATE_SUPER_GUIA.json','subject'),
  'learning':('Aprendizaje y evaluación oral',2,None,'shared'),
  'training':('Planes, simulacros y comprensión',2,None,'shared'),
  'read_aloud':('Audio',2,None,'audio'),
@@ -89,7 +88,7 @@ def validate(base,root,key,scope,value,current=None):
             if unknown:raise ValueError(field+': placeholders desconocidos: '+', '.join(sorted(unknown)))
             remainder=re.sub(r'\{\{[^{}]+\}\}','',text)
             if '{{' in remainder or '}}' in remainder:raise ValueError(field+': placeholder incompleto')
-        if key in ('study_questions','super_guia') and field in FIELDS:
+        if key == 'study_questions' and field in FIELDS:
             try:
                 fields=list(string.Formatter().parse(text))
                 if any(name and (name not in FIELDS[field] or spec or conv) for _,name,spec,conv in fields):raise ValueError('placeholder o formato no habilitado')
@@ -108,20 +107,15 @@ def validate(base,root,key,scope,value,current=None):
         if '{{items_json}}' not in section['prompt']:raise ValueError('generation.prompt requiere {{items_json}}')
         for name,low,high in [('batch_size',1,100),('min_paragraph_chars',1,10000),('timeout_seconds',1,1200),('max_output_tokens',1,32000)]:
             if name in result and (type(result[name]) is not int or not low<=result[name]<=high):raise ValueError(name+': fuera de rango')
-    if key in ('study_questions','super_guia'):
-        blocks=('generation','evaluation') if key=='study_questions' else ('questions','answers')
+    if key == 'study_questions':
+        blocks=('generation','evaluation')
         for name in blocks:
             if not isinstance(result.get(name),dict) or any(not isinstance(result[name].get(k),str) or not result[name][k].strip() for k in ('system','prompt')):raise ValueError(name+'.system/prompt requeridos')
-        loaded=study.load_config(root,result) if key=='study_questions' else super_guide.load_config(root,result)
+        loaded=study.load_config(root,result)
         if 'error' in loaded:raise ValueError(loaded['error'])
-        if key=='super_guia':
-            for field,low,high in [('minimum_questions_per_topic',10,16),('max_sources_per_topic',3,14),('excerpt_chars_per_source',4000,24000)]:
-                if field in result and (type(result[field]) is not int or not low<=result[field]<=high):raise ValueError(field+': fuera de rango')
-            result=loaded
-        if key=='study_questions':
-            levels=result.get('complexity_levels',[])
-            if any(not isinstance(i,dict) or type(i.get('value')) is not int or not 1<=i['value']<=10 or any(not isinstance(i.get(k),str) or not i[k].strip() for k in ('label','instruction')) for i in levels) or len({i['value'] for i in levels})!=len(levels) or result.get('default_complexity') not in {i['value'] for i in levels}:raise ValueError('Niveles/default_complexity inválidos')
-            if not result['evaluation'].get('rubric'):raise ValueError('evaluation.rubric requerida')
+        levels=result.get('complexity_levels',[])
+        if any(not isinstance(i,dict) or type(i.get('value')) is not int or not 1<=i['value']<=10 or any(not isinstance(i.get(k),str) or not i[k].strip() for k in ('label','instruction')) for i in levels) or len({i['value'] for i in levels})!=len(levels) or result.get('default_complexity') not in {i['value'] for i in levels}:raise ValueError('Niveles/default_complexity inválidos')
+        if not result['evaluation'].get('rubric'):raise ValueError('evaluation.rubric requerida')
     # Labels may change; stable IDs referenced by history must survive.
     if current:
         previous=effective(base,root,key,current,scope)

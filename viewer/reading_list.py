@@ -1,5 +1,6 @@
 """Curated exam reading lists and self-reported document progress (no AI)."""
 import json
+import math
 import re
 from pathlib import Path
 from storage import atomic_json, file_lock
@@ -8,6 +9,7 @@ from content_tags import load_store
 
 STATES = ["Por leer", "Iniciado", "Leído", "Aprendido", "Incorporado", "Omitido"]
 PRIORITIES = ["Sin marcar", "★", "★★", "★★★"]
+WORDS_PER_MINUTE = 200
 
 
 def read_json(path, default):
@@ -23,6 +25,69 @@ def document(root, path):
     return target
 
 
+def _estimated_minutes(root, item):
+    """Estimate silent reading time without changing the curated manifest."""
+    explicit = item.get("estimated_minutes") or item.get("minutes")
+    if isinstance(explicit, (int, float)) and explicit >= 0:
+        return max(1, math.ceil(explicit))
+    path = item.get("path")
+    if not path:
+        return None
+    try:
+        source = document(root, path)
+    except ValueError:
+        return None
+    if source.suffix.lower() not in {".md", ".txt", ".html", ".htm"}:
+        return None
+    text = source.read_text(encoding="utf-8", errors="replace")
+    words = re.findall(r"[\wÀ-ÿ]+(?:[’'-][\wÀ-ÿ]+)*", text, flags=re.UNICODE)
+    return max(1, math.ceil(len(words) / WORDS_PER_MINUTE)) if words else 0
+
+
+def advancement(root, projected, progress, scopes=None):
+    """Return a transparent time-weighted snapshot of personal reading states."""
+    scopes = scopes or {}
+    items = (projected or {}).get("items", [])
+    seen = set()
+    totals = {state: 0 for state in STATES}
+    counts = {state: 0 for state in STATES}
+    unmeasured = 0
+    for index, item in enumerate(items):
+        ident = item.get("item_id") or ((item.get("path"), item.get("scope_ref")) if item.get("path") else ("missing", index))
+        if ident in seen:
+            continue
+        seen.add(ident)
+        scoped = bool(item.get("scope_ref"))
+        saved = scopes.get(item.get("item_id"), {}) if scoped else progress.get(item.get("path"), {})
+        state = saved.get("state", "Por leer" if not scoped else "Por leer")
+        if state not in STATES:
+            state = "Por leer"
+        minutes = _estimated_minutes(root, item)
+        counts[state] += 1
+        if state == "Omitido":
+            continue
+        if minutes is None:
+            unmeasured += 1
+            continue
+        totals[state] += minutes
+    active_minutes = sum(totals.values())
+    completed_minutes = sum(totals[state] for state in ("Leído", "Aprendido", "Incorporado"))
+    started_minutes = totals["Iniciado"]
+    percentage = round(completed_minutes * 100 / active_minutes) if active_minutes else 0
+    started_percentage = round(started_minutes * 100 / active_minutes) if active_minutes else 0
+    return {
+        "words_per_minute": WORDS_PER_MINUTE,
+        "active_minutes": active_minutes,
+        "completed_minutes": completed_minutes,
+        "started_minutes": started_minutes,
+        "percentage": percentage,
+        "started_percentage": started_percentage,
+        "reading_minutes": totals,
+        "counts": counts,
+        "unmeasured": unmeasured,
+    }
+
+
 def catalog(root, tag):
     if not re.fullmatch(r"[\w-]+", tag):
         raise ValueError("Parcial inválido")
@@ -33,7 +98,8 @@ def catalog(root, tag):
     projected=manifest
     if manifest is None:
         projected={'items':[{'path':a['path']} for a in load_store(root).get('assignments',[]) if a.get('tag_id')==tag]}
-    return {"manifest": manifest, "progress": progress["items"], "scopes":progress.get("scopes",{}), "coverage":coverage(projected,progress["items"],progress.get("scopes",{})), "states": STATES, "priorities": PRIORITIES}
+    scopes = progress.get("scopes", {})
+    return {"manifest": manifest, "progress": progress["items"], "scopes":scopes, "coverage":coverage(projected,progress["items"],scopes), "advancement": advancement(root, projected, progress["items"], scopes), "states": STATES, "priorities": PRIORITIES}
 
 
 def update(root, body):

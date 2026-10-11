@@ -9,7 +9,7 @@ class IncrementFiveTests(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.base=Path(self.temp.name)/'base';self.root=Path(self.temp.name)/'subject';self.root.mkdir();self.base.mkdir()
   shutil.copytree(SOURCE/'prompts',self.base/'prompts');shutil.copytree(SOURCE/'templates',self.base/'templates');(self.root/'prompts').mkdir()
-  for key in ('viewer_generate','viewer_concepts','study_questions','super_guia'):
+  for key in ('viewer_generate','viewer_concepts','study_questions'):
    filename=prompt_config.SPECS[key][2];shutil.copy(self.base/'templates'/filename,self.root/'prompts'/(key+'.json'))
  def put(self,path,text):
   p=self.root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text);return p

@@ -1,4 +1,4 @@
-# Auditoría editorial inicial: doce pares de Super Guía
+# Auditoría editorial inicial: doce pares de Evaluar
 
 02/10/2026. Revisión acotada por Codex, sin proveedor ni validación docente. Dos pasadas: rutas/pasajes disponibles y examen conceptual de premisas/atribuciones. Se seleccionaron cinco comparaciones y dos cuestiones filológicas entre once temas de dos materias. No se certifica todo el banco: los doce casos quedan invalidado o pendientes de revisión, con corrección propuesta. El Markdown, checkpoint e intentos reales permanecen intactos. Las decisiones derivadas se aplican sólo si coincide el hash exacto de pregunta/respuesta.
 

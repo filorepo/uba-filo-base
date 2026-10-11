@@ -2,7 +2,7 @@
 
 > Documento histórico de esta entrega. Para actualizaciones futuras seguir [mantenimiento vigente](../../agent-contratos/mantenimiento-viewer.md) y AGENTS; las correcciones de UX posteriores sustituyen las decisiones de interfaz de los incrementos.
 
-Fecha: 01/10/2026. Alcance: base de T00/T01/T02/T03/T05/T06. El resto del plan sigue pendiente; esta entrega no implementa todavía autores sintéticos, Recursos, nuevas voces, progreso académico, Super Guía, bibliografía ni skin de cuaderno.
+Fecha: 01/10/2026. Alcance: base de T00/T01/T02/T03/T05/T06. El resto del plan sigue pendiente; esta entrega no implementa todavía autores sintéticos, Recursos, nuevas voces, progreso académico, Evaluar, bibliografía ni skin de cuaderno.
 
 ## Comportamiento disponible
 

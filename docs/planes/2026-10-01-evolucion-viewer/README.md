@@ -22,7 +22,7 @@ Este documento y sus tres anexos forman una única especificación. No entregar 
 3. **Convertir en infraestructura compartida:** una ficha canónica de cada autor, editable desde cualquier aparición o desde Carrera Filo, produce comentarios sintéticos en todos los documentos aplicables.
 4. **Simplificar:** retirar «Estudiar con un propósito» de HOME y PROGRESO. Preservar sus datos y motores de práctica; llevar sus funciones útiles al contexto del parcial, del comentario o de una dificultad concreta.
 5. **Reorientar:** EXÁMENES abre el parcial elegido y sus lecturas; los modelos históricos quedan en una sección secundaria. BIBLIOGRAFÍA se vuelve un catálogo visual filtrable. HOME prioriza continuar lo que se estaba estudiando.
-6. **Corregir antes de ampliar:** pérdida por escrituras concurrentes, borrado de resaltados, inconsistencia del menú Generar, diagnóstico de parpadeos y premisas incorrectas de la Super Guía.
+6. **Corregir antes de ampliar:** pérdida por escrituras concurrentes, borrado de resaltados, inconsistencia del menú Generar, diagnóstico de parpadeos y premisas incorrectas de la Evaluar.
 
 ## Lo que muestra la aplicación real
 
@@ -42,7 +42,7 @@ La aplicación **no usa React**: es una SPA por hash con JavaScript, HTML y CSS,
 | El caché conserva la configuración de su primera generación | prepare_manifest devuelve el manifiesto existente por repo/ruta | Cambiar ajustes requiere versiones explícitas de audio, sin borrado silencioso |
 | PROGRESO renderiza todo el historial | attempts.slice().reverse().map en renderProgress | Paginar en 10, ordenar por actividad real y mantener agregados globales |
 | El avance de lectura ya existe | reading_list.py y reading_progress.json, seis estados personales | Reutilizarlo; actividad observada no debe sobrescribir una autoevaluación |
-| Super Guía necesita revisión académica | Consigna de fuentes invierte A/B de Diels–Kranz; ficha de cátedra contradice esa premisa | Auditar preguntas y respuestas; rediseñar la presentación no alcanza |
+| Evaluar necesita revisión académica | Consigna de fuentes invierte A/B de Diels–Kranz; ficha de cátedra contradice esa premisa | Auditar preguntas y respuestas; rediseñar la presentación no alcanza |
 | HOME dedica su primer bloque al flujo que el usuario no usa | Inspección visual en escritorio | Sustituirlo por Continuar y accesos al parcial activo |
 | EXÁMENES prioriza ejemplos antes de contenido | Inspección visual: ejemplos arriba, tabla y links de parciales debajo | Invertir la jerarquía, sin quitar acceso a ejemplos |
 | Bibliografía muestra instrucciones de implementación | Primera pantalla habla de Markdown, HTML y preview de Cursor | Sacar esas instrucciones del flujo de consulta, conservarlas en documentación |
@@ -124,12 +124,12 @@ Guardados y Recursos recientes          Tareas elegidas para ahora
 - **Cursada:** filas o tarjetas compactas por fecha, con título temático y acciones Apunte, Audio, Desgrabado, Ficha y Notas. Mantener filtros por tipo y la cronología descendente. Conservar los índices Markdown actuales como fuente de verdad. Evitar repetir íntegramente las mismas clases en dos tablas gigantes en la vista principal.
 - **TPs:** tarjetas por consigna con fecha, carácter obligatorio/optativo, estado declarado y acciones Enunciado / Mi desarrollo / Referencias. No inferir entrega a partir de un archivo existente. El tablero es una vista del índice, no una segunda fuente contradictoria.
 
-### Super Guía
+### Evaluar
 
 La mejor evolución es una **vista HTML interactiva construida por la aplicación desde datos estructurados**, conservando el Markdown anotable. No pedir al modelo que genere toda la interfaz y sus scripts en cada regeneración.
 
 ~~~text
-SUPER GUÍA            [Buscar tema o pregunta] [Parcial / Programa]
+EVALUAR            [Buscar tema o pregunta] [Parcial / Programa]
 Temas       Heráclito · conocimiento y lógos
             Pregunta concreta, fuente y estado de revisión
             [Responder oralmente] [Por escrito] [Ver respuesta]
@@ -152,7 +152,6 @@ Estas propuestas se justifican por el uso descrito, por infraestructura ya prese
 | --- | --- | --- | --- |
 | Dudas que vuelven al pasaje | Un comentario Duda abre una práctica y vuelve al texto que la originó | Comentarios, TODO y study.py | Incorporar después del núcleo |
 | Cuaderno de errores con fuente | Reúne errores conceptuales comprobados y permite reformular o intentar una variante | Historial, feedback y learning.py existentes | Pilotear sin generar otro dashboard enorme |
-| Repaso elegido desde comentarios | Ocultar explicación, intentar recordarla y revelarla; revisión posterior de material seleccionado | Modo 8 y programación de repaso existente | Incorporar como opt-in; nunca convertir todos los comentarios en tarjetas |
 | Comparador de tesis | Dos pasajes lado a lado con eje común, diferencia y límites | Recursos, fuentes y generación estructurada | Pilotear con Heráclito/Parménides y dóxa/epistéme, cuidando atribuciones |
 | Reconstrucción de argumentos | Premisas, inferencia, conclusión y objeción revelables gradualmente | Acción Generar y conceptos | Alta utilidad para Filosofía; añadir al menú y a Recursos |
 | Bandeja de calidad del material | Anclas perdidas, enlaces rotos y recursos desactualizados reunidos con reparación puntual | audit.py, hashes y fichas canónicas | Implementar de forma acotada |
@@ -168,8 +167,7 @@ No priorizar ahora: grafo global 3D, chatbot general permanente, gamificación p
 | 1 | Comentarios como herramienta principal | T05–T09 | Múltiples comentarios, modo 8, generación útil y autores canónicos sin pérdida de datos |
 | 2 | Audio configurable y limpio | T10–T12 | Tabla/notas omitidas en audios nuevos; versiones anteriores recuperables |
 | 3 | Acceso directo al estudio | T13–T18 | Recursos, parciales, progreso e inicio rediseñados; historial de 10 por página |
-| 4 | Pantallas y guía pulidas | T19–T24 | Catálogo, clases, TPs, prompts, Super Guía y Zen validados |
-| 5 | Transformación del repaso | T25–T27 | Pilotos de aprendizaje y revisión integral |
+| 4 | Pantallas y guía pulidas | T19–T24 | Catálogo, clases, TPs, prompts, Evaluar y Zen validados |
 
 El orden de IDs dentro de una etapa no reemplaza las dependencias expresas. Por ejemplo, la extracción de audio puede diseñarse antes, pero su activación depende de versionar el caché. Recursos interactivos dependen de un renderer y un aislamiento adecuados. No ejecutar todas las tareas en un único prompt.
 
@@ -188,7 +186,7 @@ El orden de IDs dentro de una etapa no reemplaza las dependencias expresas. Por 
 | Omitir tablas, notas y llamadas | Extracción estructurada, manifiesto de exclusiones y sincronización conservada | T10–T11 |
 | Progreso y telemetría | Indicadores independientes por alcance, actividad local e historial paginado | T15–T16 |
 | Estudiar con propósito | Retiro visual, conservación de datos y accesos contextuales | T17–T18 |
-| Super Guía | Auditoría de calidad y vista por temas con respuestas plegadas | T23 |
+| Evaluar | Auditoría de calidad y vista por temas con respuestas plegadas | T23 |
 | TODO | Captura contextual y lista Ahora elegida por el usuario | T18 |
 | Cursada, TPs | Presentación específica desde índices actuales | T20–T21 |
 | Exámenes y tabs | Parcial activo primero; ejemplos secundarios | T14 |

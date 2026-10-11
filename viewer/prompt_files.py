@@ -10,7 +10,6 @@ DESCRIPTIONS = {
  'viewer_generate':'Define las acciones para generar explicaciones y comentarios sobre un texto.',
  'viewer_concepts':'Extrae y explica conceptos de los documentos de la materia.',
  'study_questions':'Genera preguntas de práctica y define cómo se evalúan las respuestas.',
- 'super_guia':'Genera las preguntas y respuestas de la Super Guía según el programa.',
  'comment_generation':'Define la política compartida de generación de comentarios.',
  'learning':'Configura el aprendizaje, los perfiles de práctica y la evaluación oral.',
  'training':'Configura planes de estudio, simulacros y preguntas de comprensión durante el audio.',

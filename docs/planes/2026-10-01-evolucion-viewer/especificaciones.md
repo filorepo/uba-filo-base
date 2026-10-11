@@ -427,7 +427,7 @@ TPs: catálogo desde tps/README.md con ID estable, fechas, tipo optativo/obligat
 
 ## S10 Edición de prompts
 
-Ruta propuesta #/<repo>/__prompts__, con acceso al listado de archivos actual como opción. Selector por función: comentarios, conceptos, preguntas, evaluación, Super Guía, audio y políticas.
+Ruta propuesta #/<repo>/__prompts__, con acceso al listado de archivos actual como opción. Selector por función: comentarios, conceptos, preguntas, evaluación, Evaluar, audio y políticas.
 
 Inventario de archivos permitidos en servidor, no editor de cualquier ruta. Formularios para JSON conocido y modo texto avanzado; preview renderizado local, validación de schema y placeholders, diff antes de guardar, revision y restaurar versión anterior creando una revisión nueva. No regenerar materiales al guardar.
 
@@ -437,9 +437,9 @@ API propuesta GET /api/prompt-configs?repo=… y PUT /api/prompt-config con key 
 
 «Probar con este fragmento» distingue Vista previa del prompt resuelto —sin IA— de Generar muestra —con consumo explícito—. Nunca exponer variables de entorno sensibles ni aceptar claves en el editor de prompts.
 
-## S11 Super Guía y calidad académica
+## S11 Evaluar y calidad académica
 
-Separar contenido, estado y presentación. El checkpoint actual ya contiene topics/questions/answers; añadir IDs estables a preguntas sin derivarlos sólo del texto, y una proyección por tema. Mantener exportación super_guia/README.md y anotaciones existentes; actualizar texto sólo en una tarea editorial explícita, no al cambiar la vista.
+Separar contenido, estado y presentación. El checkpoint actual ya contiene topics/questions/answers; añadir IDs estables a preguntas sin derivarlos sólo del texto, y una proyección por tema. Mantener exportación evaluar/README.md y anotaciones existentes; actualizar texto sólo en una tarea editorial explícita, no al cambiar la vista.
 
 Primer rediseño: transformar nodos del Markdown ya renderizado en secciones plegables/navegables, sin extraer y reescribir todo el contenido. Toolbar e índice fuera del mapa de anclas; un solo .reader. No virtualizar destruyendo texto que tenga anotaciones o sincronización de audio.
 
@@ -451,7 +451,7 @@ Revisar muestra de 12 pares pregunta/respuesta distribuidos entre temas, al meno
 
 Revisión puntual por question_id/topic_id, con historial editorial y diff. Regenerar un tema no cambia IDs de preguntas no tocadas ni borra anotaciones de las restantes. Si el texto cambia y un ancla no reubica, mostrarla como pendiente. El contrato actual exige al menos diez preguntas por tema: no reducir silenciosamente ese banco para hacer la UI corta; mostrar menos a la vez.
 
-Mantener las respuestas ocultas hasta acción expresa y ayuda declarada. No recalificar historial después de corregir una guía; marcar intentos posiblemente afectados y permitir revisión explícita. Lógica continúa excluida de esta Super Guía salvo decisión futura específica.
+Mantener las respuestas ocultas hasta acción expresa y ayuda declarada. No recalificar historial después de corregir una guía; marcar intentos posiblemente afectados y permitir revisión explícita. Lógica continúa excluida de esta Evaluar salvo decisión futura específica.
 
 ## S12 Zen y cuaderno
 
@@ -481,7 +481,6 @@ Medir documento grande y uno con al menos 300 anotaciones. Objetivos de ingenier
 
 1. **Duda → intento → fuente:** crear comentario Duda, abrir práctica con su pasaje, responder, revisar evidencia y volver al mismo lugar. La ayuda vista queda registrada.
 2. **Cuaderno de errores:** proyección del historial sobre errores sustentados, con enlace al intento y al pasaje. Juan elige qué volver a practicar. No presentar cada recomendación IA como error confirmado.
-3. **Repaso de comentario:** voluntario y local; ocultar cuerpo, responder mentalmente/oralmente, revelar y marcar Fácil/Difícil/Volver luego. Usar programación configurable existente. El formato no debe obligar a atomizar una explicación larga.
 4. **Comparador:** dos fuentes con citas y ejes compartidos. Modo lectura y modo reconstrucción que oculta relaciones. Sin grafo gigante ni falsa equivalencia entre autores.
 
 Medidas de aceptación: acciones necesarias para empezar, retorno exacto a fuente, reutilización voluntaria, borradores preservados y ausencia de interrupción no pedida. Las decisiones de conservar o simplificar se toman tras uso real, no por tener más pantallas.

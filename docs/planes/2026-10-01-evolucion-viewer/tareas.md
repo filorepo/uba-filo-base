@@ -58,7 +58,7 @@ Dependencias adicionales de integración: T07 sólo habilita mapas gráficos tra
 
 **Prioridad P0 · tamaño S · depende de nada · especificaciones S01.**
 
-Archivos: AGENTS.md, docs/agent-contratos/viewer-calidad.md, viewer/tests/, viewer/audit.py. Revisar contratos de aprendizaje, entrenamiento, comentarios, lecturas y Super Guía según tarea posterior.
+Archivos: AGENTS.md, docs/agent-contratos/viewer-calidad.md, viewer/tests/, viewer/audit.py. Revisar contratos de aprendizaje, entrenamiento, comentarios, lecturas y Evaluar según tarea posterior.
 
 Pasos:
 
@@ -414,11 +414,11 @@ Pasos: allowlist por función; schema/placeholders; ámbito global/materia; most
 
 **Reversión:** edición externa sigue disponible; no borrar historial de configuración.
 
-## T23 Revisar y rediseñar Super Guía
+## T23 Revisar y rediseñar Evaluar
 
 **P1 por calidad, P2 por presentación · L · T05, T08; auditoría desde T00 · S11.**
 
-Archivos: super_guide.py, learning.py, study.py, app.js/openSuperGuide, super_guide_ui.js nuevo, prompts/super_guia.json y fixtures.
+Archivos: evaluate.py, learning.py, study.py, app.js/openEvaluate, evaluate_ui.js nuevo, prompts/evaluar.json y fixtures.
 
 Subentrega A: auditoría y premisas. B: IDs y estado editorial. C: interfaz por tema. D: regeneración puntual preservando historial/anotaciones.
 
@@ -445,22 +445,6 @@ Pasos: CSS decorativo, mismo color/fuente; renglones y anillas independientes; u
 **Pruebas:** imágenes, fórmulas, listas/tablas, 200% zoom, claro/oscuro + Zen, 390 px, Esc, salida nativa fullscreen y reduced-motion.
 
 **Reversión:** desactivar piel/panel, conservar preferencias. No modificar fuente.
-
-## T25 Pilotear repaso contextual y argumentos
-
-**P3 · L · T06, T07, T18 · S14.**
-
-Archivos: learning.py/ui, study.py/ui, proyección de comentarios y Recursos; no crear otro motor de evaluación.
-
-Dividir en tres pilotos independientes: Duda → práctica → fuente; cuaderno de errores; reconstrucción de argumento/repaso de comentario. No activar los tres por defecto.
-
-Pasos: vincular origen con ID estable; reusar perfiles/ayuda/rúbrica; ocultar antes de revelar; reutilizar programación de repaso; volver al mismo pasaje; recoger valoración voluntaria tras sesiones.
-
-**Aceptación:** comentario continúa siendo editable y largo; generar práctica es explícito; no confundir repaso autoevaluado con nota; errores sólo se afirman con evidencia. Repetir no sobrescribe intento previo.
-
-**Pruebas:** fuente perdida, respuesta vista, nota null, comentario editado, reintento y round de audio activo. Validación personal según protocolo del anexo; sin metas inventadas de notas.
-
-**Reversión:** ocultar piloto poco usado y conservar resultados/referencias.
 
 ## T26 Ampliar Carrera Filo con conexiones útiles
 

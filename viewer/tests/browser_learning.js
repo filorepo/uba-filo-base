@@ -66,11 +66,11 @@ async (page) => {
     await page.locator('#study-profile option[value=workshop]').waitFor({state:'attached'});
     check(await page.locator('#study-profile').inputValue() === 'workshop', 'workshop selection survives modal opening');
     await page.keyboard.press('Escape');
-    await page.goto('http://127.0.0.1:8765/#/12001/__super_guia__');
-    await page.locator('.super-guide-oral-controls').first().waitFor();
-    await page.locator('.super-guide-oral-controls button').filter({hasText:'Responder oralmente'}).first().click();
+    await page.goto('http://127.0.0.1:8765/#/12001/__evaluar__');
+    await page.locator('[name=evaluate-mode][value=oral]').check();
+    await page.locator('.evaluate-start').click();
     await page.locator('#study-record').waitFor({state:'visible'});
-    check(requests.at(-1).url.endsWith('/api/study-guide-question') && attempt.profile_id === 'oral', 'Super Guía opens existing question as oral practice');
+    check(requests.at(-1).url.endsWith('/api/study-question') && requests.at(-1).body.profile_id === 'oral', 'EVALUAR inicia una pregunta oral nueva');
     await page.evaluate(() => {
       window.__qaOriginalRecorder = window.MediaRecorder;
       window.__qaOriginalGetMedia = navigator.mediaDevices.getUserMedia;

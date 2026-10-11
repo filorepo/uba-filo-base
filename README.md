@@ -4,7 +4,6 @@ Repositorio troncal de la **Licenciatura en Filosofía** (Facultad de Filosofía
 
 Los repos de cursada son independientes; este repo no reemplaza campus ni SUIGA.
 
-Pendientes troncales: [`TODO.md`](TODO.md). Cada materia tiene el suyo en su repo.
 
 ## Datos de la carrera
 
@@ -130,7 +129,6 @@ De [Preguntas frecuentes…](docs/ingreso/Preguntas%20frecuentes%20estudiantes%2
 
 - Distinguir régimen **PD** vs **regular + final**.
 - Comisiones de prácticos 2ºc 2026 confirmadas en los repos de materia (Fundamentos com. 1; Lógica com. 3; Antigua com. 3).
-- Cada materia → su repo con `README.md`, `CRONOGRAMA.md`, `BIBLIOGRAFIA.md`, `tps/README.md`, `CALIFICACIONES.md`, programa y material.
 
 ## Contratos y plantillas (agentes)
 
@@ -143,14 +141,12 @@ Para resúmenes de bibliografía en los repos de materia:
 | Plantilla resúmenes-bib (filosofía) | [templates/TEMPLATE_RESUMEN_BIB_FILO.md](templates/TEMPLATE_RESUMEN_BIB_FILO.md) |
 | Plantilla índice de TPs | [templates/TEMPLATE_TPS.md](templates/TEMPLATE_TPS.md) |
 | Plantilla de entrega de TP | [templates/TEMPLATE_TP.md](templates/TEMPLATE_TP.md) |
-| Plantilla calificaciones | [templates/TEMPLATE_CALIFICACIONES.md](templates/TEMPLATE_CALIFICACIONES.md) |
 | Prompt resúmenes-bib | [prompts/resumen-bib.md](prompts/resumen-bib.md) |
 | Contrato apuntes de clase | [docs/agent-contratos/apuntes-clase.md](docs/agent-contratos/apuntes-clase.md) |
 | Contrato onboarding materia | [docs/agent-contratos/materia-onboarding.md](docs/agent-contratos/materia-onboarding.md) |
 | Contrato generación viewer | [docs/agent-contratos/viewer-generate.md](docs/agent-contratos/viewer-generate.md) |
 | Contrato práctica / PROGRESO / bookmarks | [docs/agent-contratos/study-progress.md](docs/agent-contratos/study-progress.md) |
-| Contrato Super Guía | [docs/agent-contratos/super-guia.md](docs/agent-contratos/super-guia.md) |
-| Plantilla de prompts Super Guía | [templates/TEMPLATE_SUPER_GUIA.json](templates/TEMPLATE_SUPER_GUIA.json) |
+| Contrato Evaluar | [docs/agent-contratos/evaluar.md](docs/agent-contratos/evaluar.md) |
 
 Los resúmenes viven en cada `uba-<código>-…/resumenes/<libro_snake>/…`; los apuntes de clase en `cursada/…/` del repo de materia (prompt: `prompts/TRANSCRIPT_PROMPT.md`). No en este repo.
 
@@ -202,9 +198,9 @@ La frecuencia y los prompts de comprensión oral se pueden cambiar globalmente o
 
 Al terminar de grabar aparece **Transcribiendo…** junto al micrófono, también en zen. Si falla, **Reintentar transcripción** reutiliza la grabación sin volver a hablar; se conserva sólo en memoria hasta cerrar o grabar de nuevo, y el borrador no se borra por un fallo. La evaluación oral contempla errores plausibles de nombres, puntuación, dicción y repeticiones; política común configurable en `prompts/learning.json` → `oral_evaluation`.
 
-### Super Guía
+### Evaluar
 
-Historia Antigua y Fundamentos ofrecen el atajo **SUPER GUÍA**: toma todos los núcleos del programa oficial, usa los exámenes reales para calibrar consignas y construye al menos diez preguntas por tema con respuestas fundadas únicamente en el material local. Cada pregunta admite respuesta oral con micrófono; el viewer la transcribe, la evalúa con la rúbrica de práctica y registra el resultado en PROGRESO como Nivel parcial. La guía queda persistida como Markdown anotable en `super_guia/README.md`, con links a fuentes y citas textuales verificadas. Preguntas y respuestas tienen prompts separados y versionados en `prompts/super_guia.json`; Lógica está excluida. Flujo de generación, regeneración y onboarding: [contrato de Super Guía](docs/agent-contratos/super-guia.md).
+Historia Antigua y Fundamentos ofrecen el atajo **EVALUAR**. Permite elegir primer parcial, segundo parcial o ambos; dificultad en cinco niveles; y modalidad escrita u oral. La modalidad escrita tiene un límite estricto de 30 minutos; la oral reutiliza captura, transcripción revisable y repreguntas. Ambas usan la misma rúbrica, guardan la nota orientativa en PROGRESO y muestran debajo un historial buscable, paginado de a diez. Su única ruta es `__evaluar__`. Detalle: [contrato de Evaluar](docs/agent-contratos/evaluar.md).
 
 ## Estructura de este repo
 

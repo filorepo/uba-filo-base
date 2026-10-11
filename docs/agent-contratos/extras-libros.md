@@ -2,7 +2,7 @@
 
 ## Integración
 
-Extras es una excepción explícita al onboarding académico: repo local `../extras`, ID del viewer `extras`, etiqueta Extras y un único atajo Libros (`__biblioteca__`). No integra el plan de carrera y no requiere código, cuatrimestre, programa, clases, exámenes ni Super Guía. El selector abre directamente el catálogo de libros; las rutas de los documentos conservan el ID `extras`.
+Extras es una excepción explícita al onboarding académico: repo local `../extras`, ID del viewer `extras`, etiqueta Extras y un único atajo Libros (`__biblioteca__`). No integra el plan de carrera y no requiere código, cuatrimestre, programa, clases, exámenes ni Evaluar. El selector abre directamente el catálogo de libros; las rutas de los documentos conservan el ID `extras`.
 
 Reutiliza `viewer/library.py`, `static/library_ui.js` y el lector existente para formatos agrupados por stem, búsqueda, portadas locales, índice Zen, comentarios, resaltados y audio. La persistencia de anotaciones vive en `extras/.meta/`; el audio conserva el caché compartido por repo/ruta/modo/generación. No introducir implementaciones paralelas de lectura.
 
