@@ -40,6 +40,7 @@
   host.innerHTML=`<canvas id="philosopher-border" aria-hidden="true"></canvas>
     <div class="philosopher-controls">
       <span id="philosopher-status" role="status" aria-live="polite"></span>
+      <span id="philosopher-recording-status" role="status" hidden></span>
       <button id="philosopher-sound" type="button" class="icon-btn" aria-label="Escuchar Conversar" hidden>${window.ViewerIcons.icon("sound-high")}</button>
       <button id="philosopher-mute" type="button" class="icon-btn" aria-label="Silenciar micrófono" aria-pressed="false">${window.ViewerIcons.icon("microphone")}</button>
       <button id="philosopher-close" type="button" class="icon-btn" aria-label="Cerrar modo filosófico">${window.ViewerIcons.icon("xmark")}</button>
@@ -51,6 +52,8 @@
   document.body.append(subtitles);
   const get=id=>document.getElementById('philosopher-'+id);
   const border=get('border'),borderMask=document.createElement('canvas');let borderFrame=0,cueContext=null;
+  // Independent of the controls so the halo can fade out after the session closes.
+  document.body.append(border);
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   function cue(on){
     try{
@@ -92,30 +95,21 @@
     level=Math.max(level,s.voice?.outputLevel?.()||0);
     level=level<.04?0:Math.sqrt(level);
     s.borderLevel=(s.borderLevel||0)+(level-(s.borderLevel||0))*(level>(s.borderLevel||0) ? .28 : .11);
-    const thickness=4,wave=reducedMotion.matches?0:Math.min(6,Math.min(width,height)*.01)*(s.borderLevel||0);
-    const time=performance.now()*.00055;
-    const color=ctx.createLinearGradient(0,0,width,height);
-    for(let i=0;i<=6;i++)color.addColorStop(i/6,`hsl(${(i*60+time*28)%360} 72% 59%)`);
+    // Local rendering inspired by Skiper's Apple AI gradient preview; no Pro source.
+    const glow=Math.min(24,Math.min(width,height)*.045);
+    const thickness=Math.min(16,Math.min(width,height)*.027)+(reducedMotion.matches?0:5*(s.borderLevel||0));
+    const angle=reducedMotion.matches?-.6:performance.now()*.00035;
+    const color=ctx.createConicGradient(angle,width/2,height/2);
+    const colors=['#f5a477','#ed72a8','#b27df5','#6e9df4','#79caf1','#f5a477'];
+    colors.forEach((value,i)=>color.addColorStop(i/(colors.length-1),value));
     ctx.fillStyle=color;ctx.fillRect(0,0,width,height);
     const mask=borderMask.getContext('2d');if(!mask)return;
     mask.setTransform(dpr,0,0,dpr,0,0);mask.clearRect(0,0,width,height);
-    const b=Math.min(thickness,width/5,height/5),radius=Math.min(8,width/7,height/7);
-    const ripple=(position,length,phase)=>{
-      const progress=position/length;
-      return wave*Math.sin(Math.PI*progress)**.8*(.5+.5*Math.sin(position/51-time*7+phase));
-    };
-    // One continuous rounded cutout avoids joins between four independent edges.
+    const b=thickness,radius=Math.min(28,width/7,height/7);
+    // A blurred continuous cutout keeps the middle clear and the corners seamless.
     mask.fillStyle='#fff';mask.fillRect(0,0,width,height);
-    mask.globalCompositeOperation='destination-out';mask.filter='blur(5px)';
-    mask.beginPath();mask.moveTo(b+radius,b);
-    for(let x=b+radius;x<=width-b-radius;x+=8)mask.lineTo(x,b+ripple(x-b-radius,width-2*(b+radius),0));
-    mask.lineTo(width-b-radius,b);mask.quadraticCurveTo(width-b,b,width-b,b+radius);
-    for(let y=b+radius;y<=height-b-radius;y+=8)mask.lineTo(width-b-ripple(y-b-radius,height-2*(b+radius),1),y);
-    mask.lineTo(width-b,height-b-radius);mask.quadraticCurveTo(width-b,height-b,width-b-radius,height-b);
-    for(let x=width-b-radius;x>=b+radius;x-=8)mask.lineTo(x,height-b-ripple(x-b-radius,width-2*(b+radius),2));
-    mask.lineTo(b+radius,height-b);mask.quadraticCurveTo(b,height-b,b,height-b-radius);
-    for(let y=height-b-radius;y>=b+radius;y-=8)mask.lineTo(b+ripple(y-b-radius,height-2*(b+radius),3),y);
-    mask.lineTo(b,b+radius);mask.quadraticCurveTo(b,b,b+radius,b);
+    mask.globalCompositeOperation='destination-out';mask.filter=`blur(${glow}px)`;
+    mask.beginPath();mask.roundRect(b,b,width-2*b,height-2*b,radius);
     mask.closePath();mask.fill();mask.filter='none';mask.globalCompositeOperation='source-over';
     ctx.globalCompositeOperation='destination-in';ctx.drawImage(borderMask,0,0,width,height);
     ctx.globalCompositeOperation='source-over';
@@ -131,6 +125,7 @@
     toggle.disabled=!available();toggle.setAttribute('aria-pressed',String(Boolean(session)));
     toggle.title=session?'Cerrar conversación':'Conversar';
     toggle.setAttribute('aria-label',session?'Cerrar conversación':'Conversar');
+    border.classList.toggle('is-active',Boolean(session));
     get('mute').disabled=!session?.ready;
   }
   function status(label,state='listening'){const node=get('status');if(node.textContent!==label)node.textContent=label;if(host.dataset.state!==state)host.dataset.state=state;}
@@ -234,11 +229,66 @@
         const offset=before.toString().replace(/\s+/g,' ').length;anchor=anchor.slice(Math.max(0,offset-150));
       }
     }
-    return {repo:context.repoId,path:context.path,voice_settings:session?.voiceSettings||voicePreferences(),conversation_mode:preferences.mode,position:{anchor:anchor.slice(0,900),selection,page:block.page,section:block.section.slice(0,1500)}};
+    return {repo:context.repoId,path:context.path,voice_settings:session?.voiceSettings||voicePreferences(),conversation_mode:preferences.mode,position:{anchor:anchor.slice(0,900),selection,page:block.page,section:block.section.slice(0,1500),ordinal:index}};
   }
   async function api(route,body,s,signal=s?.abort.signal){
     const response=await fetch('/api/philosopher/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
     const value=await response.json();if(!response.ok)throw Error(value.error||'No se pudo completar la conversación.');return value;
+  }
+  function recordingRequest(route,body){
+    return fetch('/api/conversations/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async response=>{
+      if(!response.headers.get('Content-Type')?.toLowerCase().includes('application/json')){
+        throw Error('El servidor del viewer está desactualizado. Reinicialo y recargá esta página.');
+      }
+      const value=await response.json();if(!response.ok)throw Error(value.error||'No se pudo guardar la grabación.');return value;
+    });
+  }
+  async function beginRecording(s){
+    if(session!==s)return;
+    const indicator=get('recording-status');
+    const warning=reason=>{indicator.textContent=reason?.message?.includes('desactualizado')?'Grabación no disponible · reiniciá el viewer':reason?.message||'Grabación no disponible';indicator.title=reason?.message||'';indicator.dataset.error='true';indicator.hidden=false;};
+    if(!window.MediaRecorder||!s.voice?.recordingSink){warning();return;}
+    const mime=['audio/webm;codecs=opus','audio/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+    if(!mime){warning();return;}
+    const book={repo:s.book.repo,path:s.book.path};
+    try{
+      await recordingRequest('start',{...book,id:s.id,anchor:s.book.position.anchor,page:s.book.position.page,
+        section:s.book.position.section,ordinal:s.book.position.ordinal,created_at:new Date().toISOString(),mime});
+      if(session!==s){await recordingRequest('finish',{...book,id:s.id});return;}
+      const mix=s.voice.output.createMediaStreamDestination();
+      s.recordingMic=s.voice.output.createMediaStreamSource(s.stream);
+      s.recordingMic.connect(mix);
+      s.recordingVoice=s.voice.output.createMediaStreamSource(s.voice.recordingSink.stream);
+      s.recordingVoice.connect(mix);
+      // One mixed track contains the microphone and the scheduled assistant
+      // voice; silent intervals remain in their original chronological place.
+      const recorder=new MediaRecorder(mix.stream,{mimeType:mime});
+      s.recording={recorder,queue:Promise.resolve(),index:0,book};
+      recorder.ondataavailable=e=>{
+        if(!e.data.size)return;
+        const index=s.recording.index++;
+        s.recording.queue=s.recording.queue.then(()=>fetch('/api/conversations/chunk?'+new URLSearchParams({...book,id:s.id,index}),
+          {method:'POST',headers:{'Content-Type':'application/octet-stream'},body:e.data})).then(async response=>{
+          if(!response.ok)throw Error((await response.json()).error||'No se pudo guardar el audio.');
+        }).catch(error=>{s.recording.failed=true;console.error('Conversar: grabación',error);warning();});
+      };
+      recorder.start(2000);
+      indicator.textContent='● Grabando';indicator.dataset.error='false';indicator.hidden=false;
+    }catch(error){console.error('Conversar: grabación',error);if(session===s)warning(error);}
+  }
+  function endRecording(s){
+    const recording=s.recording;if(!recording)return;
+    recording.recorder.onstop=()=>{
+      void recording.queue.then(()=>{
+        if(recording.failed)throw Error('La grabación quedó incompleta.');
+        return recordingRequest('finish',{...recording.book,id:s.id});
+      }).then(()=>{
+        document.dispatchEvent(new CustomEvent('viewer:conversation-saved',{detail:{repoId:recording.book.repo,path:recording.book.path}}));
+      }).catch(error=>console.error('Conversar: grabación',error));
+      s.recordingMic?.disconnect();
+      s.recordingVoice?.disconnect();
+    };
+    if(recording.recorder.state!=='inactive')recording.recorder.stop();
   }
   function send(s,value){if(session!==s||s.dc?.readyState!=='open')return false;s.dc.send(JSON.stringify(value));return true;}
   function microphone(s){
@@ -250,6 +300,7 @@
     if(s.ready&&!s.responding&&!s.speaking)status(suspended?'En pausa':s.muted?'Micrófono silenciado':'Podés preguntar',suspended?'paused':s.muted?'muted':'ready');
   }
   function release(s){
+    endRecording(s);
     clearSubtitles(s);
     cancelAnimationFrame(borderFrame);borderFrame=0;
     s.meterSource?.disconnect();s.meter?.disconnect();s.meterSink?.disconnect();
@@ -262,9 +313,23 @@
     if(session!==s)return;session=null;release(s);const message=error.name==='NotAllowedError'?'Permití el micrófono y volvé a activar Conversar desde el header.':(error.message||'Se perdió la conversación. Volvé a activarla desde el header.').replace(/Sócrates|Socrates/g,'Conversar');status(message,'error');
     host.hidden=false;sync();
   }
-  function watchTurn(s,delay=45000){
+  function watchTurn(s){
     clearTimeout(s.turnWatchdog);
-    s.turnWatchdog=setTimeout(()=>{if(session!==s||!s.responding)return;if(s.voice.paused){watchTurn(s,delay);return;}fail(s,Error('Conversar no pudo completar la voz a tiempo. Volvé a activarlo y repetí la pregunta.'));},delay);
+    const progress=()=>s.voice?.progress?.()||{received:0,heard:s.voice?.heardMs?.()||0};
+    let previous=progress(),lastActivity=performance.now();
+    const check=()=>{
+      if(session!==s||!s.responding)return;
+      const now=performance.now(),current=progress();
+      // Bound stalled turns, not the duration of a voice that is still arriving
+      // or being heard. Silent capture frames do not count as activity.
+      if(s.voice?.paused||current.received!==previous.received||current.heard!==previous.heard){lastActivity=now;previous=current;}
+      if(now-lastActivity>=45000){
+        fail(s,Error(s.playbackStarted?'La voz de Conversar dejó de avanzar. Volvé a activarlo y repetí la pregunta.':'Conversar no pudo preparar la voz a tiempo. Volvé a activarlo y repetí la pregunta.'));
+        return;
+      }
+      s.turnWatchdog=setTimeout(check,Math.min(5000,45000-(now-lastActivity)));
+    };
+    s.turnWatchdog=setTimeout(check,5000);
   }
   function requestResponse(s){
     s.mode=preferences.mode;s.responding=true;microphone(s);watchTurn(s);status('Σκέφτομαι…','thinking');
@@ -349,6 +414,7 @@
   async function start(){
     if(!available())return;
     stop();cue(true);get('sound').hidden=true;
+    get('recording-status').hidden=true;
     host.hidden=false;status('Σκέφτομαι…','connecting');
     const s={id:crypto.randomUUID(),abort:new AbortController(),ready:false,muted:false,mode:preferences.mode,voiceSettings:voicePreferences(),queue:Promise.resolve()};session=s;sync();drawBorder(s);
     try{
@@ -356,7 +422,7 @@
       s.voice=new window.PhilosopherVoice({mode:s.mode,
         align:(body,signal)=>api('align',{...body,session_id:s.id},s,signal),
         onCaption:words=>showSubtitles(s,words),
-        onState:state=>{if(session===s&&!s.speaking){if((state==='speaking'||state==='uncaptioned')&&!s.playbackStarted){s.playbackStarted=true;watchTurn(s,180000);}status(state==='speaking'?(s.mode==='none'?'Habla · podés interrumpir':'Conversar habla…'):state==='uncaptioned'?'Conversar habla (sin subtítulos)':s.hasResponseAudio?'Preparando voz…':'Σκέφτομαι…',state==='speaking'?'speaking':'thinking');}},
+        onState:state=>{if(session===s&&!s.speaking){if((state==='speaking'||state==='uncaptioned')&&!s.playbackStarted){s.playbackStarted=true;watchTurn(s);}status(state==='speaking'?(s.mode==='none'?'Habla · podés interrumpir':'Conversar habla…'):state==='uncaptioned'?'Conversar habla (sin subtítulos)':s.hasResponseAudio?'Preparando voz…':'Σκέφτομαι…',state==='speaking'?'speaking':'thinking');}},
         onEnd:()=>{if(session!==s)return;s.responding=false;clearTimeout(s.turnWatchdog);microphone(s);},
         onError:error=>fail(s,error)
       });
@@ -381,7 +447,7 @@
       };
       s.stream.getAudioTracks().forEach(track=>s.pc.addTrack(track,s.stream));
       s.dc=s.pc.createDataChannel('oai-events');
-      s.dc.onopen=()=>{if(session!==s)return;clearTimeout(s.watchdog);s.ready=true;sync();microphone(s);};
+      s.dc.onopen=()=>{if(session!==s)return;clearTimeout(s.watchdog);s.ready=true;sync();microphone(s);void beginRecording(s);};
       s.dc.onclose=()=>{if(session===s)fail(s,Error('La conversación terminó. Volvé a conectar.'));};
       s.dc.onmessage=e=>{try{event(s,JSON.parse(e.data));}catch(error){if(session===s)fail(s,error);}};
       const offer=await s.pc.createOffer();if(session!==s)return;await s.pc.setLocalDescription(offer);if(session!==s)return;
@@ -407,10 +473,12 @@
   document.addEventListener('viewer:reading-view-changed',()=>{if(!available())stop();blocks=[];sync();});
   document.addEventListener('viewer:audio-starting',()=>stop());
   viewport.addEventListener('scroll',schedule,{passive:true});viewport.addEventListener('toggle',()=>{if(session){rebuild();schedule();}},true);
-  window.addEventListener('resize',()=>{positionSubtitles();schedule();});window.addEventListener('pagehide',()=>stop());
+  function refreshBorder(){cancelAnimationFrame(borderFrame);borderFrame=0;if(session)drawBorder(session);}
+  reducedMotion.addEventListener('change',refreshBorder);
+  window.addEventListener('resize',()=>{positionSubtitles();schedule();if(reducedMotion.matches)refreshBorder();});window.addEventListener('pagehide',()=>stop());
   document.addEventListener('visibilitychange',()=>{if(session)microphone(session);});
   new MutationObserver(()=>queueMicrotask(()=>{if(session){microphone(session);positionSubtitles();}})).observe(document.body,{attributes:true,attributeFilter:['hidden','open','class'],subtree:true});
   new ResizeObserver(()=>{if(session)positionSubtitles();}).observe(viewport);
-  window.Philosopher={stop,isEnabled:()=>Boolean(session)};
+  window.Philosopher={stop,isEnabled:()=>Boolean(session),capture};
   sync();
 })();

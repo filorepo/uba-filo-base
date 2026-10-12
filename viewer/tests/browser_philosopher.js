@@ -56,13 +56,13 @@ async page => {
     await page.goto('http://127.0.0.1:8765/?socrates-qa='+Date.now()+'#/12001/'+path);
     await page.evaluate(()=>localStorage.removeItem('uba-philosopher-settings'));await page.reload();
     await page.waitForFunction(()=>!document.querySelector('#philosopher-toggle').disabled);
-    check(await page.evaluate(()=>document.querySelector('#philosopher-toggle').nextElementSibling.id==='read-aloud-toggle'),'Header control sits left of narration');
+    check(await page.evaluate(()=>document.querySelector('#philosopher-toggle').nextElementSibling.id==='text-chat-toggle'&&document.querySelector('#text-chat-toggle').nextElementSibling.id==='read-aloud-toggle'),'Chat sits between Conversar and narration');
     await page.evaluate(()=>{window.pauseCount=0;const original=ReadAloud.pause;ReadAloud.pause=()=>{pauseCount++;original();};});
     await page.keyboard.press('`');await connected();
     check(await page.evaluate(()=>Philosopher.isEnabled()&&micTracks.at(-1).enabled&&pauseCount===1),'Backtick opens voice and pauses narration');
     check(requests.find(x=>x.name==='connect').body.position.anchor.length<=900,'Initial book passage is bounded');
     check(await page.locator('.philosopher-dock').count()===0,'Voice opens without the former floating panel');
-    check(await page.locator('#philosopher-toggle .philosopher-icon').isVisible()&&await page.locator('#philosopher-border').isVisible(),'Static header ring and screen edge replace the portrait');
+    check(await page.locator('#philosopher-toggle .orb-visual').isVisible()&&await page.locator('#philosopher-border').isVisible(),'Orb header icon and screen edge replace the portrait');
     await page.evaluate(()=>{rtcLog=[];rtcEvent({type:'input_audio_buffer.speech_started'});rtcEvent({type:'input_audio_buffer.speech_stopped'});rtcEvent({type:'input_audio_buffer.committed',item_id:'u1'});});
     await page.waitForFunction(()=>rtcLog.some(x=>x.type==='response.create'));
     check(await page.evaluate(()=>rtcLog.some(x=>x.type==='response.create')),'Speaking with voice mode active triggers a response');

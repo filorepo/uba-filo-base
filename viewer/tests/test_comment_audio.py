@@ -54,6 +54,9 @@ class CommentAudioTests(unittest.TestCase):
             projection=comment_audio_source(source,notes)
             self.assertEqual(projection.comment_ids,('root',))
             self.assertNotIn('Respuesta',projection.text)
+            orphan_projection=comment_audio_source(source,[notes[1]])
+            self.assertEqual(orphan_projection.comment_ids,())
+            self.assertEqual(orphan_projection.text,'')
 
     def test_empty_comments_do_not_generate_title_only_audio(self):
         with tempfile.TemporaryDirectory() as directory:

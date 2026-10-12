@@ -9,7 +9,7 @@ function scroll(valid, insidePopup = false) {
   const state={reader:{contains:()=>true},pending:valid == null ? null : {range:{
     startContainer:{isConnected:valid},endContainer:{isConnected:valid},commonAncestorContainer:{},
   }}};
-  const context={state,els:{hover:{matches:()=>insidePopup}},clearTimeout:()=>{},performance:{now:()=>100},hideMenu:()=>hidden++,hideHover:()=>hover++};
+  const context={state,HOVER_DELAY:180,els:{hover:{matches:()=>insidePopup}},clearTimeout:()=>{},performance:{now:()=>100},hideMenu:()=>hidden++,hideHover:()=>hover++};
   vm.createContext(context);
   vm.runInContext(fn+'\nhandleReaderScroll();',context);
   return {hidden,hover};
@@ -38,13 +38,31 @@ test('stale mouseout timer cannot close a popup while scrolling or hovered',()=>
   const fn=source.slice(source.indexOf('  function scheduleHideHover('),source.indexOf('  function closeCommentDialog('));
   let callback, hidden=0, hovered=false;
   const state={hoverBlockedUntil:200};
-  const context={state,HOVER_DELAY:180,clearTimeout:()=>{},setTimeout:f=>{callback=f;},performance:{now:()=>100},els:{hover:{matches:()=>hovered}},hideHover:()=>hidden++};
+  const context={state,HOVER_DELAY:180,pointerInsideHover:()=>false,clearTimeout:()=>{},setTimeout:f=>{callback=f;},performance:{now:()=>100},els:{hover:{matches:()=>hovered}},hideHover:()=>hidden++};
   vm.createContext(context);
   vm.runInContext(fn+'\nscheduleHideHover(null);',context);
   callback(); assert.equal(hidden,0);
   state.hoverBlockedUntil=0; hovered=true;
   callback(); assert.equal(hidden,0);
   hovered=false; callback(); assert.equal(hidden,1);
+});
+test('popup survives a compositor mouseout while the pointer remains inside its bounds',()=>{
+  const geometry=source.slice(source.indexOf('  function pointerInsideHover('),source.indexOf('  function placeFixed('));
+  const hide=source.slice(source.indexOf('  function scheduleHideHover('),source.indexOf('  function closeCommentDialog('));
+  let callback,hidden=0,now=100;
+  const state={hoverPointer:{x:120,y:150}};
+  const els={hover:{hidden:false,matches:()=>false,getBoundingClientRect:()=>({left:100,right:300,top:100,bottom:400})}};
+  const context={state,els,HOVER_DELAY:180,performance:{now:()=>now},clearTimeout:()=>{},setTimeout:f=>{callback=f;},hideHover:()=>hidden++};
+  vm.createContext(context);vm.runInContext(geometry+hide+'\nscheduleHideHover(null);',context);
+  now=500;callback();assert.equal(hidden,0,'does not flash the underlying book');
+  state.hoverPointer={x:350,y:150};callback();assert.equal(hidden,1,'intentional pointer departure still closes');
+});
+test('scrolling a popup blocks replacement without dismissing the selection toolbar',()=>{
+  const block=source.slice(source.indexOf('  function blockHoverDuringScroll('),source.indexOf('  function pointerInsideHover('));
+  let cancelled=0;const state={hoverTimer:123};
+  const context={state,HOVER_DELAY:180,performance:{now:()=>1000},clearTimeout:id=>{assert.equal(id,123);cancelled++;}};
+  vm.createContext(context);vm.runInContext(block+'\nblockHoverDuringScroll();',context);
+  assert.equal(state.hoverBlockedUntil,1180);assert.equal(cancelled,1);
 });
 test('visible popup cannot be replaced by a different comment even without hover',()=>{
   const fn=source.slice(source.indexOf('  function showHover('),source.indexOf('  function readPopupsPref('));

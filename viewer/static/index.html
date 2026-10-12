@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=20261011-sidebar-density1" />
-  <link rel="stylesheet" href="/ui.css?v=20261011-sidebar-density1" />
+  <link rel="stylesheet" href="/style.css?v=20261011-popup-scroll9" />
+  <link rel="stylesheet" href="/ui.css?v=20261011-sidebar-player-icons1" />
   <link rel="stylesheet" href="/iconoir.css?v=7.12.1-local" />
   <link rel="stylesheet" href="/authors.css?v=20261004-catalog9" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -19,14 +19,15 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="/vendor/purify-3.4.16.min.js?v=20261002-audio6"></script>
-  <script defer src="/renderer_markdown.js?v=20261002-audio6"></script>
+  <script defer src="/renderer_markdown.js?v=20261011-page-markers1"></script>
+  <script defer src="/gradual_blur.js?v=20261011-reactbits1"></script>
   <script defer src="/read_aloud_alignment.js?v=20261005-long-book-anchor-alignment2"></script>
   <script defer src="/audio_recall.js?v=20261002-audio6"></script>
   <script defer src="/icons.js?v=20261010-iconoir1"></script>
   <script defer src="/home_layout.js?v=20261002-audio6"></script>
   <script defer src="/dialogs.js?v=20261002-audio6"></script>
   <script defer src="/audio_settings.js?v=20261002-direct-20261002-audio6"></script>
-  <script defer src="/read_aloud.js?v=20261010-comment-audio-projection1"></script>
+  <script defer src="/read_aloud.js?v=20261011-pause-icon1"></script>
   <script defer src="/progress_model.js?v=20261002-audio6"></script>
   <script defer src="/organization_ui.js?v=20261010-reading-advance1"></script>
   <script defer src="/study_activity.js?v=20261002-audio6"></script>
@@ -36,15 +37,18 @@
   <script defer src="/coursework_ui.js?v=20261002-audio6"></script>
   <script defer src="/prompt_config_ui.js?v=20261002-prompts8"></script>
   <script defer src="/zen_notebook.js?v=20261010-iconoir1"></script>
-  <link rel="stylesheet" href="/philosopher.css?v=20261008-rainbow-border1" />
-  <script defer src="/philosopher_audio.js?v=20261008-quality1"></script>
-  <script defer src="/philosopher.js?v=20261010-conversar-comments3"></script>
-  <script defer src="/app.js?v=20261011-evaluar1"></script>
+  <link rel="stylesheet" href="/philosopher.css?v=20261011-recording1" />
+  <link rel="stylesheet" href="/conversations_ui.css?v=20261011-orb-anchor3" />
+  <script defer src="/philosopher_audio.js?v=20261011-recording1"></script>
+  <script defer src="/philosopher.js?v=20261011-recording3"></script>
+  <script defer src="/orb.js?v=20261011-header-idle1"></script>
+  <script defer src="/conversations_ui.js?v=20261011-orb-anchor3"></script>
+  <script defer src="/app.js?v=20261011-evaluar-icon1"></script>
   <script defer src="/author_model.js?v=20261007-long-md1"></script>
   <script defer src="/authors_ui.js?v=20261010-iconoir1"></script>
   <script defer src="/synthetic_annotations.js?v=20261007-long-md1"></script>
   <script defer src="/annotation_model.js?v=20261002-audio6"></script>
-  <script defer src="/annotations.js?v=20261010-comments-selection5"></script>
+  <script defer src="/annotations.js?v=20261011-chat-ux1"></script>
   <script defer src="/reading_progress.js?v=20261010-inline-progress2"></script>
   <script defer src="/content_tags.js?v=20261010-iconoir1"></script>
   <script defer src="/study.js?v=20261011-evaluar1"></script>
@@ -88,7 +92,8 @@
           <span class="crumb-muted">Elegí un archivo</span>
         </div>
         <div class="topbar-actions">
-          <button type="button" class="icon-btn" id="philosopher-toggle" title="Conversar" aria-label="Conversar" aria-pressed="false" disabled><span class="philosopher-icon" aria-hidden="true"></span></button>
+          <button type="button" class="icon-btn" id="philosopher-toggle" title="Conversar" aria-label="Conversar" aria-pressed="false" disabled><span class="orb-visual" aria-hidden="true"></span></button>
+          <button type="button" class="icon-btn" id="text-chat-toggle" title="Chat (1)" aria-label="Chat (1)" aria-pressed="false" disabled><span data-icon="chat-lines"></span></button>
           <button type="button" class="icon-btn read-aloud-btn" id="read-aloud-toggle" title="Iniciar lectura con voz generada por IA" aria-label="Iniciar lectura del Markdown con voz generada por IA" aria-pressed="false" disabled>
             <span data-icon="sound-high"></span>
           </button>
@@ -123,7 +128,7 @@
           <span class="read-aloud-player-pause" data-icon="pause"></span>
         </button>
         <button type="button" class="read-aloud-control" id="read-aloud-forward" title="Adelantar 30 segundos" aria-label="Adelantar 30 segundos">
-          <span data-icon="forward-15-seconds"></span>
+          <span class="read-aloud-forward-icon" data-icon="rewind"></span>
         </button>
         <button type="button" class="read-aloud-control" id="read-aloud-stop" title="Detener y cerrar" aria-label="Detener y cerrar lectura">
           <span data-icon="xmark-square"></span>
@@ -501,6 +506,10 @@
     <button type="button" id="ann-edit">
       <span data-icon="page-edit"></span>
       <span>Editar</span>
+    </button>
+    <button type="button" id="ann-explain">
+      <span data-icon="chat-lines"></span>
+      <span>Explicar</span>
     </button>
     <button type="button" id="ann-generate" hidden>
       <img src="/ai-sparkle.svg" alt="" width="15" height="15" />

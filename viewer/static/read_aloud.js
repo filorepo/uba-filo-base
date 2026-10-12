@@ -133,9 +133,9 @@
     const t = clock(s), current = s.preview ?? position(s);
     ui.player.setAttribute("aria-busy", String(s.loading));
     ui.playback.disabled = !s.manifest;
-    ui.playback.classList.toggle("is-playing", playing || (s.loading && s.intent));
-    ui.playback.setAttribute("aria-label", s.intent ? "Pausar lectura" : "Reproducir lectura");
-    ui.playback.title = s.intent ? "Pausar lectura" : "Reproducir lectura";
+    ui.playback.classList.toggle("is-playing", playing);
+    ui.playback.setAttribute("aria-label", playing ? "Pausar lectura" : "Reproducir lectura");
+    ui.playback.title = playing ? "Pausar lectura" : "Reproducir lectura";
     ui.seek.disabled = !s.manifest;
     ui.back.disabled = !s.manifest;
     ui.forward.disabled = !s.manifest;

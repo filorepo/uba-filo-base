@@ -35,6 +35,7 @@ import audio_settings
 import audio_samples
 import audio_generations
 import philosopher
+import conversations
 from speech_document import extract as extract_speech
 import annotation_store
 import reading_list
@@ -707,6 +708,23 @@ class ViewerHandler(BaseHTTPRequestHandler):
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
 
+        if path in {"/api/conversations", "/api/conversations/audio"}:
+            repo = (qs.get("repo") or [""])[0]
+            rel = (qs.get("path") or [""])[0]
+            source = safe_resolve(repo, rel)
+            if source is None or not source.is_file() or source.suffix.lower() != ".md":
+                self._send_json({"error": "Documento Markdown no encontrado"}, 404); return
+            try:
+                root = repo_map()[repo]["root"]
+                if path == "/api/conversations":
+                    self._send_json(conversations.listing(source, root))
+                else:
+                    audio, mime = conversations.recording_file(source, root, (qs.get("id") or [""])[0])
+                    self._send(200, audio.read_bytes(), mime)
+            except (OSError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, 404)
+            return
+
         if path == "/api/repos":
             repos = []
             for r in repo_map().values():
@@ -1194,6 +1212,24 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json({'error':'Contenido aislado no puede modificar la aplicación'},403);return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+        if path == "/api/conversations/chunk":
+            origin = self.headers.get("Origin")
+            if self.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and urllib.parse.urlparse(origin).netloc != self.headers.get("Host")):
+                self._send_json({"error": "Origen no permitido"}, 403); return
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                if not 0 < length <= conversations.MAX_CHUNK:
+                    raise ValueError("Fragmento de audio inválido")
+                qs = urllib.parse.parse_qs(parsed.query)
+                repo, rel = (qs.get("repo") or [""])[0], (qs.get("path") or [""])[0]
+                source = safe_resolve(repo, rel)
+                if source is None or not source.is_file() or source.suffix.lower() != ".md":
+                    raise ValueError("Documento Markdown no encontrado")
+                payload = conversations.append_recording(source, repo_map()[repo]["root"], (qs.get("id") or [""])[0], int((qs.get("index") or [""])[0]), self.rfile.read(length))
+                self._send_json(payload)
+            except (ValueError, OSError) as exc:
+                self._send_json({"error": str(exc)}, 400)
+            return
         # Always drain the body first so a failed route cannot corrupt the next request.
         max_body = (
             3_200_000
@@ -1215,6 +1251,35 @@ class ViewerHandler(BaseHTTPRequestHandler):
             else None
         )
         body, err = self._read_json_body(max_body)
+
+        if path in {"/api/conversations/new", "/api/conversations/message", "/api/conversations/start", "/api/conversations/finish", "/api/conversations/delete"}:
+            origin = self.headers.get("Origin")
+            if self.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and urllib.parse.urlparse(origin).netloc != self.headers.get("Host")):
+                self._send_json({"error": "Origen no permitido"}, 403); return
+            try:
+                if err or not isinstance(body, dict):
+                    raise ValueError(err or "JSON inválido")
+                repo, rel = str(body.get("repo") or ""), str(body.get("path") or "")
+                source = safe_resolve(repo, rel)
+                if source is None or not source.is_file() or source.suffix.lower() != ".md":
+                    raise ValueError("Documento Markdown no encontrado")
+                root = repo_map()[repo]["root"]
+                if path.endswith("/new"):
+                    payload = conversations.new_chat(source, root)
+                elif path.endswith("/message"):
+                    payload = conversations.send_message(source, root, body, BASE_REPO)
+                elif path.endswith("/start"):
+                    payload = conversations.start_recording(source, root, body)
+                elif path.endswith("/delete"):
+                    payload = conversations.delete_recording(source, root, body.get("id"))
+                else:
+                    payload = conversations.finish_recording(source, root, body.get("id"))
+                self._send_json(payload)
+            except (ValueError, OSError) as exc:
+                self._send_json({"error": str(exc)}, 400)
+            except RuntimeError as exc:
+                self._send_json({"error": str(exc)}, 503 if "OPENAI_API_KEY" in str(exc) else 502)
+            return
 
         if path in {"/api/philosopher/connect", "/api/philosopher/context", "/api/philosopher/search", "/api/philosopher/stop", "/api/philosopher/align"}:
             origin = self.headers.get("Origin")

@@ -49,6 +49,7 @@
     editInput: document.getElementById("ann-edit-input"),
     editSave: document.getElementById("ann-edit-save"),
     editCancel: document.getElementById("ann-edit-cancel"),
+    explainBtn: document.getElementById("ann-explain"),
     generateBtn: document.getElementById("ann-generate"),
     generateMenu: document.getElementById("ann-generate-menu"),
     generateOverlay: document.getElementById("ann-generate-overlay"),
@@ -333,10 +334,21 @@
     if (!selectionIsValid) hideMenu();
     // Scrolling content under a stationary pointer can emit fresh mouseovers.
     // Suppress those until scrolling settles; never dismiss a popup being read.
-    state.hoverBlockedUntil = performance.now() + 180;
+    blockHoverDuringScroll();
+  }
+
+  function blockHoverDuringScroll() {
+    state.hoverBlockedUntil = performance.now() + HOVER_DELAY;
     // Never close the visible comment from a scroll event. Hit-testing during
     // compositing can briefly report :hover=false even over the fixed popup.
     clearTimeout(state.hoverTimer);
+  }
+
+  function pointerInsideHover() {
+    if (!state.hoverPointer || !els.hover || els.hover.hidden) return false;
+    const rect = els.hover.getBoundingClientRect();
+    const { x, y } = state.hoverPointer;
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
   }
 
   function placeFixed(el, rangeOrMark) {
@@ -386,7 +398,15 @@
       .closest?.(".comments-summary-segment");
     const inCommentQuote = (range.startContainer.parentElement || range.startContainer)
       .closest?.(".comments-summary-quote");
-    return { range, ...captured, parent_id: segment && !inCommentQuote ? segment.dataset.annId : undefined };
+    const parentBody = segment && !inCommentQuote ? segment.querySelector(":scope > div") : null;
+    const localAnchor = parentBody ? captureRange(parentBody, range) : null;
+    if (commentsContent && !localAnchor) return null;
+    return {
+      range,
+      ...captured,
+      ...(localAnchor ? {quote:localAnchor.quote,prefix:localAnchor.prefix,suffix:localAnchor.suffix} : {}),
+      parent_id: localAnchor ? segment.dataset.annId : undefined,
+    };
   }
 
   function showMenuForSelection() {
@@ -413,6 +433,7 @@
     if (full) full.hidden = !state.pending.fullHighlightId;
     if (els.highlightBtn) els.highlightBtn.hidden = Boolean(existing);
     if (els.commentBtn) els.commentBtn.hidden = false;
+    if (els.explainBtn) els.explainBtn.hidden = false;
     if (els.generateBtn) els.generateBtn.hidden = state.prompts.length === 0;
     hideGenerateMenu();
     placeFixed(els.menu, captured.range);
@@ -494,16 +515,31 @@
 
   function conceptContourPath(bands) {
     if (!bands.length) return "";
-    const path = [`M ${bands[0].left} ${bands[0].top}`, `H ${bands[0].right}`];
+    const points = [{ x: bands[0].left, y: bands[0].top }, { x: bands[0].right, y: bands[0].top }];
     for (let i = 1; i < bands.length; i += 1) {
-      path.push(`V ${bands[i].top}`, `H ${bands[i].right}`);
+      points.push({ x: bands[i - 1].right, y: bands[i].top }, { x: bands[i].right, y: bands[i].top });
     }
     const last = bands[bands.length - 1];
-    path.push(`V ${last.bottom}`, `H ${last.left}`);
+    points.push({ x: last.right, y: last.bottom }, { x: last.left, y: last.bottom });
     for (let i = bands.length - 1; i > 0; i -= 1) {
-      path.push(`V ${bands[i].top}`, `H ${bands[i - 1].left}`);
+      points.push({ x: bands[i].left, y: bands[i].top }, { x: bands[i - 1].left, y: bands[i].top });
     }
-    path.push(`V ${bands[0].top}`, "Z");
+    const unique = points.filter((point, index) => index === 0 || point.x !== points[index - 1].x || point.y !== points[index - 1].y);
+    const radius = 6;
+    const corners = unique.map((point, index) => {
+      const previous = unique[(index - 1 + unique.length) % unique.length];
+      const next = unique[(index + 1) % unique.length];
+      const incomingLength = Math.max(1, Math.hypot(point.x - previous.x, point.y - previous.y));
+      const outgoingLength = Math.max(1, Math.hypot(next.x - point.x, next.y - point.y));
+      const inset = Math.min(radius, incomingLength / 2, outgoingLength / 2);
+      return { point, incoming: { x: point.x - ((point.x - previous.x) / incomingLength) * inset, y: point.y - ((point.y - previous.y) / incomingLength) * inset }, outgoing: { x: point.x + ((next.x - point.x) / outgoingLength) * inset, y: point.y + ((next.y - point.y) / outgoingLength) * inset } };
+    });
+    const path = [`M ${corners[0].outgoing.x} ${corners[0].outgoing.y}`];
+    for (let i = 1; i <= corners.length; i += 1) {
+      const corner = corners[i % corners.length];
+      path.push(`L ${corner.incoming.x} ${corner.incoming.y}`, `Q ${corner.point.x} ${corner.point.y} ${corner.outgoing.x} ${corner.outgoing.y}`);
+    }
+    path.push("Z");
     return path.join(" ");
   }
 
@@ -528,20 +564,6 @@
     });
     const readerRect = state.reader.getBoundingClientRect();
     const left = Math.min(...lines.map((rect) => rect.left));
-    const naturalRight = Math.max(...lines.map((rect) => rect.right));
-    const blockquote = marks[0]?.closest("blockquote");
-    const sameBlockquote = blockquote && marks.every((mark) => mark.closest("blockquote") === blockquote);
-    if (sameBlockquote) {
-      const quoteContent = marks[0].closest("p") || blockquote;
-      const quoteRect = quoteContent.getBoundingClientRect();
-      const availableWidth = quoteRect.right - left;
-      const naturalWidth = naturalRight - left;
-      if (availableWidth > 0 && naturalWidth < availableWidth * 0.5) {
-        lines.forEach((line) => {
-          line.right = quoteRect.right;
-        });
-      }
-    }
     const top = Math.min(...lines.map((rect) => rect.top));
     const right = Math.max(...lines.map((rect) => rect.right));
     const bottom = Math.max(...lines.map((rect) => rect.bottom));
@@ -647,12 +669,10 @@
 
   function naturalConceptHeight(body) {
     const previous = {
-      display: body.style.display,
       height: body.style.height,
       overflow: body.style.overflow,
       visibility: body.style.visibility,
     };
-    body.style.display = "block";
     body.style.height = "auto";
     body.style.overflow = "visible";
     body.style.visibility = "hidden";
@@ -663,24 +683,17 @@
 
   function fitConceptPanel(panel, body, geometry, contour) {
     const requiredHeight = naturalConceptHeight(body);
-    if (requiredHeight <= geometry.content.height) {
-      body.style.height = `${geometry.content.height}px`;
-      return;
-    }
-    const outlinePadding = geometry.contentPadding;
+    // Symmetric padding keeps the text centered without touching hover controls.
+    const height = Math.max(geometry.height, requiredHeight) + 4;
     const extension = {
-      left: Math.max(0, geometry.content.left - outlinePadding),
-      right: Math.min(
-        geometry.width,
-        geometry.content.left + geometry.content.width + outlinePadding,
-      ),
-      top: Math.max(0, geometry.content.top - outlinePadding),
-      bottom: geometry.content.top + requiredHeight + outlinePadding,
+      left: 2,
+      right: geometry.width - 2,
+      top: 2,
+      bottom: height - 2,
     };
     const bands = unionConceptBands([...geometry.bands, extension]);
-    const height = Math.max(geometry.height, ...bands.map((band) => band.bottom)) + 2;
     panel.style.height = `${height}px`;
-    body.style.height = `${requiredHeight}px`;
+    body.style.height = "100%";
     contour.svg.setAttribute("viewBox", `0 0 ${geometry.width} ${height}`);
     contour.path.setAttribute("d", conceptContourPath(bands));
   }
@@ -692,6 +705,7 @@
 
   function clearConceptSpacing() {
     if (!state.reader) return;
+    state.reader.querySelectorAll('[data-concept-ui="spacer"]').forEach(node => node.remove());
     state.reader.querySelectorAll("[data-concept-reserved-space]").forEach((block) => {
       const original = block.dataset.conceptOriginalPaddingBottom;
       if (original) block.style.paddingBottom = original;
@@ -699,12 +713,6 @@
       delete block.dataset.conceptReservedSpace;
       delete block.dataset.conceptOriginalPaddingBottom;
     });
-  }
-
-  function conceptAnchorBlock(panel) {
-    const marks = conceptMarks(panel.dataset.annId || "");
-    const last = marks[marks.length - 1];
-    return last?.closest("p, li, blockquote, td, th, dd, dt") || last?.parentElement || null;
   }
 
   function addConceptSpacing(block, extra) {
@@ -720,35 +728,61 @@
     block.style.paddingBottom = `${Math.max(0, base) + next}px`;
   }
 
-  function reserveConceptPanelSpacing() {
-    if (!state.reader) return false;
-    const panels = Array.from(state.reader.querySelectorAll('[data-concept-ui="panel"]'));
-    if (!panels.length) return false;
-    const gap = 8;
-    const spacingByBlock = new Map();
-    panels.forEach((panel) => {
-      const block = conceptAnchorBlock(panel);
-      if (!block) return;
-      const panelBottom = panel.getBoundingClientRect().bottom;
-      const blockBottom = block.getBoundingClientRect().bottom;
-      const extra = Math.max(0, Math.ceil(panelBottom + gap - blockBottom));
-      if (extra > (spacingByBlock.get(block) || 0)) spacingByBlock.set(block, extra);
-    });
-    spacingByBlock.forEach((extra, block) => {
+  function reserveAnchoredConceptSpace(panel, marks, nextMarks) {
+    const last = marks.at(-1);
+    if (!last) return;
+    const block = last.closest("p, li, blockquote, td, th, dd, dt, h1, h2, h3, h4, h5, h6, pre");
+    const next = nextMarks?.[0];
+    const nextGeometry = next ? conceptGeometry(nextMarks) : null;
+    const targetTop = nextGeometry
+      ? state.reader.getBoundingClientRect().top + nextGeometry.top
+      : block?.getBoundingClientRect().bottom;
+    if (targetTop == null) return;
+    const extra = Math.max(0, Math.ceil(panel.getBoundingClientRect().bottom + 16 - targetTop));
+    if (!extra) return;
+    if (next && (block?.contains(next) || marks.some(mark => mark.contains(next)))) {
+      // Different selections in one paragraph need space in the text flow.
+      // Never move a panel independently of its quote.
+      const spacer = document.createElement("span");
+      spacer.dataset.conceptUi = "spacer";
+      spacer.setAttribute("aria-hidden", "true");
+      spacer.style.display = "block";
+      spacer.style.height = `${extra}px`;
+      next.before(spacer);
+      // The line break itself can add a line. Account for it once so a short
+      // inline selection does not introduce an oversized blank band.
+      const actualNext = conceptGeometry(nextMarks);
+      if (actualNext) {
+        const remaining = panel.getBoundingClientRect().bottom + 16
+          - (state.reader.getBoundingClientRect().top + actualNext.top);
+        spacer.style.height = `${Math.max(0, extra + remaining)}px`;
+      }
+    } else {
       addConceptSpacing(block, extra);
-    });
-    if (spacingByBlock.size) {
-      return true;
     }
-    return false;
   }
 
   function renderConceptPanelsOnce() {
     if (!state.reader || !state.conceptMode) return;
-    concepts().forEach((ann) => {
-      const marks = conceptMarks(ann.id);
+    const anchored = concepts().map(ann => ({ann, marks: conceptMarks(ann.id)}))
+      .filter(item => item.marks.length)
+      .sort((a, b) => a.marks[0].compareDocumentPosition(b.marks[0]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+    anchored.forEach(({ann, marks}, index) => {
       const geometry = conceptGeometry(marks);
       if (!geometry) return;
+      const nextGeometry = conceptGeometry(anchored[index + 1]?.marks || []);
+      if (nextGeometry) {
+        // A small annotation can lie inside a longer one. Its parent concept
+        // uses the preceding part of the passage, rather than covering it.
+        geometry.height = Math.min(geometry.height, Math.max(0, nextGeometry.top - geometry.top - 20));
+      }
+      // Quotes, lists and mid-line selections share the reader's left edge.
+      const readerStyle = getComputedStyle(state.reader);
+      const left = Math.max(2, parseFloat(readerStyle.paddingLeft) || 0) - 2;
+      const available = Math.max(1, state.reader.clientWidth - left - (parseFloat(readerStyle.paddingRight) || 0));
+      geometry.left = left;
+      geometry.width = available;
+      geometry.bands = geometry.bands.map(band => ({...band, left: 2, right: Math.min(geometry.width - 2, band.right)}));
       const panel = document.createElement("aside");
       panel.className = "concept-panel";
       panel.dataset.conceptUi = "panel";
@@ -770,15 +804,16 @@
       heading.appendChild(edit);
       const body = document.createElement("div");
       body.className = "concept-panel-body reader";
-      body.style.left = `${geometry.content.left}px`;
-      body.style.top = `${geometry.content.top}px`;
-      body.style.width = `${geometry.content.width}px`;
-      body.style.height = `${geometry.content.height}px`;
+      body.style.left = "0px";
+      body.style.top = "0px";
+      body.style.width = "100%";
+      body.style.height = "100%";
       renderRichMarkdown(body, ann.concept);
       window.ViewerMarkdown.map(body,ann.concept_map);
       panel.append(heading, body);
       state.reader.appendChild(panel);
       fitConceptPanel(panel, body, geometry, contour);
+      reserveAnchoredConceptSpace(panel, marks, anchored[index + 1]?.marks);
     });
   }
 
@@ -787,10 +822,6 @@
     clearConceptSpacing();
     if (!state.reader || !state.conceptMode) return;
     renderConceptPanelsOnce();
-    if (reserveConceptPanelSpacing()) {
-      removeConceptPanels();
-      renderConceptPanelsOnce();
-    }
   }
 
   function syncConceptToggle() {
@@ -805,7 +836,25 @@
   function captureConceptScrollAnchor() {
     const viewport = document.getElementById("viewport");
     if (!viewport || !state.reader) return null;
-    const viewportTop = viewport.getBoundingClientRect().top;
+    const viewportRect = viewport.getBoundingClientRect();
+    const viewportTop = viewportRect.top;
+    const middle = viewportTop + viewport.clientHeight / 2;
+    const hovered = state.conceptMode
+      ? state.reader.querySelector('.concept-panel:hover')?.dataset.annId
+      : state.reader.querySelector('mark.md-ann-concept:hover')?.dataset.annId;
+    const candidates = concepts().map(ann => {
+      const panel = state.conceptMode
+        ? Array.from(state.reader.querySelectorAll('.concept-panel')).find(panel => panel.dataset.annId === ann.id)
+        : null;
+      const geometry = state.conceptMode ? null : conceptGeometry(conceptMarks(ann.id));
+      const rect = panel?.getBoundingClientRect();
+      const top = rect?.top ?? (geometry ? state.reader.getBoundingClientRect().top + geometry.top : null);
+      const height = rect?.height ?? geometry?.height;
+      return top == null ? null : {id: ann.id, top, bottom: top + height, center: top + height / 2};
+    }).filter(item => item && item.bottom > viewportTop && item.top < viewportRect.bottom);
+    const chosen = candidates.find(item => item.id === hovered)
+      || candidates.sort((a, b) => Math.abs(a.center - middle) - Math.abs(b.center - middle))[0];
+    if (chosen) return {viewport, conceptId: chosen.id, center: chosen.center};
     const blocks = state.reader.querySelectorAll(
       "h1, h2, h3, h4, h5, h6, p, li, blockquote, pre, table, figure, dd, dt",
     );
@@ -822,7 +871,19 @@
   }
 
   function restoreConceptScrollAnchor(anchor) {
-    if (!anchor || !anchor.element.isConnected) return;
+    if (!anchor) return;
+    if (anchor.conceptId) {
+      const panel = state.conceptMode
+        ? Array.from(state.reader.querySelectorAll('.concept-panel')).find(panel => panel.dataset.annId === anchor.conceptId)
+        : null;
+      const rect = panel?.getBoundingClientRect();
+      const geometry = state.conceptMode ? null : conceptGeometry(conceptMarks(anchor.conceptId));
+      const center = rect ? rect.top + rect.height / 2
+        : geometry ? state.reader.getBoundingClientRect().top + geometry.top + geometry.height / 2 : null;
+      if (center != null) anchor.viewport.scrollTop += center - anchor.center;
+      return;
+    }
+    if (!anchor.element.isConnected) return;
     const delta = anchor.element.getBoundingClientRect().top - anchor.top;
     if (Math.abs(delta) < 0.5) return;
     anchor.viewport.scrollTop += delta;
@@ -831,7 +892,12 @@
   function setConceptMode(on) {
     const scrollAnchor = captureConceptScrollAnchor();
     state.conceptMode = Boolean(on && state.reader && !commentsContent);
-    if (state.reader) state.reader.classList.toggle("concept-mode", state.conceptMode);
+    if (state.reader) {
+      state.reader.classList.toggle("concept-mode", state.conceptMode);
+      state.reader.querySelectorAll(".ocr-page, .page-break").forEach((node) => {
+        node.hidden = state.conceptMode;
+      });
+    }
     refreshConceptPanels();
     restoreConceptScrollAnchor(scrollAnchor);
     syncConceptToggle();
@@ -1023,6 +1089,9 @@
     state.hoverTimer = setTimeout(() => {
       // Check live state, not only relatedTarget captured 180ms earlier.
       if (performance.now() < (state.hoverBlockedUntil || 0)) return;
+      // Native scrolling can invalidate :hover during compositing. The pointer
+      // is still inside the fixed panel even if a spurious mouseout says otherwise.
+      if (pointerInsideHover()) return;
       if (els.hover?.matches(":hover, :focus-within")) return;
       if (next && (next.closest("#ann-hover") || next.closest("mark.md-ann-comment"))) return;
       hideHover();
@@ -1344,8 +1413,9 @@
       created: nowIso(),
       updated: nowIso(),
     };
-    applyOne(state.reader, ann);
     state.annotations.push(ann);
+    if (commentsContent) redrawAnnotations();
+    else applyOne(state.reader, ann);
     hideMenu();
     window.getSelection()?.removeAllRanges();
     try {
@@ -1367,9 +1437,8 @@
       mark.replaceWith(...mark.childNodes);
     });
     for (const parent of parents) if (parent.isConnected) parent.normalize();
-    applyAll(state.reader, commentsContent
-      ? commentViewAnnotations()
-      : state.annotations.filter((ann) => !isNestedComment(ann)));
+    if (commentsContent) applyCommentViewAnnotations(state.reader);
+    else applyAll(state.reader, state.annotations.filter((ann) => !isNestedComment(ann)));
     document.dispatchEvent(new CustomEvent("viewer:annotations-ready",{detail:{reader:state.reader}}));
   }
 
@@ -1407,23 +1476,29 @@
     const existing = commentById(state.editingId);
     const pending = existing || state.pending;
     if (!pending) return;
-    const same = state.annotations.find(a => a.type === "comment" && a.quote === pending.quote && a.prefix === pending.prefix && a.suffix === pending.suffix);
+    const parentId = existing?.parent_id || pending.parent_id;
+    const same = state.annotations.find(a => a.type === "comment" && a.parent_id === parentId && a.quote === pending.quote && a.prefix === pending.prefix && a.suffix === pending.suffix);
     const ann = {
       ...(existing || {}), id: existing?.id || uid(), type: "comment",
       quote: pending.quote, prefix: pending.prefix, suffix: pending.suffix,
       group_id: existing?.group_id || pending.group_id || same?.group_id || uid(),
       title: els.name?.value || "", tags: (els.tags?.value || "").split(",").map(t=>t.trim()).filter(Boolean),
-      order: Number(els.order?.value || 0), pinned: Boolean(els.pinned?.checked),
+      order: Number(els.order?.value || 0), pinned: !parentId && Boolean(els.pinned?.checked),
       comment: els.input.value, created: existing?.created || nowIso(), updated: nowIso(),
       provenance: existing?.provenance || pending.provenance || {kind: "user"},
       concept_map:state.draftMap, media:state.draftMedia || [],
-      ...(existing?.parent_id || pending.parent_id ? {parent_id: existing?.parent_id || pending.parent_id} : {}),
+      ...(parentId ? {parent_id: parentId} : {}),
     };
     state.annotations = previous.filter(a=>a.id!==ann.id).map(a=>ann.pinned && a.type === "comment" ? {...a,pinned:false}:a).concat(ann);
     if (els.saveBtn) { els.saveBtn.disabled = true; els.saveBtn.textContent="Guardando…"; }
     try {
       await persist();
-      redrawAnnotations();
+      if (commentsContent) {
+        if (isNestedComment(ann)) redrawAnnotations();
+        else refreshCommentsSummary();
+      } else {
+        redrawAnnotations();
+      }
       closeCommentDialog();
       window.getSelection()?.removeAllRanges();
     } catch (err) {
@@ -1466,7 +1541,8 @@
     state.annotations = previous.filter(a => a.id !== id);
     try {
       await persist();
-      redrawAnnotations();
+      if (commentsContent && !isNestedComment(ann)) refreshCommentsSummary();
+      else redrawAnnotations();
       closeCommentDialog();
       hideHover();
     } catch (err) {
@@ -1597,17 +1673,42 @@
   }
 
   function isNestedComment(ann) {
-    return ann?.type === "comment" && Boolean(ann.parent_id)
-      && state.annotations.some((candidate) => candidate.type === "comment" && candidate.id === ann.parent_id);
+    return ann?.type === "comment" && Boolean(ann.parent_id);
+  }
+
+  function refreshCommentsSummary() {
+    commentsEntries = window.AnnotationModel.ordered(
+      commentsSourceText,
+      state.annotations.filter((ann) => !isNestedComment(ann)),
+    );
+    renderCommentsSummary();
+    document.dispatchEvent(new CustomEvent("viewer:reading-view-changed", {detail:{reader:state.reader,comments:true}}));
   }
 
   function commentViewAnnotations() {
     return state.annotations.filter((ann) => (
-      ann.type !== "comment" && (
+      isNestedComment(ann) || ann.type !== "comment" && (
         Boolean(ann.parent_id) ||
         (commentsSourceText && findQuoteOffset(commentsSourceText, ann.quote, ann.prefix, ann.suffix) == null)
       )
     ));
+  }
+
+  function applyCommentViewAnnotations(reader) {
+    const scoped = new Map(), unscoped = [];
+    for (const ann of commentViewAnnotations()) {
+      const parent = ann.parent_id && commentById(ann.parent_id);
+      if (isNestedComment(ann) && !parent) continue;
+      if (parent) {
+        if (!scoped.has(parent.id)) scoped.set(parent.id, []);
+        scoped.get(parent.id).push(ann);
+      } else unscoped.push(ann);
+    }
+    applyAll(reader, unscoped);
+    for (const segment of reader.querySelectorAll(".comments-summary-segment")) {
+      const body = segment.querySelector(":scope > div");
+      if (body) applyAll(body, scoped.get(segment.dataset.annId) || []);
+    }
   }
 
   function syncCommentsToggle() {
@@ -1683,7 +1784,7 @@
       const empty=document.createElement("p"); empty.textContent="No hay comentarios para esta vista. Presioná 8 para volver al texto."; summary.append(empty);
     }
     reader.replaceChildren(summary);
-    applyAll(reader, commentViewAnnotations());
+    applyCommentViewAnnotations(reader);
     window.ViewerSelects?.enhance(filter);
     window.ReadAloud?.setContext(state.repoId, state.path, "comments", commentsFilter ? "Quitá el filtro para escuchar todos los comentarios" : "", commentsEntries.map(({ann})=>ann.id));
   }
@@ -1809,6 +1910,15 @@
       els.generateMenu.addEventListener("mousedown", (ev) => ev.preventDefault());
     }
     if (els.highlightBtn) els.highlightBtn.addEventListener("click", () => addHighlight());
+    if (els.explainBtn) {
+      els.explainBtn.addEventListener("click", () => {
+        if (!state.pending) return;
+        const text = state.pending.quote;
+        const position = window.Philosopher?.capture()?.position;
+        hideMenu();
+        window.ViewerTextChat?.askSelection({text, position, repo:state.repoId, path:state.path});
+      });
+    }
     if (els.removeBtn) els.removeBtn.addEventListener("click", () => removeHighlight());
     document.getElementById("ann-remove-full")?.addEventListener("click", removeFullHighlight);
     if (els.generateBtn) {
@@ -1947,7 +2057,16 @@
     if (els.hover) {
       els.hover.addEventListener("mouseenter", () => clearTimeout(state.hoverTimer));
       els.hover.addEventListener("mouseleave", (ev) => scheduleHideHover(ev.relatedTarget));
+      els.hover.addEventListener("wheel", blockHoverDuringScroll, { passive: true });
+      els.hover.addEventListener("scroll", blockHoverDuringScroll, true);
     }
+
+    document.addEventListener("pointermove", ev => {
+      state.hoverPointer = { x: ev.clientX, y: ev.clientY };
+      if (!els.hover || els.hover.hidden) return;
+      if (pointerInsideHover() || ev.target.closest?.("mark.md-ann-comment")) clearTimeout(state.hoverTimer);
+      else scheduleHideHover(ev.target);
+    }, { passive: true });
 
     document.addEventListener("keydown", ev=>{
       const mark=ev.target.closest?.("mark.md-ann-comment");
@@ -2041,6 +2160,7 @@
     const viewport = document.getElementById("viewport");
     if (viewport) {
       viewport.addEventListener("scroll", handleReaderScroll);
+      viewport.addEventListener("wheel", blockHoverDuringScroll, { passive: true });
       viewport.addEventListener("scroll", () => {
         if (commentsContent) rememberCommentsScroll(viewport);
       }, { passive: true });

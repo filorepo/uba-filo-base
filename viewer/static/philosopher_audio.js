@@ -11,6 +11,7 @@
     constructor({align,onCaption,onState,onEnd,onError,mode='subtitles'}){
       Object.assign(this,{align,onCaption,onState,onEnd,onError,mode});
       this.capture=new AudioContext();this.output=new AudioContext();
+      this.recordingSink=this.output.createMediaStreamDestination?.();
       this.outputMeter=this.output.createAnalyser?.();
       if(this.outputMeter){this.outputMeter.fftSize=1024;this.outputMeter.connect(this.output.destination);this.outputSamples=new Float32Array(this.outputMeter.fftSize);}
       this.epoch=0;this.closed=false;this.preroll=[];this.sources=new Set();this.timeline=[];this.pending=0;
@@ -34,6 +35,7 @@
     begin(){
       this.cancel();this.active=true;this.finished=false;this.frames=this.preroll.slice();this.length=this.frames.reduce((n,x)=>n+x.length,0);
       this.silentSamples=0;this.overlap=new Float32Array();this.serial=Promise.resolve();this.nextStart=0;this.startedPlayback=false;this.captureOffset=0;this.chunks=0;this.prepared=[];this.completedWords=[];
+      this.receivedVoiceSamples=0;
       this.onState('buffering');
     }
     receive(samples){
@@ -43,6 +45,7 @@
       this.frames.push(samples);this.length+=samples.length;
       let energy=0;for(const sample of samples)energy+=sample*sample;
       const quiet=Math.sqrt(energy/samples.length)<.006;
+      if(!quiet)this.receivedVoiceSamples+=samples.length;
       this.silence=quiet?(this.silence||0)+samples.length:0;
       const rate=this.capture.sampleRate;
       this.silentSamples=quiet?this.silentSamples+samples.length:0;
@@ -105,10 +108,11 @@
       // Keep a short head start instead of waiting for the entire remote answer.
       // New aligned buffers join the existing schedule without a processing gap.
       if(!this.prepared.length)return;
-      this.startedPlayback=true;
-      let start=Math.max(this.nextStart||0,this.output.currentTime+(this.startedPlayback ? .035 : this.mode==='none' ? .12 : .08));
+      const continuing=this.startedPlayback;this.startedPlayback=true;
+      let start=Math.max(this.nextStart||0,this.output.currentTime+(continuing ? .035 : this.mode==='none' ? .12 : .08));
       for(const part of this.prepared){
         const source=this.output.createBufferSource();source.buffer=part.buffer;source.connect(this.outputMeter||this.output.destination);
+        if(this.recordingSink)source.connect(this.recordingSink);
         const end=start+part.buffer.duration;
         this.timeline.push({start,end,words:part.words,offset:part.offset});this.sources.add(source);
         source.onended=()=>{this.sources.delete(source);source.disconnect();};source.start(start);start=end;
@@ -144,6 +148,7 @@
       const chunk=this.timeline[0],now=this.clock();
       return Math.round(1000*(chunk&&now>=chunk.start?chunk.offset+Math.min(chunk.end-chunk.start,now-chunk.start):(this.lastHeard||0)));
     }
+    progress(){return {received:this.receivedVoiceSamples||0,heard:this.heardMs()};}
     pause(value){
       if(this.closed||this.paused===value)return;this.paused=value;
       (value?this.output.suspend():this.output.resume()).catch(error=>{if(!this.closed)this.onError(error);});
@@ -152,7 +157,7 @@
     cancel(){
       this.epoch++;this.chunkAbort?.abort();this.chunkAbort=new AbortController();
       clearTimeout(this.tail);clearTimeout(this.timer);
-      this.active=false;this.finished=false;this.pending=0;this.frames=[];this.length=0;this.timeline=[];this.prepared=[];this.completedWords=[];this.lastHeard=0;
+      this.active=false;this.finished=false;this.pending=0;this.frames=[];this.length=0;this.timeline=[];this.prepared=[];this.completedWords=[];this.lastHeard=0;this.receivedVoiceSamples=0;
       for(const source of this.sources){source.onended=null;source.stop();source.disconnect();}this.sources.clear();this.onCaption([]);
     }
     close(){

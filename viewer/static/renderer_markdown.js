@@ -43,6 +43,9 @@
   function renderMarkdownHtml(text) {
     const raw = protectAlignedMathMarkdown(
       normalizeLegacyMathMarkdown(stripMdFences(text)),
+    ).replace(
+      /^<!--\s*PAGE\s+(\d+)\s*-->[ \t]*\n\s*\1[ \t]*(?=\n|$)/gm,
+      (_match, number) => `<p class="ocr-page"><strong>${number}</strong></p>\n`,
     );
     if (!raw) return "<p class=\"muted\">(sin texto)</p>";
     if (typeof marked !== "undefined" && typeof marked.parse === "function") {

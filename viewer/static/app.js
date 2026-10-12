@@ -25,7 +25,7 @@
     { icon: "book-stack", label: "LIBROS", path: "__biblioteca__", repos: ["extras"] },
     { icon: "home", label: "HOME", path: "__home__" },
     { icon: "stats-up-square", label: "PROGRESO", path: "__progress__" },
-    { icon: "badge-check", label: "EVALUAR", path: "__evaluar__", repos: EVALUAR_REPOS },
+    { icon: "clipboard-check", label: "EVALUAR", path: "__evaluar__", repos: EVALUAR_REPOS },
     { icon: "check-circle", label: "TODO", path: "__todo__" },
     { icon: "book", label: "README", path: "README.md" },
     { icon: "calendar", label: "CRONOGRAMA", path: "CRONOGRAMA.md", repos: "materia" },

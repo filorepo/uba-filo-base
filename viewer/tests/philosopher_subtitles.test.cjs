@@ -34,6 +34,15 @@ test('audio waits for measured timestamps and captions follow irregular speech, 
   f.voice.finished=true;f.voice.active=false;f.voice.output.currentTime=start+2.1;f.voice.tick();assert.equal(f.ended,1);
   f.voice.close();
 });
+test('watchdog progress counts audible capture and playback, not empty or silent capture',async()=>{
+  const f=fixture();await f.voice.ready;f.voice.begin();
+  assert.deepEqual({...f.voice.progress()},{received:0,heard:0});
+  f.voice.receive(new Float32Array(2400));assert.equal(f.voice.progress().received,0);
+  f.voice.receive(new Float32Array(2400).fill(.02));assert.equal(f.voice.progress().received,2400);
+  await chunk(f);await complete(f);const start=f.sources[0].startTime;
+  f.voice.output.currentTime=start+.5;assert.ok(f.voice.progress().heard>=500);
+  f.voice.cancel();assert.deepEqual({...f.voice.progress()},{received:0,heard:0});f.voice.close();
+});
 test('short answer waits for alignment and plays contiguous chunks without cumulative drift',async()=>{
   const f=fixture();await f.voice.ready;f.voice.begin();await chunk(f);
   f.voice.output.currentTime=12;await chunk(f);
@@ -105,12 +114,12 @@ test('stalled alignment times out without blocking the actual voice',async()=>{
   await f.voice.serial;await complete(f);assert.equal(f.sources.length,1);assert.equal(f.voice.timeline[0].words.length,0);f.voice.close();
 });
 function lifecycle(){
-  const errors=[],states=[],timers=new Map();let id=0,finished=0;
+  const errors=[],states=[],timers=new Map();let id=0,finished=0,now=0;
   const s={voice:{cancel(){},begin(){},finish(){finished++;}}};
-  const ctx={session:s,preferences:{mode:'subtitles'},subtitles:{dataset:{}},setTimeout:(fn,ms)=>{timers.set(++id,{fn,ms});return id;},clearTimeout:key=>timers.delete(key),
+  const ctx={session:s,performance:{now:()=>now},preferences:{mode:'subtitles'},subtitles:{dataset:{}},setTimeout:(fn,ms)=>{timers.set(++id,{fn,ms});return id;},clearTimeout:key=>timers.delete(key),
     fail:(_,e)=>errors.push(e.message),status:(label,state)=>states.push({label,state}),microphone(){},clearSubtitles(){},capture:()=>({}),send:()=>true};
   vm.createContext(ctx);vm.runInContext(ui.slice(ui.indexOf('  function watchTurn('),ui.indexOf('  async function start(')),ctx);
-  return {ctx,s,errors,states,timers,get finished(){return finished;}};
+  return {ctx,s,errors,states,timers,elapse:ms=>{now+=ms;},get finished(){return finished;}};
 }
 test('completed response with no audio or tools fails explicitly instead of staying thinking',()=>{
   const f=lifecycle();f.ctx.event(f.s,{type:'response.created',response:{id:'r1'}});
@@ -122,7 +131,7 @@ test('provider completion does not finish remote audio early, while a missing en
   f.ctx.event(f.s,{type:'output_audio_buffer.started',response_id:'r1'});
   f.ctx.event(f.s,{type:'response.done',response:{status:'completed',output:[]}});
   assert.equal(f.finished,0);assert.equal(f.errors.length,0);
-  [...f.timers.values()].at(-1).fn();assert.match(f.errors[0],/a tiempo/);
+  f.elapse(45000);[...f.timers.values()].at(-1).fn();assert.match(f.errors[0],/a tiempo/);
   f.ctx.event(f.s,{type:'output_audio_buffer.stopped',response_id:'r1'});assert.equal(f.finished,1);
 });
 test('token truncation is identified as a response limit, not an incomplete user question',()=>{
