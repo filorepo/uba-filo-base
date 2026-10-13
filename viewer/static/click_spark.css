@@ -1,0 +1,33 @@
+.click-spark {
+  position: fixed;
+  z-index: 11000;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.click-spark i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 3px;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--spark-color);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--spark-color) 75%, transparent);
+  transform: rotate(var(--spark-angle)) translateY(0) scale(.7);
+  transform-origin: center;
+  opacity: 0;
+  animation: click-spark-fly 460ms cubic-bezier(.16,.72,.28,1) var(--spark-delay) both;
+}
+
+@keyframes click-spark-fly {
+  0% { opacity: 0; transform: rotate(var(--spark-angle)) translateY(0) scale(.65); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--spark-angle)) translateY(calc(var(--spark-distance) * -1)) scale(.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .click-spark { display: none; }
+}

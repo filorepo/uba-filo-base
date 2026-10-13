@@ -1252,7 +1252,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
         )
         body, err = self._read_json_body(max_body)
 
-        if path in {"/api/conversations/new", "/api/conversations/message", "/api/conversations/start", "/api/conversations/finish", "/api/conversations/delete"}:
+        if path in {"/api/conversations/new", "/api/conversations/message", "/api/conversations/start", "/api/conversations/finish", "/api/conversations/delete", "/api/conversations/delete-chat"}:
             origin = self.headers.get("Origin")
             if self.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and urllib.parse.urlparse(origin).netloc != self.headers.get("Host")):
                 self._send_json({"error": "Origen no permitido"}, 403); return
@@ -1270,6 +1270,8 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     payload = conversations.send_message(source, root, body, BASE_REPO)
                 elif path.endswith("/start"):
                     payload = conversations.start_recording(source, root, body)
+                elif path.endswith("/delete-chat"):
+                    payload = conversations.delete_chat(source, root, body.get("id"))
                 elif path.endswith("/delete"):
                     payload = conversations.delete_recording(source, root, body.get("id"))
                 else:

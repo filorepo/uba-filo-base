@@ -10,6 +10,8 @@
   }
   function render(host, repo, data, fragments) {
     const items = data.manifest?.items ?? fragments.map(f => ({path:f.path,title:f.title,group:'Materiales del parcial'}));
+    const completedStates = new Set(['Leído','Aprendido','Incorporado']);
+    const visibleStates = data.states.filter(state => !['Leído','Incorporado'].includes(state));
     host.dataset.readerUi = 'true'; host.className = 'reading-list';
     const intro = document.createElement('p');
     intro.className='result-count';intro.textContent = `${items.length} textos para este parcial`;
@@ -29,12 +31,14 @@
       const message=document.createElement('span'); message.className='reading-save'; message.setAttribute('role','status');
       const scoped=Boolean(item.scope_ref&&item.item_id);
       const saved={state:data.states[0],priority:data.priorities[0],...(scoped?data.scopes?.[item.item_id]:data.progress[item.path])};
+      if(completedStates.has(saved.state)) saved.state='Aprendido';
       if(item.scope_ref){const notice=document.createElement('small');notice.textContent=scoped?'Estado de este recorte: '+item.scope_ref:'Estado del documento completo; este recorte no tiene identidad propia';row.append(notice);}
       const paint = () => { row.dataset.readingState = String(Math.max(0, data.states.indexOf(saved.state))); };
       paint();
-      for(const [key,label,values] of [['state','Estado',data.states],['priority','Estrellas',data.priorities]]) {
-        const field=document.createElement('label'); field.append(document.createTextNode(label));
+      for(const [key,label,values] of [['state','Estado',visibleStates],['priority','Estrellas',data.priorities]]) {
+        const field=document.createElement('label');
         const select=document.createElement('select');
+        select.setAttribute('aria-label',label);
         for(const value of values) select.add(new Option(value,value));
         select.value=saved[key]; field.append(select); controls.append(field);
         select.addEventListener('change',async()=>{

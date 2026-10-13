@@ -10,6 +10,8 @@ Instrucciones mínimas para agentes que operan en este repositorio.
 
 **Extras / libros independientes:** ante «agregar un libro en Extras», seguir el [contrato de Extras](docs/agent-contratos/extras-libros.md) y [AGENTS de Extras](../extras/AGENTS.md). Repo `../extras`, ID `extras`, único menú Libros; PDF + Markdown completo vía `sk ocr` local sin `--use-llm`, encabezados para índice Zen y ficha título/autor. No corresponde a materias ni al plan de carrera.
 
+- **Formato visible de fechas:** toda columna Markdown de fecha —encabezada `Fecha`, `Fecha ...`, `Inicio` o equivalente— usa exclusivamente `DDD DD/MM/AA` en español (por ejemplo, `Jue 08/10/26`), sin horarios anexos; los rangos llevan el día de la semana en ambos extremos. Excepciones técnicas: `cursada/README.md` y `examenes/fechas.md` conservan ISO `YYYY-MM-DD` porque el viewer los parsea.
+
 ## Qué es
 
 Repo **troncal** de la Licenciatura en Filosofía (FI UBA). Información de carrera, docs de ingreso y links a repos de materias. No es el campus ni un repo de una materia puntual.

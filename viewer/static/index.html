@@ -10,8 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=20261011-popup-scroll9" />
-  <link rel="stylesheet" href="/ui.css?v=20261011-sidebar-player-icons1" />
+  <link rel="stylesheet" href="/style.css?v=20261012-source-column6" />
+  <link rel="stylesheet" href="/ink_cursor.css?v=20261012-ink-text-cursor7" />
+  <link rel="stylesheet" href="/gradual_blur.css?v=20261012-reading-pane4" />
+  <link rel="stylesheet" href="/click_spark.css?v=20261012-click-spark2" />
+  <link rel="stylesheet" href="/ui.css?v=20261012-sidebar-spacing5" />
   <link rel="stylesheet" href="/iconoir.css?v=7.12.1-local" />
   <link rel="stylesheet" href="/authors.css?v=20261004-catalog9" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -20,10 +23,12 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="/vendor/purify-3.4.16.min.js?v=20261002-audio6"></script>
   <script defer src="/renderer_markdown.js?v=20261011-page-markers1"></script>
-  <script defer src="/gradual_blur.js?v=20261011-reactbits1"></script>
+  <script defer src="/gradual_blur.js?v=20261012-reading-pane4"></script>
+  <script defer src="/click_spark.js?v=20261012-click-spark2"></script>
   <script defer src="/read_aloud_alignment.js?v=20261005-long-book-anchor-alignment2"></script>
   <script defer src="/audio_recall.js?v=20261002-audio6"></script>
   <script defer src="/icons.js?v=20261010-iconoir1"></script>
+  <script defer src="/ink_cursor.js?v=20261012-ink-text-cursor8"></script>
   <script defer src="/home_layout.js?v=20261002-audio6"></script>
   <script defer src="/dialogs.js?v=20261002-audio6"></script>
   <script defer src="/audio_settings.js?v=20261002-direct-20261002-audio6"></script>
@@ -33,35 +38,35 @@
   <script defer src="/study_activity.js?v=20261002-audio6"></script>
   <script defer src="/continuity.js?v=20261010-restore-comments2"></script>
   <script defer src="/task_ui.js?v=20261002-audio6"></script>
-  <script defer src="/library_ui.js?v=20261006-extras1"></script>
+  <script defer src="/library_ui.js?v=20261012-library-route2"></script>
   <script defer src="/coursework_ui.js?v=20261002-audio6"></script>
-  <script defer src="/prompt_config_ui.js?v=20261002-prompts8"></script>
+  <script defer src="/prompt_config_ui.js?v=20261012-auto-save1"></script>
   <script defer src="/zen_notebook.js?v=20261010-iconoir1"></script>
   <link rel="stylesheet" href="/philosopher.css?v=20261011-recording1" />
-  <link rel="stylesheet" href="/conversations_ui.css?v=20261011-orb-anchor3" />
+  <link rel="stylesheet" href="/conversations_ui.css?v=20261012-chat-icons4" />
   <script defer src="/philosopher_audio.js?v=20261011-recording1"></script>
   <script defer src="/philosopher.js?v=20261011-recording3"></script>
   <script defer src="/orb.js?v=20261011-header-idle1"></script>
-  <script defer src="/conversations_ui.js?v=20261011-orb-anchor3"></script>
-  <script defer src="/app.js?v=20261011-evaluar-icon1"></script>
+  <script defer src="/conversations_ui.js?v=20261012-chat-focus3"></script>
+  <script defer src="/app.js?v=20261012-settings-prompts1"></script>
   <script defer src="/author_model.js?v=20261007-long-md1"></script>
   <script defer src="/authors_ui.js?v=20261010-iconoir1"></script>
   <script defer src="/synthetic_annotations.js?v=20261007-long-md1"></script>
   <script defer src="/annotation_model.js?v=20261002-audio6"></script>
-  <script defer src="/annotations.js?v=20261011-chat-ux1"></script>
+  <script defer src="/annotations.js?v=20261012-comment-popup-drag2"></script>
   <script defer src="/reading_progress.js?v=20261010-inline-progress2"></script>
-  <script defer src="/content_tags.js?v=20261010-iconoir1"></script>
+  <script defer src="/content_tags.js?v=20261012-settings-prompts1"></script>
   <script defer src="/study.js?v=20261011-evaluar1"></script>
   <script defer src="/logic_check.js?v=20261002-audio6"></script>
   <script defer src="/selects.js?v=20261010-iconoir1"></script>
-  <script defer src="/reading_list.js?v=20261010-reading-advance1"></script>
-  <link rel="stylesheet" href="/reading_list.css?v=20261008-dropdown-stack" />
+  <script defer src="/reading_list.js?v=20261012-reading-compact2"></script>
+  <link rel="stylesheet" href="/reading_list.css?v=20261012-reading-compact2" />
   <script defer src="/learning_ui.js?v=20261002-audio6"></script>
   <script defer src="/training_ui.js?v=20261002-audio6"></script>
   <link rel="stylesheet" href="/learning.css?v=20261002-audio6" />
-  <link rel="stylesheet" href="/screens.css?v=20261010-reading-advance1" />
+  <link rel="stylesheet" href="/screens.css?v=20261012-settings-prompts3" />
 </head>
-<body>
+<body class="ink-cursor-enabled">
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <header class="brand">
@@ -384,6 +389,7 @@
         <button type="button" class="settings-tab" data-tab="audio">Audio</button>
         <button type="button" class="settings-tab" data-tab="socrates">Conversar</button>
         <button type="button" class="settings-tab" data-tab="activity">Actividad</button>
+        <button type="button" class="settings-tab" data-tab="prompts">Prompts</button>
       </div>
       <div class="settings-scroll">
         <div data-tab-panel="general">
@@ -409,6 +415,7 @@
           </div>
           <p id="activity-error" role="status"></p>
         </div>
+        <div data-tab-panel="prompts" id="settings-prompts" hidden></div>
         <div data-tab-panel="audio" hidden>
           <h3>Voz para nuevas lecturas</h3>
           <p>Los ajustes se guardan automáticamente. Las grabaciones existentes conservan sus ajustes; cambiar su voz requiere elegirlo en el popup del documento.</p>
@@ -507,9 +514,9 @@
       <span data-icon="page-edit"></span>
       <span>Editar</span>
     </button>
-    <button type="button" id="ann-explain">
+    <button type="button" id="ann-discuss">
       <span data-icon="chat-lines"></span>
-      <span>Explicar</span>
+      <span>Discutir</span>
     </button>
     <button type="button" id="ann-generate" hidden>
       <img src="/ai-sparkle.svg" alt="" width="15" height="15" />

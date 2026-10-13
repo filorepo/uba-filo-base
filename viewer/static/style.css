@@ -562,7 +562,7 @@ body.sidebar-resizing .viewport {
   font: inherit;
   font-size: 0.95rem;
   font-weight: 700;
-  padding: 0.5rem 0.55rem;
+  padding: 0.75rem 0.55rem;
   border-radius: var(--radius);
   cursor: pointer;
   overflow: hidden;
@@ -600,7 +600,7 @@ body.sidebar-resizing .viewport {
   font: inherit;
   font-size: 0.92rem;
   font-weight: 700;
-  padding: 0.5rem 0.45rem;
+  padding: 0.75rem 0.45rem;
   cursor: pointer;
   border-radius: var(--radius);
   min-width: 0;
@@ -638,7 +638,7 @@ body.sidebar-resizing .viewport {
 }
 
 .tree-node {
-  margin: 0.05rem 0;
+  margin: 0.075rem 0;
 }
 
 .tree-children {
@@ -666,7 +666,7 @@ body.sidebar-resizing .viewport {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  padding: 0.28rem 0.4rem;
+  padding: 0.42rem 0.4rem;
   border-radius: var(--radius);
 }
 
@@ -743,7 +743,7 @@ body.sidebar-resizing .viewport {
   position: absolute;
   top: calc(var(--topbar-h) + 0.3rem);
   right: 0.65rem;
-  z-index: 8;
+  z-index: 26;
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -770,6 +770,12 @@ body.sidebar-resizing .viewport {
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   font: inherit;
+}
+
+.doc-action-btn > .iconoir-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  font-size: 1.2rem;
 }
 
 .doc-action-pdf,
@@ -2210,6 +2216,47 @@ body[data-theme="dark"] .search-tag-chip.is-on {
   vertical-align: -0.12em;
 }
 
+.reader td.resource-column {
+  text-transform: capitalize;
+}
+
+.reader td.resource-column .source-item-row {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.28em;
+}
+
+.reader td.resource-column .source-item-bullet {
+  flex: 0 0 auto;
+  color: var(--ink-muted);
+  font-size: 0.9em;
+  line-height: 1;
+  text-decoration: none;
+  user-select: none;
+}
+
+.reader td.resource-column a.source-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  min-width: 0;
+  text-transform: capitalize;
+  white-space: normal;
+}
+
+.reader td.resource-column a.source-item .file-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0;
+  flex: 0 0 1.1em;
+  vertical-align: middle;
+}
+
 .reader a:hover {
   color: var(--primary-dark);
 }
@@ -3592,7 +3639,8 @@ body.sidebar-collapsed .media-frame {
   position: fixed;
   z-index: 80;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   max-width: calc(100vw - 24px);
   gap: 0.25rem;
   padding: 0.28rem;
@@ -3619,6 +3667,7 @@ body.sidebar-collapsed .media-frame {
   cursor: pointer;
   white-space: nowrap;
   display: inline-flex;
+  width: 100%;
   align-items: center;
   gap: 0.4rem;
 }
@@ -3873,6 +3922,16 @@ body.sidebar-collapsed .media-frame {
   font-size: 0.95rem;
   line-height: 1.5;
   color: var(--ink);
+  cursor: grab;
+}
+
+.ann-hover:active {
+  cursor: grabbing;
+}
+
+.ann-hover button,
+.ann-hover:active button {
+  cursor: pointer;
 }
 
 .ann-hover[hidden] {
@@ -5016,6 +5075,10 @@ body[data-theme="dark"] .study-score.is-high {
   body.zen-mode[data-theme="dark"] #viewport .reader mark.md-ann-highlight {
     color: #202020 !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 32' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='ink' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fdfa9' stop-opacity='.38'/%3E%3Cstop offset='.2' stop-color='%239fdfa9' stop-opacity='.94'/%3E%3Cstop offset='.76' stop-color='%239fdfa9' stop-opacity='.9'/%3E%3Cstop offset='1' stop-color='%239fdfa9' stop-opacity='.48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23ink)' d='M0 9 Q12 7 25 8 L43 7 Q58 8 73 7 L91 8 Q107 6 122 8 L143 7 Q158 8 174 7 L193 8 Q211 6 226 8 L240 7 L240 24 Q224 25 208 24 L190 25 Q173 24 156 25 L137 24 Q119 26 101 24 L82 25 Q65 24 47 25 L29 24 Q13 26 0 24Z'/%3E%3Cpath fill='%23fff' fill-opacity='.2' d='M22 8l7 1-6 1zm89-1 5 1-4 1zm103 0 6 1-5 1zM59 24l7 1-6 1zm131-1 5 1-4 1z'/%3E%3C/svg%3E");
+  }
+
+  body.zen-mode[data-theme="dark"] #viewport .reader :is(mark.md-ann-highlight, mark.md-ann-comment, mark.md-ann-concept) {
+    color: #202020 !important;
   }
 
   body.zen-mode #viewport .reader p.ocr-page {

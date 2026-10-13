@@ -1,9 +1,13 @@
-/* Layered edge masks follow React Bits' GradualBlur recipe. */
-.gradual-blur { position:fixed; inset:0; z-index:25; pointer-events:none; overflow:hidden; }
-.gradual-blur-edge { position:absolute; left:0; right:0; height:clamp(36px,8vh,96px); }
-.gradual-blur-top { top:0; transform:rotate(180deg); }
-.gradual-blur-bottom { bottom:0; }
-.gradual-blur-edge::before,.gradual-blur-edge::after { content:""; position:absolute; inset:0; }
-.gradual-blur-edge::before { backdrop-filter:blur(0.5px); mask:linear-gradient(to bottom,transparent 0%,#000 18%); }
-.gradual-blur-edge::after { backdrop-filter:blur(10px); mask:linear-gradient(to bottom,transparent 35%,#000 100%); }
-@media (prefers-reduced-motion:reduce) { .gradual-blur { display:none; } }
+/* Layered backdrop masks keep the reading pane's scroll edges legible. */
+.gradual-blur{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden;visibility:hidden}
+.gradual-blur.is-reading{visibility:visible}
+.gradual-blur-edge{position:absolute;left:0;right:0;height:clamp(36px,8vh,76px);overflow:hidden}
+.gradual-blur-top{top:0;transform:rotate(180deg)}
+.gradual-blur-bottom{bottom:0}
+.gradual-blur-edge i{position:absolute;inset:0;display:block;-webkit-backdrop-filter:blur(var(--edge-blur));backdrop-filter:blur(var(--edge-blur));-webkit-mask-image:linear-gradient(to bottom,transparent var(--edge-start),#000 100%);mask-image:linear-gradient(to bottom,transparent var(--edge-start),#000 100%)}
+.gradual-blur-edge i:nth-child(1){--edge-blur:2px;--edge-start:76%;opacity:.48}
+.gradual-blur-edge i:nth-child(2){--edge-blur:4px;--edge-start:62%;opacity:.56}
+.gradual-blur-edge i:nth-child(3){--edge-blur:7px;--edge-start:48%;opacity:.64}
+.gradual-blur-edge i:nth-child(4){--edge-blur:11px;--edge-start:34%;opacity:.72}
+.gradual-blur-edge i:nth-child(5){--edge-blur:16px;--edge-start:20%;opacity:.8}
+.gradual-blur-edge i:nth-child(6){--edge-blur:18px;--edge-start:0%;opacity:.9}

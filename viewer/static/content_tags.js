@@ -80,6 +80,7 @@
       settingsTagName: document.getElementById("settings-tag-name"),
       settingsTagLabel: document.getElementById("settings-tag-label"),
       settingsTagExamen: document.getElementById("settings-tag-examen"),
+      settingsPrompts: document.getElementById("settings-prompts"),
       searchTagFilters: document.getElementById("search-tag-filters"),
     };
   }
@@ -105,6 +106,17 @@
     els.settingsOverlay.querySelectorAll("[data-tab-panel]").forEach((panel) => {
       panel.hidden = panel.dataset.tabPanel !== tab;
     });
+  }
+
+  async function loadSettingsPrompts() {
+    const els = ensureEls();
+    if (!els.settingsPrompts || !window.PromptConfigUI) return;
+    const context = currentMdContext();
+    const repoId = context?.repoId || window.UbaViewer?.getRepoId?.();
+    if (!repoId || els.settingsPrompts.dataset.repo === repoId) return;
+    els.settingsPrompts.dataset.repo = repoId;
+    els.settingsPrompts.replaceChildren();
+    await window.PromptConfigUI.mount(els.settingsPrompts, repoId, () => els.settingsPrompts.isConnected, {embedded: true});
   }
 
   function currentMdContext() {
@@ -541,6 +553,7 @@
       els.settingsOverlay.querySelectorAll("[data-tab]").forEach((btn) => {
         btn.addEventListener("click", () => {
           setSettingsTab(btn.dataset.tab);
+          if (btn.dataset.tab === "prompts") loadSettingsPrompts();
         });
       });
     }

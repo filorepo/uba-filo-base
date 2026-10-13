@@ -30,13 +30,12 @@
     { icon: "book", label: "README", path: "README.md" },
     { icon: "calendar", label: "CRONOGRAMA", path: "CRONOGRAMA.md", repos: "materia" },
     { icon: "notes", label: "CURSADA", path: "__cursada__", repos: "materia" },
-    { icon: "page-edit", label: "TPs", path: "__tps__", repos: "materia" },
+    { icon: "page-edit", label: "TRABAJOS PRÁCTICOS", path: "__tps__", repos: "materia" },
     { icon: "calculator", label: "EJERCICIOS", path: "ejercicios/README.md", repos: EJERCICIOS_REPOS },
     { icon: "spark", label: "RECURSOS", path: "__recursos__", repos: "materia" },
     { icon: "badge-check", label: "EXAMENES", path: "__examenes__" },
     { icon: "book-stack", label: "BIBLIOGRAFIA", path: "__biblioteca__", repos: "materia" },
     { icon: "folder", label: "ADMINISTRACION", path: "administracion", repos: "materia" },
-    { icon: "chat-lines", label: "PROMPTS", path: "__prompts__" },
     { icon: "graduation-cap", label: "AUTORES", path: "__autores__", repos:"base" },
   ];
   const SHORTCUT_ORDER_KEY = "uba-viewer-sidebar-order:v1";
@@ -436,6 +435,44 @@
       if (!a.querySelector(".file-icon")) a.insertAdjacentHTML("afterbegin", window.ViewerIcons.file(`.${ext}`));
     });
 
+    if (filePath === "CRONOGRAMA.md") {
+      wrap.querySelectorAll("table").forEach((table) => {
+        const header = table.rows?.[0];
+        if (!header) return;
+        const targetColumns = [...header.cells].map((cell, index) => ({
+          index,
+          name: cell.textContent.trim().toLocaleLowerCase(),
+        })).filter(({name}) => ["fuente", "texto fuente", "material complementario", "fecha"].includes(name));
+        if (!targetColumns.length) return;
+        table.querySelectorAll("tbody tr").forEach((row) => {
+          targetColumns.forEach(({index, name}) => {
+            const cell = row.cells[index];
+            if (!cell) return;
+            cell.classList.add("resource-column");
+            if (name === "fuente") cell.classList.add("source-column");
+            if (name === "fecha") cell.classList.add("date-column");
+            const links = [...cell.querySelectorAll("a[href]")];
+            // Date cells are normally plain text; keep them when they have no links.
+            if (!links.length) return;
+            cell.replaceChildren();
+            links.forEach((a) => {
+              a.classList.add("source-item");
+              if (!a.querySelector(".file-icon")) {
+                a.insertAdjacentHTML("afterbegin", window.ViewerIcons.icon("page", "", "file-icon file-icon-generic"));
+              }
+              const itemRow = document.createElement("span");
+              itemRow.className = "source-item-row";
+              const bullet = document.createElement("span");
+              bullet.className = "source-item-bullet";
+              bullet.textContent = "•";
+              itemRow.append(bullet, a);
+              cell.append(itemRow);
+            });
+          });
+        });
+      });
+    }
+
     return wrap.innerHTML;
   }
 
@@ -502,7 +539,7 @@
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
     const label = repo ? `${repo.label}` : repoId;
-    const screenTitles = {__autores__:"AUTORES",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __evaluar__: "EVALUAR", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TPs", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
+    const screenTitles = {__autores__:"AUTORES",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __evaluar__: "EVALUAR", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TRABAJOS PRÁCTICOS", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
     const title = screenTitles[path] || (path?.startsWith("__biblioteca__/") ? (repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA") : null) || (path?.startsWith("__examenes__/") ? "EXÁMENES" : null) || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
     document.title = path === '__autores__' ? 'Autores' : `${title} · ${repo?.label || "UBA Filo"}`;
     els.crumb.title = path ? `${label} · ${path}` : label;

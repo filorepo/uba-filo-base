@@ -11,12 +11,13 @@ button:disabled { cursor: default; }
 body.sidebar-collapsed .sidebar,
 body.sidebar-collapsed .sidebar-body { overflow-x: hidden; overflow-y: auto; }
 .sidebar::before { display: none; }
-.shortcuts { flex: 1 1 auto; min-height: 0; gap: .0729rem; justify-content: flex-start; }
+.shortcuts { flex: 1 1 auto; min-height: 0; gap: .164025rem; justify-content: flex-start; }
 .sidebar-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-top: 0; padding-bottom: .75rem; scroll-padding-block: .35rem; }
 .sidebar-body::-webkit-scrollbar { width: 0; height: 0; }
 .brand { flex: 0 0 auto; z-index: 2; background: transparent; border-bottom: 0; padding-bottom: .85rem; }
 .brand-mark { font-size: 1.15rem; letter-spacing: -.025em; }
-.shortcuts button { border-radius: 9px; font-size: .87rem; font-weight: 550; padding: .3rem .6rem; margin-bottom: .03645rem; height: 1.87rem; min-height: 1.87rem; flex: 0 0 1.87rem; box-sizing: border-box; }
+.shortcuts button { border-radius: 9px; font-size: .87rem; font-weight: 550; padding: .3rem .6rem; margin-bottom: .0820125rem; height: 2.5245rem; min-height: 2.5245rem; flex: 0 0 2.5245rem; box-sizing: border-box; }
+.shortcuts > button { display: flex; align-items: center; }
 .shortcuts button.active { font-weight: 650; box-shadow: none; }
 .shortcuts button.active { background: var(--active); color: var(--active-ink); }
 .shortcuts button:focus-visible { outline: 2px solid var(--active); outline-offset: -2px; }

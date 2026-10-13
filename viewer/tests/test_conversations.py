@@ -43,6 +43,16 @@ class ConversationTests(unittest.TestCase):
             conversations.send_message(self.source, self.root, {'chat_id': chat['id'], 'message': '¿Qué dice?', 'position': {'anchor': 'Un pasaje del libro.'}}, viewer_root)
         self.assertIn('Un pasaje del libro.', answer.call_args.args[2])
 
+    def test_delete_chat_persists_and_preserves_other_chats(self):
+        first = conversations.new_chat(self.source, self.root)
+        second = conversations.new_chat(self.source, self.root)
+        self.assertEqual(conversations.delete_chat(self.source, self.root, first['id']), {'deleted': first['id']})
+        self.assertEqual([chat['id'] for chat in conversations.listing(self.source, self.root)['chats']], [second['id']])
+        with self.assertRaises(ValueError):
+            conversations.delete_chat(self.source, self.root, first['id'])
+        with self.assertRaises(ValueError):
+            conversations.delete_chat(self.source, self.root, '../escape')
+
     def test_recording_chunks_are_ordered_and_scoped_to_document(self):
         ident = str(uuid4())
         row = conversations.start_recording(self.source, self.root, {'id': ident, 'anchor': 'Un pasaje del libro.', 'mime': 'audio/webm', 'created_at': '2026-10-11T00:00:00Z'})

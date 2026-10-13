@@ -67,6 +67,19 @@ def new_chat(source: Path, root: Path):
         return chat
 
 
+def delete_chat(source: Path, root: Path, ident):
+    ident = _id(ident)
+    with _lock:
+        _, index = _paths(source, root)
+        data = _read(index)
+        chat = next((row for row in data["chats"] if row.get("id") == ident), None)
+        if chat is None:
+            raise ValueError("Chat no encontrado")
+        data["chats"].remove(chat)
+        _write(index, data)
+        return {"deleted": ident}
+
+
 def _answer(history, question, passage):
     key = (os.environ.get("OPENAI_API_KEY") or "").strip()
     if not key:

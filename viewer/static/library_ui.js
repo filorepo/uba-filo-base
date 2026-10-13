@@ -16,8 +16,7 @@
   host.innerHTML=`<header class="screen-header"><div><h1>${repo === "extras" ? "Libros" : "Bibliografía"}</h1><p>${repo === "extras" ? "Lecturas independientes de las materias y del plan de carrera." : "Libros, textos y fichas de la materia."}</p></div><a class="subtle-link" href="${link(repo,'BIBLIOGRAFIA.md')}">${repo === "extras" ? "Índice de libros" : "Índice del programa"} ↗</a></header>
    <div class="library-search"><label class="search-field">Buscar en la biblioteca<input id="library-q" type="search" placeholder="Título, autor o tema"></label><button id="library-view" class="ui-button">Vista lista</button></div>
    <div class="library-filter-bar"><div class="library-filters"></div><button id="library-clear" class="ui-button text-button">Quitar filtros</button></div>
-   <p id="library-count" class="result-count" role="status"></p><div id="library-items"></div>
-   <p class="catalog-credit">Portadas de libros: <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">Open Library</a> y editoriales indicadas en cada ficha. La edición de la imagen puede diferir del archivo. Las fichas usan una vista del documento.</p>`;
+   <p id="library-count" class="result-count" role="status"></p><div id="library-items"></div>`;
   host.querySelector('#library-q').value=filters.q;
   const names={kinds:'Tipo de texto',topics:'Unidad / tema',exams:'Parcial',states:'Estado de lectura',formats:'Formato'};
   for(const name of dims){
@@ -28,7 +27,8 @@
    field.addEventListener('toggle',()=>{if(field.open)host.querySelectorAll('.library-filter').forEach(other=>{if(other!==field)other.open=false;});});
    host.querySelector('.library-filters').append(field);
   }
-  function path(){return '__biblioteca__/'+encode(filters);}
+  // Keep filters local to avoid exposing a long base64-encoded state in the URL.
+  function path(){return '__biblioteca__';}
   function paint(update=false){
    const norm=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
    const rows=data.items.filter(i=>norm(i.title+' '+(i.author||'')+' '+i.edition+' '+i.topics.join(' ')).includes(norm(filters.q))&&[...dims,'requirements'].every(name=>!filters[name].length||filters[name].some(v=>(name==='formats'?i.files.map(f=>f.ext):i[name]||[]).includes(v))));

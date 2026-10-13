@@ -49,7 +49,7 @@
     editInput: document.getElementById("ann-edit-input"),
     editSave: document.getElementById("ann-edit-save"),
     editCancel: document.getElementById("ann-edit-cancel"),
-    explainBtn: document.getElementById("ann-explain"),
+    explainBtn: document.getElementById("ann-discuss"),
     generateBtn: document.getElementById("ann-generate"),
     generateMenu: document.getElementById("ann-generate-menu"),
     generateOverlay: document.getElementById("ann-generate-overlay"),
@@ -353,7 +353,24 @@
 
   function placeFixed(el, rangeOrMark) {
     let rect;
-    if (rangeOrMark.getClientRects) {
+    if (rangeOrMark instanceof Range) {
+      // Anchor selection actions at the endpoint where the pointer finished,
+      // including backward selections whose focus is before the range start.
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed && selection.rangeCount) {
+        try {
+          const endpoint = document.createRange();
+          endpoint.setStart(selection.focusNode, selection.focusOffset);
+          endpoint.collapse(true);
+          const caret = endpoint.getBoundingClientRect();
+          if (caret.width || caret.height) rect = caret;
+        } catch { /* Fall back to the final line of the selected range. */ }
+      }
+      if (!rect) {
+        const rects = rangeOrMark.getClientRects();
+        rect = rects[rects.length - 1] || rangeOrMark.getBoundingClientRect();
+      }
+    } else if (rangeOrMark.getClientRects) {
       const rects = rangeOrMark.getClientRects();
       rect = rects[rects.length - 1] || rangeOrMark.getBoundingClientRect();
     } else {
@@ -2055,6 +2072,43 @@
       });
     }
     if (els.hover) {
+      els.hover.addEventListener("pointerdown", (ev) => {
+        if (ev.button !== 0 || ev.pointerType === "touch" || els.hover.hidden) return;
+        if (ev.target.closest("button, a, input, textarea, select, [contenteditable='true']")) return;
+        clearTimeout(state.hoverTimer);
+        const startX = ev.clientX;
+        const startY = ev.clientY;
+        const startRect = els.hover.getBoundingClientRect();
+        let dragging = false;
+        const move = (moveEvent) => {
+          const dx = moveEvent.clientX - startX;
+          const dy = moveEvent.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) < 5) return;
+          if (!dragging) {
+            dragging = true;
+            const selection = window.getSelection();
+            const anchor = selection?.anchorNode;
+            if (anchor && els.hover.contains(anchor)) selection.removeAllRanges();
+            els.hover.setPointerCapture(ev.pointerId);
+          }
+          moveEvent.preventDefault();
+          const maxLeft = Math.max(8, window.innerWidth - els.hover.offsetWidth - 8);
+          const maxTop = Math.max(8, window.innerHeight - els.hover.offsetHeight - 8);
+          const left = Math.min(maxLeft, Math.max(8, startRect.left + dx));
+          const top = Math.min(maxTop, Math.max(8, startRect.top + dy));
+          els.hover.style.left = `${Math.round(left)}px`;
+          els.hover.style.top = `${Math.round(top)}px`;
+          state.hoverPointer = { x: moveEvent.clientX, y: moveEvent.clientY };
+        };
+        const finish = () => {
+          document.removeEventListener("pointermove", move, true);
+          document.removeEventListener("pointerup", finish, true);
+          document.removeEventListener("pointercancel", finish, true);
+        };
+        document.addEventListener("pointermove", move, true);
+        document.addEventListener("pointerup", finish, true);
+        document.addEventListener("pointercancel", finish, true);
+      });
       els.hover.addEventListener("mouseenter", () => clearTimeout(state.hoverTimer));
       els.hover.addEventListener("mouseleave", (ev) => scheduleHideHover(ev.relatedTarget));
       els.hover.addEventListener("wheel", blockHoverDuringScroll, { passive: true });
