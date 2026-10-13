@@ -153,17 +153,18 @@ body.sidebar-collapsed .sections {
 
 body.sidebar-collapsed .shortcuts {
   align-items: center;
-  gap: 0.0125rem;
+  gap: 1.3122rem;
   width: 100%;
-  padding: 0;
+  padding: 1.25rem 0 0;
 }
 
 body.sidebar-collapsed .shortcuts button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.1rem;
+  width: 1.785rem;
   height: 1.785rem;
+  min-height: 1.785rem;
   flex: 0 0 auto;
   margin: 0;
   padding: 0.15rem;
@@ -204,6 +205,7 @@ body.sidebar-collapsed .shortcuts button.active {
   border-color: transparent;
   color: var(--active-ink);
   box-shadow: none;
+  transform: scale(1.18);
 }
 
 body.sidebar-collapsed .topbar {
@@ -3850,9 +3852,9 @@ body.sidebar-collapsed .media-frame {
 }
 
 .ann-loading {
-  width: 1rem;
-  height: 1rem;
-  margin-right: 0.6rem;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
   border: 2px solid #b8c9d8;
   border-top-color: var(--active);
   border-radius: 50%;

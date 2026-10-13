@@ -36,9 +36,13 @@
   }
   function overSelectableText(event){
     const target=event.target instanceof Element?event.target:null;
-    // The prompt editor is the only field that uses the text-shaped cursor.
-    if(!target?.closest('#prompt-text'))return false;
-    return true;
+    if(!target)return false;
+    // The reader is selectable text too. Keep links and controls as their
+    // native pointer affordance, while making plain Markdown text visibly
+    // indicate that it can be selected.
+    const interactive=target.closest('a,button,input,textarea,select,[contenteditable="true"]');
+    if(interactive)return false;
+    return Boolean(target.closest('.reader,#prompt-text'));
   }
   function draw(now){
     if(!visible||document.hidden||reducedMotion.matches){frame=0;return;}

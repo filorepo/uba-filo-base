@@ -1253,7 +1253,9 @@
     if (els.generateTitle) els.generateTitle.textContent = title || "Generar";
     if (els.generateHint) els.generateHint.textContent = "Preparando una nota a partir de la selección…";
     els.generateBody.className = "ann-generate-body loading";
-    els.generateBody.innerHTML = '<span class="ann-loading" aria-hidden="true"></span><span>Generando nota…</span>';
+    els.generateBody.setAttribute("role", "status");
+    els.generateBody.setAttribute("aria-label", "Generando nota…");
+    els.generateBody.innerHTML = '<span class="ann-loading" aria-hidden="true"></span>';
     setGenerateActions(false);
     state.generatedMd = "";
     els.generateOverlay.hidden = false;

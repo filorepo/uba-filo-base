@@ -34,6 +34,13 @@ body.zen-mode .reading-row[data-reading-state="5"] { --reading-background: #e5e5
 .reading-controls .repo-trigger { width: 100%; }
 .reading-controls .repo-menu { width: 100%; min-width: 100%; left: 0; right: 0; border-radius: 0 0 .5rem .5rem; }
 .reading-controls .repo-option { width: 100%; white-space: nowrap; }
+.reading-priority { display: inline-flex; align-items: center; gap: .08rem; min-height: 2.1rem; }
+.reading-star { width: 1.35rem; height: 2rem; padding: 0; border: 0; background: transparent; color: #aeb7c0; font: 1.35rem/1 var(--sans); cursor: pointer; transition: color 120ms ease, transform 120ms ease; }
+.reading-star:hover, .reading-star:focus-visible { color: #d29a16; }
+.reading-star.is-selected { color: #e0a51d; }
+.reading-star:active { transform: scale(.9); }
+.reading-star:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: .2rem; }
+.reading-priority[data-rating="0"] .reading-star:first-child { color: #7e8992; }
 .reading-save { grid-column: 1 / -1; font-size: .8rem; color: var(--ink-muted); }
 .reading-save:empty { display: none; }
 #bookmarks-body { padding: 1rem 1.25rem; overflow-y: auto; min-height: 0; max-height: 65vh; }

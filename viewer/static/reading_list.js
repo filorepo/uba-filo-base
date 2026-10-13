@@ -35,22 +35,62 @@
       if(item.scope_ref){const notice=document.createElement('small');notice.textContent=scoped?'Estado de este recorte: '+item.scope_ref:'Estado del documento completo; este recorte no tiene identidad propia';row.append(notice);}
       const paint = () => { row.dataset.readingState = String(Math.max(0, data.states.indexOf(saved.state))); };
       paint();
-      for(const [key,label,values] of [['state','Estado',visibleStates],['priority','Estrellas',data.priorities]]) {
+      const saveValue = async (key, value, control) => {
+        if (control) control.disabled = true;
+        message.textContent='Guardando…';
+        try {
+          await api('/api/reading-progress',{repo,path:item.path,...(scoped?{item_id:item.item_id,tag:data.tag}:{}),[key]:value});
+          saved[key]=value;
+          if(key==='state'){
+            window.StudyActivity?.stateChanged({repoId:repo,path:item.path},value);
+            window.dispatchEvent(new CustomEvent('viewer:reading-progress-changed',{detail:{repo,path:item.path,tag:data.tag}}));
+          }
+          paint(); message.textContent='Guardado';
+        } catch(error) {
+          message.textContent=error.message;
+          throw error;
+        } finally { if (control) control.disabled=false; }
+      };
+      for(const [key,label,values] of [['state','Estado',visibleStates]]) {
         const field=document.createElement('label');
         const select=document.createElement('select');
         select.setAttribute('aria-label',label);
         for(const value of values) select.add(new Option(value,value));
         select.value=saved[key]; field.append(select); controls.append(field);
         select.addEventListener('change',async()=>{
-          const value=select.value; select.disabled=true;
+          const value=select.value;
           const trigger=select.parentElement.querySelector('.repo-trigger'); if(trigger) trigger.disabled=true;
-          message.textContent='Guardando…';
-          try { await api('/api/reading-progress',{repo,path:item.path,...(scoped?{item_id:item.item_id,tag:data.tag}:{}),[key]:value}); saved[key]=value; if(key==='state'){window.StudyActivity?.stateChanged({repoId:repo,path:item.path},value);window.dispatchEvent(new CustomEvent('viewer:reading-progress-changed',{detail:{repo,path:item.path,tag:data.tag}}));}paint(); message.textContent='Guardado'; }
-          catch(error) { select.value=saved[key]; select.dispatchEvent(new Event('reading:sync')); message.textContent=error.message; }
-          finally { select.disabled=false; if(trigger) trigger.disabled=false; }
+          try { await saveValue(key,value,select); }
+          catch { select.value=saved[key]; select.dispatchEvent(new Event('reading:sync')); }
+          finally { if(trigger) trigger.disabled=false; }
         });
         window.ViewerSelects.enhance(select);
       }
+      const priority = document.createElement('div');
+      priority.className='reading-priority'; priority.setAttribute('role','group'); priority.setAttribute('aria-label','Estrellas');
+      const stars = [...data.priorities].filter(value=>/^★+$/.test(value)).sort((a,b)=>a.length-b.length);
+      const paintPriority = () => {
+        const selected = /^★+$/.test(saved.priority) ? saved.priority.length : 0;
+        priority.dataset.rating = String(selected);
+        priority.querySelectorAll('button').forEach((button,index)=>{
+          const active=index < selected;
+          button.classList.toggle('is-selected',active);
+          button.setAttribute('aria-pressed',String(active));
+          button.setAttribute('aria-label',selected ? `${index+1} estrella${index ? 's' : ''}` : 'Estrellas: Sin marcar');
+        });
+      };
+      stars.forEach((value,index)=>{
+        const button=document.createElement('button'); button.type='button'; button.className='reading-star';
+        button.textContent='★'; button.setAttribute('aria-pressed','false');
+        button.addEventListener('click',async()=>{
+          const selected = /^★+$/.test(saved.priority) ? saved.priority.length : 0;
+          const next = selected === index + 1 ? data.priorities[0] : value;
+          try { await saveValue('priority',next,priority); paintPriority(); }
+          catch { paintPriority(); }
+        });
+        priority.append(button);
+      });
+      controls.append(priority); paintPriority();
       row.append(controls,message); host.append(row);
     }
   }
