@@ -7,6 +7,7 @@
   const SIDEBAR_MIN = 240;
   const SIDEBAR_MAX = 560;
   let sidebarFitGen = 0;
+  let princeGame = null;
 
   const REPO_META = {
     extras: { icon: "book-stack", meta: "Lecturas independientes" },
@@ -24,7 +25,8 @@
   const SHORTCUTS = [
     { icon: "book-stack", label: "LIBROS", path: "__biblioteca__", repos: ["extras"] },
     { icon: "home", label: "HOME", path: "__home__" },
-    { icon: "stats-up-square", label: "PROGRESO", path: "__progress__" },
+    { icon: "badge-check", label: "ESTADO", path: "__estado__", repos: "base" },
+    { icon: "stats-up-square", label: "PROGRESO", path: "__progress__", repos: "materia" },
     { icon: "clipboard-check", label: "EVALUAR", path: "__evaluar__", repos: EVALUAR_REPOS },
     { icon: "check-circle", label: "TODO", path: "__todo__" },
     { icon: "book", label: "README", path: "README.md" },
@@ -33,7 +35,7 @@
     { icon: "page-edit", label: "TRABAJOS PRÁCTICOS", path: "__tps__", repos: "materia" },
     { icon: "calculator", label: "EJERCICIOS", path: "ejercicios/README.md", repos: EJERCICIOS_REPOS },
     { icon: "spark", label: "RECURSOS", path: "__recursos__", repos: "materia" },
-    { icon: "badge-check", label: "EXAMENES", path: "__examenes__" },
+    { icon: "badge-check", label: "EXAMENES", path: "__examenes__", repos: "materia" },
     { icon: "book-stack", label: "BIBLIOGRAFIA", path: "__biblioteca__", repos: "materia" },
     { icon: "folder", label: "ADMINISTRACION", path: "administracion", repos: "materia" },
     { icon: "graduation-cap", label: "AUTORES", path: "__autores__", repos:"base" },
@@ -241,6 +243,48 @@
     );
   }
 
+  function closePrinceGame() {
+    if (!princeGame || !els.viewport) return false;
+    const current = princeGame;
+    princeGame = null;
+    window.removeEventListener("keydown", current.onKey, true);
+    if (current.host.isConnected) {
+      els.viewport.replaceChildren(...current.nodes);
+      els.viewport.scrollTop = current.scrollTop;
+    }
+    return true;
+  }
+
+  function openPrinceGame() {
+    if (princeGame || !els.viewport) return;
+    const nodes = [...els.viewport.childNodes];
+    const host = document.createElement("div");
+    host.className = "prince-game-host";
+    const frame = document.createElement("iframe");
+    frame.className = "prince-game-frame";
+    frame.title = "Prince of Persia";
+    frame.src = "https://princejs.com/";
+    frame.allow = "fullscreen; gamepad";
+    frame.referrerPolicy = "no-referrer";
+    const exit = document.createElement("button");
+    exit.type = "button";
+    exit.className = "prince-game-exit";
+    exit.textContent = "Salir (Esc)";
+    exit.addEventListener("click", closePrinceGame);
+    host.append(frame, exit);
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      closePrinceGame();
+    };
+    princeGame = {host, nodes, scrollTop: els.viewport.scrollTop, onKey};
+    els.viewport.replaceChildren(host);
+    els.viewport.scrollTop = 0;
+    window.addEventListener("keydown", onKey, true);
+    frame.addEventListener("load", () => frame.focus(), {once:true});
+  }
+
   function mondayOf(d) {
     const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     const day = (x.getDay() + 6) % 7;
@@ -325,6 +369,7 @@
       !path ||
       path === "__home__" ||
       path === "__todo__" ||
+      path === "__estado__" ||
       path === "__progress__" ||
       path === "__evaluar__" ||
       path === "__recursos__" ||
@@ -539,7 +584,7 @@
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
     const label = repo ? `${repo.label}` : repoId;
-    const screenTitles = {__autores__:"AUTORES",__home__: "HOME", __todo__: "TODO", __progress__: "PROGRESO", __evaluar__: "EVALUAR", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TRABAJOS PRÁCTICOS", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
+    const screenTitles = {__autores__:"AUTORES",__home__: "HOME", __estado__: "ESTADO", __todo__: "TODO", __progress__: "PROGRESO", __evaluar__: "EVALUAR", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TRABAJOS PRÁCTICOS", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
     const title = screenTitles[path] || (path?.startsWith("__biblioteca__/") ? (repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA") : null) || (path?.startsWith("__examenes__/") ? "EXÁMENES" : null) || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
     document.title = path === '__autores__' ? 'Autores' : `${title} · ${repo?.label || "UBA Filo"}`;
     els.crumb.title = path ? `${label} · ${path}` : label;
@@ -549,6 +594,10 @@
     }
     if (path === "__todo__") {
       els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · TODO`;
+      return;
+    }
+    if (path === "__estado__") {
+      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · ESTADO`;
       return;
     }
     if (path === "__progress__") {
@@ -1508,6 +1557,42 @@
       }
       window.StudyUI.renderProgress(wrap, data, { hashFor });
       markShown(repoId, "__progress__");
+    } catch (err) {
+      if (gen !== state.fileGen) return;
+      showError(err.message || String(err));
+    }
+  }
+
+  async function openCareerStatus(repoId, historyMode = "push") {
+    rememberMdPos();
+    const gen = ++state.fileGen;
+    state.repoId = repoId;
+    state.path = "__estado__";
+    setHash(repoId, "__estado__", historyMode);
+    setCrumb(repoId, "__estado__");
+    markActive("__estado__");
+    resetSidebarWidth();
+    hideOpenEditor();
+    notifyMdLeave();
+    const page = document.createElement("main");
+    page.className = "career-status-page";
+    page.innerHTML = '<div class="empty"><p>Cargando ESTADO…</p></div>';
+    els.viewport.replaceChildren(page);
+    try {
+      const data = await api("/api/career-status");
+      if (gen !== state.fileGen) return;
+      const subjects = data.subjects || [];
+      page.innerHTML = `
+        <header class="screen-header"><div><p class="page-eyebrow">Carrera</p><h1>Estado</h1><p class="muted">Calificaciones registradas en cada materia.</p></div></header>
+        <p class="career-status-summary"><strong>${Number(data.graded_count || 0)}</strong> ${Number(data.graded_count || 0) === 1 ? "calificación registrada" : "calificaciones registradas"}</p>
+        <div class="career-status-subjects">${subjects.map((subject) => `
+          <section class="career-status-subject">
+            <header><div><p class="page-eyebrow">${escapeHtml(subject.repo)}</p><h2>${escapeHtml(subject.label)}</h2></div><a class="ui-button" href="${hashFor(subject.repo, subject.path)}">Abrir CALIFICACIONES</a></header>
+            <div class="career-status-table-wrap"><table><thead><tr><th>Instancia</th><th>Tipo</th><th>Fecha</th><th>Nota</th><th>Observaciones</th></tr></thead><tbody>
+              ${(subject.evaluations || []).map((item) => `<tr${item.graded ? ' class="is-graded"' : ""}><td>${escapeHtml(item.instance)}</td><td>${escapeHtml(item.type)}</td><td>${escapeHtml(item.date)}</td><td><strong>${escapeHtml(item.grade)}</strong></td><td>${escapeHtml(item.observations)}</td></tr>`).join("") || '<tr><td colspan="5">Sin evaluaciones registradas.</td></tr>'}
+            </tbody></table></div>
+          </section>`).join("") || '<div class="screen-empty"><h2>Sin calificaciones</h2><p>No se encontraron archivos CALIFICACIONES.md en las materias.</p></div>'}</div>`;
+      markShown(repoId, "__estado__");
     } catch (err) {
       if (gen !== state.fileGen) return;
       showError(err.message || String(err));
@@ -2979,6 +3064,7 @@
   }
 
   async function openFile(repoId, path, historyMode = "push") {
+    closePrinceGame();
     if(path==='__biblioteca__'||path?.startsWith('__biblioteca__/')) {await openLibrary(repoId,path,historyMode);return;}
     if(path==='__tps__') {await openOrganization(repoId,path,historyMode,(host,valid)=>window.CourseworkUI.tps(host,repoId,valid));return;}
     if(path==='__prompts__') {await openOrganization(repoId,path,historyMode,(host,valid)=>window.PromptConfigUI.mount(host,repoId,valid));return;}
@@ -3167,6 +3253,8 @@
     }
     if (!path || path === "__home__") {
       await openHome(repoId);
+    } else if (path === "__estado__") {
+      await openCareerStatus(repoId);
     } else if (path === "__progress__") {
       await openProgress(repoId);
     } else if (path === "__evaluar__") {
@@ -3223,6 +3311,7 @@
       }
       btn.addEventListener("click", () => {
         if (item.path === "__home__") openHome(repoId);
+        else if (item.path === "__estado__") openCareerStatus(repoId);
         else if (item.path === "__progress__") openProgress(repoId);
         else if (item.path === "__evaluar__") openEvaluate(repoId);
         else if (item.path === "__todo__") openTodos(repoId);
@@ -3459,7 +3548,7 @@
     if (
       id === state.shownRepoId &&
       (path || null) === (state.shownPath || null) &&
-      els.viewport.querySelector(".home, .progress-page, .todo-page, .tag-pack, .reader, .html-frame, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
+      els.viewport.querySelector(".home, .career-status-page, .progress-page, .todo-page, .tag-pack, .reader, .html-frame, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
     ) {
       return;
     }
@@ -3470,6 +3559,7 @@
     }
     if (seq !== state.bootSeq) return;
     if (!path || path === "__home__") await openHome(id, "replace");
+    else if (path === "__estado__") await openCareerStatus(id, "replace");
     else if (path === "__progress__") await openProgress(id, "replace");
     else if (path === "__evaluar__") await openEvaluate(id, "replace");
     else if (path === "__todo__") await openTodos(id, "replace");
@@ -3551,6 +3641,7 @@
       if (!next.repoId) return;
       navigate(next.repoId, next.path);
     });
+    document.addEventListener("viewer:prince-open", openPrinceGame);
     els.searchInput.addEventListener("input", scheduleSearch);
     els.searchInput.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter") {
@@ -3686,6 +3777,8 @@
     }
     window.addEventListener("hashchange", onHistoryNav);
     window.addEventListener("popstate", onHistoryNav);
+    window.addEventListener("hashchange", closePrinceGame);
+    window.addEventListener("popstate", closePrinceGame);
     window.addEventListener("viewer:bookmarks-changed", () => {
       if (state.shownPath == null && state.shownRepoId === state.repoId) {
         openHome(state.repoId, "replace").catch((err) => showError(err.message || String(err)));

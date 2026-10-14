@@ -54,6 +54,132 @@
         "start": 1791643637.12,
         "end": 1791643637.852
       }
+    },
+    {
+      "event_id": "caaecfc7-b783-46ce-b36d-bedefdeec243",
+      "session_id": "294834ed-070c-462c-be37-dd25e30c764a",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "open",
+      "client_timestamp": "2026-10-14T02:46:26.789Z",
+      "server_timestamp": "2026-10-14T02:46:28.464745+00:00",
+      "payload": {}
+    },
+    {
+      "event_id": "b5493c66-7f81-465d-9c7d-256def902718",
+      "session_id": "294834ed-070c-462c-be37-dd25e30c764a",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "active_read",
+      "client_timestamp": "2026-10-14T02:46:28.462Z",
+      "server_timestamp": "2026-10-14T02:46:28.464827+00:00",
+      "payload": {
+        "start": 1791945986.759,
+        "end": 1791945988.462
+      }
+    },
+    {
+      "event_id": "e016bbfb-1e33-478d-af79-8313373ff18d",
+      "session_id": "294834ed-070c-462c-be37-dd25e30c764a",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "active_read",
+      "client_timestamp": "2026-10-14T02:46:43.462Z",
+      "server_timestamp": "2026-10-14T02:46:50.024358+00:00",
+      "payload": {
+        "start": 1791945988.462,
+        "end": 1791946003.462
+      }
+    },
+    {
+      "event_id": "c0ca0078-58c0-41b7-b177-e41e09fa6122",
+      "session_id": "294834ed-070c-462c-be37-dd25e30c764a",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "active_read",
+      "client_timestamp": "2026-10-14T02:47:49.718Z",
+      "server_timestamp": "2026-10-14T02:47:49.826096+00:00",
+      "payload": {
+        "start": 1791946063.465,
+        "end": 1791946069.718
+      }
+    },
+    {
+      "event_id": "4ef3ffd9-7670-494a-b1c8-6e3c6c0a2943",
+      "session_id": "294834ed-070c-462c-be37-dd25e30c764a",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "open",
+      "client_timestamp": "2026-10-14T02:50:46.672Z",
+      "server_timestamp": "2026-10-14T02:50:47.280489+00:00",
+      "payload": {}
+    },
+    {
+      "event_id": "5a1bbd16-8e93-49d6-b8b4-ac8ee04a2e73",
+      "session_id": "294834ed-070c-462c-be37-dd25e30c764a",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "active_read",
+      "client_timestamp": "2026-10-14T02:50:47.268Z",
+      "server_timestamp": "2026-10-14T02:50:47.280836+00:00",
+      "payload": {
+        "start": 1791946246.672,
+        "end": 1791946247.268
+      }
+    },
+    {
+      "event_id": "d4c85d62-a17a-4928-b096-261f9dce8f95",
+      "session_id": "1336cdf4-c02d-429e-bc0a-86eb3b0049d4",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "open",
+      "client_timestamp": "2026-10-14T02:54:01.910Z",
+      "server_timestamp": "2026-10-14T02:54:06.954057+00:00",
+      "payload": {}
+    },
+    {
+      "event_id": "5855cec4-3c24-4470-8450-e3fccd3ed6b8",
+      "session_id": "1336cdf4-c02d-429e-bc0a-86eb3b0049d4",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "active_read",
+      "client_timestamp": "2026-10-14T02:54:06.923Z",
+      "server_timestamp": "2026-10-14T02:54:06.954220+00:00",
+      "payload": {
+        "start": 1791946441.888,
+        "end": 1791946446.923
+      }
+    },
+    {
+      "event_id": "3e7ea6f7-8a72-4273-8f72-e69bd157a875",
+      "session_id": "1336cdf4-c02d-429e-bc0a-86eb3b0049d4",
+      "repo": "base",
+      "path": "README.md",
+      "mode": "text",
+      "generation_id": null,
+      "kind": "active_read",
+      "client_timestamp": "2026-10-14T02:54:07.749Z",
+      "server_timestamp": "2026-10-14T02:54:07.759885+00:00",
+      "payload": {
+        "start": 1791946446.923,
+        "end": 1791946447.749
+      }
     }
   ]
 }

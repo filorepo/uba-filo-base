@@ -7,7 +7,7 @@ async page=>{
   const graph={nodes:[{id:'razon',label:'Razón'},{id:'tesis',label:'Tesis'}],edges:[{from:'razon',to:'tesis',label:'fundamenta'}]};
   const paragraph='Platón presenta una tesis que debe examinarse.';
   const markdown='# Autores y contenido rico\n\n'+paragraph+'\n\nPLAtoN, Plato\u0301n y Pla<strong>tón</strong>.\n\n`Platón` y [Platón](https://example.org/link).\n\n$\\text{Platón}$\n\n'+Array(300).fill('Platón').join(' ')+'\n\n<details><summary>Ver respuesta</summary>Una respuesta oculta.</details>\n\n| Premisa | Resultado |\n| --- | --- |\n| Razón | Tesis |\n\n![Figura fallida](missing-fixture.png)\n\n<img src="/missing.png" onerror="window.fixtureXSS=1"><script>window.fixtureXSS=2</script><a href="javascript:alert(1)">Unsafe</a>';
-  let conflict=false,revision='a1',writes=0,annotations=[{id:'personal',type:'comment',quote:paragraph,prefix:'',suffix:'',comment:'Una nota personal.\n\n$P\\to Q$',group_id:'g',order:0},{id:'concept',type:'concept',quote:paragraph,prefix:'',suffix:'',concept:'Platón examina la tesis mediante una pregunta.'}];
+  let conflict=false,revision='a1',writes=0,annotations=[{id:'personal',type:'comment',quote:paragraph,prefix:'',suffix:'',comment:'Una nota personal sobre Platón.\n\n$P\\to Q$',group_id:'g',order:0},{id:'concept',type:'concept',quote:paragraph,prefix:'',suffix:'',concept:'Platón examina la tesis mediante una pregunta.'}];
   const route=async route=>{
     const request=route.request(),url=new URL(request.url());
     if(url.pathname==='/api/file'&&url.searchParams.get('path')==='bibliografia/authors-fixture.md')return route.fulfill({json:{content:markdown}});
@@ -91,6 +91,19 @@ async page=>{
     await page.evaluate(()=>{window.originalReader=document.querySelector('#viewport .reader');window.originalText=originalReader.textContent;});
     await page.keyboard.press('8');
     check(await page.locator('#viewport .syn-author,#viewport .reader-authors').count()===0,'Mode 8 does not repeat author cards');
+    check(await page.locator('.comments-summary .syn-author').count()===1,'Mode 8 marks synthetic authors inside comment bodies');
+    await page.keyboard.press('t');
+    check(await page.locator('.comments-summary .syn-author').first().evaluate(el=>getComputedStyle(el).backgroundImage==='none'),'t hides synthetic author markers in mode 8');
+    await page.keyboard.press('t');
+    check(await page.locator('.comments-summary .syn-author').first().evaluate(el=>getComputedStyle(el).backgroundImage!=='none'),'t restores synthetic author markers in mode 8');
+    await page.locator('.comments-summary .syn-author').first().click();
+    await page.locator('#author-popup-body h2').waitFor();
+    const authorPopupBefore=await page.locator('#author-popup').boundingBox();
+    await page.mouse.move(authorPopupBefore.x+authorPopupBefore.width/2,authorPopupBefore.y+authorPopupBefore.height/2);
+    await page.mouse.down();await page.mouse.move(authorPopupBefore.x+authorPopupBefore.width/2+40,authorPopupBefore.y+authorPopupBefore.height/2+30);await page.mouse.up();
+    const authorPopupAfter=await page.locator('#author-popup').boundingBox();
+    check(authorPopupAfter.x!==authorPopupBefore.x&&authorPopupAfter.y!==authorPopupBefore.y,'Synthetic author popup is draggable');
+    await page.locator('#author-popup-close').click();
     await page.keyboard.press('8');
     check(await page.evaluate(()=>originalReader===document.querySelector('#viewport .reader')&&originalReader.textContent===originalText),'Mode 8 restores same source reader and text');
     await page.evaluate(()=>{const p=[...document.querySelectorAll('#viewport p')].find(p=>p.textContent.startsWith('PLAtoN'));const range=document.createRange();range.selectNodeContents(p);window.getSelection().removeAllRanges();window.getSelection().addRange(range);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));});

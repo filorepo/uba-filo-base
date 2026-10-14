@@ -56,3 +56,27 @@ class ReadingListTests(unittest.TestCase):
         self.assertEqual(result['percentage'], 33)
         self.assertEqual(result['started_percentage'], 33)
         self.assertEqual(result['reading_minutes']['Omitido'], 0)
+
+    def test_order_is_scoped_to_exam_and_persisted(self):
+        exam = self.root / 'examenes' / 'segundo_parcial'
+        exam.mkdir(parents=True)
+        (self.root / 'other.md').write_text('Other')
+        (exam / 'lecturas.json').write_text(json.dumps({'version': 1, 'items': [
+            {'title': 'Book', 'path': 'book.md', 'group': 'A'},
+            {'title': 'Other', 'path': 'other.md', 'group': 'A'},
+        ]}))
+        saved = reading.update_order(self.root, {
+            'tag': 'segundo_parcial',
+            'order': ['other.md', 'book.md'],
+        })
+        self.assertEqual(saved['order'], ['other.md', 'book.md'])
+        self.assertEqual(reading.catalog(self.root, 'segundo_parcial')['order'], ['other.md', 'book.md'])
+        self.assertEqual(reading.catalog(self.root, 'primer_parcial')['order'], [])
+
+    def test_order_rejects_partial_unknown_and_duplicate_keys(self):
+        exam = self.root / 'examenes' / 'final'
+        exam.mkdir(parents=True)
+        (exam / 'lecturas.json').write_text(json.dumps({'items': [{'path': 'book.md'}]}))
+        for order in ([], ['unknown.md'], ['book.md', 'book.md']):
+            with self.assertRaises(ValueError):
+                reading.update_order(self.root, {'tag': 'final', 'order': order})

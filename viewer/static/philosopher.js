@@ -262,7 +262,10 @@
       s.recordingVoice.connect(mix);
       // One mixed track contains the microphone and the scheduled assistant
       // voice; silent intervals remain in their original chronological place.
-      const recorder=new MediaRecorder(mix.stream,{mimeType:mime});
+      // Spoken conversation does not need the browser's often generous default
+      // bitrate. Keep Opus and the mixed stereo track, but cap new recordings
+      // conservatively so voice remains clear while files are substantially smaller.
+      const recorder=new MediaRecorder(mix.stream,{mimeType:mime,audioBitsPerSecond:64000});
       s.recording={recorder,queue:Promise.resolve(),index:0,book};
       recorder.ondataavailable=e=>{
         if(!e.data.size)return;

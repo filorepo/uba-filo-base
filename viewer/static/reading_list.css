@@ -1,5 +1,12 @@
 .reading-list { margin-block: 1.5rem 3rem; font-family: var(--sans); }
-.reading-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1.2rem; align-items: center; padding: 1rem; margin-block: .65rem; border: 1px solid var(--reading-border, #d9a3a3); border-radius: .6rem; background: var(--reading-background, #fbe5e5); color: var(--reading-ink, #3c2020); transition: transform 160ms ease, box-shadow 160ms ease; }
+.reading-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1.2rem; align-items: center; padding: 1rem; margin-block: .65rem; border: 1px solid var(--reading-border, #d9a3a3); border-radius: .6rem; background: var(--reading-background, #fbe5e5); color: var(--reading-ink, #3c2020); cursor: grab; transition: transform 160ms ease, box-shadow 160ms ease; }
+.reading-row:active { cursor: grabbing; }
+.reading-row.is-dragging { opacity: .72; transform: none; transition: none; }
+.reading-row.drop-before::after,.reading-row.drop-after::after { content:""; position:absolute; z-index:4; left:.7rem; right:.7rem; height:3px; border-radius:999px; background:var(--primary,#0072bb); pointer-events:none; }
+.reading-row.drop-before::after { top:-.45rem; }
+.reading-row.drop-after::after { bottom:-.45rem; }
+.reading-order-save { min-height: 1.2rem; margin: -.25rem 0 .4rem; color: var(--ink-muted); font-size: .8rem; }
+.reading-order-save:empty { display:none; }
 .reading-row[data-reading-state="0"] { --reading-background: #fbe5e5; --reading-ink: #3c2020; --reading-border: #d9a3a3; }
 .reading-row[data-reading-state="1"] { --reading-background: #fff0bd; --reading-ink: #40320d; --reading-border: #c9ae56; }
 .reading-row[data-reading-state="2"] { --reading-background: #dbf1d9; --reading-ink: #19391d; --reading-border: #98bf96; }
@@ -34,7 +41,7 @@ body.zen-mode .reading-row[data-reading-state="5"] { --reading-background: #e5e5
 .reading-controls .repo-trigger { width: 100%; }
 .reading-controls .repo-menu { width: 100%; min-width: 100%; left: 0; right: 0; border-radius: 0 0 .5rem .5rem; }
 .reading-controls .repo-option { width: 100%; white-space: nowrap; }
-.reading-priority { display: inline-flex; align-items: center; gap: .08rem; min-height: 2.1rem; }
+.reading-priority { display: flex; align-items: center; justify-content: center; gap: .08rem; width: 100%; min-height: 2.1rem; }
 .reading-star { width: 1.35rem; height: 2rem; padding: 0; border: 0; background: transparent; color: #aeb7c0; font: 1.35rem/1 var(--sans); cursor: pointer; transition: color 120ms ease, transform 120ms ease; }
 .reading-star:hover, .reading-star:focus-visible { color: #d29a16; }
 .reading-star.is-selected { color: #e0a51d; }

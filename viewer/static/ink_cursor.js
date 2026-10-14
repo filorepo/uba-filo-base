@@ -7,7 +7,7 @@
 
   const cursor=document.createElement('div');
   cursor.className='ink-cursor';cursor.setAttribute('aria-hidden','true');
-  cursor.innerHTML='<svg class="ink-cursor-filter" xmlns="http://www.w3.org/2000/svg"><filter id="ink-cursor-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -12" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></svg>';
+  cursor.innerHTML='<svg class="ink-cursor-filter" xmlns="http://www.w3.org/2000/svg"><filter id="ink-cursor-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -12"/></filter></svg>';
   const count=18,quietDots=5,dots=[];
   for(let index=0;index<count;index++){
     const dot=document.createElement('span');
@@ -17,7 +17,7 @@
   }
   document.body.append(cursor);
 
-  let x=innerWidth/2,y=innerHeight/2,idle=false,visible=false,frame=0,idleTimer=0;
+  let x=innerWidth/2,y=innerHeight/2,idle=false,visible=false,frame=0,idleTimer=0,positioned=false,isText=false;
   function setVisible(value){
     visible=value;cursor.classList.toggle('is-visible',value);
     if(value&&!frame)frame=requestAnimationFrame(draw);
@@ -32,7 +32,10 @@
   }
   function move(event){
     if(event.pointerType!=='mouse'||reducedMotion.matches)return;
-    x=event.clientX;y=event.clientY;cursor.classList.toggle('is-text',overSelectableText(event));setVisible(true);resetIdle();
+    x=event.clientX;y=event.clientY;
+    isText=overSelectableText(event);cursor.classList.toggle('is-text',isText);
+    if(!positioned){dots.forEach(dot=>{dot.x=x;dot.y=y;});positioned=true;}
+    setVisible(true);resetIdle();
   }
   function overSelectableText(event){
     const target=event.target instanceof Element?event.target:null;
@@ -44,20 +47,96 @@
     if(interactive)return false;
     return Boolean(target.closest('.reader,#prompt-text'));
   }
+  function convexHull(points){
+    const sorted=points.slice().sort((a,b)=>a.x-b.x||a.y-b.y);
+    const cross=(origin,a,b)=>(a.x-origin.x)*(b.y-origin.y)-(a.y-origin.y)*(b.x-origin.x);
+    const half=[];
+    for(const point of sorted){
+      while(half.length>1&&cross(half[half.length-2],half[half.length-1],point)<=0)half.pop();
+      half.push(point);
+    }
+    const lower=half.slice(0,-1);
+    half.length=0;
+    for(let index=sorted.length-1;index>=0;index--){
+      const point=sorted[index];
+      while(half.length>1&&cross(half[half.length-2],half[half.length-1],point)<=0)half.pop();
+      half.push(point);
+    }
+    return lower.concat(half.slice(0,-1));
+  }
+  function clearTextSegment(dot){
+    dot.element.style.removeProperty('width');
+    dot.element.style.removeProperty('height');
+    dot.element.style.removeProperty('border-radius');
+    dot.element.style.removeProperty('clip-path');
+  }
+  function drawTextSegment(dot,previous){
+    const currentHalfWidth=1.5*dot.scale,currentHalfHeight=10.5*dot.scale;
+    const previousHalfWidth=1.5*previous.scale,previousHalfHeight=10.5*previous.scale;
+    const points=[
+      {x:dot.x-currentHalfWidth,y:dot.y-currentHalfHeight},
+      {x:dot.x+currentHalfWidth,y:dot.y-currentHalfHeight},
+      {x:dot.x+currentHalfWidth,y:dot.y+currentHalfHeight},
+      {x:dot.x-currentHalfWidth,y:dot.y+currentHalfHeight},
+      {x:previous.x-previousHalfWidth,y:previous.y-previousHalfHeight},
+      {x:previous.x+previousHalfWidth,y:previous.y-previousHalfHeight},
+      {x:previous.x+previousHalfWidth,y:previous.y+previousHalfHeight},
+      {x:previous.x-previousHalfWidth,y:previous.y+previousHalfHeight}
+    ];
+    const left=Math.min(...points.map(point=>point.x));
+    const top=Math.min(...points.map(point=>point.y));
+    const right=Math.max(...points.map(point=>point.x));
+    const bottom=Math.max(...points.map(point=>point.y));
+    const hull=convexHull(points);
+    dot.element.style.width=`${right-left}px`;
+    dot.element.style.height=`${bottom-top}px`;
+    dot.element.style.borderRadius='0';
+    dot.element.style.clipPath=`polygon(${hull.map(point=>`${point.x-left}px ${point.y-top}px`).join(',')})`;
+    dot.element.style.transform=`translate3d(${left}px,${top}px,0)`;
+  }
   function draw(now){
     if(!visible||document.hidden||reducedMotion.matches){frame=0;return;}
-    let nextX=x,nextY=y;
+    const jump=Math.hypot(x-dots[0].x,y-dots[0].y);
+    if(jump>180)dots.forEach(dot=>{dot.x=x;dot.y=y;});
+    const steps=Math.max(1,Math.min(10,Math.ceil(jump/18)));
+    const follow=1-Math.pow(1-.35,1/steps);
+    for(let step=0;step<steps;step++){
+      let nextX=x,nextY=y;
+      dots.forEach((dot,index)=>{
+        if(idle&&index>quietDots){
+          dot.phase+=dot.speed/steps;
+          dot.x=dot.lockX+Math.sin(dot.phase)*dot.range;
+          dot.y=dot.lockY+Math.cos(dot.phase*1.13)*dot.range;
+        }else{
+          dot.x+=(nextX-dot.x)*(index===0?1:follow);
+          dot.y+=(nextY-dot.y)*(index===0?1:follow);
+        }
+        if(!idle||index<=quietDots){nextX=dot.x;nextY=dot.y;}
+      });
+    }
     dots.forEach((dot,index)=>{
-      if(idle&&index>quietDots){
-        dot.phase+=dot.speed;
-        dot.x=dot.lockX+Math.sin(dot.phase)*dot.range;
-        dot.y=dot.lockY+Math.cos(dot.phase*1.13)*dot.range;
+      const previous=index?dots[index-1]:null;
+      const dx=previous?previous.x-dot.x:0,dy=previous?previous.y-dot.y:0;
+      const distance=Math.hypot(dx,dy);
+      const textConnect=previous&&isText&&!idle&&distance>1;
+      const inkConnect=previous&&!isText&&!idle&&distance>1;
+      const connect=textConnect||inkConnect;
+      const drawX=connect?(dot.x+previous.x)/2:dot.x;
+      const drawY=connect?(dot.y+previous.y)/2:dot.y;
+      const angle=connect?Math.atan2(dy,dx):0;
+      if(isText&&index>0){
+        const trailOpacity=Math.min(.48,Math.max(0,(distance-1)*.096));
+        dot.element.style.opacity=String(trailOpacity);
       }else{
-        dot.x+=(nextX-dot.x)*(index===0?1:.35);
-        dot.y+=(nextY-dot.y)*(index===0?1:.35);
+        dot.element.style.removeProperty('opacity');
       }
-      dot.element.style.transform=`translate3d(${dot.x}px,${dot.y}px,0) translate(-50%,-50%) scale(${dot.scale})`;
-      if(!idle||index<=quietDots){nextX=dot.x;nextY=dot.y;}
+      if(textConnect){
+        drawTextSegment(dot,previous);
+      }else{
+        clearTextSegment(dot);
+        const stretch=inkConnect?(distance+24*dot.scale)/(24*dot.scale):1;
+        dot.element.style.transform=`translate3d(${drawX}px,${drawY}px,0) translate(-50%,-50%) rotate(${angle}rad) scale(${stretch*dot.scale},${dot.scale})`;
+      }
     });
     frame=requestAnimationFrame(draw);
   }

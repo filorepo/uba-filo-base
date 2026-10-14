@@ -1,7 +1,7 @@
 async (page) => {
   const checks=[]; const assert=(v,m)=>{if(!v)throw Error(m);checks.push(m);};
   const base='http://127.0.0.1:8765';
-  const progress={}; let fail=false, bookmarks=[{path:'bibliografia/teorico/unidad_1/platon_ion.md',title:'Ion'}];
+  const progress={}; let savedOrder=[]; let fail=false, bookmarks=[{path:'bibliografia/teorico/unidad_1/platon_ion.md',title:'Ion'}];
   await page.route('**/api/reading-progress',async route=>{
     const b=route.request().postDataJSON();
     if(fail) return route.fulfill({status:500,json:{error:'Fallo simulado'}});
@@ -9,8 +9,12 @@ async (page) => {
     await route.fulfill({json:{item:progress[b.path]}});
   });
   await page.route('**/api/reading-list?*',async route=>{
-    const response=await route.fetch(); const data=await response.json(); data.progress=progress;
+    const response=await route.fetch(); const data=await response.json(); data.progress=progress; data.order=savedOrder;
     await route.fulfill({json:data});
+  });
+  await page.route('**/api/reading-order',async route=>{
+    const body=route.request().postDataJSON(); savedOrder=body.order;
+    await route.fulfill({json:{tag:body.tag,order:savedOrder}});
   });
   await page.route('**/api/bookmarks*',async route=>{
     if(route.request().method()==='POST') bookmarks=[];
@@ -20,25 +24,34 @@ async (page) => {
   await page.locator('.reading-row').first().waitFor();
   assert(await page.locator('.reading-row').count()===8,'Fundamentos: 8 materiales');
   assert(await page.locator('.reading-list h2').count()===1,'Fundamentos: una sola lista');
+  assert(await page.locator('.reading-priority').first().evaluate(el=>getComputedStyle(el).justifyContent)==='center','Estrellas centradas entre el dropdown y el borde derecho');
+  const draggedTitle=await page.locator('.reading-row>a').first().textContent();
+  const sourceRow=page.locator('.reading-row').first(),targetRow=page.locator('.reading-row').nth(1);
+  assert(await sourceRow.locator('a').getAttribute('draggable')!=='false','El título no anula el arrastre de la tarjeta');
+  const targetBox=await targetRow.boundingBox();
+  await sourceRow.dragTo(targetRow,{targetPosition:{x:12,y:targetBox.height-2},force:true});
+  await page.getByText('Orden guardado',{exact:true}).waitFor();
+  assert((await page.locator('.reading-row>a').nth(1).textContent())===draggedTitle,'La tarjeta completa se arrastra y reordena');
+  await page.reload(); await page.locator('.reading-row').first().waitFor();
+  assert((await page.locator('.reading-row>a').nth(1).textContent())===draggedTitle,'Orden arrastrado persiste al recargar');
   await page.getByRole('button',{name:'Estado: Por leer',exact:true}).first().click();
-  await page.getByRole('option',{name:'Leído',exact:true}).click();
+  await page.getByRole('option',{name:'Aprendido',exact:true}).click();
   await page.getByText('Guardado',{exact:true}).waitFor();
-  await page.reload(); await page.getByRole('button',{name:'Estado: Leído',exact:true}).waitFor();
+  await page.reload(); await page.getByRole('button',{name:'Estado: Aprendido',exact:true}).waitFor();
   checks.push('Estado conservado al recargar');
   fail=true;
-  await page.getByRole('button',{name:'Estado: Leído',exact:true}).click();
-  await page.getByRole('option',{name:'Incorporado',exact:true}).click();
+  await page.getByRole('button',{name:'Estado: Aprendido',exact:true}).click();
+  await page.getByRole('option',{name:'Iniciado',exact:true}).click();
   await page.getByText('Fallo simulado',{exact:true}).waitFor();
-  assert(await page.getByRole('button',{name:'Estado: Leído',exact:true}).count()===1,'Error visible y rollback');
+  assert(await page.getByRole('button',{name:'Estado: Aprendido',exact:true}).count()===1,'Error visible y rollback');
   fail=false;
-  await page.getByRole('button',{name:'Estado: Leído',exact:true}).click();
+  await page.getByRole('button',{name:'Estado: Aprendido',exact:true}).click();
   await page.getByRole('option',{name:'Omitido',exact:true}).click();
   await page.locator('.reading-row[data-reading-state="5"]').first().waitFor();
   await page.reload();
   await page.getByRole('button',{name:'Estado: Omitido',exact:true}).first().waitFor();
   checks.push('Omitido se guarda y muestra gris');
-  await page.getByRole('button',{name:'Estrellas: Sin marcar',exact:true}).first().click();
-  await page.getByRole('option',{name:'★★★',exact:true}).click();
+  await page.locator('.reading-priority').first().locator('.reading-star').nth(2).click();
   await page.getByText('Guardado',{exact:true}).waitFor();
   await page.keyboard.press("'"); await page.getByRole('dialog',{name:'Bookmarks de la materia'}).waitFor();
   await page.getByRole('button',{name:'Quitar bookmark Ion',exact:true}).click();

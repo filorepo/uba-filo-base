@@ -3,11 +3,10 @@
   .ink-cursor{position:fixed;inset:0;z-index:10000;pointer-events:none;opacity:0;mix-blend-mode:difference;filter:url(#ink-cursor-goo);transition:opacity .12s ease}
   .ink-cursor.is-visible{opacity:1}
   .ink-cursor-filter{position:absolute;width:0;height:0;overflow:hidden}
-  .ink-cursor-dot{position:absolute;top:0;left:0;width:24px;height:24px;border-radius:50%;background:#fff;will-change:transform}
+  .ink-cursor-dot{position:absolute;top:0;left:0;width:24px;height:24px;border-radius:999px;background:#fff;transform-origin:center;will-change:transform}
   .ink-cursor.is-text{filter:none}
   .ink-cursor.is-text .ink-cursor-dot:first-of-type{width:3px;height:21px;border-radius:2px;opacity:1;background:#fff;box-shadow:0 0 1px #111;transition:width .18s ease,height .18s ease,border-radius .18s ease}
-  .ink-cursor.is-text .ink-cursor-dot:nth-of-type(n+2){width:2px;height:15px;border-radius:2px;opacity:.55;transition:width .18s ease,height .18s ease,border-radius .18s ease,opacity .18s ease}
-  .ink-cursor.is-text .ink-cursor-dot:nth-of-type(n+5){opacity:0}
+  .ink-cursor.is-text .ink-cursor-dot:nth-of-type(n+2){width:3px;height:21px;border-radius:2px;opacity:.48;transition:opacity .18s ease}
   .ink-cursor-dot{transition:width .18s ease,height .18s ease,border-radius .18s ease,opacity .12s ease}
   .ink-cursor-dot:nth-of-type(n+8){width:21px;height:21px}
   .ink-cursor.is-pressed .ink-cursor-dot{background:#ff5c4d}

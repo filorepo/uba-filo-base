@@ -1384,10 +1384,13 @@
     const error = document.getElementById("ann-comment-error");
     if (error) { error.hidden=true; error.replaceChildren(); }
     els.input.value = existing && existing.comment ? existing.comment : "";
-    if (els.name) els.name.value = existing?.title || "";
+    if (els.name) els.name.value = existing?.pinned ? "Resumen" : existing?.title || "";
     if (els.tags) els.tags.value = (existing?.tags || []).join(", ");
     if (els.order) els.order.value = existing?.order || 0;
-    if (els.pinned) els.pinned.checked = Boolean(existing?.pinned);
+    if (els.pinned) {
+      els.pinned.checked = Boolean(existing?.pinned);
+      if (els.name) els.name.disabled = els.pinned.checked;
+    }
     if (els.deleteBtn) els.deleteBtn.hidden = !existing;
     els.overlay.hidden = false;
     els.input.focus();
@@ -1501,7 +1504,7 @@
       ...(existing || {}), id: existing?.id || uid(), type: "comment",
       quote: pending.quote, prefix: pending.prefix, suffix: pending.suffix,
       group_id: existing?.group_id || pending.group_id || same?.group_id || uid(),
-      title: els.name?.value || "", tags: (els.tags?.value || "").split(",").map(t=>t.trim()).filter(Boolean),
+      title: els.pinned?.checked ? "Resumen" : els.name?.value || "", tags: (els.tags?.value || "").split(",").map(t=>t.trim()).filter(Boolean),
       order: Number(els.order?.value || 0), pinned: !parentId && Boolean(els.pinned?.checked),
       comment: els.input.value, created: existing?.created || nowIso(), updated: nowIso(),
       provenance: existing?.provenance || pending.provenance || {kind: "user"},
@@ -1520,8 +1523,9 @@
       }
       closeCommentDialog();
       window.getSelection()?.removeAllRanges();
+      return true;
     } catch (err) {
-      if (err.obsolete) return;
+      if (err.obsolete) return false;
       state.annotations = previous;
       // Keep every draft field; conflicts require an explicit reload and review.
       const error = document.getElementById("ann-comment-error");
@@ -1547,6 +1551,7 @@
           error.append(reload);
         }
       } else window.alert(err.message || "No se pudo guardar el comentario.");
+      return false;
     } finally {
       if (els.saveBtn) { els.saveBtn.disabled = false; els.saveBtn.textContent="Guardar"; }
     }
@@ -1935,7 +1940,7 @@
         const text = state.pending.quote;
         const position = window.Philosopher?.capture()?.position;
         hideMenu();
-        window.ViewerTextChat?.askSelection({text, position, repo:state.repoId, path:state.path});
+        window.ViewerTextChat?.askSelection({text, position, prefix:state.pending.prefix, suffix:state.pending.suffix, repo:state.repoId, path:state.path});
       });
     }
     if (els.removeBtn) els.removeBtn.addEventListener("click", () => removeHighlight());
@@ -1964,6 +1969,14 @@
       els.commentBtn.addEventListener("click", () => {
         if (!state.pending) return;
         openCommentDialog(null);
+      });
+    }
+    if (els.pinned) {
+      els.pinned.addEventListener("change", () => {
+        if (!els.name) return;
+        els.name.disabled = els.pinned.checked;
+        if (els.pinned.checked) els.name.value = "Resumen";
+        else if (els.name.value === "Resumen") els.name.value = "";
       });
     }
     if (els.conceptBtn) {
@@ -2243,6 +2256,32 @@
   }
 
   window.PersonalComments = {openFor:mark=>{hideHover();showHover(mark,true);}, hide:hideHover};
+
+  window.ViewerAnnotations = {
+    async addConversationComment({repo, path, quote, prefix = "", suffix = "", comment}) {
+      if (state.repoId !== repo || state.path !== path || !state.reader) {
+        throw new Error("El documento seleccionado ya no está abierto.");
+      }
+      if (typeof quote !== "string" || !quote.trim() || typeof comment !== "string" || !comment.trim()) {
+        throw new Error("La respuesta o la selección están vacías.");
+      }
+      const map = buildTextMap(state.reader);
+      const start = findQuoteOffset(map.text, quote, prefix, suffix);
+      if (start == null || map.text.slice(start, start + quote.length) !== quote) {
+        throw new Error("La selección ya no coincide exactamente con el texto abierto.");
+      }
+      state.editingId = null;
+      state.pending = {quote, prefix, suffix, group_id: uid(), provenance: {kind: "ai", source: "chat"}};
+      state.draftMap = null;
+      state.draftMedia = [];
+      if (els.name) els.name.value = "Respuesta del chat";
+      if (els.tags) els.tags.value = "chat";
+      if (els.order) els.order.value = "0";
+      if (els.pinned) els.pinned.checked = false;
+      if (els.input) els.input.value = comment.trim();
+      if (!await saveComment()) throw new Error("No se pudo guardar la respuesta como comentario.");
+    },
+  };
 
   window.CommentsView = { toggle: () => setCommentsView(!commentsContent), isEnabled: () => Boolean(commentsContent) };
 

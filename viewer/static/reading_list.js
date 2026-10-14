@@ -8,25 +8,92 @@
     if (!response.ok) throw new Error(data.error || 'No se pudo guardar');
     return data;
   }
+  function keyedItems(items) {
+    const counts=new Map();
+    return items.map((item,index)=>{
+      const base=String(item.item_id||item.path||`missing:${item.title||index}`);
+      const count=counts.get(base)||0; counts.set(base,count+1);
+      return {item,key:count ? `${base}#${count+1}` : base,index};
+    });
+  }
+  function enableOrdering(host,repo,tag,status) {
+    let dragged=null,previous=[],moved=false;
+    const rows=()=>[...host.querySelectorAll('.reading-row[data-order-key]')];
+    const order=()=>rows().map(row=>row.dataset.orderKey);
+    const restore=keys=>{
+      const rank=new Map(keys.map((key,index)=>[key,index]));
+      host.querySelectorAll('.reading-group-items').forEach(group=>{
+        [...group.children].sort((a,b)=>(rank.get(a.dataset.orderKey)??Infinity)-(rank.get(b.dataset.orderKey)??Infinity)).forEach(row=>group.append(row));
+      });
+    };
+    const persist=async(before)=>{
+      status.textContent='Guardando orden…';
+      try {
+        await api('/api/reading-order',{repo,tag,order:order()});
+        status.textContent='Orden guardado';
+      } catch(error) {
+        restore(before); status.textContent=error.message;
+      }
+    };
+    rows().forEach(row=>{
+      row.draggable=true;
+      row.addEventListener('dragstart',event=>{
+        dragged=row; previous=order(); moved=false;
+        const invisibleGhost=document.createElement('canvas');
+        invisibleGhost.width=1; invisibleGhost.height=1;
+        event.dataTransfer.setDragImage(invisibleGhost,0,0);
+        row.classList.add('is-dragging');
+        event.dataTransfer.effectAllowed='move'; event.dataTransfer.setData('text/plain',row.dataset.orderKey);
+      });
+      row.addEventListener('dragend',()=>{
+        const shouldPersist=moved, before=previous;
+        row.classList.remove('is-dragging'); rows().forEach(item=>item.classList.remove('drop-before','drop-after')); dragged=null;
+        if(shouldPersist) persist(before);
+      });
+      row.addEventListener('dragover',event=>{
+        if(!dragged||dragged===row||dragged.parentElement!==row.parentElement)return;
+        event.preventDefault();
+        const after=event.clientY>row.getBoundingClientRect().top+row.offsetHeight/2;
+        row.classList.toggle('drop-after',after); row.classList.toggle('drop-before',!after);
+        const anchor=after?row.nextSibling:row;
+        if(anchor!==dragged&&(!after||row.nextSibling!==dragged)){
+          row.parentElement.insertBefore(dragged,anchor); moved=true;
+        }
+      });
+      row.addEventListener('dragleave',()=>row.classList.remove('drop-before','drop-after'));
+      row.addEventListener('drop',event=>{
+        event.preventDefault();
+        row.classList.remove('drop-before','drop-after');
+      });
+    });
+  }
   function render(host, repo, data, fragments) {
-    const items = data.manifest?.items ?? fragments.map(f => ({path:f.path,title:f.title,group:'Materiales del parcial'}));
+    const sourceItems = data.manifest?.items ?? fragments.map(f => ({path:f.path,title:f.title,group:'Materiales del parcial'}));
+    const rank=new Map((data.order||[]).map((key,index)=>[key,index]));
+    const entries=keyedItems(sourceItems).sort((a,b)=>(rank.get(a.key)??Number.MAX_SAFE_INTEGER)-(rank.get(b.key)??Number.MAX_SAFE_INTEGER)||a.index-b.index);
     const completedStates = new Set(['Leído','Aprendido','Incorporado']);
     const visibleStates = data.states.filter(state => !['Leído','Incorporado'].includes(state));
     host.dataset.readerUi = 'true'; host.className = 'reading-list';
     const intro = document.createElement('p');
-    intro.className='result-count';intro.textContent = `${items.length} textos para este parcial`;
+    intro.className='result-count';intro.textContent = `${entries.length} textos para este parcial`;
     host.append(intro);
+    const orderStatus=document.createElement('p'); orderStatus.className='reading-order-save'; orderStatus.setAttribute('role','status'); host.append(orderStatus);
 
 
-    let group;
-    for (const item of items) {
-      if (item.group !== group) { group=item.group; const h=document.createElement('h2'); h.textContent=group || 'Materiales'; host.append(h); }
+    let group=Symbol('initial'),groupHost;
+    for (const {item,key} of entries) {
+      if (item.group !== group) {
+        group=item.group; const section=document.createElement('section'); section.className='reading-group';
+        const h=document.createElement('h2'); h.textContent=group || 'Materiales';
+        groupHost=document.createElement('div'); groupHost.className='reading-group-items'; section.append(h,groupHost); host.append(section);
+      }
       const row=document.createElement('div'); row.className='reading-row';
+      row.dataset.orderKey=key;
       row.dataset.readingState = '0';
       const title=document.createElement(item.path ? 'a' : 'span'); title.textContent=item.title;
       if(item.path) title.href=href(repo,item.path);
       row.append(title);
-      if (!item.path) { host.append(row); continue; }
+      if (!item.path) { groupHost.append(row); continue; }
       const controls=document.createElement('div'); controls.className='reading-controls';
       const message=document.createElement('span'); message.className='reading-save'; message.setAttribute('role','status');
       const scoped=Boolean(item.scope_ref&&item.item_id);
@@ -91,8 +158,9 @@
         priority.append(button);
       });
       controls.append(priority); paintPriority();
-      row.append(controls,message); host.append(row);
+      row.append(controls,message); groupHost.append(row);
     }
+    enableOrdering(host,repo,data.tag,orderStatus);
   }
   let generation=0;
   async function openBookmarks(repo) {

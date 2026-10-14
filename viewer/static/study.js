@@ -736,7 +736,7 @@
     els.bookmark.setAttribute("aria-pressed", String(state.bookmarked));
     els.bookmark.title = state.bookmarked ? "Quitar bookmark" : "Agregar bookmark";
     els.bookmark.setAttribute("aria-label", els.bookmark.title);
-    els.bookmark.querySelector("svg").setAttribute("fill", state.bookmarked ? "currentColor" : "none");
+    els.bookmark.querySelector("svg")?.setAttribute("fill", state.bookmarked ? "currentColor" : "none");
   }
 
   async function refreshBookmark(ctx) {

@@ -42,6 +42,7 @@ import reading_list
 import resources
 import library
 import coursework
+import career_status
 import prompt_files
 import prompt_config
 import exams as exam_catalog
@@ -831,6 +832,10 @@ class ViewerHandler(BaseHTTPRequestHandler):
             except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
             return
 
+        if path == "/api/career-status":
+            self._send_json(career_status.catalog(repo_map()))
+            return
+
         if path in ('/api/resources','/api/resource-html','/api/resource-asset','/api/resource-sources','/api/exams','/api/task-context','/api/activity','/api/activity-export'):
             try:
                 repo=(qs.get('repo') or [''])[0];info=repo_map().get(repo)
@@ -1517,6 +1522,20 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 return
             try:
                 self._send_json(reading_list.update(info["root"], body))
+            except (ValueError, OSError, KeyError) as exc:
+                self._send_json({"error": str(exc)}, 400)
+            return
+
+        if path == "/api/reading-order":
+            if err or not isinstance(body, dict):
+                self._send_json({"error": err or "body must be an object"}, 400)
+                return
+            info = repo_map().get(str(body.get("repo") or ""))
+            if not info or not info["exists"]:
+                self._send_json({"error": "repo not found"}, 404)
+                return
+            try:
+                self._send_json(reading_list.update_order(info["root"], body))
             except (ValueError, OSError, KeyError) as exc:
                 self._send_json({"error": str(exc)}, 400)
             return

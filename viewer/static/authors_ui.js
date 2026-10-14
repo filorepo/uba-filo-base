@@ -117,6 +117,22 @@
     get('author-popup').addEventListener('mouseleave',()=>{hideTimer=setTimeout(()=>{if(!get('author-popup').matches(':hover,:focus-within'))closePopup();},180);});
     get('author-popup').addEventListener('mouseenter',()=>clearTimeout(hideTimer));
     get('author-popup-body').addEventListener('wheel',event=>event.stopPropagation(),{passive:true});
+    get('author-popup').addEventListener('pointerdown',event=>{
+      const popup=get('author-popup');
+      if(event.button!==0||event.pointerType==='touch'||popup.hidden||event.target.closest('button,a,input,textarea,select,[contenteditable="true"]'))return;
+      const startX=event.clientX,startY=event.clientY,startRect=popup.getBoundingClientRect();let dragging=false;
+      const move=moveEvent=>{
+        const dx=moveEvent.clientX-startX,dy=moveEvent.clientY-startY;
+        if(!dragging&&Math.hypot(dx,dy)<5)return;
+        if(!dragging){dragging=true;window.getSelection()?.removeAllRanges();popup.setPointerCapture?.(event.pointerId);}
+        moveEvent.preventDefault();
+        const maxLeft=Math.max(8,window.innerWidth-popup.offsetWidth-8),maxTop=Math.max(8,window.innerHeight-popup.offsetHeight-8);
+        popup.style.left=`${Math.round(Math.min(maxLeft,Math.max(8,startRect.left+dx)))}px`;
+        popup.style.top=`${Math.round(Math.min(maxTop,Math.max(8,startRect.top+dy)))}px`;
+      };
+      const finish=()=>{document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',finish,true);document.removeEventListener('pointercancel',finish,true);};
+      document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',finish,true);document.addEventListener('pointercancel',finish,true);
+    });
     document.addEventListener('mousedown',event=>{if(!event.target.closest('#author-popup,.syn-author,[data-author-trigger]'))closePopup();});
     document.addEventListener('viewer:md-leave',closePopup);
     document.addEventListener('viewer:popups-changed',event=>{if(!event.detail.enabled)closePopup();});

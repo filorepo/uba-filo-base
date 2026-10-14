@@ -88,6 +88,24 @@ def advancement(root, projected, progress, scopes=None):
     }
 
 
+def _projected(root, tag, manifest=None):
+    manifest = read_json(root / "examenes" / tag / "lecturas.json", None) if manifest is None else manifest
+    if manifest is not None:
+        return manifest
+    return {'items': [{'path': assignment['path']} for assignment in load_store(root).get('assignments', []) if assignment.get('tag_id') == tag]}
+
+
+def _order_keys(items):
+    keys = []
+    counts = {}
+    for index, item in enumerate(items):
+        base = item.get('item_id') or item.get('path') or f"missing:{item.get('title') or index}"
+        count = counts.get(base, 0)
+        counts[base] = count + 1
+        keys.append(str(base) if count == 0 else f"{base}#{count + 1}")
+    return keys
+
+
 def catalog(root, tag):
     if not re.fullmatch(r"[\w-]+", tag):
         raise ValueError("Parcial inválido")
@@ -95,11 +113,9 @@ def catalog(root, tag):
     progress = read_json(root / ".meta/reading_progress.json", {"items": {}})
     # Tagged legacy lists also contribute to the document-state overview.
     # This projection does not declare mandatory scope or infer learning.
-    projected=manifest
-    if manifest is None:
-        projected={'items':[{'path':a['path']} for a in load_store(root).get('assignments',[]) if a.get('tag_id')==tag]}
+    projected = _projected(root, tag, manifest)
     scopes = progress.get("scopes", {})
-    return {"manifest": manifest, "progress": progress["items"], "scopes":scopes, "coverage":coverage(projected,progress["items"],scopes), "advancement": advancement(root, projected, progress["items"], scopes), "states": STATES, "priorities": PRIORITIES}
+    return {"manifest": manifest, "progress": progress["items"], "scopes":scopes, "order": progress.get("orders", {}).get(tag, []), "coverage":coverage(projected,progress["items"],scopes), "advancement": advancement(root, projected, progress["items"], scopes), "states": STATES, "priorities": PRIORITIES}
 
 
 def update(root, body):
@@ -122,3 +138,22 @@ def update(root, body):
         item.update(changes)
         atomic_json(target, data)
     return {"path": path, "item": item}
+
+
+def update_order(root, body):
+    tag = str(body.get('tag') or '')
+    if not re.fullmatch(r"[\w-]+", tag):
+        raise ValueError("Parcial inválido")
+    order = body.get('order')
+    if not isinstance(order, list) or not all(isinstance(key, str) and key for key in order):
+        raise ValueError("Orden de lecturas inválido")
+    expected = _order_keys(_projected(root, tag).get('items', []))
+    if len(order) != len(expected) or set(order) != set(expected):
+        raise ValueError("El orden no coincide con las lecturas del parcial")
+    target = root / ".meta/reading_progress.json"
+    with file_lock(target):
+        data = read_json(target, {"version": 1, "items": {}})
+        data.setdefault('items', {})
+        data.setdefault('orders', {})[tag] = order
+        atomic_json(target, data)
+    return {"tag": tag, "order": order}

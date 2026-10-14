@@ -44,6 +44,9 @@
     return value;
   }
   function selected(){return history.chats.find(chat=>chat.id===activeId)||null;}
+  function answerCanBecomeComment(){
+    return Boolean(selectionContext && selectionContext.chatId && activeId===selectionContext.chatId && context && selectionContext.repo===context.repoId && selectionContext.path===context.path && selectionContext.quote);
+  }
   async function copyAnswer(text,button){
     try{
       if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
@@ -54,6 +57,23 @@
       button.innerHTML=window.ViewerIcons.icon('check');button.setAttribute('aria-label','Respuesta copiada');button.title='Respuesta copiada';
       setTimeout(()=>{if(!button.isConnected)return;button.innerHTML=window.ViewerIcons.icon('copy');button.setAttribute('aria-label','Copiar respuesta');button.title='Copiar respuesta';},1800);
     }catch{error('No se pudo copiar la respuesta.');}
+  }
+  async function addAnswerAsComment(text,button){
+    if(!answerCanBecomeComment()||!window.ViewerAnnotations?.addConversationComment){
+      error('Esta respuesta no tiene una selección de texto asociada.');
+      return;
+    }
+    button.disabled=true;
+    try{
+      await window.ViewerAnnotations.addConversationComment({
+        ...selectionContext,
+        comment:text,
+      });
+      button.innerHTML=window.ViewerIcons.icon('check');button.setAttribute('aria-label','Respuesta agregada como comentario');button.title='Respuesta agregada como comentario';
+    }catch(exc){
+      error(exc.message||'No se pudo agregar la respuesta como comentario.');
+      button.disabled=false;
+    }
   }
   function prepareSound(){
     const AudioContext=window.AudioContext||window.webkitAudioContext;
@@ -84,7 +104,7 @@
       const row=document.createElement('div');row.className='text-chat-thread-row';
       const select=document.createElement('button');select.type='button';select.className='text-chat-thread';select.textContent=chat.title;
       select.setAttribute('aria-current',String(!draftNewChat&&chat.id===activeId));
-      select.addEventListener('click',()=>{activeId=chat.id;draftNewChat=false;draftPosition=null;byId('text-chat-input').value='';showThreads(false);render();});
+      select.addEventListener('click',()=>{activeId=chat.id;selectionContext=null;draftNewChat=false;draftPosition=null;byId('text-chat-input').value='';showThreads(false);render();});
       const remove=document.createElement('button');remove.type='button';remove.className='text-chat-thread-delete';remove.title='Eliminar chat';remove.setAttribute('aria-label',`Eliminar chat: ${chat.title}`);remove.innerHTML=window.ViewerIcons.icon('xmark');
       remove.addEventListener('click',async()=>{
         if(pending)return;
@@ -106,8 +126,13 @@
       if(item.role!=='assistant'){bubble.textContent=item.text;list.append(bubble);continue;}
       bubble.classList.add('text-chat-markdown');bubble.innerHTML=window.ViewerMarkdown.html(item.text);
       const answer=document.createElement('div');answer.className='text-chat-answer';answer.append(bubble);
+      const actions=document.createElement('div');actions.className='text-chat-actions';
+      if(answerCanBecomeComment()){
+        const comment=document.createElement('button');comment.type='button';comment.className='text-chat-comment';comment.title='Agregar respuesta como comentario';comment.setAttribute('aria-label','Agregar respuesta como comentario');comment.innerHTML=window.ViewerIcons.icon('chat-bubble');
+        comment.addEventListener('click',()=>void addAnswerAsComment(item.text,comment));actions.append(comment);
+      }
       const copy=document.createElement('button');copy.type='button';copy.className='text-chat-copy';copy.title='Copiar respuesta';copy.setAttribute('aria-label','Copiar respuesta');copy.innerHTML=window.ViewerIcons.icon('copy');
-      copy.addEventListener('click',()=>void copyAnswer(item.text,copy));answer.append(copy);list.append(answer);
+      copy.addEventListener('click',()=>void copyAnswer(item.text,copy));actions.append(copy);answer.append(actions);list.append(answer);
     }
     if(pending){
       const question=document.createElement('p');question.className='text-chat-message user';question.textContent=pending.message;list.append(question);
@@ -294,27 +319,30 @@
   document.addEventListener('keydown',event=>{if((event.key==='Escape'||event.key.toLowerCase()==='t')&&!markerMenu.hidden)closeMarkerMenu();});
   toggle.addEventListener('click',()=>open(!panel.classList.contains('is-open')));
   byId('text-chat-close').addEventListener('click',()=>open(false));
-  byId('text-chat-expand').addEventListener('click',()=>{
-    const expanded=panel.classList.toggle('is-expanded');
+  function setExpanded(expanded){
+    panel.classList.toggle('is-expanded',expanded);
     const button=byId('text-chat-expand');button.innerHTML=window.ViewerIcons.icon(expanded?'compress':'expand','',expanded?'text-chat-horizontal-compress':'');
     button.title=expanded?'Reducir chat':'Ampliar chat';button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(expanded));
-  });
+  }
+  byId('text-chat-expand').addEventListener('click',()=>setExpanded(!panel.classList.contains('is-expanded')));
   byId('text-chat-new').addEventListener('click',async()=>{
     if(pending)return;
     const button=byId('text-chat-new');button.disabled=true;
-    try{const chat=await call('new',{});history.chats.unshift(chat);activeId=chat.id;draftNewChat=false;draftPosition=null;byId('text-chat-input').value='';showThreads(false);render();error('');byId('text-chat-input').focus();}catch(exc){error(exc.message);}finally{button.disabled=false;}
+    try{const chat=await call('new',{});history.chats.unshift(chat);activeId=chat.id;selectionContext=null;draftNewChat=false;draftPosition=null;byId('text-chat-input').value='';showThreads(false);render();error('');byId('text-chat-input').focus();}catch(exc){error(exc.message);}finally{button.disabled=false;}
   });
   byId('text-chat-history').addEventListener('click',()=>showThreads(!panel.classList.contains('is-history')));
   const form=byId('text-chat-form'),input=byId('text-chat-input');
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}});
   async function sendQuestion(message,{newChat=false,position=null}={}){
     message=message.trim();if(!message||!context||pending)return;
+    const firstDiscussQuestion=Boolean(selectionContext?.chatId===null&&draftNewChat);
+    if(firstDiscussQuestion)setExpanded(true);
     prepareSound();
     const book=context,snapshot=position?null:window.Philosopher.capture();let responseArrived=false;
     const currentPending={message,newChat:newChat||draftNewChat||!selected()};pending=currentPending;
     input.disabled=true;byId('text-chat-new').disabled=true;byId('text-chat-history').disabled=true;showThreads(false);open(true);error('');render();
     try{
-      if(currentPending.newChat){const chat=await call('new',{},book);if(book!==context)return;history.chats.unshift(chat);activeId=chat.id;draftNewChat=false;draftPosition=null;currentPending.newChat=false;render();}
+      if(currentPending.newChat){const chat=await call('new',{},book);if(book!==context)return;history.chats.unshift(chat);activeId=chat.id;if(selectionContext)selectionContext.chatId=chat.id;draftNewChat=false;draftPosition=null;currentPending.newChat=false;render();}
       const chatId=activeId;
       const chat=await call('message',{chat_id:chatId,message,position:position||snapshot?.position},book);
       if(book!==context)return;
@@ -323,10 +351,18 @@
     finally{if(pending===currentPending){pending=null;input.disabled=false;byId('text-chat-new').disabled=false;byId('text-chat-history').disabled=false;if(book===context){render(responseArrived?'response-start':'bottom');input.focus();}}}
   }
   form.addEventListener('submit',e=>{
-    e.preventDefault();void sendQuestion(input.value,{newChat:draftNewChat,position:draftPosition});
+    e.preventDefault();
+    if(input.value.trim()==='/prince'){
+      input.value='';error('');open(false);
+      document.dispatchEvent(new CustomEvent('viewer:prince-open'));
+      return;
+    }
+    void sendQuestion(input.value,{newChat:draftNewChat,position:draftPosition});
   });
-  window.ViewerTextChat={askSelection({text,position,repo,path}){
+  let selectionContext=null;
+  window.ViewerTextChat={askSelection({text,position,repo,path,prefix='',suffix=''}){
     if(pending||!context||context.repoId!==repo||context.path!==path)return;
+    selectionContext={repo,path,quote:text,prefix,suffix,chatId:null};
     activeId=null;draftNewChat=true;draftPosition=position||null;
     input.value=text.trim()+'\n\n';showThreads(false);open(true);error('');render();
     focusComposerAtEnd();
@@ -337,7 +373,7 @@
     e.preventDefault();e.stopImmediatePropagation();open(!panel.classList.contains('is-open'));
   },true);
   document.addEventListener('viewer:md-ready',e=>{context=e.detail;toggle.disabled=false;void load();});
-  document.addEventListener('viewer:md-leave',()=>{requestEpoch++;context=null;history={chats:[],recordings:[]};activeId=null;draftNewChat=false;draftPosition=null;pending=null;input.value='';input.disabled=false;byId('text-chat-new').disabled=false;byId('text-chat-history').disabled=false;toggle.disabled=true;open(false);showThreads(false);renderMarkers();if(player){player.audio.pause();player=null;}});
+  document.addEventListener('viewer:md-leave',()=>{requestEpoch++;context=null;selectionContext=null;history={chats:[],recordings:[]};activeId=null;draftNewChat=false;draftPosition=null;pending=null;input.value='';input.disabled=false;byId('text-chat-new').disabled=false;byId('text-chat-history').disabled=false;toggle.disabled=true;open(false);showThreads(false);renderMarkers();if(player){player.audio.pause();player=null;}});
   document.addEventListener('viewer:conversation-saved',e=>{if(context?.repoId===e.detail.repoId&&context?.path===e.detail.path)void load();});
   document.addEventListener('viewer:reading-view-changed',renderMarkers);
   viewport.addEventListener('scroll',()=>{closeMarkerMenu();positionMarkers();},{passive:true});window.addEventListener('resize',positionMarkers);
