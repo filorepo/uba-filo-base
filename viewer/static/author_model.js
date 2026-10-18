@@ -12,10 +12,20 @@
     return {text:normalized,starts,ends};
   }
   const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  function matchingAliases(values){
+    const honorifics=['st.','st','saint','san','santo','santa'],result=[];
+    values.forEach(raw=>{
+      const value=String(raw||'').trim().replace(/\s+/g,' ');if(!value)return;
+      result.push(value);const plain=normalize(value).text;
+      const stripped=plain.replace(/^(?:st\.?|saint|san|santo|santa)\s+/u,'');
+      if(stripped!==plain){result.push(stripped);honorifics.forEach(prefix=>result.push(prefix+' '+stripped));}
+    });
+    return [...new Set(result)];
+  }
   function compile(cards){
     const aliases=new Map(),ambiguous=new Set();
     cards.filter(a=>a.review_status==='reviewed').forEach(card=>{
-      [card.name,...card.aliases].forEach(alias=>{
+      matchingAliases([card.name,...card.aliases]).forEach(alias=>{
         const key=normalize(alias).text;
         if(aliases.has(key)&&aliases.get(key)!==card.id)ambiguous.add(key);
         else aliases.set(key,card.id);
@@ -30,5 +40,5 @@
     };
   }
   function find(text,cards){return compile(cards)(text);}
-  const api={normalize,find,compile};root.AuthorModel=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+  const api={normalize,find,compile,matchingAliases};root.AuthorModel=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

@@ -40,9 +40,13 @@
     }
   }
 
+  function explicitFootnotes(text) {
+    return String(text).replace(/^<!-- FOOTNOTE START id="([A-Za-z0-9_-]+)" -->[ \t]*\r?\n((?:(?!^<!-- FOOTNOTE (?:START|END) ).)*?)^<!-- FOOTNOTE END id="\1" -->[ \t]*(?=\r?$)/gms,
+      (_match,id,body)=>`<div data-footnote-id="${id}">\n\n${body}\n\n</div>\n`);
+  }
   function renderMarkdownHtml(text) {
     const raw = protectAlignedMathMarkdown(
-      normalizeLegacyMathMarkdown(stripMdFences(text)),
+      normalizeLegacyMathMarkdown(explicitFootnotes(stripMdFences(text))),
     ).replace(
       /^<!--\s*PAGE\s+(\d+)\s*-->[ \t]*\n\s*\1[ \t]*(?=\n|$)/gm,
       (_match, number) => `<p class="ocr-page"><strong>${number}</strong></p>\n`,
@@ -79,6 +83,7 @@
     return image || !/\.md(?:$|#)/i.test(value) ? `/raw/${encodeURIComponent(repo)}/${parts.map(encodeURIComponent).join("/")}` : `#/${repo}/${parts.map(encodeURIComponent).join("/")}${resolved.search}${resolved.hash}`;
   }
   function decorate(target, options={}) {
+    window.ViewerFootnotes?.mark(target);
     target.querySelectorAll("a[href]").forEach(link=>{
       if (options.repo) link.setAttribute("href",relativeUrl(link.getAttribute("href"),options.repo,options.path));
       if (/^https?:/i.test(link.href)) {link.target="_blank"; link.rel="noopener noreferrer";}

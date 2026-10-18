@@ -339,3 +339,9 @@ body[data-theme="dark"] #audio-regenerate {color:#ff7777}
 
 .reader p.ocr-page strong {font-size:10px;line-height:1.4;font-weight:500;padding:3px 7px;border-radius:5px;cursor:default}
 .reader p.ocr-page strong::before {content:"pag. "}
+
+/* Selection stays in its initial reading domain; stored anchors are filtered too. */
+[data-selection-origin="main"] [data-footnote-id] { user-select: none; -webkit-user-select: none; }
+[data-selection-origin="note"], [data-selection-origin="note"] * { user-select: none; -webkit-user-select: none; }
+[data-selection-origin="note"] [data-footnote-selectable],
+[data-selection-origin="note"] [data-footnote-selectable] * { user-select: text; -webkit-user-select: text; }

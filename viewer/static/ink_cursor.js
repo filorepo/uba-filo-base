@@ -7,8 +7,8 @@
 
   const cursor=document.createElement('div');
   cursor.className='ink-cursor';cursor.setAttribute('aria-hidden','true');
-  cursor.innerHTML='<svg class="ink-cursor-filter" xmlns="http://www.w3.org/2000/svg"><filter id="ink-cursor-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -12"/></filter></svg>';
-  const count=18,quietDots=5,dots=[];
+  cursor.innerHTML='<svg class="ink-cursor-filter" xmlns="http://www.w3.org/2000/svg"><filter id="ink-cursor-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -12"/></filter></svg><span class="ink-cursor-read-icon">'+window.ViewerIcons.icon('sound-high')+'</span>';
+  const count=2,quietDots=1,dots=[];
   for(let index=0;index<count;index++){
     const dot=document.createElement('span');
     dot.className='ink-cursor-dot';
@@ -17,7 +17,13 @@
   }
   document.body.append(cursor);
 
-  let x=innerWidth/2,y=innerHeight/2,idle=false,visible=false,frame=0,idleTimer=0,positioned=false,isText=false;
+  let x=innerWidth/2,y=innerHeight/2,idle=false,visible=false,frame=0,idleTimer=0,positioned=false,isText=false,shift=false,lastTarget=null;
+  function syncReadCursor(){
+    const target=lastTarget instanceof Element?lastTarget:null;
+    const eligible=shift&&!document.getElementById('read-aloud-toggle')?.disabled&&Boolean(target?.closest('.reader'))&&!target?.closest('a,button,input,textarea,select,[contenteditable="true"],[data-reader-ui]:not([data-reader-ui="comments"]),[data-concept-ui]');
+    cursor.classList.toggle('is-read-from-here',eligible);
+    document.body.classList.toggle('read-from-here-cursor',eligible);
+  }
   function setVisible(value){
     visible=value;cursor.classList.toggle('is-visible',value);
     if(value&&!frame)frame=requestAnimationFrame(draw);
@@ -33,6 +39,12 @@
   function move(event){
     if(event.pointerType!=='mouse'||reducedMotion.matches)return;
     x=event.clientX;y=event.clientY;
+    cursor.style.setProperty('--cursor-x',x+'px');cursor.style.setProperty('--cursor-y',y+'px');
+    lastTarget=event.target;syncReadCursor();
+    const cursorLayer=event.target instanceof Element?event.target.closest('dialog[open]'):null;
+    const desiredParent=cursorLayer||document.body;if(cursor.parentElement!==desiredParent)desiredParent.append(cursor);
+    const nativeTarget=event.target instanceof Element&&event.target.closest('input,textarea,select,[contenteditable="true"]');
+    if(nativeTarget){setVisible(false);return;}
     isText=overSelectableText(event);cursor.classList.toggle('is-text',isText);
     if(!positioned){dots.forEach(dot=>{dot.x=x;dot.y=y;});positioned=true;}
     setVisible(true);resetIdle();
@@ -144,9 +156,10 @@
   document.addEventListener('pointerover',move,{passive:true});
   document.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse')cursor.classList.add('is-pressed');},{passive:true});
   document.addEventListener('pointerup',()=>cursor.classList.remove('is-pressed'),{passive:true});
-  document.addEventListener('keydown',event=>{if(event.key==='Tab'||event.key.startsWith('Arrow'))setVisible(false);},true);
+  document.addEventListener('keydown',event=>{if(event.key==='Shift'){shift=true;syncReadCursor();}if(event.key==='Tab'||event.key.startsWith('Arrow'))setVisible(false);},true);
+  document.addEventListener('keyup',event=>{if(event.key==='Shift'){shift=false;syncReadCursor();}},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)setVisible(false);});
-  window.addEventListener('blur',()=>setVisible(false));
+  window.addEventListener('blur',()=>{shift=false;syncReadCursor();setVisible(false);});
   window.addEventListener('focus',()=>{if(finePointer.matches&&!reducedMotion.matches)cursor.classList.remove('is-visible');});
   finePointer.addEventListener?.('change',event=>{if(!event.matches)setVisible(false);});
   reducedMotion.addEventListener?.('change',event=>{if(event.matches)setVisible(false);});

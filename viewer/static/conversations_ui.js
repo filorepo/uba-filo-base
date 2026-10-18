@@ -4,6 +4,7 @@
   const toggle=document.getElementById('text-chat-toggle');
   const viewport=document.getElementById('viewport');
   let context=null,history={chats:[],recordings:[]},activeId=null,requestEpoch=0,player=null,pending=null,soundContext=null,draftNewChat=false,draftPosition=null;
+  const freshRecordingIds=new Set();
   const panel=document.createElement('section');
   panel.id='text-chat';panel.className='text-chat';panel.dataset.readerUi='text-chat';
   panel.setAttribute('aria-label','Chat sobre este texto');
@@ -162,7 +163,7 @@
     if(!needle)return null;
     let page=null,index=0,best=null,bestDistance=Infinity;
     for(const node of context.reader.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table')){
-      if(node.closest('[data-reader-ui],[data-concept-ui]'))continue;
+      if(node.closest('[data-reader-ui]:not([data-reader-ui="comments"]),[data-concept-ui]'))continue;
       if(node.matches('.ocr-page')){const value=node.textContent.match(/\d+/);if(value)page=Number(value[0]);continue;}
       if((node.textContent||'').replace(/\s+/g,' ').includes(needle)){
         const distance=(recording.ordinal==null?0:Math.abs(index-recording.ordinal))+(recording.page!=null&&recording.page!==page?1000000:0);
@@ -203,11 +204,23 @@
     if(anchor){value.anchorDx=parseFloat(button.style.left)-anchor.left;value.anchorDy=parseFloat(button.style.top)-anchor.top;}
     button._placement=value;
     try{localStorage.setItem(button._storageKey,JSON.stringify(value));}catch{/* Keep the placement for this visit. */}
+    anchorMarkerInDocument(button);
+  }
+  function anchorMarkerInDocument(button){
+    const placement=button._placement;if(!placement||!Number.isFinite(placement.docLeft)||!Number.isFinite(placement.docTop))return;
+    viewport.append(button);button.classList.add('is-document-anchored');
+    button.style.left=placement.docLeft+'px';button.style.top=placement.docTop+'px';button.hidden=false;
+  }
+  function floatMarkerForDrag(button){
+    if(!button.classList.contains('is-document-anchored'))return;
+    const rect=button.getBoundingClientRect();markerLayer.append(button);button.classList.remove('is-document-anchored');
+    button.style.left=rect.left+'px';button.style.top=rect.top+'px';
   }
   function makeDraggable(button){
     let drag=null;
     button.addEventListener('pointerdown',event=>{
       if(event.button!==0)return;
+      floatMarkerForDrag(button);
       drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:parseFloat(button.style.left),top:parseFloat(button.style.top),moved:false};
       button.setPointerCapture(event.pointerId);
     });
@@ -236,6 +249,11 @@
     markerLayer.style.clipPath=`inset(${Math.max(0,safeTop)}px ${Math.max(0,window.innerWidth-box.right)}px ${Math.max(0,window.innerHeight-box.bottom)}px ${Math.max(0,safeLeft)}px)`;
     for(const button of markerLayer.children){
       if(button.classList.contains('is-dragging'))continue;
+      if(button._commentsFallback&&!button._placement){
+        button.hidden=!reader||reader.width<=0;
+        if(!button.hidden)placeMarker(button,reader.left-4,safeTop+8+button._commentsFallbackIndex*36);
+        continue;
+      }
       if(button._placement){
         let placement=button._placement,changed=false;
         const anchor=button._anchor?.isConnected?button._anchor.getBoundingClientRect():null;
@@ -272,14 +290,21 @@
   function renderMarkers(){
     closeMarkerMenu();
     readerResize.disconnect();
-    for(const orb of markerLayer.querySelectorAll('.orb-visual'))orb._disposeOrb?.();
+    for(const orb of document.querySelectorAll('.conversation-marker .orb-visual'))orb._disposeOrb?.();
+    for(const button of viewport.querySelectorAll(':scope > .conversation-marker'))button.remove();
     markerLayer.replaceChildren();if(!context)return;
+    let commentsFallbackIndex=0;
+    const latestRecording=history.recordings.filter(item=>item.complete&&item.bytes).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
     for(const recording of history.recordings){
       if(!recording.complete||!recording.bytes)continue;
       const placement=savedPlacement(markerStorageKey(recording));
-      const node=findAnchor(recording);if(!node&&!placement)continue;
+      const matchedNode=findAnchor(recording),commentsSummary=context.reader.querySelector('.comments-summary');
+      const commentsFallback=Boolean(commentsSummary&&!placement&&(freshRecordingIds.has(recording.id)||recording.id===latestRecording?.id||!matchedNode));
+      const node=matchedNode||commentsSummary;if(!node&&!placement)continue;
       const button=document.createElement('button');button.type='button';button.className='conversation-marker';
+      button.dataset.recordingId=recording.id;
       button._anchor=node;button.innerHTML=`<span class="orb-visual" aria-hidden="true"></span><span class="conversation-marker-playing" aria-hidden="true">${window.ViewerIcons.icon('refresh-circle')}</span>`;
+      button._commentsFallback=Boolean(commentsFallback);button._commentsFallbackIndex=commentsFallback?commentsFallbackIndex++:0;
       button._storageKey=markerStorageKey(recording);button._placement=placement;
       button.title='Reproducir conversación guardada · arrastrá para mover';button.setAttribute('aria-label','Reproducir conversación guardada; arrastrar para mover');
       makeDraggable(button);
@@ -296,6 +321,7 @@
       });
       markerLayer.append(button);
       window.ViewerOrb?.mount(button.querySelector('.orb-visual'));
+      if(placement&&Number.isFinite(placement.docLeft)&&Number.isFinite(placement.docTop))anchorMarkerInDocument(button);
     }
     positionMarkers();
     readerResize.observe(context.reader);
@@ -373,8 +399,18 @@
     e.preventDefault();e.stopImmediatePropagation();open(!panel.classList.contains('is-open'));
   },true);
   document.addEventListener('viewer:md-ready',e=>{context=e.detail;toggle.disabled=false;void load();});
-  document.addEventListener('viewer:md-leave',()=>{requestEpoch++;context=null;selectionContext=null;history={chats:[],recordings:[]};activeId=null;draftNewChat=false;draftPosition=null;pending=null;input.value='';input.disabled=false;byId('text-chat-new').disabled=false;byId('text-chat-history').disabled=false;toggle.disabled=true;open(false);showThreads(false);renderMarkers();if(player){player.audio.pause();player=null;}});
-  document.addEventListener('viewer:conversation-saved',e=>{if(context?.repoId===e.detail.repoId&&context?.path===e.detail.path)void load();});
+  document.addEventListener('viewer:md-leave',()=>{requestEpoch++;context=null;selectionContext=null;history={chats:[],recordings:[]};freshRecordingIds.clear();activeId=null;draftNewChat=false;draftPosition=null;pending=null;input.value='';input.disabled=false;byId('text-chat-new').disabled=false;byId('text-chat-history').disabled=false;toggle.disabled=true;open(false);showThreads(false);renderMarkers();if(player){player.audio.pause();player=null;}});
+  document.addEventListener('viewer:conversation-saved',e=>{
+    if(context?.repoId!==e.detail.repoId||context?.path!==e.detail.path)return;
+    const recording=e.detail.recording;
+    if(recording?.id&&recording.complete&&recording.bytes){
+      freshRecordingIds.add(recording.id);
+      history.recordings=[...history.recordings.filter(item=>item.id!==recording.id),recording];
+      renderMarkers();
+      return;
+    }
+    void load();
+  });
   document.addEventListener('viewer:reading-view-changed',renderMarkers);
   viewport.addEventListener('scroll',()=>{closeMarkerMenu();positionMarkers();},{passive:true});window.addEventListener('resize',positionMarkers);
   viewport.addEventListener('transitionend',event=>{if(event.propertyName==='padding-left')positionMarkers();});

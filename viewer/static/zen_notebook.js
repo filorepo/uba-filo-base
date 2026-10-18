@@ -21,11 +21,12 @@
   tools.querySelector('button').onclick=()=>{
    if(!context||!context.reader.isConnected||dialog)return;
    dialog=document.createElement('dialog');dialog.className='zen-drawer zen-index-dialog';dialog.setAttribute('aria-labelledby','zen-index-title');dialog.innerHTML='<header class="zen-index-header"><h2 id="zen-index-title">Índice</h2><button id="zen-drawer-close" type="button" class="icon-btn" aria-label="Cerrar índice">'+window.ViewerIcons.icon('xmark')+'</button></header><nav id="zen-outline" aria-label="Índice del documento"><ul class="zen-outline-list"></ul></nav>';document.body.append(dialog);
-   const headings=[...context.reader.querySelectorAll('h1,h2,h3,h4')].filter(h=>!h.closest('[data-reader-ui]'));
+   const comments=context.reader.querySelector('.comments-summary');
+   const headings=comments?[...comments.querySelectorAll('.comments-summary-segment > .comments-summary-heading')]:[...context.reader.querySelectorAll('h1,h2,h3,h4')].filter(h=>!h.closest('[data-reader-ui]'));
    const baseLevel=Math.min(...headings.map(h=>Number(h.tagName[1])));
    headings.forEach((h,index)=>{
     if(!h.id){let ident='zen-heading-'+index;while(document.getElementById(ident))ident+='-';h.id=ident;}
-    const li=document.createElement('li'),a=document.createElement('a');li.style.setProperty('--outline-depth',Number(h.tagName[1])-baseLevel);li.dataset.outlineDepth=Number(h.tagName[1])-baseLevel;a.textContent=h.textContent;a.href='#'+encodeURIComponent(h.id);
+    const li=document.createElement('li'),a=document.createElement('a');li.style.setProperty('--outline-depth',Number(h.tagName[1])-baseLevel);li.dataset.outlineDepth=Number(h.tagName[1])-baseLevel;a.textContent=h.dataset.outlineLabel||h.textContent;a.href='#'+encodeURIComponent(h.id);
     a.onclick=e=>{e.preventDefault();dialog.close();h.scrollIntoView({block:'start'});h.tabIndex=-1;h.focus({preventScroll:true});};li.append(a);dialog.querySelector('ul').append(li);
    });
    if(!headings.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Este documento no tiene encabezados.';dialog.querySelector('nav').append(empty);}

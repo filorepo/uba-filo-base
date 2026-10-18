@@ -285,8 +285,8 @@
       void recording.queue.then(()=>{
         if(recording.failed)throw Error('La grabación quedó incompleta.');
         return recordingRequest('finish',{...recording.book,id:s.id});
-      }).then(()=>{
-        document.dispatchEvent(new CustomEvent('viewer:conversation-saved',{detail:{repoId:recording.book.repo,path:recording.book.path}}));
+      }).then(savedRecording=>{
+        document.dispatchEvent(new CustomEvent('viewer:conversation-saved',{detail:{repoId:recording.book.repo,path:recording.book.path,recording:savedRecording}}));
       }).catch(error=>console.error('Conversar: grabación',error));
       s.recordingMic?.disconnect();
       s.recordingVoice?.disconnect();

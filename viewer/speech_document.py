@@ -26,6 +26,14 @@ def extract(source,omissions=None,manual_ranges=None):
         if not isinstance(item,dict) or type(item.get('start')) is not int or type(item.get('end')) is not int or not previous<=item['start']<item['end']<=len(original):raise ValueError('Rangos manuales superpuestos o fuera de fuente')
         previous=item['end'];skipped.append({'type':'manual','ref':f"chars:{item['start']}:{item['end']}",'source_start':item['start'],'source_end':item['end'],'reason':'Rango explícito del usuario'})
     for item in sorted(ranges,key=lambda r:r['start'],reverse=True):original=original[:item['start']]+'\n\n'+original[item['end']:]
+    has_explicit_notes=False
+    if policy['footnotes']:
+        pattern=re.compile(r'^<!-- FOOTNOTE START id="([A-Za-z0-9_-]+)" -->[ \t]*\r?\n(?:(?!^<!-- FOOTNOTE (?:START|END) ).)*?^<!-- FOOTNOTE END id="\1" -->[ \t]*(?=\r?$)',re.M|re.S)
+        def explicit_note(match):
+            skipped.append({'type':'footnote','ref':match.group(1),'source_block':match.group(0),'reason':'Nota delimitada explícitamente'})
+            return '\n\n'
+        has_explicit_notes=bool(pattern.search(original))
+        original=pattern.sub(explicit_note,original)
     original=re.sub(r'\A---\s*\n.*?\n---\s*(?:\n|\Z)','',original,flags=re.S)
     # Tables immediately after prose are structural too; do not modify fenced code.
     lines=original.splitlines();prepared=[];fence=None
@@ -45,6 +53,44 @@ def extract(source,omissions=None,manual_ranges=None):
     def omit(node,kind,reason):
         if node.parent is None:return
         skipped.append({'type':kind,'ref':node.get('data-speech-ref'),'source_block':str(node),'reason':reason});node.decompose()
+    if policy['footnotes'] and not has_explicit_notes:
+        # OCR notes are page tails, often with several unnumbered paragraphs.
+        # A separator can also introduce the continuation of previous page's note.
+        def note_start(node):
+            if node.name != 'p' or 'ocr-page' in node.get('class',[]):return False
+            text=node.get_text('',strip=True)
+            if re.match(r'^[⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:\s|[.,)])',text):return True
+            first=next((child for child in node.contents if str(child).strip()),None)
+            return getattr(first,'name',None)=='sup' and bool(re.fullmatch(r'\d+',first.get_text(strip=True)))
+        segments=[];segment=[];paged=bool(soup.select('p.ocr-page'))
+        for node in list(soup.children):
+            if getattr(node,'name',None)=='p' and 'ocr-page' in node.get('class',[]):
+                segments.append(segment);segment=[]
+            elif getattr(node,'name',None):segment.append(node)
+        segments.append(segment)
+        previous_notes=False
+        for segment in segments:
+            starts=[i for i,node in enumerate(segment) if note_start(node)]
+            separators=[i for i,node in enumerate(segment) if node.name=='hr']
+            boundary=None
+            if starts:
+                boundary=starts[0]
+                before=[i for i in separators if i<boundary]
+                if before:boundary=before[-1]
+            elif previous_notes and separators:
+                boundary=separators[-1]
+            previous_notes=bool(paged and boundary is not None)
+            if boundary is None:continue
+            # Without pagination/separator evidence, only the marked paragraph
+            # is certain: a blank line alone cannot distinguish prose from notes.
+            if not paged and not any(i<=boundary for i in separators):
+                targets=[segment[i] for i in starts]
+            else:
+                targets=[]
+                for node in segment[boundary:]:
+                    if re.fullmatch(r'h[1-6]',node.name):break
+                    targets.append(node)
+            for node in targets:omit(node,'footnote','Nota OCR: prefijo elevado o continuación en zona de notas')
     # Printed page boundaries are not paragraph boundaries in the narration.
     # Join only prose continuing an unfinished sentence; keep real paragraphs,
     # headings, lists, academic numbers and standalone thematic separators.
@@ -85,6 +131,10 @@ def extract(source,omissions=None,manual_ranges=None):
                     destination=soup.find(id=href[1:])
                     if destination:omit(destination,'footnote','Destino de llamada identificada a nota')
                 omit(link,'footnote_call','Llamada identificada a nota')
+    # Superscripts are never spoken, including inline calls and unlinked ones.
+    for node in list(soup.find_all('sup')):
+        omit(node,'superscript','Superíndice excluido de la narración')
+    soup.smooth()
     for img in list(soup.find_all('img')):
         if policy['image_descriptions']:img.replace_with(img.get('alt',''))
         else:omit(img,'image','Descripción de imagen desactivada')
@@ -115,4 +165,4 @@ def extract(source,omissions=None,manual_ranges=None):
         flush()
     walk(soup)
     text='\n\n'.join(paragraphs)
-    return {'extraction_version':2,'pagination_flow_version':1,'source_hash':source_hash,'speech_hash':hashlib.sha256(text.encode()).hexdigest(),'text':text,'paragraphs':paragraphs,'blocks':blocks,'source_map':mapping,'offset_unit':'unicode_codepoints','skipped_blocks':skipped,'omissions':policy}
+    return {'extraction_version':4,'pagination_flow_version':1,'source_hash':source_hash,'speech_hash':hashlib.sha256(text.encode()).hexdigest(),'text':text,'paragraphs':paragraphs,'blocks':blocks,'source_map':mapping,'offset_unit':'unicode_codepoints','skipped_blocks':skipped,'omissions':policy}

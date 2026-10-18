@@ -925,16 +925,18 @@ class ViewerHandler(BaseHTTPRequestHandler):
             )
             return
 
-        if path in {"/api/authors", "/api/author", "/api/author-occurrences", "/api/author-connections"}:
+        if path in {"/api/authors", "/api/author", "/api/author-suggestions", "/api/author-occurrences", "/api/author-connections"}:
             try:
                 ident=(qs.get("id") or [""])[0]
                 if path=="/api/authors": payload=authors.catalog(BASE_REPO)
                 elif path=="/api/author": payload=authors.get(BASE_REPO,ident)
+                elif path=="/api/author-suggestions": payload=authors.search_candidates(BASE_REPO,(qs.get("q") or [""])[0])
                 else:
                     offset=max(0,int((qs.get("offset") or ["0"])[0]));limit=max(1,min(100000,int((qs.get("limit") or ["20"])[0])))
                     payload=authors.connections(BASE_REPO,ident,repo_map(),offset,limit) if path=='/api/author-connections' else authors.occurrences(BASE_REPO,ident,repo_map(),offset,limit)
                 self._send_json(payload)
             except FileNotFoundError as exc: self._send_json({"error":str(exc)},404)
+            except RuntimeError as exc: self._send_json({"error":str(exc)},502)
             except (OSError,ValueError) as exc: self._send_json({"error":str(exc)},400)
             return
 
@@ -1256,6 +1258,18 @@ class ViewerHandler(BaseHTTPRequestHandler):
             else None
         )
         body, err = self._read_json_body(max_body)
+
+        if path=="/api/author-create":
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or "JSON inválido")
+                repo=str(body.get('repo') or '');rel=str(body.get('path') or '')
+                if repo or rel:
+                    source=safe_resolve(repo,rel)
+                    if source is None or not source.is_file() or source.suffix.lower()!='.md':raise ValueError('Documento Markdown no encontrado')
+                self._send_json(authors.create_from_wikidata(BASE_REPO,body.get('qid'),repo or None,rel or None))
+            except RuntimeError as exc:self._send_json({'error':str(exc)},502)
+            except (OSError,ValueError) as exc:self._send_json({'error':str(exc)},400)
+            return
 
         if path in {"/api/conversations/new", "/api/conversations/message", "/api/conversations/start", "/api/conversations/finish", "/api/conversations/delete", "/api/conversations/delete-chat"}:
             origin = self.headers.get("Origin")

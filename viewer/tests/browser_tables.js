@@ -45,12 +45,14 @@ async (page) => {
           const host=document.createElement('div');
           host.id='table-qa';host.className='reader';
           Object.assign(host.style,{position:'fixed',top:'0',left:'0',width:'330px',maxWidth:'330px',padding:'0',zIndex:'200'});
-          const long='Una explicación extensa que debe poder ajustarse dentro de la celda para mantener la lectura cómoda. '.repeat(4);
+          const long='Una explicación extensa con demostración que debe poder ajustarse dentro de la celda para mantener la lectura cómoda. '.repeat(4);
           host.innerHTML=`<table id="qa-short"><thead><tr><th>Regla</th><th><strong>Datos</strong></th><th>Resultado</th></tr></thead><tbody><tr><td>I∧</td><td>A y B</td><td>${long}</td></tr></tbody></table>
             <table id="qa-wide"><thead><tr>${['Nombre completo de la regla','Condición necesaria y suficiente','Resultado esperado de la aplicación','Referencia bibliográfica del ejemplo'].map(h=>`<th><em>${h}</em></th>`).join('')}</tr></thead><tbody><tr><td>A</td><td>B</td><td>C</td><td>D</td></tr></tbody></table>`;
           document.body.append(host);
           const small=host.querySelector('#qa-short'),wide=host.querySelector('#qa-wide');
           const cell=small.querySelector('td:last-child'),range=document.createRange();range.selectNodeContents(cell);
+          const wordStart=cell.firstChild.data.indexOf('demostración'),wordRange=document.createRange();
+          wordRange.setStart(cell.firstChild,wordStart);wordRange.setEnd(cell.firstChild,wordStart+'demostración'.length);
           const headers=[...host.querySelectorAll('th')].every(th=>{
             const r=document.createRange();r.selectNodeContents(th);
             const rects=[...r.getClientRects()];
@@ -60,6 +62,7 @@ async (page) => {
           });
           wide.scrollLeft=wide.scrollWidth;
           const result={headers,shortFits:small.scrollWidth<=small.clientWidth+2,bodyWraps:range.getClientRects().length>1,
+            wholeWords:wordRange.getClientRects().length===1 && getComputedStyle(cell).overflowWrap==='normal' && getComputedStyle(cell).wordBreak==='normal',
             wideScrolls:wide.scrollWidth>wide.clientWidth && wide.scrollLeft>0,contained:host.scrollWidth<=host.clientWidth+2};
           host.remove();return result;
         },{theme,zen});

@@ -10,29 +10,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=20261012-sidebar-collapsed-circle2" />
-  <link rel="stylesheet" href="/ink_cursor.css?v=20261013-ink-text-direction7" />
+  <link rel="stylesheet" href="/style.css?v=20261018-word-drag2" />
+  <link rel="stylesheet" href="/ink_cursor.css?v=20261018-word-hover-circle1" />
   <link rel="stylesheet" href="/gradual_blur.css?v=20261012-reading-pane4" />
   <link rel="stylesheet" href="/click_spark.css?v=20261012-click-spark2" />
-  <link rel="stylesheet" href="/ui.css?v=20261013-prince-game3" />
+  <link rel="stylesheet" href="/ui.css?v=20261016-notes1" />
   <link rel="stylesheet" href="/iconoir.css?v=7.12.1-local" />
-  <link rel="stylesheet" href="/authors.css?v=20261004-catalog9" />
+  <link rel="stylesheet" href="/authors.css?v=20261018-sep-search2" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="/vendor/marked-12.0.2.min.js?v=20261002-audio6"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="/vendor/purify-3.4.16.min.js?v=20261002-audio6"></script>
-  <script defer src="/renderer_markdown.js?v=20261011-page-markers1"></script>
+  <script defer src="/footnote_selection.js?v=20261016-notes2"></script>
+  <script defer src="/renderer_markdown.js?v=20261016-notes1"></script>
   <script defer src="/gradual_blur.js?v=20261012-reading-pane4"></script>
   <script defer src="/click_spark.js?v=20261012-click-spark2"></script>
   <script defer src="/read_aloud_alignment.js?v=20261005-long-book-anchor-alignment2"></script>
   <script defer src="/audio_recall.js?v=20261002-audio6"></script>
   <script defer src="/icons.js?v=20261010-iconoir1"></script>
-  <script defer src="/ink_cursor.js?v=20261013-ink-text-direction7"></script>
+  <script defer src="/ink_cursor.js?v=20261017-dialog-platform3"></script>
   <script defer src="/home_layout.js?v=20261002-audio6"></script>
   <script defer src="/dialogs.js?v=20261002-audio6"></script>
   <script defer src="/audio_settings.js?v=20261002-direct-20261002-audio6"></script>
-  <script defer src="/read_aloud.js?v=20261011-pause-icon1"></script>
+  <script defer src="/read_aloud.js?v=20261018-word-hover-circle1"></script>
   <script defer src="/progress_model.js?v=20261002-audio6"></script>
   <script defer src="/organization_ui.js?v=20261010-reading-advance1"></script>
   <script defer src="/study_activity.js?v=20261002-audio6"></script>
@@ -41,19 +42,19 @@
   <script defer src="/library_ui.js?v=20261012-library-route2"></script>
   <script defer src="/coursework_ui.js?v=20261002-audio6"></script>
   <script defer src="/prompt_config_ui.js?v=20261012-auto-save1"></script>
-  <script defer src="/zen_notebook.js?v=20261010-iconoir1"></script>
+  <script defer src="/zen_notebook.js?v=20261017-mode8-index1"></script>
   <link rel="stylesheet" href="/philosopher.css?v=20261011-recording1" />
-  <link rel="stylesheet" href="/conversations_ui.css?v=20261013-chat-comment2" />
+  <link rel="stylesheet" href="/conversations_ui.css?v=20261017-recording-visible1" />
   <script defer src="/philosopher_audio.js?v=20261011-recording1"></script>
-  <script defer src="/philosopher.js?v=20261013-recording-bitrate1"></script>
+  <script defer src="/philosopher.js?v=20261017-recording-live1"></script>
   <script defer src="/orb.js?v=20261011-header-idle1"></script>
-  <script defer src="/conversations_ui.js?v=20261013-chat-comment2"></script>
+  <script defer src="/conversations_ui.js?v=20261017-recording-live3"></script>
   <script defer src="/app.js?v=20261013-career-status1"></script>
-  <script defer src="/author_model.js?v=20261007-long-md1"></script>
-  <script defer src="/authors_ui.js?v=20261010-iconoir1"></script>
+  <script defer src="/author_model.js?v=20261018-aliases1"></script>
+  <script defer src="/authors_ui.js?v=20261018-author-add1"></script>
   <script defer src="/synthetic_annotations.js?v=20261007-long-md1"></script>
   <script defer src="/annotation_model.js?v=20261002-audio6"></script>
-  <script defer src="/annotations.js?v=20261014-summary-title1"></script>
+  <script defer src="/annotations.js?v=20261018-page-labels-author-add1"></script>
   <script defer src="/reading_progress.js?v=20261010-inline-progress2"></script>
   <script defer src="/content_tags.js?v=20261012-settings-prompts1"></script>
   <script defer src="/study.js?v=20261013-bookmark-icon1"></script>
@@ -310,6 +311,7 @@
         <tbody>
           <tr><td><kbd>v</kbd></td><td>Colapsar / mostrar el menú lateral</td></tr>
           <tr><td><kbd>Shift derecho</kbd>+<kbd>→</kbd> / <kbd>←</kbd></td><td>Adelantar / retroceder 10 segundos en la lectura de audio activa, también en zen. No aplica en campos de edición ni popups.</td></tr>
+          <tr><td><kbd>Shift</kbd> + clic</td><td>Iniciar o continuar la lectura de audio desde la palabra elegida en un Markdown.</td></tr>
 <tr><td>Player · velocidad / <span data-icon="brain"></span> / <span data-icon="nav-arrow-down"></span></td><td>Barra compacta por defecto. Velocidad 1×, 1.5× o 2×; cerebro para comprensión oral automática (consume API). La barra de progreso y los tiempos permanecen visibles. El chevron expande o contrae las opciones de práctica. Una pausa de práctica despliega sus acciones automáticamente.</td></tr>
           <tr><td><kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
           <tr><td><span data-icon="sound-high"></span></td><td>Iniciar lectura con voz IA y abrir el reproductor flotante (play/pausa, ±30 s y posición). Otro click detiene y oculta. El scroll manual suspende el seguimiento; «Volver a la lectura» lo reanuda.</td></tr>
@@ -518,6 +520,10 @@
       <span data-icon="chat-lines"></span>
       <span>Discutir</span>
     </button>
+    <button type="button" id="ann-add">
+      <span data-icon="page-star"></span>
+      <span>Agregar</span>
+    </button>
     <button type="button" id="ann-generate" hidden>
       <img src="/ai-sparkle.svg" alt="" width="15" height="15" />
       <span>Generar</span>
@@ -525,6 +531,9 @@
   </div>
 
   <div id="ann-generate-menu" class="ann-generate-menu" hidden role="menu" aria-label="Prompts de generación"></div>
+  <div id="ann-add-menu" class="ann-generate-menu" hidden role="menu" aria-label="Elementos para agregar">
+    <button type="button" id="ann-add-author" role="menuitem">Autor</button>
+  </div>
 
   <div class="search-overlay" id="ann-comment-overlay" hidden>
     <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="ann-comment-title">
@@ -663,6 +672,15 @@
       <textarea id="author-body" class="ann-comment-input" rows="12" aria-label="Ficha del autor en Markdown"></textarea>
       <div id="author-error" class="ann-comment-error" role="alert" hidden></div>
       <div class="ann-comment-actions"><button type="button" id="author-save" class="ann-btn-primary">Guardar para todas las apariciones</button></div>
+    </div>
+  </div>
+  <div id="author-add-overlay" class="search-overlay" hidden>
+    <div class="search-modal author-add-modal" role="dialog" aria-modal="true" aria-labelledby="author-add-title">
+      <div class="search-head"><h2 id="author-add-title">Agregar autor</h2><button type="button" class="icon-btn" id="author-add-close" aria-label="Cerrar"><span data-icon="xmark"></span></button></div>
+      <p class="search-hint">Escribí al menos tres caracteres y elegí una identidad del índice local de Wikidata. La ficha se crea como borrador para revisión.</p>
+      <label class="author-add-field">Nombre del autor<input id="author-add-query" type="search" autocomplete="off" maxlength="80" placeholder="Por ejemplo: Empédocles"></label>
+      <div id="author-add-results" class="author-add-results" role="listbox" aria-label="Coincidencias de autores"></div>
+      <p id="author-add-status" class="author-add-status" role="status"></p>
     </div>
   </div>
 </body>

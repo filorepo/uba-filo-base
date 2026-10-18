@@ -1,4 +1,5 @@
 import json
+import io
 import sys
 import tempfile
 import unittest
@@ -68,6 +69,30 @@ class AuthorTests(unittest.TestCase):
     def test_unreviewed_is_explicit_and_sources_required(self):
         self.body['review_status']='draft';self.assertEqual(self.save()['review_status'],'draft')
         with self.assertRaises(ValueError): authors.validate({**self.body,'sources':[]},'platon')
+    def test_wikidata_suggestion_creates_standardized_draft(self):
+        index=self.root/'carrera/author_names.json';index.parent.mkdir(parents=True)
+        index.write_text(json.dumps({'version':1,'items':[{'qid':'Q4418','name':'Empédocles','aliases':['Empedocles']}]},ensure_ascii=False))
+        entity={'entities':{'Q4418':{'labels':{'es':{'value':'Empédocles'},'en':{'value':'Empedocles'}},'aliases':{'es':[],'en':[]},'descriptions':{'es':{'value':'filósofo griego'}},'sitelinks':{'eswiki':{'title':'Empédocles'}}}}}
+        payloads=iter([entity])
+        opener=lambda request,timeout=0:io.BytesIO(json.dumps(next(payloads)).encode())
+        result=authors.search_candidates(self.root,'Emp',opener)
+        self.assertEqual(result['items'][0]['qid'],'Q4418')
+        card=authors.create_from_wikidata(self.root,'Q4418','12001','texto.md',opener)
+        self.assertTrue(card['created']);self.assertEqual(card['review_status'],'draft')
+        self.assertEqual(card['wikidata']['qid'],'Q4418');self.assertIn('### Identidad',card['body_md'])
+        self.assertIn('Empedocles',card['aliases']);self.assertEqual(card['sources'][-1]['kind'],'local')
+    def test_matching_aliases_expands_honorific_variants(self):
+        aliases=authors.matching_aliases(['Santo Tomás de Aquino'])
+        self.assertIn('tomas de aquino',aliases);self.assertIn('st. tomas de aquino',aliases)
+    def test_local_name_search_prioritizes_canonical_surname(self):
+        index=self.root/'carrera/author_names.json';index.parent.mkdir(parents=True)
+        index.write_text(json.dumps({'version':1,'items':[
+            {'qid':'Q1','name':'Figura secundaria','aliases':['Pseudo-Kant']},
+            {'qid':'Q9312','name':'Immanuel Kant','aliases':['Kant, Immanuel']},
+            {'qid':'Q9364','name':'Jean-Paul Sartre','aliases':['Sartre, Jean-Paul']},
+        ]}))
+        self.assertEqual(authors.search_candidates(self.root,'kant')['items'][0]['name'],'Immanuel Kant')
+        self.assertEqual(authors.search_candidates(self.root,'sartre')['items'][0]['name'],'Jean-Paul Sartre')
 
 class GenerationTests(unittest.TestCase):
     def setUp(self):

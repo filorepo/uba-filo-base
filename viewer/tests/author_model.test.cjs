@@ -9,3 +9,9 @@ test('compiled catalog can be reused across paragraphs without leaking regex sta
   for(const text of ['Platón y Sócrates','Nada','😀 Plato\u0301n','Platón y Sócrates'])assert.deepEqual(match(text),find(text,[card,{id:'socrates',name:'Sócrates',aliases:[],review_status:'reviewed'}]));
   assert.deepEqual(require('../static/author_model.js').compile([])('Platón'),[]);
 });
+test('multilingual aliases and saint honorifics resolve to one canonical author',()=>{
+  const aristotle={id:'aristoteles',name:'Aristóteles',aliases:['Aristotle'],review_status:'reviewed'};
+  const aquinas={id:'tomas-de-aquino',name:'Tomás de Aquino',aliases:['Thomas Aquinas','Santo Tomás de Aquino'],review_status:'reviewed'};
+  assert.deepEqual(find('Aristotle y Aristoteles',[aristotle]).map(hit=>hit.id),['aristoteles','aristoteles']);
+  assert.deepEqual(find('St. Tomas de Aquino; San Tomás de Aquino; Tomás de Aquino',[aquinas]).map(hit=>hit.id),['tomas-de-aquino','tomas-de-aquino','tomas-de-aquino']);
+});

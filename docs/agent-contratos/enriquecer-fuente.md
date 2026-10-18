@@ -1,5 +1,7 @@
 # Enriquecer una fuente Markdown
 
+**Notas al pie:** al generar o regenerar el MD, aplicar el [contrato de delimitación explícita](notas-al-pie.md): marcas `FOOTNOTE START/END` emparejadas, todos los párrafos y continuaciones cotejados, sin encerrar texto principal ni marcas de página.
+
 «Enriquecer» un artículo, capítulo o libro Markdown significa preparar una capa de estudio en el viewer: OCR legible, resaltados selectivos, comentarios interpretativos sustanciosos y conceptos breves. No sustituye la fuente ni una ficha-resumen aparte.
 
 1. Leer la fuente completa dentro del recorte pedido, su PDF si existe, el `AGENTS.md` de la materia y el sidecar `.meta/<ruta-del-md>.json`. Cotejar muestras de OCR con el original; si está dañado, corregir el Markdown antes de anotar, conservando paginación, original y anotaciones previas. No completar pasajes ilegibles por conjetura.

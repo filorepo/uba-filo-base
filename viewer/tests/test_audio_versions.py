@@ -30,13 +30,56 @@ class ExtractionTests(unittest.TestCase):
         self.assertIn('6',speech_document.extract('La tesis 6 conserva su número.')['text'])
         self.assertEqual(speech_document.extract('Primera tesis.\n\n---\n\nSegunda tesis.')['paragraphs'],['Primera tesis.','Segunda tesis.'])
 
+    def test_ocr_note_page_tails_and_continuations(self):
+        page='<p class="ocr-page">1</p>\n\n'
+        md=page+'El argumento sigue\n\n---\n\n¹ Nota inicial.\n\nSegundo párrafo de nota.\n\n'+page+'en otra página.\n\n---\n\nContinuación sin número.\n\n<sup>2</sup> Otra nota.\n\n'+page+'Texto principal final.'
+        out=speech_document.extract(md)
+        self.assertEqual(out['paragraphs'],['El argumento sigue en otra página.','Texto principal final.'])
+        self.assertIn('Segundo párrafo',speech_document.extract(md,{'footnotes':False})['text'])
+        self.assertTrue(any(b['type']=='footnote' for b in out['skipped_blocks']))
+
+    def test_unpaged_note_does_not_swallow_main_text_or_powers(self):
+        md='Tesis x<sup>2</sup> y x².\n\n¹ Nota marcada.\n\nOtra tesis.\n\n<sup>12</sup> Otra nota.\n\n## Sección\n\nFinal.'
+        out=speech_document.extract(md)['text']
+        self.assertNotIn('Nota marcada',out)
+        self.assertNotIn('Otra nota',out)
+        self.assertIn('Otra tesis',out)
+        self.assertIn('x²',out)
+        self.assertIn('Final',out)
+
+    def test_explicit_note_boundaries_and_unmatched_markers(self):
+        md='Antes.\n\n<!-- FOOTNOTE START id="p1-n1" -->\nNota.\n\nOtro párrafo.\n<!-- FOOTNOTE END id="p1-n1" -->\n\nDespués.'
+        out=speech_document.extract(md)
+        self.assertEqual(out['paragraphs'],['Antes.','Después.'])
+        self.assertEqual(out['skipped_blocks'][0]['ref'],'p1-n1')
+        self.assertIn('Otro párrafo',speech_document.extract(md,{'footnotes':False})['text'])
+        broken=md.replace('END id="p1-n1"','END id="otra"')
+        self.assertIn('Después',speech_document.extract(broken)['text'])
+        self.assertIn('Otro párrafo',speech_document.extract(broken)['text'])
+
+    def test_all_inline_superscripts_are_silent(self):
+        md='Palabra<sup>123</sup>, otra<sup class="ref"><a href="#n">abc</a></sup> palabra.\n\n## Título<sup>*</sup>\n\nAntes<sup><sup>99</sup></sup>después.'
+        for policy in [None,{'footnotes':False}]:
+            out=speech_document.extract(md,policy)
+            self.assertEqual(out['paragraphs'],['Palabra, otra palabra.','Título','Antesdespués.'])
+            self.assertTrue(any(b['type']=='superscript' for b in out['skipped_blocks']))
+            for block,mapping in zip(out['blocks'],out['source_map']):
+                self.assertEqual(out['text'][mapping['start']:mapping['end']],block['text'])
+
+    def test_explicit_notes_override_legacy_superscript_heuristic(self):
+        md='<p class="ocr-page">1</p>\n\n<sup>5</sup> conocimiento previo del principio.\n\nTexto principal.\n\n<!-- FOOTNOTE START id="p1-n1" -->\nNota explícita.\n<!-- FOOTNOTE END id="p1-n1" -->'
+        out=speech_document.extract(md)['text']
+        self.assertIn('conocimiento previo del principio.',out)
+        self.assertIn('Texto principal.',out)
+        self.assertNotIn('Nota explícita',out)
+
     def test_structural_tables_without_blank_lines_and_escaped_pipes(self):
         md='Una tesis negada: no es.\n| Tesis | Razón |\n| --- | --- |\n| A \\| B | C |\n\n70a–100b, DK 22B12 y 1.2.'
         out=speech_document.extract(md);self.assertIn('no es',out['text']);self.assertIn('70a–100b',out['text']);self.assertNotIn('Razón',out['text']);self.assertEqual([b['type'] for b in out['skipped_blocks']],['table'])
         spoken=speech_document.extract(md,{'tables':False});self.assertIn('A | B',spoken['text'])
-    def test_multiline_footnotes_and_ambiguous_sup_preserved(self):
+    def test_multiline_footnotes_and_inline_sup_omitted(self):
         md='Una tesis[^1] y x<sup>2</sup>, además de [70a](https://example.org).\n\n[^1]: Nota que se omite.\n\n    Otra línea de esa nota.\n\n## Notas\n\nNota narrativa que se conserva.'
-        out=speech_document.extract(md);self.assertNotIn('Otra línea',out['text']);self.assertNotIn('Nota que se omite',out['text']);self.assertIn('narrativa',out['text']);self.assertIn('2',out['text']);self.assertIn('70a',out['text'])
+        out=speech_document.extract(md);self.assertNotIn('Otra línea',out['text']);self.assertNotIn('Nota que se omite',out['text']);self.assertIn('narrativa',out['text']);self.assertNotIn('2',out['text']);self.assertIn('70a',out['text'])
         all_text=speech_document.extract(md,{'footnotes':False})['text'];self.assertIn('Otra línea',all_text)
     def test_explicit_html_notes_images_metadata_formulas_and_lists(self):
         md='<p class="ocr-page">70</p>\n\n1. Negación $\\neg P \\to Q$.\n2. DK 22B12.\n\nTesis<sup><a href="#fn-1">1</a></sup>.\n\n<p id="fn-1">NOTA IDENTIFICADA</p>\n\n![Imagen](x.png)'

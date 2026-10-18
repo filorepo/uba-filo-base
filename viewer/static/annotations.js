@@ -50,6 +50,9 @@
     editSave: document.getElementById("ann-edit-save"),
     editCancel: document.getElementById("ann-edit-cancel"),
     explainBtn: document.getElementById("ann-discuss"),
+    addBtn: document.getElementById("ann-add"),
+    addMenu: document.getElementById("ann-add-menu"),
+    addAuthor: document.getElementById("ann-add-author"),
     generateBtn: document.getElementById("ann-generate"),
     generateMenu: document.getElementById("ann-generate-menu"),
     generateOverlay: document.getElementById("ann-generate-overlay"),
@@ -98,7 +101,7 @@
   function isUi(el) {
     if (!el || !el.closest) return false;
     return Boolean(
-      el.closest("#author-popup, #author-overlay, #ann-menu, #ann-hover, #ann-comment-overlay, #ann-concept-overlay, #ann-concept-list-overlay, #ann-edit-overlay, #ann-generate-menu, #ann-generate-overlay, [data-concept-ui], [data-reader-ui]:not([data-reader-ui=\"comments\"])")
+      el.closest("#author-popup, #author-overlay, #author-add-overlay, #ann-menu, #ann-hover, #ann-comment-overlay, #ann-concept-overlay, #ann-concept-list-overlay, #ann-edit-overlay, #ann-generate-menu, #ann-add-menu, #ann-generate-overlay, [data-concept-ui], [data-reader-ui]:not([data-reader-ui=\"comments\"])")
     );
   }
 
@@ -124,7 +127,7 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const parent = node.parentElement;
-        return parent && parent.closest("[data-concept-ui], [data-reader-ui]:not([data-reader-ui=\"comments\"])")
+        return parent && parent.closest(".ocr-page, .page-break, [data-concept-ui], [data-reader-ui]:not([data-reader-ui=\"comments\"])")
           ? NodeFilter.FILTER_REJECT
           : NodeFilter.FILTER_ACCEPT;
       },
@@ -318,10 +321,15 @@
     if (els.generateMenu) els.generateMenu.hidden = true;
   }
 
+  function hideAddMenu() {
+    if (els.addMenu) els.addMenu.hidden = true;
+  }
+
   function hideMenu() {
     if (!els.menu) return;
     els.menu.hidden = true;
     hideGenerateMenu();
+    hideAddMenu();
   }
 
   function handleReaderScroll() {
@@ -409,8 +417,13 @@
     if (!state.reader.contains(range.commonAncestorContainer) && range.commonAncestorContainer !== state.reader) {
       return null;
     }
+    if (!commentsContent) window.ViewerFootnotes?.begin(state.reader,sel.anchorNode);
     const captured = captureRange(state.reader, range);
     if (!captured) return null;
+    const highlightSegments = !commentsContent && window.ViewerFootnotes
+      ? window.ViewerFootnotes.segments(buildTextMap(state.reader), captured.start, captured.end, window.ViewerFootnotes.domain(sel.anchorNode))
+      : [captured];
+    if (!highlightSegments.length) return null;
     const segment = commentsContent && (range.startContainer.parentElement || range.startContainer)
       .closest?.(".comments-summary-segment");
     const inCommentQuote = (range.startContainer.parentElement || range.startContainer)
@@ -421,6 +434,7 @@
     return {
       range,
       ...captured,
+      highlightSegments,
       ...(localAnchor ? {quote:localAnchor.quote,prefix:localAnchor.prefix,suffix:localAnchor.suffix} : {}),
       parent_id: localAnchor ? segment.dataset.annId : undefined,
     };
@@ -440,7 +454,9 @@
     }
     state.pending = captured;
     const existing = matchingHighlight(captured);
-    const affected = window.AnnotationModel.affected(buildTextMap(state.reader).text, state.annotations, captured.start, captured.end);
+    const selectionText = buildTextMap(state.reader).text;
+    const affected = [...new Map((captured.highlightSegments || [captured]).flatMap(part =>
+      window.AnnotationModel.affected(selectionText, state.annotations, part.start, part.end)).map(ann => [ann.id,ann])).values()];
     if (els.removeBtn) {
       els.removeBtn.hidden = !affected.length;
       els.removeBtn.textContent = `Quitar de la selección${affected.length > 1 ? ` (${affected.length})` : ""}`;
@@ -453,7 +469,17 @@
     if (els.explainBtn) els.explainBtn.hidden = false;
     if (els.generateBtn) els.generateBtn.hidden = state.prompts.length === 0;
     hideGenerateMenu();
+    hideAddMenu();
     placeFixed(els.menu, captured.range);
+  }
+
+  function showAddMenu() {
+    if (!els.addMenu || !els.addBtn || !state.pending) return;
+    const rect=els.addBtn.getBoundingClientRect();els.addMenu.hidden=false;
+    const pad=8,w=els.addMenu.offsetWidth,h=els.addMenu.offsetHeight;
+    let top=rect.bottom+4,left=rect.left;
+    if(left+w>innerWidth-pad)left=innerWidth-w-pad;if(top+h>innerHeight-pad)top=rect.top-h-4;
+    els.addMenu.style.left=`${Math.max(pad,Math.round(left))}px`;els.addMenu.style.top=`${Math.max(pad,Math.round(top))}px`;
   }
 
   function hideHover() {
@@ -1136,6 +1162,7 @@
       quote: pending.quote,
       prefix: pending.prefix,
       suffix: pending.suffix,
+      range: pending.range?.cloneRange(),
     };
     state.editScrollTop = document.getElementById("viewport")?.scrollTop ?? 0;
     hideMenu();
@@ -1180,12 +1207,11 @@
         }),
       });
       window.getSelection()?.removeAllRanges();
-      const editScrollTop = state.editScrollTop ?? 0;
+      const liveRange=state.editSelection?.range;
       closeEditDialog();
-      if (window.UbaViewer && typeof window.UbaViewer.navigateToScrollPosition === "function") {
-        await window.UbaViewer.navigateToScrollPosition(state.repoId, state.path, editScrollTop);
-      } else if (window.UbaViewer && typeof window.UbaViewer.navigate === "function") {
-        await window.UbaViewer.navigate(state.repoId, state.path);
+      if(liveRange?.startContainer?.isConnected&&liveRange.endContainer?.isConnected&&state.reader.contains(liveRange.commonAncestorContainer)){
+        const node=document.createTextNode(replacement);liveRange.deleteContents();liveRange.insertNode(node);
+        node.parentNode?.normalize();state.reader.dispatchEvent(new CustomEvent('viewer:markdown-edited',{bubbles:true}));
       }
     } catch (err) {
       window.alert(err.message || "No se pudo guardar el cambio.");
@@ -1421,31 +1447,23 @@
     if (state.saving) return;
     const pending = state.pending;
     if (!pending || !state.reader) return;
-    if (matchingHighlight(pending)) {
-      hideMenu();
-      return;
-    }
-    const ann = {
-      id: uid(),
-      type: "highlight",
-      quote: pending.quote,
-      prefix: pending.prefix,
-      suffix: pending.suffix,
+    const parts = pending.highlightSegments || [pending];
+    const added = parts.filter(part => !matchingHighlight(part)).map(part => ({
+      id: uid(), type: "highlight", quote: part.quote, prefix: part.prefix, suffix: part.suffix,
       ...(pending.parent_id ? {parent_id: pending.parent_id} : {}),
-      created: nowIso(),
-      updated: nowIso(),
-    };
-    state.annotations.push(ann);
-    if (commentsContent) redrawAnnotations();
-    else applyOne(state.reader, ann);
+      created: nowIso(), updated: nowIso(),
+    }));
+    if (!added.length) { hideMenu(); return; }
+    state.annotations.push(...added);
+    redrawAnnotations();
     hideMenu();
     window.getSelection()?.removeAllRanges();
     try {
       await persist();
     } catch (err) {
       if (err.obsolete) return;
-      state.annotations = state.annotations.filter((a) => a.id !== ann.id);
-      unwrapId(state.reader, ann.id);
+      state.annotations = state.annotations.filter(a => !added.some(item => item.id === a.id));
+      for (const ann of added) unwrapId(state.reader, ann.id);
       window.alert(err.message || "No se pudo guardar el resaltado.");
     }
   }
@@ -1470,7 +1488,8 @@
     if (!pending || !state.reader) return;
     const text = buildTextMap(state.reader).text;
     const previous = state.annotations;
-    state.annotations = window.AnnotationModel.subtract(text, previous, pending.start, pending.end, uid, nowIso());
+    state.annotations = (pending.highlightSegments || [pending]).reduce((items, part) =>
+      window.AnnotationModel.subtract(text, items, part.start, part.end, uid, nowIso()), previous);
     try {
       await persist();
       redrawAnnotations();
@@ -1511,12 +1530,17 @@
       concept_map:state.draftMap, media:state.draftMedia || [],
       ...(parentId ? {parent_id: parentId} : {}),
     };
+    const localCommentEdit=Boolean(existing&&commentsContent&&!isNestedComment(ann)&&
+      existing.order===ann.order&&Boolean(existing.pinned)===Boolean(ann.pinned)&&
+      JSON.stringify(existing.tags||[])===JSON.stringify(ann.tags||[])&&
+      (!commentsFilter||(ann.tags||[]).includes(commentsFilter)));
     state.annotations = previous.filter(a=>a.id!==ann.id).map(a=>ann.pinned && a.type === "comment" ? {...a,pinned:false}:a).concat(ann);
     if (els.saveBtn) { els.saveBtn.disabled = true; els.saveBtn.textContent="Guardando…"; }
     try {
       await persist();
       if (commentsContent) {
         if (isNestedComment(ann)) redrawAnnotations();
+        else if(localCommentEdit&&updateVisibleComment(ann))commentsEntries=commentsEntries.map(entry=>entry.ann.id===ann.id?{...entry,ann}:entry);
         else refreshCommentsSummary();
       } else {
         redrawAnnotations();
@@ -1680,6 +1704,27 @@
   let commentsFilter = "";
   const commentsPositions = new Map();
 
+  function fillCommentSegment(segment, ann, index) {
+    const body=segment.querySelector(":scope > div") || document.createElement("div");
+    renderNote(body,ann);
+    const contentTitle=body.firstElementChild?.textContent?.trim() || body.textContent?.trim();
+    const heading=segment.querySelector(":scope > .comments-summary-heading") || document.createElement("h2");
+    heading.textContent=ann.title?.trim() || contentTitle || `Comentario ${index+1}`;
+    if(ann.pinned)heading.textContent=`Apertura · ${heading.textContent}`;
+    heading.dataset.outlineLabel=heading.textContent;heading.className="comments-summary-heading";heading.tabIndex=0;
+    heading.setAttribute("aria-label",`${heading.textContent}. Texto comentado: ${ann.quote}`);
+    const quote=document.createElement("span");quote.className="comments-summary-quote";quote.dataset.readerUi="comment-quote";quote.setAttribute("role","tooltip");quote.textContent=ann.quote;heading.append(quote);
+    if(!heading.parentNode)segment.append(heading,body);
+    applyAll(body,state.annotations.filter(item=>item.parent_id===ann.id));
+  }
+
+  function updateVisibleComment(ann) {
+    const segment=[...state.reader.querySelectorAll(".comments-summary-segment")].find(node=>node.dataset.annId===ann.id);
+    if(!segment)return false;
+    fillCommentSegment(segment,ann,[...state.reader.querySelectorAll(".comments-summary-segment")].indexOf(segment));
+    return true;
+  }
+
   function commentsPositionKey() {
     return `uba-comments-scroll:${JSON.stringify([state.repoId, state.path])}`;
   }
@@ -1795,14 +1840,7 @@
         const heading=document.createElement("h2"); heading.textContent="Ubicación pendiente"; summary.append(heading); pendingHeading=true;
       }
       const segment=document.createElement("section"); segment.className="comments-summary-segment"; segment.dataset.annId=ann.id;
-      const heading=document.createElement("h2"); heading.textContent=ann.title || `Comentario ${index+1}`;
-      if (ann.pinned) heading.textContent = `Apertura · ${heading.textContent}`;
-      heading.className="comments-summary-heading"; heading.tabIndex=0;
-      heading.setAttribute("aria-label", `${heading.textContent}. Texto comentado: ${ann.quote}`);
-      const quote=document.createElement("span"); quote.className="comments-summary-quote"; quote.dataset.readerUi="comment-quote"; quote.setAttribute("role","tooltip"); quote.textContent=ann.quote;
-      heading.append(quote);
-      const body=document.createElement("div"); renderNote(body, ann);
-      segment.append(heading,body); summary.append(segment);
+      fillCommentSegment(segment,ann,index);summary.append(segment);
     });
     if (!visible.length) {
       const empty=document.createElement("p"); empty.textContent="No hay comentarios para esta vista. Presioná 8 para volver al texto."; summary.append(empty);
@@ -1933,6 +1971,7 @@
     if (els.generateMenu) {
       els.generateMenu.addEventListener("mousedown", (ev) => ev.preventDefault());
     }
+    if (els.addMenu) els.addMenu.addEventListener("mousedown",ev=>ev.preventDefault());
     if (els.highlightBtn) els.highlightBtn.addEventListener("click", () => addHighlight());
     if (els.explainBtn) {
       els.explainBtn.addEventListener("click", () => {
@@ -1954,6 +1993,16 @@
         else showGenerateMenu();
       });
     }
+    if(els.addBtn)els.addBtn.addEventListener('click',ev=>{
+      ev.preventDefault();ev.stopPropagation();
+      if(!state.pending)return;
+      if(!els.addMenu.hidden)hideAddMenu();else{hideGenerateMenu();showAddMenu();}
+    });
+    if(els.addAuthor)els.addAuthor.addEventListener('click',()=>{
+      if(!state.pending)return;
+      const selection=state.pending.quote,context={repo:state.repoId,path:state.path};
+      hideMenu();window.AuthorsUI?.add(selection,context);
+    });
     if (els.generateClose) els.generateClose.addEventListener("click", () => closeGenerateOverlay());
     if (els.generateCloseBtn) els.generateCloseBtn.addEventListener("click", () => closeGenerateOverlay());
     if (els.generateCopy) els.generateCopy.addEventListener("click", () => copyGenerated());
@@ -2146,7 +2195,10 @@
     document.addEventListener("mouseup", onMouseUp);
     document.addEventListener("keyup", onKeyUp);
     document.addEventListener("mousedown", (ev) => {
-      if (!isUi(ev.target)) { hideMenu(); hideHover(); }
+      if (!isUi(ev.target)) {
+        hideMenu(); hideHover();
+        if (!commentsContent && state.reader?.contains(ev.target)) window.ViewerFootnotes?.begin(state.reader,ev.target);
+      }
     });
     document.addEventListener("keydown", (ev) => {
       const target = ev.target;

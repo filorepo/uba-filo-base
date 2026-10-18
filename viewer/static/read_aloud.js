@@ -72,8 +72,68 @@
     s.highlight = null;
   }
 
+  function expectedAtTarget(s, target) {
+    refreshDocument(s);
+    const block=target.block, candidates=[];
+    for(let index=0;index<s.domWords.length;index++){
+      const word=s.domWords[index],range=word.range;
+      if(!range)continue;
+      const wordBlock=range.start.parentElement?.closest(blockSelector);
+      if(wordBlock!==block)continue;
+      let distance=Math.abs(index-(target.fallbackIndex||index));
+      if(range.start===target.node&&range.end===target.node){
+        if(target.offset>=range.from&&target.offset<=range.to)distance=0;
+        else distance=Math.min(Math.abs(target.offset-range.from),Math.abs(target.offset-range.to));
+      }
+      candidates.push({index,distance});
+    }
+    candidates.sort((a,b)=>a.distance-b.distance||a.index-b.index);
+    for(const candidate of candidates){
+      const expected=s.domMap.indexOf(candidate.index);
+      if(expected>=0)return expected;
+    }
+    return -1;
+  }
+
+  function rangeAtTarget(s,target){
+    const expected=expectedAtTarget(s,target),domIndex=expected>=0?s.domMap[expected]:-1,word=s.domWords[domIndex],r=word?.range;
+    if(!r)return null;
+    const range=document.createRange();range.setStart(r.start,r.from);range.setEnd(r.end,r.to);
+    return {expected,range};
+  }
+
+  function clearDragTarget(){
+    if(window.CSS?.highlights)CSS.highlights.delete('read-aloud-seek-target');
+    document.querySelectorAll('.read-aloud-drag-outline').forEach(node=>node.remove());
+  }
+
+  function showDragTarget(range){
+    clearDragTarget();
+    if(window.CSS?.highlights&&window.Highlight)CSS.highlights.set('read-aloud-seek-target',new Highlight(range));
+    for(const rect of range.getClientRects()){
+      const outline=document.createElement('span');outline.className='read-aloud-drag-outline';outline.setAttribute('aria-hidden','true');
+      Object.assign(outline.style,{left:`${rect.left-3}px`,top:`${rect.top-2}px`,width:`${rect.width+6}px`,height:`${rect.height+4}px`});document.body.append(outline);
+    }
+  }
+
+  function partForExpected(s, expected) {
+    for(let part=0;part<s.wordStarts.length;part++)if(expected<s.wordStarts[part]+s.partWords[part].length)return part;
+    return Math.max(0,s.wordStarts.length-1);
+  }
+
+  function offsetForExpected(timing, expected) {
+    const exact=timing.find(word=>word.expected===expected);
+    if(exact)return exact.start;
+    const next=timing.find(word=>word.expected>expected);
+    if(next)return next.start;
+    const previous=[...timing].reverse().find(word=>word.expected>=0);
+    return previous?.start||0;
+  }
+
   function clearHighlight() {
     if (window.CSS?.highlights) CSS.highlights.delete("read-aloud-word");
+    clearDragTarget();
+    document.body.classList.remove('read-aloud-word-hover');
     document.querySelectorAll(".read-aloud-current-block").forEach(e => e.classList.remove("read-aloud-current-block"));
   }
 
@@ -261,12 +321,12 @@
     if (audio) { audio.pause(); audio.removeAttribute("src"); audio.load(); }
   }
 
-  async function loadPart(s, part, offset = 0) {
+  async function loadPart(s, part, offset = 0, expectedTarget = -1) {
     const operation = ++s.operation;
     emitPosition(s);
     detachAudio(s); clearHighlight();
     s.part = part; s.loading = true;
-    s.practiceEligible = offset === 0;
+    s.practiceEligible = offset === 0 && expectedTarget < 0;
     status("Preparando audio…"); sync();
     const current = () => session === s && s.operation === operation;
     try {
@@ -297,6 +357,7 @@
       audio.playbackRate = playbackRate;
       s.durations[part] = audio.duration;
       s.timing = data.timing; s.highlight = null;
+      if(expectedTarget>=0)offset=offsetForExpected(s.timing,expectedTarget);
       s.recallEdges = window.AudioRecall.edges(s.paragraphs || [], s.timing, part,
         s.wordStarts[part] + s.partWords[part].length - 1, audio.duration);
       s.recallWindow?.enter(part, offset);
@@ -419,8 +480,10 @@
       }
       s.durations = manifest.durations || [];
       refreshDocument(s);
-      const saved=savedPosition(s);
-      await loadPart(s, saved?.part||0, saved?.offset||0);
+      const expectedTarget=options.target?expectedAtTarget(s,options.target):-1;
+      if(options.target&&expectedTarget<0)throw new Error("Ese punto no forma parte de la narración disponible.");
+      const saved=expectedTarget<0?savedPosition(s):null;
+      await loadPart(s, expectedTarget>=0?partForExpected(s,expectedTarget):(saved?.part||0), saved?.offset||0, expectedTarget);
     } catch (error) {
       if (session !== s || error.name === "AbortError") return;
       stop(); status(error.message, true);
@@ -450,6 +513,32 @@
       s.pendingTarget = seconds; await loadPart(s, target.part, target.offset);
       if (session === s) { resetRecall(s, target.offset); recallTick(s); }
     }
+  }
+
+  async function startFromTarget(target) {
+    if(!context||context.disabledReason)return;
+    if(!session){await start({target});return;}
+    const s=session,expected=expectedAtTarget(s,target);
+    if(expected<0){status("Ese punto no forma parte de la narración disponible.",true);return;}
+    cancelRecall(s);s.practiceHold=null;s.intent=true;s.follow=true;
+    const part=partForExpected(s,expected);
+    if(part===s.part&&s.timing&&s.audio?.readyState>=1&&!s.loading){
+      const offset=offsetForExpected(s.timing,expected);
+      s.audio.currentTime=Math.min(s.audio.duration,offset);resetRecall(s,offset);s.highlight=null;track(s,true);sync();
+      if(s.audio.paused&&s.audio.currentTime<s.audio.duration)try{await s.audio.play();}catch(error){if(session===s)status(error.message,true);}
+    }else await loadPart(s,part,0,expected);
+  }
+
+  function clickTarget(event) {
+    const element=event.target instanceof Element?event.target:null;
+    const reader=element?.closest('.reader');
+    if(!reader||reader!==viewport.querySelector('.reader')||element.closest('a,button,input,textarea,select,[contenteditable="true"],[data-reader-ui]:not([data-reader-ui="comments"]),[data-concept-ui]'))return null;
+    const block=element.closest(blockSelector);if(!block)return null;
+    const caret=document.caretPositionFromPoint?.(event.clientX,event.clientY);
+    if(caret?.offsetNode&&block.contains(caret.offsetNode))return {node:caret.offsetNode,offset:caret.offset,block};
+    const range=document.caretRangeFromPoint?.(event.clientX,event.clientY);
+    if(range?.startContainer&&block.contains(range.startContainer))return {node:range.startContainer,offset:range.startOffset,block};
+    return {node:block.firstChild,offset:0,block};
   }
 
   async function playback() {
@@ -644,7 +733,7 @@
         audio_path:session.context.path, audio_part:session.practiceHold.part, audio_generation_id:session.manifest.generation_id});
     });
     get('versions').addEventListener('click',async()=>{const s=session;if(!s?.manifest)return;const playing=s.audio&&!s.audio.paused;s.audio?.pause();sync();try{const choice=await window.AudioSettings.resolveSelection(s.context,s.abort.signal,true);if(session!==s)return;if(!choice){if(playing&&s.audio)await s.audio.play();sync();return;}stop();await start({choice});}catch(error){if(session===s){status(error.message,true);if(playing&&s.audio)await s.audio.play();sync();}}});
-    ui.toggle.addEventListener("click", start);
+    ui.toggle.addEventListener("click", () => start());
     ui.playback.addEventListener("click", playback);
     ui.stop.addEventListener("click", () => stop());
     ui.back.addEventListener("click", () => session && seek(position(session) - 30));
@@ -662,6 +751,46 @@
       if (event.target === viewport && bounds.width > viewport.clientWidth &&
           event.clientX >= bounds.left + viewport.clientWidth) manualScroll();
     });
+    viewport.addEventListener('pointerdown',event=>{
+      if(event.shiftKey&&event.button===0&&clickTarget(event)){event.preventDefault();event.stopPropagation();}
+    },true);
+    viewport.addEventListener('pointermove',event=>{
+      if(document.body.classList.contains('read-aloud-word-dragging'))return;
+      const s=session,target=s?.highlight?clickTarget(event):null,located=target&&s?rangeAtTarget(s,target):null;
+      const highlightIndex=s?.highlight?s.domWords.indexOf(s.highlight):-1,highlightExpected=highlightIndex>=0?s.domMap.indexOf(highlightIndex):-1;
+      document.body.classList.toggle('read-aloud-word-hover',Boolean(located&&located.expected===highlightExpected));
+    },true);
+    viewport.addEventListener('pointerleave',()=>{if(!document.body.classList.contains('read-aloud-word-dragging'))document.body.classList.remove('read-aloud-word-hover');});
+    viewport.addEventListener('pointerdown',event=>{
+      if(event.button!==0||event.shiftKey||window.ViewerDialogs?.active()||!session?.highlight)return;
+      const startTarget=clickTarget(event);if(!startTarget)return;
+      const start=rangeAtTarget(session,startTarget),highlightIndex=session.domWords.indexOf(session.highlight),highlightExpected=session.domMap.indexOf(highlightIndex);
+      if(!start||start.expected!==highlightExpected)return;
+      event.preventDefault();event.stopPropagation();window.getSelection()?.removeAllRanges();
+      const pointerId=event.pointerId,s=session;let destination=startTarget,moved=false;
+      document.body.classList.add('read-aloud-word-dragging');
+      const move=moveEvent=>{
+        if(moveEvent.pointerId!==pointerId||session!==s)return;
+        const target=clickTarget(moveEvent);if(!target)return;
+        const located=rangeAtTarget(s,target);if(!located)return;
+        moved=moved||Math.hypot(moveEvent.clientX-event.clientX,moveEvent.clientY-event.clientY)>4;destination=target;
+        showDragTarget(located.range);
+      };
+      const finish=finishEvent=>{
+        if(finishEvent.pointerId!==pointerId)return;
+        viewport.removeEventListener('pointermove',move,true);viewport.removeEventListener('pointerup',finish,true);viewport.removeEventListener('pointercancel',cancel,true);
+        document.body.classList.remove('read-aloud-word-dragging','read-aloud-word-hover');clearDragTarget();
+        if(moved&&session===s)void startFromTarget(destination);
+      };
+      const cancel=cancelEvent=>{moved=false;finish(cancelEvent);};
+      viewport.addEventListener('pointermove',move,true);viewport.addEventListener('pointerup',finish,true);viewport.addEventListener('pointercancel',cancel,true);
+    },true);
+    viewport.addEventListener('click',event=>{
+      if(!event.shiftKey||event.button!==0||window.ViewerDialogs?.active())return;
+      const target=clickTarget(event);if(!target)return;
+      event.preventDefault();event.stopPropagation();window.getSelection()?.removeAllRanges();
+      void startFromTarget(target);
+    },true);
     document.addEventListener("keydown", event => {
       if (event.code === 'ShiftRight') rightShift = true;
       if (!event.shiftKey) rightShift = false;

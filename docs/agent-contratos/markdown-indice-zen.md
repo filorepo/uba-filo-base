@@ -23,3 +23,11 @@ Contenido…
 - Mantener una jerarquía coherente. No usar negritas, texto en mayúsculas, encabezados de tabla, numeración suelta ni títulos dentro de un bloque de código como sustitutos de `#` a `####`.
 - En OCR o transcripciones fieles, conservar el texto fuente. Se pueden añadir encabezados editoriales descriptivos para separar tramos sin atribuirlos al original. Si hay un único fragmento breve, basta un título real; no inventar divisiones vacías.
 - Antes de entregar o guardar, comprobar en el Markdown final que los encabezados se renderizan como tales y que el índice Zen no quedará vacío. Las instrucciones del prompt también deben referirse al **archivo producido**, no solo tener encabezados en el prompt mismo.
+
+## Prosa continua y palabras partidas: obligatorio
+
+En todo Markdown generado o regenerado, cada párrafo de prosa debe ocupar una sola línea física. Separar párrafos reales con una línea vacía; no copiar los cortes de renglón del PDF ni forzarlos con espacios finales o `<br>`. Reunir palabras partidas por maquetación (`pala-` al final de un renglón más `bra` al siguiente → `palabra`), cotejando casos dudosos y cortes entre páginas. Conservar guiones propios de compuestos como `teórico-práctico`, signos de diálogo, rangos y negativos.
+
+Mantener los saltos estructurales de títulos, listas, tablas, versos, citas cuya disposición sea significativa, código, fórmulas y metadatos. No aplanar el documento ni mezclar párrafos. El contrato se aplica tanto a generación directa por agentes como a `sk ocr`, `sk summary` y `sk transcribe`; no exige reformatear fuentes existentes sin pedido.
+
+Para llamadas a notas y delimitación de sus cuerpos completos, aplicar obligatoriamente el [contrato de notas al pie](notas-al-pie.md).

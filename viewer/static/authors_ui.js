@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   let editorCard=null, editorEpoch=0, popupId=null, popupEpoch=0, hideTimer=null, returnAuthorId=null, authorListHash=null, listHistoryState=null;
+  let addContext=null,addEpoch=0,addTimer=0;
   const cards=new Map(),cardEpochs=new Map(),catalogEpochs=new WeakMap();
   const get=id=>document.getElementById(id);
   async function api(url,options){const response=await fetch(url,options),data=await response.json();if(!response.ok){const error=new Error(data.error||'No se pudo cargar la ficha');error.status=response.status;throw error;}return data;}
@@ -36,6 +37,32 @@
       if(error.status===409){const reload=document.createElement('button');reload.type='button';reload.textContent='Cargar versión actual para comparar';reload.addEventListener('click',async()=>{reload.disabled=true;try {const latest=await card(previous.id,true);if(epoch!==editorEpoch)return;editorCard=latest;const text=document.createElement('pre');text.textContent=latest.body_md;target.replaceChildren(document.createTextNode('Revisá la versión guardada. Tu borrador sigue en el editor.'),text);}catch(e){target.append(document.createTextNode(e.message));reload.disabled=false;}});target.append(reload);}
     }finally{if(epoch===editorEpoch){button.disabled=false;button.textContent='Guardar para todas las apariciones';['author-name','author-aliases','author-body','author-reviewed'].forEach(id=>get(id).disabled=false);}}
   }
+  function closeAdd(){addEpoch++;clearTimeout(addTimer);addContext=null;get('author-add-overlay').hidden=true;get('author-add-results').replaceChildren();get('author-add-status').textContent='';}
+  async function searchAdd(){
+    const input=get('author-add-query'),results=get('author-add-results'),status=get('author-add-status'),query=input.value.trim(),epoch=++addEpoch;
+    results.replaceChildren();if(query.length<3){status.textContent='Escribí al menos tres caracteres.';return;}
+    status.textContent='Buscando nombres normalizados…';
+    try{
+      const data=await api('/api/author-suggestions?q='+encodeURIComponent(query));if(epoch!==addEpoch)return;
+      status.textContent=data.items.length?'Elegí la persona correcta.':'No se encontraron coincidencias para ese nombre.';
+      data.items.forEach(item=>{
+        const button=document.createElement('button');button.type='button';button.className='author-add-option';button.setAttribute('role','option');
+        const name=document.createElement('strong');name.textContent=item.name;button.append(name);
+        button.addEventListener('click',async()=>{
+          button.disabled=true;status.textContent=item.existing_id?'Abriendo la ficha existente…':'Creando borrador normalizado…';
+          try{
+            if(item.existing_id){closeAdd();await edit(item.existing_id);return;}
+            const value=await api('/api/author-create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qid:item.qid,...(addContext||{})})});
+            const id=value.id;cards.set(id,value);closeAdd();changed(id);channel?.postMessage({id});await edit(id);
+          }catch(error){button.disabled=false;status.textContent=error.message;}
+        });results.append(button);
+      });
+    }catch(error){if(epoch===addEpoch)status.textContent=error.message;}
+  }
+  function add(initial='',context=null){
+    closePopup();addContext=context;const overlay=get('author-add-overlay'),input=get('author-add-query');overlay.hidden=false;input.value=String(initial||'').trim();get('author-add-results').replaceChildren();get('author-add-status').textContent='';input.focus();input.select();
+    if(input.value.length>=3)searchAdd();else get('author-add-status').textContent='Escribí al menos tres caracteres.';
+  }
   const catalogControllers=new WeakMap();
   async function catalog(target){
     catalogControllers.get(target)?.abort();
@@ -47,8 +74,8 @@
     const rows=index.items, normalize=value=>window.AuthorModel.normalize(value||'').text;
     const banner=row=>`/author_banners/${row.id}.png`;
     const make=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
-    const header=make('div','authors-header'),search=make('input','authors-search');
-    search.type='search';search.placeholder='Buscar autor';search.setAttribute('aria-label','Buscar autor');header.append(search);
+    const header=make('div','authors-header'),search=make('input','authors-search'),addButton=make('button','author-add-button','Agregar autor');
+    search.type='search';search.placeholder='Buscar autor';search.setAttribute('aria-label','Buscar autor');addButton.type='button';addButton.onclick=()=>add();header.append(search,addButton);
     const listView=make('section','authors-list-view'),list=make('div','authors-list');
     listView.append(header,list);
     const stage=make('div','authors-stage'),carousel=make('div','authors-carousel'),detail=make('article','author-profile');
@@ -113,7 +140,9 @@
     get('author-popup-close').addEventListener('click',closePopup);get('author-popup-edit').addEventListener('click',()=>{if(popupId)edit(popupId);});
     get('author-overlay').addEventListener('click',event=>{if(event.target===get('author-overlay'))closeEditor();});
     get('author-body').addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();save();}});
-    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!window.ViewerDialogs?.active())closePopup();});
+    get('author-add-close').addEventListener('click',closeAdd);get('author-add-overlay').addEventListener('click',event=>{if(event.target===get('author-add-overlay'))closeAdd();});
+    get('author-add-query').addEventListener('input',()=>{clearTimeout(addTimer);addTimer=setTimeout(searchAdd,250);});
+    document.addEventListener('keydown',event=>{if(event.key!=='Escape'||window.ViewerDialogs?.active())return;if(!get('author-add-overlay').hidden){event.preventDefault();closeAdd();return;}closePopup();});
     get('author-popup').addEventListener('mouseleave',()=>{hideTimer=setTimeout(()=>{if(!get('author-popup').matches(':hover,:focus-within'))closePopup();},180);});
     get('author-popup').addEventListener('mouseenter',()=>clearTimeout(hideTimer));
     get('author-popup-body').addEventListener('wheel',event=>event.stopPropagation(),{passive:true});
@@ -145,5 +174,5 @@
   document.addEventListener('viewer:annotations-ready',e=>{if(referenceContext?.reader===e.detail.reader)referenceReady=true;});
   function follow(reader){if(!pending||!referenceReady||referenceContext?.reader!==reader)return;const ref=pending;if(ref.repo!==referenceContext.repoId||ref.path!==referenceContext.path){pending=null;return;}requestAnimationFrame(()=>requestAnimationFrame(()=>{if(pending!==ref||!reader.isConnected)return;const target=[...reader.querySelectorAll('.syn-author')].find(n=>n.dataset.authorId===ref.id);if(target){target.scrollIntoView({block:'center'});target.tabIndex=-1;target.focus({preventScroll:true});}else{const p=document.createElement('p');p.dataset.readerUi='author-reference';p.textContent='La aparición puede haber cambiado o no ser visible en esta versión; buscá el autor en el documento.';reader.prepend(p);}pending=null;}));}
   window.CarreraReference={open:(repo,path,id)=>{pending={repo,path,id};returnAuthorId=id;referenceReady=false;},follow};
-  window.AuthorsUI={card,edit,catalog,openPopup,closePopup};
+  window.AuthorsUI={card,edit,catalog,openPopup,closePopup,add};
 })();

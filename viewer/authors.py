@@ -4,6 +4,8 @@ import hashlib
 import json
 import re
 import unicodedata
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -12,9 +14,118 @@ from media import safe_url
 
 ID_RE=re.compile(r'^[a-z][a-z0-9-]{0,63}$')
 ABSENT=hashlib.sha256(b'author:absent').hexdigest()
+WIKIDATA_API='https://www.wikidata.org/w/api.php'
+HONORIFICS=('st.','st','saint','san','santo','santa')
 
 def normalized(text):
     return ''.join(c for c in unicodedata.normalize('NFD',text.casefold()) if not unicodedata.combining(c))
+
+
+def matching_aliases(values):
+    """Expand safe written variants while preserving explicit canonical aliases."""
+    expanded=[]
+    for raw in values:
+        value=' '.join(str(raw).strip().split())
+        if not value:continue
+        expanded.append(value)
+        plain=normalized(value)
+        stripped=re.sub(r'^(?:st\.?|saint|san|santo|santa)\s+','',plain,flags=re.I)
+        if stripped!=plain:
+            expanded.append(stripped)
+            expanded.extend(prefix+' '+stripped for prefix in HONORIFICS)
+    return list(dict.fromkeys(expanded))
+
+
+def _wikidata(params,opener=urllib.request.urlopen):
+    query=urllib.parse.urlencode({**params,'format':'json','formatversion':2})
+    request=urllib.request.Request(WIKIDATA_API+'?'+query,headers={'User-Agent':'uba-filo-viewer/1.0 (local author catalog)'})
+    try:
+        with opener(request,timeout=12) as response:return json.load(response)
+    except Exception as exc:
+        raise RuntimeError('No se pudo consultar Wikidata') from exc
+
+
+@lru_cache(maxsize=4)
+def _name_index(filename,mtime_ns):
+    data=json.loads(Path(filename).read_text(encoding='utf-8'))
+    if data.get('version')!=1 or not isinstance(data.get('items'),list):raise ValueError('Índice local de autores inválido')
+    return data['items']
+
+
+def search_candidates(root,query,opener=None):
+    if not isinstance(query,str) or not 3<=len(query.strip())<=80:raise ValueError('Escribí al menos tres caracteres')
+    query=query.strip();prefix=normalized(query);existing=catalog(root)['items'];owners={normalized(alias):row for row in existing for alias in [row['name'],*row['aliases']]}
+    items=[];seen=set()
+    def rank(name,aliases):
+        values=[normalized(name),*(normalized(value) for value in aliases)]
+        if values[0]==prefix:return (0,len(values[0]))
+        if any(word.startswith(prefix) for word in values[0].split()):return (1,len(values[0]))
+        if values[0].startswith(prefix):return (2,len(values[0]))
+        if prefix in values[1:]:return (3,min((len(value) for value in values[1:] if value==prefix),default=999))
+        if any(word.startswith(prefix) for value in values[1:] for word in value.split()):return (4,min(map(len,values[1:]),default=999))
+        return (5,min(map(len,values[1:]),default=999))
+    for row in existing:
+        if not any(normalized(value).startswith(prefix) for value in [row['name'],*row['aliases']]):continue
+        full=get(root,row['id']);qid=(full.get('wikidata') or {}).get('qid')
+        items.append({'qid':qid,'name':row['name'],'description':'Ficha existente en el catálogo','aliases':row['aliases'][:8],'existing_id':row['id'],'_rank':rank(row['name'],row['aliases'])});seen.add(qid or row['id'])
+    index_path=root/'carrera/author_names.json'
+    if not index_path.is_file():raise ValueError('Falta el índice local de nombres de autores')
+    for row in _name_index(str(index_path),index_path.stat().st_mtime_ns):
+        label=str(row.get('name') or '').strip();aliases=[str(a).strip() for a in row.get('aliases',[]) if str(a).strip()]
+        if not label or not any(normalized(value).startswith(prefix) for value in [label,*aliases]):continue
+        owner=next((owners.get(normalized(value)) for value in [label,*aliases] if owners.get(normalized(value))),None)
+        key=(owner or {}).get('id') or row.get('qid')
+        if key in seen:continue
+        items.append({'qid':row.get('qid'),'name':label,'description':'Índice local de Stanford Encyclopedia of Philosophy','aliases':aliases[:8],
+          'existing_id':owner['id'] if owner else None,'_rank':rank(label,aliases)})
+        seen.add(key)
+    items.sort(key=lambda item:(item['_rank'],normalized(item['name'])))
+    return {'query':query,'items':[{key:value for key,value in item.items() if key!='_rank'} for item in items[:10]],'source':'Stanford Encyclopedia of Philosophy'}
+
+
+def _slug(value):
+    value=re.sub(r'[^a-z0-9]+','-',normalized(value)).strip('-')
+    return (value or 'autor')[:64].rstrip('-')
+
+
+def create_from_wikidata(root,qid,repo=None,path=None,opener=urllib.request.urlopen):
+    if not isinstance(qid,str) or not re.fullmatch(r'Q[1-9]\d*',qid):raise ValueError('Identificador Wikidata inválido')
+    data=_wikidata({'action':'wbgetentities','ids':qid,'props':'labels|aliases|descriptions|sitelinks','languages':'es|en','languagefallback':1},opener)
+    entity=(data.get('entities') or {}).get(qid) or {}
+    def term(group,language):return str(((entity.get(group) or {}).get(language) or {}).get('value') or '').strip()
+    name=term('labels','es') or term('labels','en')
+    if not name:raise ValueError('Wikidata no devolvió un nombre utilizable')
+    existing=catalog(root)['items']
+    for row in existing:
+        try:
+            full=get(root,row['id'])
+        except (OSError,ValueError):continue
+        if (full.get('wikidata') or {}).get('qid')==qid or normalized(name) in {normalized(v) for v in [row['name'],*row['aliases']]}:
+            return {**full,'created':False}
+    aliases=[]
+    for language in ('es','en'):
+        label=term('labels',language)
+        if label:aliases.append(label)
+        aliases.extend(str(item.get('value') or '').strip() for item in (entity.get('aliases') or {}).get(language,[]) if item.get('value'))
+    aliases=[value for value in dict.fromkeys(aliases) if value]
+    description=term('descriptions','es') or term('descriptions','en') or 'Autor registrado en Wikidata.'
+    ident=_slug(name);base=ident;suffix=2
+    occupied={row['id'] for row in existing}
+    while ident in occupied:ident=(base[:60]+'-'+str(suffix));suffix+=1
+    wikidata_url='https://www.wikidata.org/wiki/'+qid
+    sources=[{'kind':'url','ref':wikidata_url,'label':f'Wikidata · {qid}'}]
+    sitelinks=entity.get('sitelinks') or {};wiki=sitelinks.get('eswiki') or sitelinks.get('enwiki')
+    if wiki and wiki.get('title'):
+        language='es' if 'eswiki' in sitelinks else 'en'
+        sources.append({'kind':'url','ref':f'https://{language}.wikipedia.org/wiki/'+urllib.parse.quote(wiki['title'].replace(' ','_')),'label':f'Wikipedia ({language}) · {wiki["title"]}'})
+    if repo and path:sources.append({'kind':'local','repo':repo,'path':path,'label':'Mención local desde la que se creó la ficha'})
+    body_md=(f'## {name}\n\n{description[:1].upper()+description[1:].rstrip(".")}.'
+      f'\n\n### Identidad\n\n- **Nombre canónico:** {name}\n- **Wikidata:** [{qid}]({wikidata_url})'
+      '\n\n### Contexto y alcance\n\nFicha inicial creada desde una identidad normalizada. Revisar y ampliar la biografía, las obras, el pensamiento, la recepción y las cautelas históricas antes de marcarla como revisada.\n')
+    card={'version':1,'id':ident,'name':name,'aliases':aliases[:20] or [name],'body_md':body_md,'sources':sources,
+      'review_status':'draft','editorial_note':'Borrador inicial creado desde Wikidata; requiere revisión académica y editorial.',
+      'wikidata':{'qid':qid,'url':wikidata_url,'description':description}}
+    return {**save(root,ident,card,ABSENT),'created':True}
 
 
 def path_for(root, ident):
@@ -110,7 +221,7 @@ def _file_hits(filename,mtime,size,aliases):
     indexed=_indexed_file(filename,mtime,size)
     if indexed is None:return None
     text,source_hash,title=indexed
-    keys=tuple(dict.fromkeys(normalized(a) for a in aliases))
+    keys=tuple(dict.fromkeys(normalized(a) for a in matching_aliases(aliases)))
     if not any(key in text for key in keys):
         return {'count':0,'source_hash':source_hash,'title':title}
     pattern='|'.join(re.escape(key) for key in sorted(keys,key=len,reverse=True))

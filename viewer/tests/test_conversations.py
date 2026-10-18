@@ -110,6 +110,11 @@ class ConversationTests(unittest.TestCase):
         self.assertFalse(body['store'])
         self.assertEqual([row['role'] for row in body['input']], ['user', 'assistant', 'user'])
         self.assertIn('Pasaje real', body['instructions'])
+        self.assertIn('forma autocontenida', body['instructions'])
+        self.assertIn('comentario independiente', body['instructions'])
+        self.assertIn('No uses saludos, elogios, confirmaciones ni muletillas', body['instructions'])
+        self.assertIn('No termines ofreciendo continuar', body['instructions'])
+        self.assertIn('Temas relacionados', body['instructions'])
         self.assertNotIn('fixture-key', request.data.decode())
 
 
