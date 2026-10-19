@@ -39,6 +39,7 @@
     { icon: "book-stack", label: "BIBLIOGRAFIA", path: "__biblioteca__", repos: "materia" },
     { icon: "folder", label: "ADMINISTRACION", path: "administracion", repos: "materia" },
     { icon: "graduation-cap", label: "AUTORES", path: "__autores__", repos:"base" },
+    { icon: "network", label: "ORBE", path: "__orbe__", repos: "base" },
   ];
   const SHORTCUT_ORDER_KEY = "uba-viewer-sidebar-order:v1";
 
@@ -370,6 +371,7 @@
       path === "__home__" ||
       path === "__todo__" ||
       path === "__estado__" ||
+      path === "__orbe__" ||
       path === "__progress__" ||
       path === "__evaluar__" ||
       path === "__recursos__" ||
@@ -584,7 +586,7 @@
     const repo = state.repos.find((r) => r.id === repoId);
     const meta = repoMeta(repoId);
     const label = repo ? `${repo.label}` : repoId;
-    const screenTitles = {__autores__:"AUTORES",__home__: "HOME", __estado__: "ESTADO", __todo__: "TODO", __progress__: "PROGRESO", __evaluar__: "EVALUAR", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TRABAJOS PRÁCTICOS", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
+    const screenTitles = {__orbe__: "ORBE", __autores__:"AUTORES",__home__: "HOME", __estado__: "ESTADO", __todo__: "TODO", __progress__: "PROGRESO", __evaluar__: "EVALUAR", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TRABAJOS PRÁCTICOS", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
     const title = screenTitles[path] || (path?.startsWith("__biblioteca__/") ? (repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA") : null) || (path?.startsWith("__examenes__/") ? "EXÁMENES" : null) || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
     document.title = path === '__autores__' ? 'Autores' : `${title} · ${repo?.label || "UBA Filo"}`;
     els.crumb.title = path ? `${label} · ${path}` : label;
@@ -1095,6 +1097,7 @@
   }
 
   function notifyMdLeave() {
+    window.OrbeUI?.dispose();
     window.HomeLayout?.disconnect();
     state.mdContext = null;
     document.getElementById("mark-open").disabled = true;
@@ -3055,6 +3058,25 @@
     els.viewport.replaceChildren(wrap);
   }
 
+  function openOrbe(repoId, historyMode = "push") {
+    if (repoId !== "base") return openHome(repoId, historyMode);
+    rememberMdPos();
+    ++state.fileGen;
+    state.repoId = repoId;
+    state.path = "__orbe__";
+    setHash(repoId, state.path, historyMode);
+    setCrumb(repoId, state.path);
+    markActive(state.path);
+    resetSidebarWidth();
+    hideOpenEditor();
+    notifyMdLeave();
+    const page = document.createElement("main");
+    els.viewport.replaceChildren(page);
+    els.viewport.scrollTop = 0;
+    window.OrbeUI.mount(page);
+    markShown(repoId, state.path);
+  }
+
   async function openAuthors(repoId, historyMode="push") {
     rememberMdPos();const gen=++state.fileGen;state.repoId=repoId;state.path="__autores__";
     setHash(repoId,state.path,historyMode);setCrumb(repoId,state.path);markActive(state.path);hideOpenEditor();notifyMdLeave();
@@ -3065,6 +3087,7 @@
 
   async function openFile(repoId, path, historyMode = "push") {
     closePrinceGame();
+    if (path === "__orbe__") { openOrbe(repoId, historyMode); return; }
     if(path==='__biblioteca__'||path?.startsWith('__biblioteca__/')) {await openLibrary(repoId,path,historyMode);return;}
     if(path==='__tps__') {await openOrganization(repoId,path,historyMode,(host,valid)=>window.CourseworkUI.tps(host,repoId,valid));return;}
     if(path==='__prompts__') {await openOrganization(repoId,path,historyMode,(host,valid)=>window.PromptConfigUI.mount(host,repoId,valid));return;}
@@ -3548,7 +3571,7 @@
     if (
       id === state.shownRepoId &&
       (path || null) === (state.shownPath || null) &&
-      els.viewport.querySelector(".home, .career-status-page, .progress-page, .todo-page, .tag-pack, .reader, .html-frame, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
+      els.viewport.querySelector(".home, .orbe-page, .career-status-page, .progress-page, .todo-page, .tag-pack, .reader, .html-frame, .pdf-frame, .media-frame, .img-wrap, .cursada-page, .folder-page")
     ) {
       return;
     }

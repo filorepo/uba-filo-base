@@ -56,11 +56,29 @@ def listing(source: Path, root: Path):
         return _read(index)
 
 
-def new_chat(source: Path, root: Path):
+def new_chat(source: Path, root: Path, selection=None):
+    saved_selection = None
+    if selection is not None:
+        if not isinstance(selection, dict) or set(selection) - {"quote", "prefix", "suffix", "parent_id"}:
+            raise ValueError("Selección de chat inválida")
+        quote = selection.get("quote")
+        prefix, suffix = selection.get("prefix", ""), selection.get("suffix", "")
+        parent_id = selection.get("parent_id")
+        if not isinstance(quote, str) or not quote.strip() or len(quote) > 20_000:
+            raise ValueError("Selección de chat inválida")
+        if not isinstance(prefix, str) or len(prefix) > 500 or not isinstance(suffix, str) or len(suffix) > 500:
+            raise ValueError("Contexto de selección inválido")
+        if parent_id is not None and (not isinstance(parent_id, str) or len(parent_id) > 200):
+            raise ValueError("Comentario padre inválido")
+        saved_selection = {"quote": quote, "prefix": prefix, "suffix": suffix}
+        if parent_id:
+            saved_selection["parent_id"] = parent_id
     with _lock:
         _, index = _paths(source, root)
         data = _read(index)
         chat = {"id": str(uuid4()), "title": "Nuevo chat", "messages": []}
+        if saved_selection:
+            chat["selection"] = saved_selection
         data["chats"].insert(0, chat)
         data["chats"] = data["chats"][:MAX_CHATS]
         _write(index, data)

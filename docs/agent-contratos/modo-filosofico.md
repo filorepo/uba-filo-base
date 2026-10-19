@@ -41,6 +41,8 @@ El botón inmediatamente a la derecha de Conversar abre un chat de texto desde l
 
 Después de modificar `serve.py`, reiniciar el proceso del viewer y recargar la pestaña. Si un servidor anterior responde con HTML a las rutas de chat o grabación, el cliente muestra una indicación de reinicio en lugar de un error de parseo JSON; una sesión que nunca pudo iniciar el guardado no tiene audio recuperable.
 
+Al enviar desde «Discutir», la selección exacta verificada puede reubicar el contexto si el ancla visual quedó obsoleta por cambios internos del DOM. El hilo guarda esa selección —incluido el comentario padre del modo 8— para que «Agregar respuesta como comentario» siga validando y escribiendo sobre el pasaje correcto después de recargar o volver a abrir el chat.
+
 ## QA
 
 - `PYTHONPATH=viewer python3 -m unittest discover -s viewer/tests -p test_conversations.py`: historiales por documento, error del proveedor sin mensajes a medias, orden de fragmentos, archivo reproducible y solicitud Responses simulada sin exponer la clave.

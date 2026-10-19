@@ -122,35 +122,54 @@ def context(source: Path, body: dict, base: Path):
     section = position.get("section", "")
     if not isinstance(section, str) or len(section) > 1500:
         raise ValueError("Sección inválida")
+    selection = position.get("selection", "")
+    if not isinstance(selection, str) or len(selection) > 4000:
+        raise ValueError("Selección inválida")
+    selection = normalize(selection)
     book = index(source)
     rows = book["rows"]
     if not rows:
         raise ValueError("El documento no contiene texto para conversar")
     candidates = [i for i, row in enumerate(rows) if anchor in row["text"]]
     scoped = [i for i in candidates if (page is None or rows[i]["page"] == page) and (not section or normalize(section).split(" › ")[-1] in rows[i]["section"])]
+    resolved_offset = None
     if len(scoped) == 1:
         focus, exact = scoped[0], True
     elif len(candidates) == 1:
         focus, exact = candidates[0], True
     else:
-        nearby = [i for i, row in enumerate(rows) if page is not None and row["page"] == page]
-        if not nearby and section:
-            nearby = [i for i, row in enumerate(rows) if normalize(section).split(" › ")[-1] in row["section"]]
-        if not nearby:
-            raise ValueError("No se pudo ubicar el pasaje en el libro. Volvé al texto y activá Conversar desde un párrafo.")
-        focus, exact = nearby[0], False
+        # "Discutir" carries both the selected quote and the current reading
+        # anchor. DOM decorations can make the latter stale even though the
+        # selection still identifies an exact passage in the local source.
+        joined = " ".join(row["text"] for row in rows)
+        selection_offset = joined.find(selection) if selection else -1
+        selection_focus = None
+        if selection_offset >= 0:
+            cursor = 0
+            for i, candidate in enumerate(rows):
+                row_end = cursor + len(candidate["text"])
+                if selection_offset <= row_end:
+                    selection_focus = i
+                    resolved_offset = max(0, selection_offset - cursor)
+                    break
+                cursor = row_end + 1
+        if selection_focus is not None:
+            focus, exact = selection_focus, True
+        else:
+            nearby = [i for i, row in enumerate(rows) if page is not None and row["page"] == page]
+            if not nearby and section:
+                nearby = [i for i, row in enumerate(rows) if normalize(section).split(" › ")[-1] in row["section"]]
+            if not nearby:
+                raise ValueError("No se pudo ubicar el pasaje en el libro. Volvé al texto y activá Conversar desde un párrafo.")
+            focus, exact = nearby[0], False
     row = rows[focus]
     # A very long paragraph is cropped around the actual anchor, never at book start.
-    anchor_offset = row["text"].find(anchor) if exact else 0
+    anchor_offset = resolved_offset if resolved_offset is not None else (row["text"].find(anchor) if exact else 0)
     start = max(row["start"], row["start"] + max(0, anchor_offset - 1800))
     end = min(len(book["text"]), start + MAX_CONTEXT)
     if len(row["text"]) < 8000:
         start = max(rows[max(0, focus - 2)]["start"], row["start"] + max(0, anchor_offset) - 3000)
         end = min(len(book["text"]), rows[min(len(rows) - 1, focus + 4)]["start"] + len(rows[min(len(rows) - 1, focus + 4)]["text"]), start + MAX_CONTEXT)
-    selection = position.get("selection", "")
-    if not isinstance(selection, str) or len(selection) > 4000:
-        raise ValueError("Selección inválida")
-    selection = normalize(selection)
     if selection and selection not in normalize(book["text"]):
         selection = ""
     result = {"book": book["title"], "section": row["section"], "page": row["page"], "exact": exact, "passage": book["text"][start:end], "selection": selection}

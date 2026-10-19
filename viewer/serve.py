@@ -1284,7 +1284,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     raise ValueError("Documento Markdown no encontrado")
                 root = repo_map()[repo]["root"]
                 if path.endswith("/new"):
-                    payload = conversations.new_chat(source, root)
+                    payload = conversations.new_chat(source, root, body.get("selection"))
                 elif path.endswith("/message"):
                     payload = conversations.send_message(source, root, body, BASE_REPO)
                 elif path.endswith("/start"):

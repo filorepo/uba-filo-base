@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "immanuel-kant",
+  "name": "Immanuel Kant",
+  "aliases": [
+    "Immanuel Kant",
+    "Emmanuel Kant"
+  ],
+  "body_md": "## Immanuel Kant\n\nFilósofo prusiano.\n\n### Perfil histórico\n\n[Redactar una síntesis biográfica prudente y distinguir datos firmes, testimonios y tradición.]\n\n### Contexto intelectual\n\n[Situar problemas, interlocutores, escuelas y marco histórico.]\n\n### Obras y transmisión\n\n[Describir obras, fragmentos, testimonios y estado de conservación.]\n\n### Tesis y conceptos centrales\n\n[Exponer las posiciones principales con subsecciones `####` cuando haya más de un núcleo.]\n\n### Problemas e interpretaciones\n\n[Presentar debates académicos y alternativas interpretativas sin convertirlas en hechos.]\n\n### Recepción e influencia\n\n[Explicar la recepción posterior y su alcance.]\n\n### Cautelas historiográficas\n\n[Declarar límites de las fuentes, atribuciones discutidas y anacronismos que deben evitarse.]\n\n### Fuente editorial\n\nFuente principal: [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/kant/). El texto final debe ser una síntesis original y fiel en español, no una traducción ni reproducción íntegra. Indicar la entrada y la edición consultadas.\n",
+  "sources": [
+    {
+      "kind": "url",
+      "ref": "https://plato.stanford.edu/entries/kant/",
+      "label": "Stanford Encyclopedia of Philosophy · Immanuel Kant"
+    },
+    {
+      "kind": "url",
+      "ref": "https://www.wikidata.org/wiki/Q9312",
+      "label": "Wikidata · Q9312"
+    },
+    {
+      "kind": "url",
+      "ref": "https://es.wikipedia.org/wiki/Immanuel_Kant",
+      "label": "Wikipedia (es) · Immanuel Kant"
+    }
+  ],
+  "review_status": "draft",
+  "editorial_note": "Borrador inicial creado desde Wikidata; requiere revisión académica y editorial.",
+  "content_schema_version": 1,
+  "wikidata": {
+    "qid": "Q9312",
+    "url": "https://www.wikidata.org/wiki/Q9312",
+    "description": "filósofo prusiano"
+  },
+  "sep": {
+    "url": "https://plato.stanford.edu/entries/kant/",
+    "mode": "sintesis-original-es"
+  },
+  "updated_at": "2026-10-18T22:17:50+00:00"
+}

@@ -43,6 +43,20 @@ class ConversationTests(unittest.TestCase):
             conversations.send_message(self.source, self.root, {'chat_id': chat['id'], 'message': '¿Qué dice?', 'position': {'anchor': 'Un pasaje del libro.'}}, viewer_root)
         self.assertIn('Un pasaje del libro.', answer.call_args.args[2])
 
+    def test_chat_recovers_from_a_stale_visible_anchor_with_the_exact_selection(self):
+        chat = conversations.new_chat(self.source, self.root)
+        viewer_root = Path(__file__).resolve().parents[2]
+        with patch.object(conversations, '_answer', return_value='Respuesta') as answer:
+            conversations.send_message(self.source, self.root, {
+                'chat_id': chat['id'],
+                'message': 'Un pasaje del libro.\n\n¿Qué significa?',
+                'position': {
+                    'anchor': 'Texto visible que ya no corresponde al bloque seleccionado.',
+                    'selection': 'Un pasaje del libro.',
+                },
+            }, viewer_root)
+        self.assertIn('Un pasaje del libro.', answer.call_args.args[2])
+
     def test_delete_chat_persists_and_preserves_other_chats(self):
         first = conversations.new_chat(self.source, self.root)
         second = conversations.new_chat(self.source, self.root)
@@ -52,6 +66,14 @@ class ConversationTests(unittest.TestCase):
             conversations.delete_chat(self.source, self.root, first['id'])
         with self.assertRaises(ValueError):
             conversations.delete_chat(self.source, self.root, '../escape')
+
+    def test_discuss_chat_persists_its_selection_for_commenting_after_reload(self):
+        selection = {'quote': 'Un pasaje del libro.', 'prefix': 'Libro ', 'suffix': '', 'parent_id': 'parent'}
+        chat = conversations.new_chat(self.source, self.root, selection)
+        self.assertEqual(chat['selection'], selection)
+        self.assertEqual(conversations.listing(self.source, self.root)['chats'][0]['selection'], selection)
+        with self.assertRaises(ValueError):
+            conversations.new_chat(self.source, self.root, {'quote': '', 'unexpected': True})
 
     def test_recording_chunks_are_ordered_and_scoped_to_document(self):
         ident = str(uuid4())

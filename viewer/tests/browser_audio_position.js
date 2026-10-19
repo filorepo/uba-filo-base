@@ -86,6 +86,16 @@ async page=>{
     await page.locator('#read-aloud-stop').click();
     await page.evaluate(()=>{for(const key of Object.keys(localStorage))if(key.startsWith('uba-audio-position:'))localStorage.setItem(key,'invalid JSON');});
     await listen();check(await offset()===0,'Corrupt storage does not prevent playback');
+    await page.locator('#read-aloud-stop').click();
+    await page.evaluate(()=>{
+      const original=window.ReadAloudAlignment.align;
+      window.ReadAloudAlignment.align=(expected,actual)=>actual.some(key=>key==='continuar')&&expected.length>4
+        ? new Array(expected.length).fill(-1)
+        : original(expected,actual);
+    });
+    await secondParagraph.click({position:{x:30,y:10},modifiers:['Shift']});
+    await page.waitForFunction(()=>window.__qaAudios.findLast(a=>!a.paused)?.currentTime===12);
+    check(await offset()===12,'Shift-click locally resolves an included future passage and generates its audio part when the global map has a gap');
     check(errors.length===0,'No runtime errors');return {checks};
   }catch(error){return {failure:error.message,checks,errors};}finally{await page.unroute('**/api/**',route);}
 }

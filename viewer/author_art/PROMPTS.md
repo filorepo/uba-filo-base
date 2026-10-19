@@ -2,6 +2,20 @@
 
 El carrusel actual utiliza los 45 banners PNG originales importados en `viewer/static/author_banners/` mediante [`import_banners.py`](import_banners.py). Los retratos SVG anteriores permanecen como material de trabajo y ya no se muestran en el catálogo. Los prompts siguientes documentan cómo se generaron; las ilustraciones son interpretativas, no reconstrucciones históricas.
 
+## Jean-Paul Sartre
+
+- **Referencia estilística elegida al azar:** `trasimaco-de-calcedonia.png`.
+- **Salida:** `viewer/static/author_banners/jean-paul-sartre.png`, 1915 × 821 px.
+- **Generación:** OpenAI Image, 18/10/2026.
+- **Prompt editorial:** banner panorámico para catálogo educativo; Jean-Paul Sartre reconocible, con anteojos redondos, cabello oscuro en retroceso, saco oscuro y pose intelectual expresiva; café de la margen izquierda parisina de mediados del siglo XX, libros y papeles, arquitectura de París al fondo; conservar del banner de referencia únicamente el tratamiento visual, saturación, línea, acabado y composición cinematográfica; no copiar persona ni escenario; sin texto, rótulos, logos ni marcas de agua.
+
+## Immanuel Kant
+
+- **Referencia estilística elegida al azar:** `jenofonte.png`.
+- **Salida:** `viewer/static/author_banners/immanuel-kant.png`, 1915 × 821 px.
+- **Generación:** OpenAI Image, 18/10/2026.
+- **Prompt editorial:** banner panorámico para catálogo educativo; Immanuel Kant reconocible, con cabello empolvado de época, abrigo azul oscuro, chaleco, corbata blanca y libro o manuscrito; Königsberg del siglo XVIII, arquitectura ordenada y cielo septentrional; conservar del banner de referencia únicamente el tratamiento visual, saturación, línea, acabado y composición panorámica; no copiar persona, caballos, vestuario ni paisaje griego; sin texto, fórmulas, rótulos, logos ni marcas de agua.
+
 ## Prompt reutilizable
 
 Usar la misma imagen de referencia visual del retrato de Anaxágoras, sin copiar su cartel ni su identidad. Mantener este bloque **sin cambiarlo** para todos los autores:

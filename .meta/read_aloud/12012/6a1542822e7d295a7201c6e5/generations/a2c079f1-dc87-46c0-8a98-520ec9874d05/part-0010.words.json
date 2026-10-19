@@ -1,0 +1,2662 @@
+{
+  "generation_id": "a2c079f1-dc87-46c0-8a98-520ec9874d05",
+  "version": 1,
+  "repo": "12012",
+  "path": "bibliografia/practica/puga_gonzalez_adiccion_salud_y_autonomia.md",
+  "part": 9,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-10-19T13:26:30.898088+00:00",
+  "duration": 214.12,
+  "words": [
+    {
+      "word": "Antes",
+      "start": 0.0,
+      "end": 0.3
+    },
+    {
+      "word": "de",
+      "start": 0.3,
+      "end": 0.48
+    },
+    {
+      "word": "analizar",
+      "start": 0.48,
+      "end": 0.88
+    },
+    {
+      "word": "cómo",
+      "start": 0.88,
+      "end": 1.28
+    },
+    {
+      "word": "la",
+      "start": 1.28,
+      "end": 1.46
+    },
+    {
+      "word": "adicción",
+      "start": 1.46,
+      "end": 1.84
+    },
+    {
+      "word": "afecta",
+      "start": 1.84,
+      "end": 2.32
+    },
+    {
+      "word": "la",
+      "start": 2.32,
+      "end": 2.42
+    },
+    {
+      "word": "autonomía,",
+      "start": 2.42,
+      "end": 2.98
+    },
+    {
+      "word": "comenzaré",
+      "start": 3.34,
+      "end": 3.84
+    },
+    {
+      "word": "por",
+      "start": 3.84,
+      "end": 4.0
+    },
+    {
+      "word": "señalar",
+      "start": 4.0,
+      "end": 4.42
+    },
+    {
+      "word": "que",
+      "start": 4.42,
+      "end": 4.64
+    },
+    {
+      "word": "la",
+      "start": 4.64,
+      "end": 4.76
+    },
+    {
+      "word": "idea",
+      "start": 4.76,
+      "end": 5.0
+    },
+    {
+      "word": "de",
+      "start": 5.0,
+      "end": 5.18
+    },
+    {
+      "word": "un",
+      "start": 5.18,
+      "end": 5.32
+    },
+    {
+      "word": "adicto",
+      "start": 5.32,
+      "end": 5.9
+    },
+    {
+      "word": "como",
+      "start": 5.9,
+      "end": 6.22
+    },
+    {
+      "word": "un",
+      "start": 6.22,
+      "end": 6.44
+    },
+    {
+      "word": "individuo",
+      "start": 6.44,
+      "end": 6.96
+    },
+    {
+      "word": "que",
+      "start": 6.96,
+      "end": 7.14
+    },
+    {
+      "word": "ha",
+      "start": 7.14,
+      "end": 7.22
+    },
+    {
+      "word": "perdido",
+      "start": 7.22,
+      "end": 7.56
+    },
+    {
+      "word": "la",
+      "start": 7.56,
+      "end": 7.7
+    },
+    {
+      "word": "capacidad",
+      "start": 7.7,
+      "end": 8.06
+    },
+    {
+      "word": "de",
+      "start": 8.06,
+      "end": 8.32
+    },
+    {
+      "word": "decidir",
+      "start": 8.32,
+      "end": 8.8
+    },
+    {
+      "word": "sobre",
+      "start": 8.8,
+      "end": 9.04
+    },
+    {
+      "word": "su",
+      "start": 9.04,
+      "end": 9.26
+    },
+    {
+      "word": "consumo",
+      "start": 9.26,
+      "end": 9.7
+    },
+    {
+      "word": "es",
+      "start": 9.7,
+      "end": 10.32
+    },
+    {
+      "word": "errónea.",
+      "start": 10.32,
+      "end": 10.74
+    },
+    {
+      "word": "Si",
+      "start": 11.52,
+      "end": 11.76
+    },
+    {
+      "word": "la",
+      "start": 11.76,
+      "end": 11.9
+    },
+    {
+      "word": "adicción",
+      "start": 11.9,
+      "end": 12.32
+    },
+    {
+      "word": "generara",
+      "start": 12.32,
+      "end": 12.82
+    },
+    {
+      "word": "conductas",
+      "start": 12.82,
+      "end": 13.38
+    },
+    {
+      "word": "compulsivas,",
+      "start": 13.38,
+      "end": 14.06
+    },
+    {
+      "word": "no",
+      "start": 14.44,
+      "end": 14.66
+    },
+    {
+      "word": "se",
+      "start": 14.66,
+      "end": 14.82
+    },
+    {
+      "word": "podría",
+      "start": 14.82,
+      "end": 15.06
+    },
+    {
+      "word": "explicar",
+      "start": 15.06,
+      "end": 15.52
+    },
+    {
+      "word": "cómo",
+      "start": 15.52,
+      "end": 16.0
+    },
+    {
+      "word": "miles",
+      "start": 16.0,
+      "end": 16.34
+    },
+    {
+      "word": "de",
+      "start": 16.34,
+      "end": 16.52
+    },
+    {
+      "word": "adictos",
+      "start": 16.52,
+      "end": 17.02
+    },
+    {
+      "word": "han",
+      "start": 17.02,
+      "end": 17.4
+    },
+    {
+      "word": "superado",
+      "start": 17.4,
+      "end": 17.88
+    },
+    {
+      "word": "esta",
+      "start": 17.88,
+      "end": 18.1
+    },
+    {
+      "word": "condición",
+      "start": 18.1,
+      "end": 18.62
+    },
+    {
+      "word": "de",
+      "start": 18.62,
+      "end": 18.8
+    },
+    {
+      "word": "manera",
+      "start": 18.8,
+      "end": 19.02
+    },
+    {
+      "word": "voluntaria",
+      "start": 19.02,
+      "end": 19.7
+    },
+    {
+      "word": "y",
+      "start": 19.7,
+      "end": 20.12
+    },
+    {
+      "word": "sin",
+      "start": 20.12,
+      "end": 20.28
+    },
+    {
+      "word": "ayuda",
+      "start": 20.28,
+      "end": 20.54
+    },
+    {
+      "word": "de",
+      "start": 20.54,
+      "end": 20.76
+    },
+    {
+      "word": "otros",
+      "start": 20.76,
+      "end": 20.94
+    },
+    {
+      "word": "individuos.",
+      "start": 20.94,
+      "end": 21.64
+    },
+    {
+      "word": "Levi",
+      "start": 22.14,
+      "end": 22.46
+    },
+    {
+      "word": "2006,",
+      "start": 22.46,
+      "end": 23.42
+    },
+    {
+      "word": "página",
+      "start": 23.86,
+      "end": 24.2
+    },
+    {
+      "word": "431.",
+      "start": 24.2,
+      "end": 25.18
+    },
+    {
+      "word": "Tampoco",
+      "start": 25.94,
+      "end": 26.5
+    },
+    {
+      "word": "se",
+      "start": 26.5,
+      "end": 26.66
+    },
+    {
+      "word": "podría",
+      "start": 26.66,
+      "end": 26.92
+    },
+    {
+      "word": "explicar",
+      "start": 26.92,
+      "end": 27.34
+    },
+    {
+      "word": "por",
+      "start": 27.34,
+      "end": 27.7
+    },
+    {
+      "word": "qué",
+      "start": 27.7,
+      "end": 27.86
+    },
+    {
+      "word": "la",
+      "start": 27.86,
+      "end": 27.98
+    },
+    {
+      "word": "probabilidad",
+      "start": 27.98,
+      "end": 28.58
+    },
+    {
+      "word": "de",
+      "start": 28.58,
+      "end": 28.72
+    },
+    {
+      "word": "que",
+      "start": 28.72,
+      "end": 28.78
+    },
+    {
+      "word": "los",
+      "start": 28.78,
+      "end": 28.94
+    },
+    {
+      "word": "adictos",
+      "start": 28.94,
+      "end": 29.44
+    },
+    {
+      "word": "decidan",
+      "start": 29.44,
+      "end": 29.9
+    },
+    {
+      "word": "dejar",
+      "start": 29.9,
+      "end": 30.14
+    },
+    {
+      "word": "de",
+      "start": 30.14,
+      "end": 30.28
+    },
+    {
+      "word": "consumir",
+      "start": 30.28,
+      "end": 30.84
+    },
+    {
+      "word": "aumenta",
+      "start": 30.84,
+      "end": 31.74
+    },
+    {
+      "word": "cuando",
+      "start": 31.74,
+      "end": 32.1
+    },
+    {
+      "word": "se",
+      "start": 32.1,
+      "end": 32.32
+    },
+    {
+      "word": "presentan",
+      "start": 32.32,
+      "end": 32.8
+    },
+    {
+      "word": "contra",
+      "start": 32.8,
+      "end": 33.14
+    },
+    {
+      "word": "incentivos",
+      "start": 33.14,
+      "end": 33.68
+    },
+    {
+      "word": "fuertes.",
+      "start": 33.68,
+      "end": 34.28
+    },
+    {
+      "word": "Aumento",
+      "start": 34.64,
+      "end": 35.22
+    },
+    {
+      "word": "en",
+      "start": 35.22,
+      "end": 35.3
+    },
+    {
+      "word": "el",
+      "start": 35.3,
+      "end": 35.4
+    },
+    {
+      "word": "precio",
+      "start": 35.4,
+      "end": 35.64
+    },
+    {
+      "word": "del",
+      "start": 35.64,
+      "end": 35.86
+    },
+    {
+      "word": "narcótico,",
+      "start": 35.86,
+      "end": 36.42
+    },
+    {
+      "word": "maternidad,",
+      "start": 36.78,
+      "end": 37.48
+    },
+    {
+      "word": "reflexiones",
+      "start": 37.94,
+      "end": 38.46
+    },
+    {
+      "word": "sobre",
+      "start": 38.46,
+      "end": 38.7
+    },
+    {
+      "word": "los",
+      "start": 38.7,
+      "end": 38.9
+    },
+    {
+      "word": "perjuicios",
+      "start": 38.9,
+      "end": 39.36
+    },
+    {
+      "word": "de",
+      "start": 39.36,
+      "end": 39.54
+    },
+    {
+      "word": "consumir,",
+      "start": 39.54,
+      "end": 40.1
+    },
+    {
+      "word": "etc.",
+      "start": 40.32,
+      "end": 40.54
+    },
+    {
+      "word": "Foddy",
+      "start": 41.32,
+      "end": 41.82
+    },
+    {
+      "word": "y",
+      "start": 41.82,
+      "end": 42.0
+    },
+    {
+      "word": "Zabulescu",
+      "start": 42.0,
+      "end": 42.6
+    },
+    {
+      "word": "2006,",
+      "start": 42.6,
+      "end": 43.42
+    },
+    {
+      "word": "página",
+      "start": 43.86,
+      "end": 44.06
+    },
+    {
+      "word": "5.",
+      "start": 44.06,
+      "end": 44.5
+    },
+    {
+      "word": "No",
+      "start": 45.14,
+      "end": 45.46
+    },
+    {
+      "word": "obstante,",
+      "start": 45.46,
+      "end": 45.92
+    },
+    {
+      "word": "que",
+      "start": 46.28,
+      "end": 46.36
+    },
+    {
+      "word": "el",
+      "start": 46.36,
+      "end": 46.48
+    },
+    {
+      "word": "individuo",
+      "start": 46.48,
+      "end": 46.92
+    },
+    {
+      "word": "conserve",
+      "start": 46.92,
+      "end": 47.42
+    },
+    {
+      "word": "la",
+      "start": 47.42,
+      "end": 47.58
+    },
+    {
+      "word": "capacidad",
+      "start": 47.58,
+      "end": 47.88
+    },
+    {
+      "word": "de",
+      "start": 47.88,
+      "end": 48.22
+    },
+    {
+      "word": "decidir,",
+      "start": 48.22,
+      "end": 48.82
+    },
+    {
+      "word": "no",
+      "start": 48.94,
+      "end": 49.16
+    },
+    {
+      "word": "es",
+      "start": 49.16,
+      "end": 49.3
+    },
+    {
+      "word": "suficiente",
+      "start": 49.3,
+      "end": 49.72
+    },
+    {
+      "word": "para",
+      "start": 49.72,
+      "end": 50.06
+    },
+    {
+      "word": "severar",
+      "start": 50.06,
+      "end": 50.52
+    },
+    {
+      "word": "que",
+      "start": 50.52,
+      "end": 50.7
+    },
+    {
+      "word": "la",
+      "start": 50.7,
+      "end": 50.82
+    },
+    {
+      "word": "autonomía",
+      "start": 50.82,
+      "end": 51.36
+    },
+    {
+      "word": "ha",
+      "start": 51.36,
+      "end": 51.62
+    },
+    {
+      "word": "resultado",
+      "start": 51.62,
+      "end": 52.02
+    },
+    {
+      "word": "afectada.",
+      "start": 52.02,
+      "end": 52.66
+    },
+    {
+      "word": "La",
+      "start": 53.25,
+      "end": 53.64
+    },
+    {
+      "word": "adicción",
+      "start": 53.64,
+      "end": 54.08
+    },
+    {
+      "word": "puede",
+      "start": 54.08,
+      "end": 54.28
+    },
+    {
+      "word": "afectar",
+      "start": 54.28,
+      "end": 54.74
+    },
+    {
+      "word": "la",
+      "start": 54.74,
+      "end": 54.86
+    },
+    {
+      "word": "autonomía",
+      "start": 54.86,
+      "end": 55.34
+    },
+    {
+      "word": "de",
+      "start": 55.34,
+      "end": 55.5
+    },
+    {
+      "word": "dos",
+      "start": 55.5,
+      "end": 55.68
+    },
+    {
+      "word": "maneras.",
+      "start": 55.68,
+      "end": 56.04
+    },
+    {
+      "word": "Primero,",
+      "start": 56.58,
+      "end": 57.06
+    },
+    {
+      "word": "aunque",
+      "start": 57.48,
+      "end": 57.7
+    },
+    {
+      "word": "no",
+      "start": 57.7,
+      "end": 57.92
+    },
+    {
+      "word": "se",
+      "start": 57.92,
+      "end": 58.08
+    },
+    {
+      "word": "pierde",
+      "start": 58.08,
+      "end": 58.38
+    },
+    {
+      "word": "la",
+      "start": 58.38,
+      "end": 58.52
+    },
+    {
+      "word": "capacidad",
+      "start": 58.52,
+      "end": 58.9
+    },
+    {
+      "word": "de",
+      "start": 58.9,
+      "end": 59.14
+    },
+    {
+      "word": "decidir,",
+      "start": 59.14,
+      "end": 59.6
+    },
+    {
+      "word": "el",
+      "start": 60.0,
+      "end": 60.12
+    },
+    {
+      "word": "síndrome",
+      "start": 60.12,
+      "end": 60.52
+    },
+    {
+      "word": "de",
+      "start": 60.52,
+      "end": 60.68
+    },
+    {
+      "word": "abstinencia",
+      "start": 60.68,
+      "end": 61.3
+    },
+    {
+      "word": "impone",
+      "start": 61.3,
+      "end": 62.1
+    },
+    {
+      "word": "ciertos",
+      "start": 62.1,
+      "end": 62.56
+    },
+    {
+      "word": "costos",
+      "start": 62.56,
+      "end": 62.96
+    },
+    {
+      "word": "a",
+      "start": 62.96,
+      "end": 63.08
+    },
+    {
+      "word": "la",
+      "start": 63.08,
+      "end": 63.16
+    },
+    {
+      "word": "decisión",
+      "start": 63.16,
+      "end": 63.62
+    },
+    {
+      "word": "de",
+      "start": 63.62,
+      "end": 63.72
+    },
+    {
+      "word": "abandonar",
+      "start": 63.72,
+      "end": 64.16
+    },
+    {
+      "word": "el",
+      "start": 64.16,
+      "end": 64.26
+    },
+    {
+      "word": "consumo.",
+      "start": 64.26,
+      "end": 64.6
+    },
+    {
+      "word": "Segundo,",
+      "start": 65.46,
+      "end": 66.04
+    },
+    {
+      "word": "aunque",
+      "start": 66.52,
+      "end": 66.7
+    },
+    {
+      "word": "un",
+      "start": 66.7,
+      "end": 66.94
+    },
+    {
+      "word": "adicto",
+      "start": 66.94,
+      "end": 67.38
+    },
+    {
+      "word": "decida",
+      "start": 67.38,
+      "end": 67.68
+    },
+    {
+      "word": "seguir",
+      "start": 67.68,
+      "end": 67.94
+    },
+    {
+      "word": "consumiendo",
+      "start": 67.94,
+      "end": 68.64
+    },
+    {
+      "word": "de",
+      "start": 68.64,
+      "end": 68.8
+    },
+    {
+      "word": "manera",
+      "start": 68.8,
+      "end": 68.96
+    },
+    {
+      "word": "autónoma,",
+      "start": 68.96,
+      "end": 69.56
+    },
+    {
+      "word": "puede",
+      "start": 70.0,
+      "end": 70.18
+    },
+    {
+      "word": "que",
+      "start": 70.18,
+      "end": 70.36
+    },
+    {
+      "word": "esta",
+      "start": 70.36,
+      "end": 70.58
+    },
+    {
+      "word": "preferencia",
+      "start": 70.58,
+      "end": 71.2
+    },
+    {
+      "word": "no",
+      "start": 71.2,
+      "end": 71.7
+    },
+    {
+      "word": "sea",
+      "start": 71.7,
+      "end": 71.9
+    },
+    {
+      "word": "autónoma,",
+      "start": 71.9,
+      "end": 72.5
+    },
+    {
+      "word": "sino",
+      "start": 72.76,
+      "end": 73.02
+    },
+    {
+      "word": "lo",
+      "start": 73.02,
+      "end": 73.2
+    },
+    {
+      "word": "que",
+      "start": 73.2,
+      "end": 73.32
+    },
+    {
+      "word": "Elster",
+      "start": 73.32,
+      "end": 73.78
+    },
+    {
+      "word": "1982",
+      "start": 73.78,
+      "end": 75.08
+    },
+    {
+      "word": "llama",
+      "start": 75.08,
+      "end": 76.16
+    },
+    {
+      "word": "una",
+      "start": 76.16,
+      "end": 76.56
+    },
+    {
+      "word": "preferencia",
+      "start": 76.56,
+      "end": 77.12
+    },
+    {
+      "word": "adaptativa.",
+      "start": 77.12,
+      "end": 77.7
+    },
+    {
+      "word": "El",
+      "start": 78.42,
+      "end": 78.76
+    },
+    {
+      "word": "síndrome",
+      "start": 78.76,
+      "end": 79.18
+    },
+    {
+      "word": "de",
+      "start": 79.18,
+      "end": 79.34
+    },
+    {
+      "word": "abstinencia",
+      "start": 79.34,
+      "end": 79.92
+    },
+    {
+      "word": "actúa",
+      "start": 79.92,
+      "end": 80.44
+    },
+    {
+      "word": "como",
+      "start": 80.44,
+      "end": 80.66
+    },
+    {
+      "word": "una",
+      "start": 80.66,
+      "end": 80.86
+    },
+    {
+      "word": "forma",
+      "start": 80.86,
+      "end": 81.16
+    },
+    {
+      "word": "de",
+      "start": 81.16,
+      "end": 81.34
+    },
+    {
+      "word": "coerción,",
+      "start": 81.34,
+      "end": 81.8
+    },
+    {
+      "word": "obligando",
+      "start": 82.14,
+      "end": 82.7
+    },
+    {
+      "word": "a",
+      "start": 82.7,
+      "end": 82.84
+    },
+    {
+      "word": "los",
+      "start": 82.84,
+      "end": 82.92
+    },
+    {
+      "word": "usuarios",
+      "start": 82.92,
+      "end": 83.36
+    },
+    {
+      "word": "a",
+      "start": 83.36,
+      "end": 83.64
+    },
+    {
+      "word": "seguir",
+      "start": 83.64,
+      "end": 83.88
+    },
+    {
+      "word": "consumiendo.",
+      "start": 83.88,
+      "end": 84.54
+    },
+    {
+      "word": "El",
+      "start": 85.22,
+      "end": 85.42
+    },
+    {
+      "word": "caso",
+      "start": 85.42,
+      "end": 85.68
+    },
+    {
+      "word": "se",
+      "start": 85.68,
+      "end": 85.88
+    },
+    {
+      "word": "puede",
+      "start": 85.88,
+      "end": 86.12
+    },
+    {
+      "word": "ejemplificar",
+      "start": 86.12,
+      "end": 86.82
+    },
+    {
+      "word": "con",
+      "start": 86.82,
+      "end": 87.28
+    },
+    {
+      "word": "una",
+      "start": 87.28,
+      "end": 87.48
+    },
+    {
+      "word": "saltante",
+      "start": 87.48,
+      "end": 87.96
+    },
+    {
+      "word": "que",
+      "start": 87.96,
+      "end": 88.14
+    },
+    {
+      "word": "amenaza",
+      "start": 88.14,
+      "end": 88.52
+    },
+    {
+      "word": "con",
+      "start": 88.52,
+      "end": 88.76
+    },
+    {
+      "word": "hacer",
+      "start": 88.76,
+      "end": 88.98
+    },
+    {
+      "word": "daño",
+      "start": 88.98,
+      "end": 89.34
+    },
+    {
+      "word": "a",
+      "start": 89.34,
+      "end": 89.72
+    },
+    {
+      "word": "su",
+      "start": 89.72,
+      "end": 89.88
+    },
+    {
+      "word": "víctima",
+      "start": 89.88,
+      "end": 90.3
+    },
+    {
+      "word": "si",
+      "start": 90.3,
+      "end": 90.78
+    },
+    {
+      "word": "no",
+      "start": 90.78,
+      "end": 90.92
+    },
+    {
+      "word": "le",
+      "start": 90.92,
+      "end": 91.04
+    },
+    {
+      "word": "da",
+      "start": 91.04,
+      "end": 91.16
+    },
+    {
+      "word": "lo",
+      "start": 91.16,
+      "end": 91.28
+    },
+    {
+      "word": "que",
+      "start": 91.28,
+      "end": 91.38
+    },
+    {
+      "word": "le",
+      "start": 91.38,
+      "end": 91.48
+    },
+    {
+      "word": "pide.",
+      "start": 91.48,
+      "end": 91.74
+    },
+    {
+      "word": "Husak",
+      "start": 92.3,
+      "end": 92.78
+    },
+    {
+      "word": "2000,",
+      "start": 92.78,
+      "end": 93.44
+    },
+    {
+      "word": "página",
+      "start": 93.84,
+      "end": 94.06
+    },
+    {
+      "word": "71.",
+      "start": 94.06,
+      "end": 94.72
+    },
+    {
+      "word": "La",
+      "start": 95.46,
+      "end": 95.72
+    },
+    {
+      "word": "víctima",
+      "start": 95.72,
+      "end": 96.1
+    },
+    {
+      "word": "claramente",
+      "start": 96.1,
+      "end": 96.66
+    },
+    {
+      "word": "puede",
+      "start": 96.66,
+      "end": 96.9
+    },
+    {
+      "word": "optar",
+      "start": 96.9,
+      "end": 97.3
+    },
+    {
+      "word": "porque",
+      "start": 97.3,
+      "end": 97.5
+    },
+    {
+      "word": "la",
+      "start": 97.5,
+      "end": 97.68
+    },
+    {
+      "word": "lastimen.",
+      "start": 97.68,
+      "end": 98.08
+    },
+    {
+      "word": "De",
+      "start": 98.66,
+      "end": 98.86
+    },
+    {
+      "word": "manera",
+      "start": 98.86,
+      "end": 99.08
+    },
+    {
+      "word": "similar,",
+      "start": 99.08,
+      "end": 99.56
+    },
+    {
+      "word": "un",
+      "start": 99.98,
+      "end": 100.14
+    },
+    {
+      "word": "adicto",
+      "start": 100.14,
+      "end": 100.54
+    },
+    {
+      "word": "podría",
+      "start": 100.54,
+      "end": 100.86
+    },
+    {
+      "word": "decidir",
+      "start": 100.86,
+      "end": 101.36
+    },
+    {
+      "word": "soportar",
+      "start": 101.36,
+      "end": 101.9
+    },
+    {
+      "word": "el",
+      "start": 101.9,
+      "end": 102.04
+    },
+    {
+      "word": "sufrimiento",
+      "start": 102.04,
+      "end": 102.62
+    },
+    {
+      "word": "del",
+      "start": 102.62,
+      "end": 102.84
+    },
+    {
+      "word": "síndrome",
+      "start": 102.84,
+      "end": 103.22
+    },
+    {
+      "word": "de",
+      "start": 103.22,
+      "end": 103.42
+    },
+    {
+      "word": "abstinencia.",
+      "start": 103.42,
+      "end": 104.04
+    },
+    {
+      "word": "Con",
+      "start": 104.47999999999999,
+      "end": 104.82
+    },
+    {
+      "word": "esta",
+      "start": 104.82,
+      "end": 105.08
+    },
+    {
+      "word": "forma",
+      "start": 105.08,
+      "end": 105.46
+    },
+    {
+      "word": "de",
+      "start": 105.46,
+      "end": 105.64
+    },
+    {
+      "word": "coerción,",
+      "start": 105.64,
+      "end": 106.08
+    },
+    {
+      "word": "es",
+      "start": 106.44,
+      "end": 106.64
+    },
+    {
+      "word": "como",
+      "start": 106.64,
+      "end": 106.86
+    },
+    {
+      "word": "este",
+      "start": 106.86,
+      "end": 107.08
+    },
+    {
+      "word": "síndrome",
+      "start": 107.08,
+      "end": 107.5
+    },
+    {
+      "word": "mina",
+      "start": 107.5,
+      "end": 107.84
+    },
+    {
+      "word": "la",
+      "start": 107.84,
+      "end": 107.98
+    },
+    {
+      "word": "autonomía",
+      "start": 107.98,
+      "end": 108.46
+    },
+    {
+      "word": "de",
+      "start": 108.46,
+      "end": 108.62
+    },
+    {
+      "word": "los",
+      "start": 108.62,
+      "end": 108.74
+    },
+    {
+      "word": "consumidores.",
+      "start": 108.74,
+      "end": 109.32
+    },
+    {
+      "word": "Por",
+      "start": 110.14,
+      "end": 110.42
+    },
+    {
+      "word": "otro",
+      "start": 110.42,
+      "end": 110.62
+    },
+    {
+      "word": "lado,",
+      "start": 110.62,
+      "end": 110.9
+    },
+    {
+      "word": "un",
+      "start": 111.34,
+      "end": 111.48
+    },
+    {
+      "word": "adicto",
+      "start": 111.48,
+      "end": 111.88
+    },
+    {
+      "word": "consciente",
+      "start": 111.88,
+      "end": 112.38
+    },
+    {
+      "word": "de",
+      "start": 112.38,
+      "end": 112.52
+    },
+    {
+      "word": "su",
+      "start": 112.52,
+      "end": 112.66
+    },
+    {
+      "word": "adicción",
+      "start": 112.66,
+      "end": 113.12
+    },
+    {
+      "word": "podría",
+      "start": 113.12,
+      "end": 113.72
+    },
+    {
+      "word": "decidir",
+      "start": 113.72,
+      "end": 114.26
+    },
+    {
+      "word": "seguir",
+      "start": 114.26,
+      "end": 114.54
+    },
+    {
+      "word": "consumiendo.",
+      "start": 114.54,
+      "end": 115.26
+    },
+    {
+      "word": "Sin",
+      "start": 115.92,
+      "end": 116.16
+    },
+    {
+      "word": "embargo,",
+      "start": 116.16,
+      "end": 116.46
+    },
+    {
+      "word": "es",
+      "start": 116.94,
+      "end": 117.06
+    },
+    {
+      "word": "posible",
+      "start": 117.06,
+      "end": 117.46
+    },
+    {
+      "word": "que",
+      "start": 117.46,
+      "end": 117.66
+    },
+    {
+      "word": "esta",
+      "start": 117.66,
+      "end": 117.9
+    },
+    {
+      "word": "preferencia",
+      "start": 117.9,
+      "end": 118.5
+    },
+    {
+      "word": "no",
+      "start": 118.5,
+      "end": 119.04
+    },
+    {
+      "word": "sea",
+      "start": 119.04,
+      "end": 119.26
+    },
+    {
+      "word": "autónoma,",
+      "start": 119.26,
+      "end": 119.8
+    },
+    {
+      "word": "sino",
+      "start": 120.02,
+      "end": 120.24
+    },
+    {
+      "word": "adaptativa.",
+      "start": 120.24,
+      "end": 120.84
+    },
+    {
+      "word": "Una",
+      "start": 121.56,
+      "end": 121.72
+    },
+    {
+      "word": "preferencia",
+      "start": 121.72,
+      "end": 122.24
+    },
+    {
+      "word": "adaptativa",
+      "start": 122.24,
+      "end": 122.88
+    },
+    {
+      "word": "surge",
+      "start": 122.88,
+      "end": 123.4
+    },
+    {
+      "word": "cuando",
+      "start": 123.4,
+      "end": 123.74
+    },
+    {
+      "word": "se",
+      "start": 123.74,
+      "end": 124.0
+    },
+    {
+      "word": "desea",
+      "start": 124.0,
+      "end": 124.36
+    },
+    {
+      "word": "algo",
+      "start": 124.36,
+      "end": 124.56
+    },
+    {
+      "word": "que",
+      "start": 124.56,
+      "end": 124.76
+    },
+    {
+      "word": "no",
+      "start": 124.76,
+      "end": 124.92
+    },
+    {
+      "word": "es",
+      "start": 124.92,
+      "end": 125.08
+    },
+    {
+      "word": "posible",
+      "start": 125.08,
+      "end": 125.42
+    },
+    {
+      "word": "obtener.",
+      "start": 125.42,
+      "end": 125.88
+    },
+    {
+      "word": "La",
+      "start": 126.46,
+      "end": 126.64
+    },
+    {
+      "word": "imposibilidad",
+      "start": 126.64,
+      "end": 127.32
+    },
+    {
+      "word": "hace",
+      "start": 127.32,
+      "end": 127.92
+    },
+    {
+      "word": "que",
+      "start": 127.92,
+      "end": 128.1
+    },
+    {
+      "word": "el",
+      "start": 128.1,
+      "end": 128.22
+    },
+    {
+      "word": "individuo",
+      "start": 128.22,
+      "end": 128.66
+    },
+    {
+      "word": "sienta",
+      "start": 128.66,
+      "end": 129.06
+    },
+    {
+      "word": "una",
+      "start": 129.06,
+      "end": 129.22
+    },
+    {
+      "word": "gran",
+      "start": 129.22,
+      "end": 129.46
+    },
+    {
+      "word": "frustración,",
+      "start": 129.46,
+      "end": 130.08
+    },
+    {
+      "word": "que",
+      "start": 130.44,
+      "end": 130.54
+    },
+    {
+      "word": "de",
+      "start": 130.54,
+      "end": 130.66
+    },
+    {
+      "word": "manera",
+      "start": 130.66,
+      "end": 130.88
+    },
+    {
+      "word": "inconsciente",
+      "start": 130.88,
+      "end": 131.64
+    },
+    {
+      "word": "genera",
+      "start": 131.64,
+      "end": 132.4
+    },
+    {
+      "word": "que",
+      "start": 132.4,
+      "end": 132.52
+    },
+    {
+      "word": "este",
+      "start": 132.52,
+      "end": 132.74
+    },
+    {
+      "word": "cambie",
+      "start": 132.74,
+      "end": 133.2
+    },
+    {
+      "word": "su",
+      "start": 133.2,
+      "end": 133.36
+    },
+    {
+      "word": "preferencia.",
+      "start": 133.36,
+      "end": 133.96
+    },
+    {
+      "word": "Y",
+      "start": 134.52,
+      "end": 134.74
+    },
+    {
+      "word": "deje",
+      "start": 134.74,
+      "end": 134.98
+    },
+    {
+      "word": "de",
+      "start": 134.98,
+      "end": 135.1
+    },
+    {
+      "word": "desear",
+      "start": 135.1,
+      "end": 135.46
+    },
+    {
+      "word": "aquello",
+      "start": 135.46,
+      "end": 135.8
+    },
+    {
+      "word": "que",
+      "start": 135.8,
+      "end": 135.98
+    },
+    {
+      "word": "no",
+      "start": 135.98,
+      "end": 136.14
+    },
+    {
+      "word": "podrá",
+      "start": 136.14,
+      "end": 136.48
+    },
+    {
+      "word": "obtener.",
+      "start": 136.48,
+      "end": 136.9
+    },
+    {
+      "word": "Si",
+      "start": 137.56,
+      "end": 137.8
+    },
+    {
+      "word": "el",
+      "start": 137.8,
+      "end": 137.9
+    },
+    {
+      "word": "deseo",
+      "start": 137.9,
+      "end": 138.26
+    },
+    {
+      "word": "de",
+      "start": 138.26,
+      "end": 138.34
+    },
+    {
+      "word": "consumir",
+      "start": 138.34,
+      "end": 138.88
+    },
+    {
+      "word": "es",
+      "start": 138.88,
+      "end": 139.12
+    },
+    {
+      "word": "una",
+      "start": 139.12,
+      "end": 139.28
+    },
+    {
+      "word": "preferencia",
+      "start": 139.28,
+      "end": 139.82
+    },
+    {
+      "word": "adaptativa,",
+      "start": 139.82,
+      "end": 140.36
+    },
+    {
+      "word": "entonces",
+      "start": 140.78,
+      "end": 141.14
+    },
+    {
+      "word": "la",
+      "start": 141.14,
+      "end": 141.46
+    },
+    {
+      "word": "autonomía",
+      "start": 141.46,
+      "end": 141.98
+    },
+    {
+      "word": "está",
+      "start": 141.98,
+      "end": 142.32
+    },
+    {
+      "word": "siendo",
+      "start": 142.32,
+      "end": 142.6
+    },
+    {
+      "word": "socavada",
+      "start": 142.6,
+      "end": 143.16
+    },
+    {
+      "word": "por",
+      "start": 143.16,
+      "end": 143.36
+    },
+    {
+      "word": "la",
+      "start": 143.36,
+      "end": 143.48
+    },
+    {
+      "word": "preferencia",
+      "start": 143.48,
+      "end": 144.0
+    },
+    {
+      "word": "misma.",
+      "start": 144.0,
+      "end": 144.28
+    },
+    {
+      "word": "La",
+      "start": 145.36,
+      "end": 145.56
+    },
+    {
+      "word": "cuestión",
+      "start": 145.56,
+      "end": 145.9
+    },
+    {
+      "word": "aquí",
+      "start": 145.9,
+      "end": 146.2
+    },
+    {
+      "word": "es",
+      "start": 146.2,
+      "end": 146.7
+    },
+    {
+      "word": "analizar",
+      "start": 146.7,
+      "end": 147.18
+    },
+    {
+      "word": "cómo",
+      "start": 147.18,
+      "end": 147.56
+    },
+    {
+      "word": "podría",
+      "start": 147.56,
+      "end": 147.96
+    },
+    {
+      "word": "ser",
+      "start": 147.96,
+      "end": 148.18
+    },
+    {
+      "word": "el",
+      "start": 148.18,
+      "end": 148.34
+    },
+    {
+      "word": "deseo",
+      "start": 148.34,
+      "end": 148.72
+    },
+    {
+      "word": "de",
+      "start": 148.72,
+      "end": 148.78
+    },
+    {
+      "word": "consumir",
+      "start": 148.78,
+      "end": 149.34
+    },
+    {
+      "word": "una",
+      "start": 149.34,
+      "end": 149.76
+    },
+    {
+      "word": "preferencia",
+      "start": 149.76,
+      "end": 150.3
+    },
+    {
+      "word": "adaptativa.",
+      "start": 150.3,
+      "end": 150.88
+    },
+    {
+      "word": "Según",
+      "start": 151.62,
+      "end": 152.0
+    },
+    {
+      "word": "Elster,",
+      "start": 152.0,
+      "end": 152.36
+    },
+    {
+      "word": "1982,",
+      "start": 152.74,
+      "end": 153.74
+    },
+    {
+      "word": "página",
+      "start": 154.48,
+      "end": 154.74
+    },
+    {
+      "word": "228,",
+      "start": 154.74,
+      "end": 155.78
+    },
+    {
+      "word": "una",
+      "start": 156.24,
+      "end": 156.38
+    },
+    {
+      "word": "preferencia",
+      "start": 156.38,
+      "end": 156.96
+    },
+    {
+      "word": "no",
+      "start": 156.96,
+      "end": 157.14
+    },
+    {
+      "word": "puede",
+      "start": 157.14,
+      "end": 157.34
+    },
+    {
+      "word": "ser",
+      "start": 157.34,
+      "end": 157.58
+    },
+    {
+      "word": "adaptativa",
+      "start": 157.58,
+      "end": 158.16
+    },
+    {
+      "word": "si",
+      "start": 158.16,
+      "end": 158.6
+    },
+    {
+      "word": "cumple",
+      "start": 158.6,
+      "end": 158.94
+    },
+    {
+      "word": "con",
+      "start": 158.94,
+      "end": 159.16
+    },
+    {
+      "word": "tres",
+      "start": 159.16,
+      "end": 159.34
+    },
+    {
+      "word": "condiciones.",
+      "start": 159.34,
+      "end": 159.86
+    },
+    {
+      "word": "1.",
+      "start": 159.86,
+      "end": 160.74
+    },
+    {
+      "word": "Si",
+      "start": 161.1,
+      "end": 161.26
+    },
+    {
+      "word": "el",
+      "start": 161.26,
+      "end": 161.38
+    },
+    {
+      "word": "individuo",
+      "start": 161.38,
+      "end": 161.8
+    },
+    {
+      "word": "quiere",
+      "start": 161.8,
+      "end": 162.04
+    },
+    {
+      "word": "X.",
+      "start": 162.04,
+      "end": 162.38
+    },
+    {
+      "word": "2.",
+      "start": 162.8,
+      "end": 163.12
+    },
+    {
+      "word": "Es",
+      "start": 163.58,
+      "end": 163.72
+    },
+    {
+      "word": "libre",
+      "start": 163.72,
+      "end": 163.98
+    },
+    {
+      "word": "de",
+      "start": 163.98,
+      "end": 164.16
+    },
+    {
+      "word": "realizar",
+      "start": 164.16,
+      "end": 164.42
+    },
+    {
+      "word": "X.",
+      "start": 164.42,
+      "end": 164.88
+    },
+    {
+      "word": "Y",
+      "start": 165.22,
+      "end": 165.4
+    },
+    {
+      "word": "3.",
+      "start": 165.4,
+      "end": 165.64
+    },
+    {
+      "word": "Es",
+      "start": 166.06,
+      "end": 166.18
+    },
+    {
+      "word": "libre",
+      "start": 166.18,
+      "end": 166.44
+    },
+    {
+      "word": "de",
+      "start": 166.44,
+      "end": 166.64
+    },
+    {
+      "word": "no",
+      "start": 166.64,
+      "end": 166.78
+    },
+    {
+      "word": "realizar",
+      "start": 166.78,
+      "end": 167.12
+    },
+    {
+      "word": "X.",
+      "start": 167.12,
+      "end": 167.48
+    },
+    {
+      "word": "En",
+      "start": 168.16,
+      "end": 168.38
+    },
+    {
+      "word": "pero,",
+      "start": 168.38,
+      "end": 168.62
+    },
+    {
+      "word": "Elster",
+      "start": 168.98,
+      "end": 169.32
+    },
+    {
+      "word": "agrega",
+      "start": 169.32,
+      "end": 169.7
+    },
+    {
+      "word": "que",
+      "start": 169.7,
+      "end": 169.84
+    },
+    {
+      "word": "el",
+      "start": 169.84,
+      "end": 169.96
+    },
+    {
+      "word": "individuo",
+      "start": 169.96,
+      "end": 170.42
+    },
+    {
+      "word": "debe",
+      "start": 170.42,
+      "end": 170.62
+    },
+    {
+      "word": "estar",
+      "start": 170.62,
+      "end": 170.92
+    },
+    {
+      "word": "consciente",
+      "start": 170.92,
+      "end": 171.5
+    },
+    {
+      "word": "de",
+      "start": 171.5,
+      "end": 171.92
+    },
+    {
+      "word": "que",
+      "start": 171.92,
+      "end": 172.02
+    },
+    {
+      "word": "la",
+      "start": 172.02,
+      "end": 172.16
+    },
+    {
+      "word": "tercera",
+      "start": 172.16,
+      "end": 172.52
+    },
+    {
+      "word": "condición",
+      "start": 172.52,
+      "end": 172.98
+    },
+    {
+      "word": "se",
+      "start": 172.98,
+      "end": 173.18
+    },
+    {
+      "word": "cumpla,",
+      "start": 173.18,
+      "end": 173.54
+    },
+    {
+      "word": "que",
+      "start": 173.98,
+      "end": 174.12
+    },
+    {
+      "word": "es",
+      "start": 174.12,
+      "end": 174.28
+    },
+    {
+      "word": "libre",
+      "start": 174.28,
+      "end": 174.52
+    },
+    {
+      "word": "de",
+      "start": 174.52,
+      "end": 174.74
+    },
+    {
+      "word": "no",
+      "start": 174.74,
+      "end": 174.9
+    },
+    {
+      "word": "realizar",
+      "start": 174.9,
+      "end": 175.32
+    },
+    {
+      "word": "eso",
+      "start": 175.32,
+      "end": 175.6
+    },
+    {
+      "word": "que",
+      "start": 175.6,
+      "end": 175.76
+    },
+    {
+      "word": "quiere.",
+      "start": 175.76,
+      "end": 176.02
+    },
+    {
+      "word": "Para",
+      "start": 176.74,
+      "end": 177.02
+    },
+    {
+      "word": "el",
+      "start": 177.02,
+      "end": 177.16
+    },
+    {
+      "word": "caso",
+      "start": 177.16,
+      "end": 177.38
+    },
+    {
+      "word": "de",
+      "start": 177.38,
+      "end": 177.52
+    },
+    {
+      "word": "la",
+      "start": 177.52,
+      "end": 177.62
+    },
+    {
+      "word": "adicción,",
+      "start": 177.62,
+      "end": 178.04
+    },
+    {
+      "word": "la",
+      "start": 178.4,
+      "end": 178.48
+    },
+    {
+      "word": "preferencia",
+      "start": 178.48,
+      "end": 179.06
+    },
+    {
+      "word": "por",
+      "start": 179.06,
+      "end": 179.24
+    },
+    {
+      "word": "seguir",
+      "start": 179.24,
+      "end": 179.5
+    },
+    {
+      "word": "consumiendo",
+      "start": 179.5,
+      "end": 180.22
+    },
+    {
+      "word": "no",
+      "start": 180.22,
+      "end": 180.7
+    },
+    {
+      "word": "sería",
+      "start": 180.7,
+      "end": 180.98
+    },
+    {
+      "word": "adaptativa.",
+      "start": 180.98,
+      "end": 181.58
+    },
+    {
+      "word": "Sí.",
+      "start": 181.86,
+      "end": 182.16
+    },
+    {
+      "word": "1.",
+      "start": 182.64,
+      "end": 182.94
+    },
+    {
+      "word": "Si",
+      "start": 183.4,
+      "end": 183.48
+    },
+    {
+      "word": "el",
+      "start": 183.48,
+      "end": 183.6
+    },
+    {
+      "word": "individuo",
+      "start": 183.6,
+      "end": 184.06
+    },
+    {
+      "word": "quiere",
+      "start": 184.06,
+      "end": 184.28
+    },
+    {
+      "word": "X,",
+      "start": 184.28,
+      "end": 184.74
+    },
+    {
+      "word": "decida",
+      "start": 185.08,
+      "end": 185.4
+    },
+    {
+      "word": "por",
+      "start": 185.4,
+      "end": 185.66
+    },
+    {
+      "word": "si",
+      "start": 185.66,
+      "end": 185.78
+    },
+    {
+      "word": "el",
+      "start": 185.78,
+      "end": 186.14
+    },
+    {
+      "word": "individuo",
+      "start": 186.14,
+      "end": 186.74
+    },
+    {
+      "word": "quiere",
+      "start": 186.74,
+      "end": 187.02
+    },
+    {
+      "word": "seguir",
+      "start": 187.02,
+      "end": 187.32
+    },
+    {
+      "word": "consumiendo.",
+      "start": 187.32,
+      "end": 188.06
+    },
+    {
+      "word": "2.",
+      "start": 188.06,
+      "end": 188.66
+    },
+    {
+      "word": "Es",
+      "start": 189.08,
+      "end": 189.26
+    },
+    {
+      "word": "libre",
+      "start": 189.26,
+      "end": 189.54
+    },
+    {
+      "word": "de",
+      "start": 189.54,
+      "end": 189.72
+    },
+    {
+      "word": "seguir",
+      "start": 189.72,
+      "end": 189.94
+    },
+    {
+      "word": "consumiendo.",
+      "start": 189.94,
+      "end": 190.66
+    },
+    {
+      "word": "Y",
+      "start": 190.96,
+      "end": 191.2
+    },
+    {
+      "word": "3.",
+      "start": 191.2,
+      "end": 191.48
+    },
+    {
+      "word": "Es",
+      "start": 191.96,
+      "end": 192.06
+    },
+    {
+      "word": "libre",
+      "start": 192.06,
+      "end": 192.36
+    },
+    {
+      "word": "de",
+      "start": 192.36,
+      "end": 192.54
+    },
+    {
+      "word": "no",
+      "start": 192.54,
+      "end": 192.7
+    },
+    {
+      "word": "seguir",
+      "start": 192.7,
+      "end": 192.94
+    },
+    {
+      "word": "consumiendo.",
+      "start": 192.94,
+      "end": 193.62
+    },
+    {
+      "word": "Como",
+      "start": 194.44,
+      "end": 194.64
+    },
+    {
+      "word": "señalé",
+      "start": 194.64,
+      "end": 195.14
+    },
+    {
+      "word": "arriba,",
+      "start": 195.14,
+      "end": 195.44
+    },
+    {
+      "word": "un",
+      "start": 195.96,
+      "end": 196.06
+    },
+    {
+      "word": "adicto",
+      "start": 196.06,
+      "end": 196.48
+    },
+    {
+      "word": "no",
+      "start": 196.48,
+      "end": 196.68
+    },
+    {
+      "word": "pierde",
+      "start": 196.68,
+      "end": 197.06
+    },
+    {
+      "word": "la",
+      "start": 197.06,
+      "end": 197.18
+    },
+    {
+      "word": "capacidad",
+      "start": 197.18,
+      "end": 197.54
+    },
+    {
+      "word": "de",
+      "start": 197.54,
+      "end": 197.8
+    },
+    {
+      "word": "decidir",
+      "start": 197.8,
+      "end": 198.26
+    },
+    {
+      "word": "sobre",
+      "start": 198.26,
+      "end": 198.46
+    },
+    {
+      "word": "sus",
+      "start": 198.46,
+      "end": 198.68
+    },
+    {
+      "word": "consumos.",
+      "start": 198.68,
+      "end": 199.32
+    },
+    {
+      "word": "Es",
+      "start": 199.78,
+      "end": 199.94
+    },
+    {
+      "word": "decir,",
+      "start": 199.94,
+      "end": 200.28
+    },
+    {
+      "word": "las",
+      "start": 200.68,
+      "end": 200.82
+    },
+    {
+      "word": "tres",
+      "start": 200.82,
+      "end": 201.06
+    },
+    {
+      "word": "condiciones",
+      "start": 201.06,
+      "end": 201.66
+    },
+    {
+      "word": "se",
+      "start": 201.66,
+      "end": 201.88
+    },
+    {
+      "word": "cumplen.",
+      "start": 201.88,
+      "end": 202.3
+    },
+    {
+      "word": "Por",
+      "start": 202.76,
+      "end": 202.98
+    },
+    {
+      "word": "ende,",
+      "start": 202.98,
+      "end": 203.2
+    },
+    {
+      "word": "la",
+      "start": 203.62,
+      "end": 203.72
+    },
+    {
+      "word": "única",
+      "start": 203.72,
+      "end": 203.98
+    },
+    {
+      "word": "forma",
+      "start": 203.98,
+      "end": 204.4
+    },
+    {
+      "word": "en",
+      "start": 204.4,
+      "end": 204.7
+    },
+    {
+      "word": "la",
+      "start": 204.7,
+      "end": 204.8
+    },
+    {
+      "word": "que",
+      "start": 204.8,
+      "end": 204.9
+    },
+    {
+      "word": "el",
+      "start": 204.9,
+      "end": 205.02
+    },
+    {
+      "word": "deseo",
+      "start": 205.02,
+      "end": 205.4
+    },
+    {
+      "word": "de",
+      "start": 205.4,
+      "end": 205.5
+    },
+    {
+      "word": "seguir",
+      "start": 205.5,
+      "end": 205.72
+    },
+    {
+      "word": "consumiendo",
+      "start": 205.72,
+      "end": 206.48
+    },
+    {
+      "word": "pudiera",
+      "start": 206.48,
+      "end": 207.14
+    },
+    {
+      "word": "ser",
+      "start": 207.14,
+      "end": 207.34
+    },
+    {
+      "word": "resultado",
+      "start": 207.34,
+      "end": 207.84
+    },
+    {
+      "word": "de",
+      "start": 207.84,
+      "end": 208.08
+    },
+    {
+      "word": "un",
+      "start": 208.08,
+      "end": 208.18
+    },
+    {
+      "word": "proceso",
+      "start": 208.18,
+      "end": 208.54
+    },
+    {
+      "word": "de",
+      "start": 208.54,
+      "end": 208.78
+    },
+    {
+      "word": "adaptación",
+      "start": 208.78,
+      "end": 209.26
+    },
+    {
+      "word": "de",
+      "start": 209.26,
+      "end": 209.4
+    },
+    {
+      "word": "preferencias,",
+      "start": 209.4,
+      "end": 210.0
+    },
+    {
+      "word": "es",
+      "start": 210.42,
+      "end": 210.58
+    },
+    {
+      "word": "que",
+      "start": 210.58,
+      "end": 210.72
+    },
+    {
+      "word": "el",
+      "start": 210.72,
+      "end": 210.84
+    },
+    {
+      "word": "adicto",
+      "start": 210.84,
+      "end": 211.24
+    },
+    {
+      "word": "crea",
+      "start": 211.24,
+      "end": 211.62
+    },
+    {
+      "word": "que",
+      "start": 211.62,
+      "end": 211.94
+    },
+    {
+      "word": "la",
+      "start": 211.94,
+      "end": 212.08
+    },
+    {
+      "word": "tercera",
+      "start": 212.08,
+      "end": 212.5
+    },
+    {
+      "word": "condición",
+      "start": 212.5,
+      "end": 213.04
+    },
+    {
+      "word": "no",
+      "start": 213.04,
+      "end": 213.6
+    },
+    {
+      "word": "se",
+      "start": 213.6,
+      "end": 213.76
+    },
+    {
+      "word": "cumple.",
+      "start": 213.76,
+      "end": 214.12
+    }
+  ]
+}

@@ -92,6 +92,32 @@
       const expected=s.domMap.indexOf(candidate.index);
       if(expected>=0)return expected;
     }
+    // The book-length aligner intentionally leaves very large ambiguous gaps
+    // unmapped. A click inside one of those gaps can still be resolved safely
+    // from a contiguous local phrase. This distinguishes an included but not
+    // yet generated part from a block that the narration actually omitted.
+    const targetIndex=candidates[0]?.index;
+    if(targetIndex!=null){
+      const blockIndexes=[];
+      for(let index=0;index<s.domWords.length;index++){
+        const range=s.domWords[index].range;
+        if(range?.start.parentElement?.closest(blockSelector)===block)blockIndexes.push(index);
+      }
+      const localIndex=blockIndexes.indexOf(targetIndex);
+      if(localIndex>=0&&blockIndexes.length>=3){
+        const from=Math.max(0,localIndex-4),to=Math.min(blockIndexes.length,localIndex+5);
+        const phrase=blockIndexes.slice(from,to).map(index=>s.domWords[index].key);
+        const relative=localIndex-from,matches=[];
+        for(let index=0;index+phrase.length<=s.expected.length;index++){
+          if(phrase.every((key,offset)=>s.expected[index+offset].key===key))matches.push(index+relative);
+        }
+        if(matches.length){
+          const projected=targetIndex/Math.max(1,s.domWords.length-1)*Math.max(0,s.expected.length-1);
+          matches.sort((a,b)=>Math.abs(a-projected)-Math.abs(b-projected));
+          return matches[0];
+        }
+      }
+    }
     return -1;
   }
 

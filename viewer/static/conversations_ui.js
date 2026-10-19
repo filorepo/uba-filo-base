@@ -45,8 +45,14 @@
     return value;
   }
   function selected(){return history.chats.find(chat=>chat.id===activeId)||null;}
+  function activeSelection(){
+    const saved=selected()?.selection;
+    if(saved?.quote)return {repo:context?.repoId,path:context?.path,...saved,chatId:activeId};
+    return selectionContext;
+  }
   function answerCanBecomeComment(){
-    return Boolean(selectionContext && selectionContext.chatId && activeId===selectionContext.chatId && context && selectionContext.repo===context.repoId && selectionContext.path===context.path && selectionContext.quote);
+    const selection=activeSelection();
+    return Boolean(selection && selection.chatId && activeId===selection.chatId && context && selection.repo===context.repoId && selection.path===context.path && selection.quote);
   }
   async function copyAnswer(text,button){
     try{
@@ -67,7 +73,7 @@
     button.disabled=true;
     try{
       await window.ViewerAnnotations.addConversationComment({
-        ...selectionContext,
+        ...activeSelection(),
         comment:text,
       });
       button.innerHTML=window.ViewerIcons.icon('check');button.setAttribute('aria-label','Respuesta agregada como comentario');button.title='Respuesta agregada como comentario';
@@ -368,7 +374,7 @@
     const currentPending={message,newChat:newChat||draftNewChat||!selected()};pending=currentPending;
     input.disabled=true;byId('text-chat-new').disabled=true;byId('text-chat-history').disabled=true;showThreads(false);open(true);error('');render();
     try{
-      if(currentPending.newChat){const chat=await call('new',{},book);if(book!==context)return;history.chats.unshift(chat);activeId=chat.id;if(selectionContext)selectionContext.chatId=chat.id;draftNewChat=false;draftPosition=null;currentPending.newChat=false;render();}
+      if(currentPending.newChat){const selection=selectionContext?{quote:selectionContext.quote,prefix:selectionContext.prefix,suffix:selectionContext.suffix,...(selectionContext.parent_id?{parent_id:selectionContext.parent_id}:{})}:null;const chat=await call('new',selection?{selection}:{},book);if(book!==context)return;history.chats.unshift(chat);activeId=chat.id;if(selectionContext)selectionContext.chatId=chat.id;draftNewChat=false;draftPosition=null;currentPending.newChat=false;render();}
       const chatId=activeId;
       const chat=await call('message',{chat_id:chatId,message,position:position||snapshot?.position},book);
       if(book!==context)return;
@@ -386,9 +392,9 @@
     void sendQuestion(input.value,{newChat:draftNewChat,position:draftPosition});
   });
   let selectionContext=null;
-  window.ViewerTextChat={askSelection({text,position,repo,path,prefix='',suffix=''}){
+  window.ViewerTextChat={askSelection({text,position,repo,path,prefix='',suffix='',parent_id}){
     if(pending||!context||context.repoId!==repo||context.path!==path)return;
-    selectionContext={repo,path,quote:text,prefix,suffix,chatId:null};
+    selectionContext={repo,path,quote:text,prefix,suffix,...(parent_id?{parent_id}:{}),chatId:null};
     activeId=null;draftNewChat=true;draftPosition=position||null;
     input.value=text.trim()+'\n\n';showThreads(false);open(true);error('');render();
     focusComposerAtEnd();

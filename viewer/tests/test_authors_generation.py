@@ -71,7 +71,7 @@ class AuthorTests(unittest.TestCase):
         with self.assertRaises(ValueError): authors.validate({**self.body,'sources':[]},'platon')
     def test_wikidata_suggestion_creates_standardized_draft(self):
         index=self.root/'carrera/author_names.json';index.parent.mkdir(parents=True)
-        index.write_text(json.dumps({'version':1,'items':[{'qid':'Q4418','name':'Empédocles','aliases':['Empedocles']}]},ensure_ascii=False))
+        index.write_text(json.dumps({'version':1,'items':[{'qid':'Q4418','name':'Empédocles','aliases':['Empedocles'],'sep_url':'https://plato.stanford.edu/entries/empedocles/'}]},ensure_ascii=False))
         entity={'entities':{'Q4418':{'labels':{'es':{'value':'Empédocles'},'en':{'value':'Empedocles'}},'aliases':{'es':[],'en':[]},'descriptions':{'es':{'value':'filósofo griego'}},'sitelinks':{'eswiki':{'title':'Empédocles'}}}}}
         payloads=iter([entity])
         opener=lambda request,timeout=0:io.BytesIO(json.dumps(next(payloads)).encode())
@@ -79,8 +79,12 @@ class AuthorTests(unittest.TestCase):
         self.assertEqual(result['items'][0]['qid'],'Q4418')
         card=authors.create_from_wikidata(self.root,'Q4418','12001','texto.md',opener)
         self.assertTrue(card['created']);self.assertEqual(card['review_status'],'draft')
-        self.assertEqual(card['wikidata']['qid'],'Q4418');self.assertIn('### Identidad',card['body_md'])
+        self.assertEqual(card['wikidata']['qid'],'Q4418');self.assertIn('### Perfil histórico',card['body_md'])
+        self.assertEqual(card['content_schema_version'],1);self.assertEqual(card['sep']['mode'],'sintesis-original-es')
+        self.assertEqual(card['sources'][0]['ref'],'https://plato.stanford.edu/entries/empedocles/')
         self.assertIn('Empedocles',card['aliases']);self.assertEqual(card['sources'][-1]['kind'],'local')
+        with self.assertRaisesRegex(ValueError,'instrucciones de la plantilla'):
+            authors.validate({**card,'review_status':'reviewed'},card['id'])
     def test_matching_aliases_expands_honorific_variants(self):
         aliases=authors.matching_aliases(['Santo Tomás de Aquino'])
         self.assertIn('tomas de aquino',aliases);self.assertIn('st. tomas de aquino',aliases)

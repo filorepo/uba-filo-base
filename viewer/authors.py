@@ -16,6 +16,8 @@ ID_RE=re.compile(r'^[a-z][a-z0-9-]{0,63}$')
 ABSENT=hashlib.sha256(b'author:absent').hexdigest()
 WIKIDATA_API='https://www.wikidata.org/w/api.php'
 HONORIFICS=('st.','st','saint','san','santo','santa')
+AUTHOR_CONTENT_SCHEMA_VERSION=1
+AUTHOR_CONTENT_SECTIONS=('Perfil histórico','Contexto intelectual','Obras y transmisión','Tesis y conceptos centrales','Problemas e interpretaciones','Recepción e influencia','Cautelas historiográficas','Fuente editorial')
 
 def normalized(text):
     return ''.join(c for c in unicodedata.normalize('NFD',text.casefold()) if not unicodedata.combining(c))
@@ -88,6 +90,29 @@ def _slug(value):
     return (value or 'autor')[:64].rstrip('-')
 
 
+def _indexed_identity(root,qid):
+    path=root/'carrera/author_names.json'
+    if not path.is_file():return {}
+    data=json.loads(path.read_text(encoding='utf-8'))
+    return next((row for row in data.get('items',[]) if row.get('qid')==qid),{})
+
+
+def author_body_template(name,description,sep_url=None):
+    source=(f'Fuente principal: [Stanford Encyclopedia of Philosophy]({sep_url}). ' if sep_url else 'No se encontró una entrada individual de SEP en el índice local. ')
+    sections=(
+      ('Perfil histórico','[Redactar una síntesis biográfica prudente y distinguir datos firmes, testimonios y tradición.]'),
+      ('Contexto intelectual','[Situar problemas, interlocutores, escuelas y marco histórico.]'),
+      ('Obras y transmisión','[Describir obras, fragmentos, testimonios y estado de conservación.]'),
+      ('Tesis y conceptos centrales','[Exponer las posiciones principales con subsecciones `####` cuando haya más de un núcleo.]'),
+      ('Problemas e interpretaciones','[Presentar debates académicos y alternativas interpretativas sin convertirlas en hechos.]'),
+      ('Recepción e influencia','[Explicar la recepción posterior y su alcance.]'),
+      ('Cautelas historiográficas','[Declarar límites de las fuentes, atribuciones discutidas y anacronismos que deben evitarse.]'),
+      ('Fuente editorial',source+'El texto final debe ser una síntesis original y fiel en español, no una traducción ni reproducción íntegra. Indicar la entrada y la edición consultadas.'),
+    )
+    body=f'## {name}\n\n{description[:1].upper()+description[1:].rstrip(".")}.\n'
+    return body+''.join(f'\n### {heading}\n\n{text}\n' for heading,text in sections)
+
+
 def create_from_wikidata(root,qid,repo=None,path=None,opener=urllib.request.urlopen):
     if not isinstance(qid,str) or not re.fullmatch(r'Q[1-9]\d*',qid):raise ValueError('Identificador Wikidata inválido')
     data=_wikidata({'action':'wbgetentities','ids':qid,'props':'labels|aliases|descriptions|sitelinks','languages':'es|en','languagefallback':1},opener)
@@ -112,19 +137,21 @@ def create_from_wikidata(root,qid,repo=None,path=None,opener=urllib.request.urlo
     ident=_slug(name);base=ident;suffix=2
     occupied={row['id'] for row in existing}
     while ident in occupied:ident=(base[:60]+'-'+str(suffix));suffix+=1
+    indexed=_indexed_identity(root,qid);sep_url=indexed.get('sep_url')
     wikidata_url='https://www.wikidata.org/wiki/'+qid
     sources=[{'kind':'url','ref':wikidata_url,'label':f'Wikidata · {qid}'}]
+    if sep_url:sources.insert(0,{'kind':'url','ref':sep_url,'label':f'Stanford Encyclopedia of Philosophy · {name}'})
     sitelinks=entity.get('sitelinks') or {};wiki=sitelinks.get('eswiki') or sitelinks.get('enwiki')
     if wiki and wiki.get('title'):
         language='es' if 'eswiki' in sitelinks else 'en'
         sources.append({'kind':'url','ref':f'https://{language}.wikipedia.org/wiki/'+urllib.parse.quote(wiki['title'].replace(' ','_')),'label':f'Wikipedia ({language}) · {wiki["title"]}'})
     if repo and path:sources.append({'kind':'local','repo':repo,'path':path,'label':'Mención local desde la que se creó la ficha'})
-    body_md=(f'## {name}\n\n{description[:1].upper()+description[1:].rstrip(".")}.'
-      f'\n\n### Identidad\n\n- **Nombre canónico:** {name}\n- **Wikidata:** [{qid}]({wikidata_url})'
-      '\n\n### Contexto y alcance\n\nFicha inicial creada desde una identidad normalizada. Revisar y ampliar la biografía, las obras, el pensamiento, la recepción y las cautelas históricas antes de marcarla como revisada.\n')
+    body_md=author_body_template(name,description,sep_url)
     card={'version':1,'id':ident,'name':name,'aliases':aliases[:20] or [name],'body_md':body_md,'sources':sources,
       'review_status':'draft','editorial_note':'Borrador inicial creado desde Wikidata; requiere revisión académica y editorial.',
-      'wikidata':{'qid':qid,'url':wikidata_url,'description':description}}
+      'content_schema_version':AUTHOR_CONTENT_SCHEMA_VERSION,
+      'wikidata':{'qid':qid,'url':wikidata_url,'description':description},
+      **({'sep':{'url':sep_url,'mode':'sintesis-original-es'}} if sep_url else {})}
     return {**save(root,ident,card,ABSENT),'created':True}
 
 
@@ -147,6 +174,15 @@ def validate(body, ident):
         raise ValueError('Aliases inválidos')
     if not isinstance(body.get('body_md'),str) or not 1<=len(body['body_md'].strip())<=100_000 or body.get('review_status') not in ('draft','reviewed'):
         raise ValueError('Texto o estado editorial inválido')
+    schema_version=body.get('content_schema_version')
+    if schema_version is not None and schema_version!=AUTHOR_CONTENT_SCHEMA_VERSION:
+        raise ValueError('Versión de estructura de contenido de autor no compatible')
+    if schema_version==AUTHOR_CONTENT_SCHEMA_VERSION and body.get('review_status')=='reviewed':
+        headings=re.findall(r'(?m)^### ([^#\n].*?)\s*$',body['body_md'])
+        if tuple(headings)!=AUTHOR_CONTENT_SECTIONS:
+            raise ValueError('La ficha revisada debe respetar exactamente la estructura canónica de autores')
+        if re.search(r'(?m)^\[(?:Redactar|Situar|Describir|Exponer|Presentar|Explicar|Declarar)',body['body_md']):
+            raise ValueError('La ficha revisada todavía contiene instrucciones de la plantilla')
     sources=body.get('sources')
     if not isinstance(sources,list) or not sources or len(sources)>30: raise ValueError('La ficha necesita fuentes')
     for source in sources:

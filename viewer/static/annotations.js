@@ -1979,7 +1979,14 @@
         const text = state.pending.quote;
         const position = window.Philosopher?.capture()?.position;
         hideMenu();
-        window.ViewerTextChat?.askSelection({text, position, prefix:state.pending.prefix, suffix:state.pending.suffix, repo:state.repoId, path:state.path});
+        window.ViewerTextChat?.askSelection({
+          text, position,
+          prefix:state.pending.prefix,
+          suffix:state.pending.suffix,
+          parent_id:state.pending.parent_id,
+          repo:state.repoId,
+          path:state.path,
+        });
       });
     }
     if (els.removeBtn) els.removeBtn.addEventListener("click", () => removeHighlight());
@@ -2310,7 +2317,7 @@
   window.PersonalComments = {openFor:mark=>{hideHover();showHover(mark,true);}, hide:hideHover};
 
   window.ViewerAnnotations = {
-    async addConversationComment({repo, path, quote, prefix = "", suffix = "", comment}) {
+    async addConversationComment({repo, path, quote, prefix = "", suffix = "", parent_id, comment}) {
       if (state.repoId !== repo || state.path !== path || !state.reader) {
         throw new Error("El documento seleccionado ya no está abierto.");
       }
@@ -2323,7 +2330,7 @@
         throw new Error("La selección ya no coincide exactamente con el texto abierto.");
       }
       state.editingId = null;
-      state.pending = {quote, prefix, suffix, group_id: uid(), provenance: {kind: "ai", source: "chat"}};
+      state.pending = {quote, prefix, suffix, ...(parent_id ? {parent_id} : {}), group_id: uid(), provenance: {kind: "ai", source: "chat"}};
       state.draftMap = null;
       state.draftMedia = [];
       if (els.name) els.name.value = "Respuesta del chat";

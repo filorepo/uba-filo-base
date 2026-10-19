@@ -1,4 +1,12 @@
-# DOMPurify
+# Dependencias locales
+
+## Orbe: OGL y React Bits
+
+`ogl-1.0.11.min.js` incluye únicamente los exports `Renderer`, `Program`, `Mesh`, `Triangle`, `Geometry`, `RenderTarget` y `Texture` del paquete oficial `ogl@1.0.11`, empaquetados con `esbuild@0.25.12 --bundle --minify --format=iife --global-name=OrbeOGL`. Fuente: [OGL](https://github.com/oframe/ogl); licencia Unlicense copiada del README de ese paquete en `ogl-LICENSE.txt`. Para reproducir, crear un módulo que reexporte esos nombres desde `ogl` y empaquetarlo con esas versiones.
+
+`../orbe_tech_text.js` y `../orbe_crystalized_ball.js` adaptan los componentes [Tech Text](https://github.com/DavidHDev/react-bits/blob/main/src/content/TextAnimations/TechText/TechText.jsx) y [Crystalized Ball](https://github.com/DavidHDev/react-bits/blob/main/src/content/Animations/CrystalizedBall/CrystalizedBall.jsx), obtenidos el 18/10/2026. Se conserva el renderizado original; los hooks se sustituyen por montaje/desmontaje explícitos y se pausa la animación en pestañas ocultas. Licencia original en `react-bits-Orbe-LICENSE.txt`. No se requiere React, npm ni CDN al ejecutar el viewer.
+
+## DOMPurify
 
 DOMPurify 3.4.16, minificado sin modificaciones, descargado del [release oficial](https://github.com/cure53/DOMPurify/releases/tag/3.4.16).
 

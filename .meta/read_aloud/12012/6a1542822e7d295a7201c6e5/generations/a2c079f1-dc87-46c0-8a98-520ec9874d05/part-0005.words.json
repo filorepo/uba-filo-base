@@ -1,0 +1,2007 @@
+{
+  "generation_id": "a2c079f1-dc87-46c0-8a98-520ec9874d05",
+  "version": 1,
+  "repo": "12012",
+  "path": "bibliografia/practica/puga_gonzalez_adiccion_salud_y_autonomia.md",
+  "part": 4,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-10-19T13:09:25.621824+00:00",
+  "duration": 161.3,
+  "words": [
+    {
+      "word": "Aunque",
+      "start": 0.0,
+      "end": 0.44
+    },
+    {
+      "word": "el",
+      "start": 0.44,
+      "end": 1.14
+    },
+    {
+      "word": "hecho",
+      "start": 1.14,
+      "end": 1.44
+    },
+    {
+      "word": "de",
+      "start": 1.44,
+      "end": 1.6
+    },
+    {
+      "word": "consumir",
+      "start": 1.6,
+      "end": 2.2
+    },
+    {
+      "word": "drogas",
+      "start": 2.2,
+      "end": 2.66
+    },
+    {
+      "word": "en",
+      "start": 2.66,
+      "end": 2.94
+    },
+    {
+      "word": "sí",
+      "start": 2.94,
+      "end": 3.08
+    },
+    {
+      "word": "mismo",
+      "start": 3.08,
+      "end": 3.52
+    },
+    {
+      "word": "no",
+      "start": 3.52,
+      "end": 4.02
+    },
+    {
+      "word": "genera",
+      "start": 4.02,
+      "end": 4.48
+    },
+    {
+      "word": "ningún",
+      "start": 4.48,
+      "end": 4.78
+    },
+    {
+      "word": "daño",
+      "start": 4.78,
+      "end": 5.22
+    },
+    {
+      "word": "a",
+      "start": 5.22,
+      "end": 5.46
+    },
+    {
+      "word": "una",
+      "start": 5.46,
+      "end": 5.6
+    },
+    {
+      "word": "persona",
+      "start": 5.6,
+      "end": 6.04
+    },
+    {
+      "word": "distinta",
+      "start": 6.04,
+      "end": 6.66
+    },
+    {
+      "word": "de",
+      "start": 6.66,
+      "end": 6.84
+    },
+    {
+      "word": "quien",
+      "start": 6.84,
+      "end": 6.96
+    },
+    {
+      "word": "las",
+      "start": 6.96,
+      "end": 7.14
+    },
+    {
+      "word": "consume,",
+      "start": 7.14,
+      "end": 7.64
+    },
+    {
+      "word": "consideraré",
+      "start": 8.340000000000002,
+      "end": 8.94
+    },
+    {
+      "word": "que",
+      "start": 8.94,
+      "end": 9.12
+    },
+    {
+      "word": "el",
+      "start": 9.12,
+      "end": 9.24
+    },
+    {
+      "word": "consumo",
+      "start": 9.24,
+      "end": 9.7
+    },
+    {
+      "word": "de",
+      "start": 9.7,
+      "end": 9.92
+    },
+    {
+      "word": "una",
+      "start": 9.92,
+      "end": 10.06
+    },
+    {
+      "word": "droga",
+      "start": 10.06,
+      "end": 10.48
+    },
+    {
+      "word": "genera",
+      "start": 10.48,
+      "end": 11.18
+    },
+    {
+      "word": "un",
+      "start": 11.18,
+      "end": 11.32
+    },
+    {
+      "word": "daño",
+      "start": 11.32,
+      "end": 11.56
+    },
+    {
+      "word": "automático",
+      "start": 11.56,
+      "end": 12.44
+    },
+    {
+      "word": "a",
+      "start": 12.44,
+      "end": 12.62
+    },
+    {
+      "word": "otro",
+      "start": 12.62,
+      "end": 12.82
+    },
+    {
+      "word": "sujeto,",
+      "start": 12.82,
+      "end": 13.42
+    },
+    {
+      "word": "si",
+      "start": 13.78,
+      "end": 14.02
+    },
+    {
+      "word": "X",
+      "start": 14.02,
+      "end": 14.28
+    },
+    {
+      "word": "consume",
+      "start": 14.28,
+      "end": 14.86
+    },
+    {
+      "word": "la",
+      "start": 14.86,
+      "end": 15.06
+    },
+    {
+      "word": "droga",
+      "start": 15.06,
+      "end": 15.32
+    },
+    {
+      "word": "C",
+      "start": 15.32,
+      "end": 15.62
+    },
+    {
+      "word": "y",
+      "start": 15.62,
+      "end": 16.24
+    },
+    {
+      "word": "solo",
+      "start": 16.24,
+      "end": 16.6
+    },
+    {
+      "word": "por",
+      "start": 16.6,
+      "end": 16.86
+    },
+    {
+      "word": "los",
+      "start": 16.86,
+      "end": 17.02
+    },
+    {
+      "word": "efectos",
+      "start": 17.02,
+      "end": 17.58
+    },
+    {
+      "word": "de",
+      "start": 17.58,
+      "end": 17.72
+    },
+    {
+      "word": "C,",
+      "start": 17.72,
+      "end": 17.98
+    },
+    {
+      "word": "y",
+      "start": 18.42,
+      "end": 18.64
+    },
+    {
+      "word": "no",
+      "start": 18.64,
+      "end": 18.8
+    },
+    {
+      "word": "de",
+      "start": 18.8,
+      "end": 18.98
+    },
+    {
+      "word": "una",
+      "start": 18.98,
+      "end": 19.14
+    },
+    {
+      "word": "combinación",
+      "start": 19.14,
+      "end": 19.84
+    },
+    {
+      "word": "entre",
+      "start": 19.84,
+      "end": 20.24
+    },
+    {
+      "word": "las",
+      "start": 20.24,
+      "end": 20.44
+    },
+    {
+      "word": "circunstancias",
+      "start": 20.44,
+      "end": 21.24
+    },
+    {
+      "word": "y",
+      "start": 21.24,
+      "end": 21.74
+    },
+    {
+      "word": "los",
+      "start": 21.74,
+      "end": 21.88
+    },
+    {
+      "word": "efectos",
+      "start": 21.88,
+      "end": 22.38
+    },
+    {
+      "word": "de",
+      "start": 22.38,
+      "end": 22.52
+    },
+    {
+      "word": "C.",
+      "start": 22.52,
+      "end": 22.76
+    },
+    {
+      "word": "Causa",
+      "start": 22.76,
+      "end": 23.64
+    },
+    {
+      "word": "un",
+      "start": 23.64,
+      "end": 23.82
+    },
+    {
+      "word": "perjuicio",
+      "start": 23.82,
+      "end": 24.32
+    },
+    {
+      "word": "a",
+      "start": 24.32,
+      "end": 24.46
+    },
+    {
+      "word": "Y,",
+      "start": 24.46,
+      "end": 24.62
+    },
+    {
+      "word": "de",
+      "start": 25.32,
+      "end": 25.6
+    },
+    {
+      "word": "tal",
+      "start": 25.6,
+      "end": 25.78
+    },
+    {
+      "word": "forma",
+      "start": 25.78,
+      "end": 26.12
+    },
+    {
+      "word": "que,",
+      "start": 26.12,
+      "end": 26.36
+    },
+    {
+      "word": "aunque",
+      "start": 26.7,
+      "end": 26.98
+    },
+    {
+      "word": "se",
+      "start": 26.98,
+      "end": 27.18
+    },
+    {
+      "word": "alterara",
+      "start": 27.18,
+      "end": 27.62
+    },
+    {
+      "word": "las",
+      "start": 27.62,
+      "end": 27.8
+    },
+    {
+      "word": "circunstancias,",
+      "start": 27.8,
+      "end": 28.58
+    },
+    {
+      "word": "solo",
+      "start": 29.1,
+      "end": 29.4
+    },
+    {
+      "word": "si",
+      "start": 29.4,
+      "end": 29.66
+    },
+    {
+      "word": "X",
+      "start": 29.66,
+      "end": 29.94
+    },
+    {
+      "word": "no",
+      "start": 29.94,
+      "end": 30.26
+    },
+    {
+      "word": "hubiera",
+      "start": 30.26,
+      "end": 30.56
+    },
+    {
+      "word": "consumido",
+      "start": 30.56,
+      "end": 31.16
+    },
+    {
+      "word": "C,",
+      "start": 31.16,
+      "end": 31.44
+    },
+    {
+      "word": "el",
+      "start": 31.84,
+      "end": 32.0
+    },
+    {
+      "word": "perjuicio",
+      "start": 32.0,
+      "end": 32.5
+    },
+    {
+      "word": "no",
+      "start": 32.5,
+      "end": 32.78
+    },
+    {
+      "word": "se",
+      "start": 32.78,
+      "end": 32.94
+    },
+    {
+      "word": "hubiera",
+      "start": 32.94,
+      "end": 33.2
+    },
+    {
+      "word": "producido.",
+      "start": 33.2,
+      "end": 33.76
+    },
+    {
+      "word": "Por",
+      "start": 34.62,
+      "end": 34.96
+    },
+    {
+      "word": "otro",
+      "start": 34.96,
+      "end": 35.14
+    },
+    {
+      "word": "lado,",
+      "start": 35.14,
+      "end": 35.46
+    },
+    {
+      "word": "consumir",
+      "start": 35.94,
+      "end": 36.48
+    },
+    {
+      "word": "una",
+      "start": 36.48,
+      "end": 36.66
+    },
+    {
+      "word": "droga",
+      "start": 36.66,
+      "end": 37.06
+    },
+    {
+      "word": "causa",
+      "start": 37.06,
+      "end": 37.66
+    },
+    {
+      "word": "un",
+      "start": 37.66,
+      "end": 37.9
+    },
+    {
+      "word": "daño",
+      "start": 37.9,
+      "end": 38.14
+    },
+    {
+      "word": "circunstancial",
+      "start": 38.14,
+      "end": 39.0
+    },
+    {
+      "word": "a",
+      "start": 39.0,
+      "end": 39.16
+    },
+    {
+      "word": "otro",
+      "start": 39.16,
+      "end": 39.38
+    },
+    {
+      "word": "individuo,",
+      "start": 39.38,
+      "end": 39.94
+    },
+    {
+      "word": "si",
+      "start": 40.32,
+      "end": 40.58
+    },
+    {
+      "word": "X",
+      "start": 40.58,
+      "end": 40.82
+    },
+    {
+      "word": "consume",
+      "start": 40.82,
+      "end": 41.28
+    },
+    {
+      "word": "C,",
+      "start": 41.28,
+      "end": 41.66
+    },
+    {
+      "word": "y",
+      "start": 42.08,
+      "end": 42.16
+    },
+    {
+      "word": "causa",
+      "start": 42.16,
+      "end": 42.5
+    },
+    {
+      "word": "un",
+      "start": 42.5,
+      "end": 42.72
+    },
+    {
+      "word": "perjuicio",
+      "start": 42.72,
+      "end": 43.18
+    },
+    {
+      "word": "a",
+      "start": 43.18,
+      "end": 43.34
+    },
+    {
+      "word": "Y",
+      "start": 43.34,
+      "end": 43.52
+    },
+    {
+      "word": "debido",
+      "start": 43.52,
+      "end": 44.34
+    },
+    {
+      "word": "a",
+      "start": 44.34,
+      "end": 44.62
+    },
+    {
+      "word": "una",
+      "start": 44.62,
+      "end": 44.76
+    },
+    {
+      "word": "combinación",
+      "start": 44.76,
+      "end": 45.52
+    },
+    {
+      "word": "entre",
+      "start": 45.52,
+      "end": 45.92
+    },
+    {
+      "word": "las",
+      "start": 45.92,
+      "end": 46.1
+    },
+    {
+      "word": "circunstancias",
+      "start": 46.1,
+      "end": 46.86
+    },
+    {
+      "word": "y",
+      "start": 46.86,
+      "end": 47.12
+    },
+    {
+      "word": "los",
+      "start": 47.12,
+      "end": 47.26
+    },
+    {
+      "word": "efectos",
+      "start": 47.26,
+      "end": 47.72
+    },
+    {
+      "word": "de",
+      "start": 47.72,
+      "end": 47.84
+    },
+    {
+      "word": "C.",
+      "start": 47.84,
+      "end": 48.04
+    },
+    {
+      "word": "De",
+      "start": 48.63999999999999,
+      "end": 48.98
+    },
+    {
+      "word": "tal",
+      "start": 48.98,
+      "end": 49.16
+    },
+    {
+      "word": "forma",
+      "start": 49.16,
+      "end": 49.54
+    },
+    {
+      "word": "que",
+      "start": 49.54,
+      "end": 50.0
+    },
+    {
+      "word": "si",
+      "start": 50.0,
+      "end": 50.12
+    },
+    {
+      "word": "se",
+      "start": 50.12,
+      "end": 50.26
+    },
+    {
+      "word": "alterara",
+      "start": 50.26,
+      "end": 50.72
+    },
+    {
+      "word": "las",
+      "start": 50.72,
+      "end": 50.88
+    },
+    {
+      "word": "circunstancias,",
+      "start": 50.88,
+      "end": 51.66
+    },
+    {
+      "word": "el",
+      "start": 52.08,
+      "end": 52.22
+    },
+    {
+      "word": "perjuicio",
+      "start": 52.22,
+      "end": 52.72
+    },
+    {
+      "word": "a",
+      "start": 52.72,
+      "end": 52.84
+    },
+    {
+      "word": "Y",
+      "start": 52.84,
+      "end": 52.98
+    },
+    {
+      "word": "podría",
+      "start": 52.98,
+      "end": 53.64
+    },
+    {
+      "word": "no",
+      "start": 53.64,
+      "end": 53.94
+    },
+    {
+      "word": "haber",
+      "start": 53.94,
+      "end": 54.28
+    },
+    {
+      "word": "ocurrido.",
+      "start": 54.28,
+      "end": 54.82
+    },
+    {
+      "word": "Es",
+      "start": 55.54,
+      "end": 55.86
+    },
+    {
+      "word": "importante",
+      "start": 55.86,
+      "end": 56.38
+    },
+    {
+      "word": "hacer",
+      "start": 56.38,
+      "end": 56.7
+    },
+    {
+      "word": "una",
+      "start": 56.7,
+      "end": 56.86
+    },
+    {
+      "word": "distinción",
+      "start": 56.86,
+      "end": 57.46
+    },
+    {
+      "word": "entre",
+      "start": 57.46,
+      "end": 58.16
+    },
+    {
+      "word": "daño",
+      "start": 58.16,
+      "end": 58.5
+    },
+    {
+      "word": "automático",
+      "start": 58.5,
+      "end": 59.14
+    },
+    {
+      "word": "y",
+      "start": 59.14,
+      "end": 59.66
+    },
+    {
+      "word": "daño",
+      "start": 59.66,
+      "end": 59.92
+    },
+    {
+      "word": "circunstancial,",
+      "start": 59.92,
+      "end": 60.78
+    },
+    {
+      "word": "debido",
+      "start": 61.16,
+      "end": 61.5
+    },
+    {
+      "word": "a",
+      "start": 61.5,
+      "end": 61.72
+    },
+    {
+      "word": "que",
+      "start": 61.72,
+      "end": 61.78
+    },
+    {
+      "word": "el",
+      "start": 61.78,
+      "end": 61.92
+    },
+    {
+      "word": "primero",
+      "start": 61.92,
+      "end": 62.24
+    },
+    {
+      "word": "no",
+      "start": 62.24,
+      "end": 62.64
+    },
+    {
+      "word": "se",
+      "start": 62.64,
+      "end": 62.82
+    },
+    {
+      "word": "puede",
+      "start": 62.82,
+      "end": 63.06
+    },
+    {
+      "word": "reducir",
+      "start": 63.06,
+      "end": 63.6
+    },
+    {
+      "word": "por",
+      "start": 63.6,
+      "end": 63.82
+    },
+    {
+      "word": "ninguna",
+      "start": 63.82,
+      "end": 64.2
+    },
+    {
+      "word": "política",
+      "start": 64.2,
+      "end": 64.7
+    },
+    {
+      "word": "pública",
+      "start": 64.7,
+      "end": 65.22
+    },
+    {
+      "word": "que",
+      "start": 65.22,
+      "end": 65.7
+    },
+    {
+      "word": "no",
+      "start": 65.7,
+      "end": 65.86
+    },
+    {
+      "word": "sea",
+      "start": 65.86,
+      "end": 66.08
+    },
+    {
+      "word": "la",
+      "start": 66.08,
+      "end": 66.22
+    },
+    {
+      "word": "prohibición",
+      "start": 66.22,
+      "end": 66.8
+    },
+    {
+      "word": "de",
+      "start": 66.8,
+      "end": 66.94
+    },
+    {
+      "word": "la",
+      "start": 66.94,
+      "end": 67.06
+    },
+    {
+      "word": "droga",
+      "start": 67.06,
+      "end": 67.32
+    },
+    {
+      "word": "C,",
+      "start": 67.32,
+      "end": 67.56
+    },
+    {
+      "word": "mientras",
+      "start": 68.1,
+      "end": 68.44
+    },
+    {
+      "word": "que",
+      "start": 68.44,
+      "end": 68.72
+    },
+    {
+      "word": "el",
+      "start": 68.72,
+      "end": 68.86
+    },
+    {
+      "word": "segundo",
+      "start": 68.86,
+      "end": 69.26
+    },
+    {
+      "word": "puede",
+      "start": 69.26,
+      "end": 69.88
+    },
+    {
+      "word": "controlarse",
+      "start": 69.88,
+      "end": 70.7
+    },
+    {
+      "word": "sin",
+      "start": 70.7,
+      "end": 71.2
+    },
+    {
+      "word": "tener",
+      "start": 71.2,
+      "end": 71.54
+    },
+    {
+      "word": "que",
+      "start": 71.54,
+      "end": 71.68
+    },
+    {
+      "word": "proscribir",
+      "start": 71.68,
+      "end": 72.2
+    },
+    {
+      "word": "dicho",
+      "start": 72.2,
+      "end": 72.5
+    },
+    {
+      "word": "narcótico.",
+      "start": 72.5,
+      "end": 73.1
+    },
+    {
+      "word": "De",
+      "start": 73.97,
+      "end": 74.34
+    },
+    {
+      "word": "manera",
+      "start": 74.34,
+      "end": 74.58
+    },
+    {
+      "word": "de",
+      "start": 74.58,
+      "end": 74.84
+    },
+    {
+      "word": "ontológica",
+      "start": 74.84,
+      "end": 75.5
+    },
+    {
+      "word": "sería",
+      "start": 75.5,
+      "end": 76.12
+    },
+    {
+      "word": "inadmisible",
+      "start": 76.12,
+      "end": 76.98
+    },
+    {
+      "word": "que",
+      "start": 76.98,
+      "end": 77.46
+    },
+    {
+      "word": "debido",
+      "start": 77.46,
+      "end": 77.72
+    },
+    {
+      "word": "a",
+      "start": 77.72,
+      "end": 77.94
+    },
+    {
+      "word": "que",
+      "start": 77.94,
+      "end": 78.0
+    },
+    {
+      "word": "existen",
+      "start": 78.0,
+      "end": 78.46
+    },
+    {
+      "word": "personas",
+      "start": 78.46,
+      "end": 78.94
+    },
+    {
+      "word": "que",
+      "start": 78.94,
+      "end": 79.18
+    },
+    {
+      "word": "por",
+      "start": 79.18,
+      "end": 79.36
+    },
+    {
+      "word": "consumir",
+      "start": 79.36,
+      "end": 79.88
+    },
+    {
+      "word": "drogas",
+      "start": 79.88,
+      "end": 80.3
+    },
+    {
+      "word": "generan",
+      "start": 80.3,
+      "end": 81.06
+    },
+    {
+      "word": "daños",
+      "start": 81.06,
+      "end": 81.38
+    },
+    {
+      "word": "automáticos,",
+      "start": 81.38,
+      "end": 82.16
+    },
+    {
+      "word": "por",
+      "start": 82.8,
+      "end": 82.94
+    },
+    {
+      "word": "ende",
+      "start": 82.94,
+      "end": 83.14
+    },
+    {
+      "word": "se",
+      "start": 83.14,
+      "end": 83.32
+    },
+    {
+      "word": "sacrificue",
+      "start": 83.32,
+      "end": 83.96
+    },
+    {
+      "word": "la",
+      "start": 83.96,
+      "end": 84.08
+    },
+    {
+      "word": "libertad",
+      "start": 84.08,
+      "end": 84.54
+    },
+    {
+      "word": "de",
+      "start": 84.54,
+      "end": 84.64
+    },
+    {
+      "word": "las",
+      "start": 84.64,
+      "end": 84.76
+    },
+    {
+      "word": "personas",
+      "start": 84.76,
+      "end": 85.18
+    },
+    {
+      "word": "que",
+      "start": 85.18,
+      "end": 85.7
+    },
+    {
+      "word": "consumen",
+      "start": 85.7,
+      "end": 86.22
+    },
+    {
+      "word": "drogas",
+      "start": 86.22,
+      "end": 86.66
+    },
+    {
+      "word": "sin",
+      "start": 86.66,
+      "end": 87.14
+    },
+    {
+      "word": "causar",
+      "start": 87.14,
+      "end": 87.64
+    },
+    {
+      "word": "tales",
+      "start": 87.64,
+      "end": 87.96
+    },
+    {
+      "word": "daños",
+      "start": 87.96,
+      "end": 88.32
+    },
+    {
+      "word": "a",
+      "start": 88.32,
+      "end": 88.5
+    },
+    {
+      "word": "terceros.",
+      "start": 88.5,
+      "end": 89.02
+    },
+    {
+      "word": "De",
+      "start": 89.74,
+      "end": 90.04
+    },
+    {
+      "word": "manera",
+      "start": 90.04,
+      "end": 90.28
+    },
+    {
+      "word": "consecuencialista,",
+      "start": 90.28,
+      "end": 91.42
+    },
+    {
+      "word": "alguien",
+      "start": 91.8,
+      "end": 91.98
+    },
+    {
+      "word": "podría",
+      "start": 91.98,
+      "end": 92.4
+    },
+    {
+      "word": "afirmar",
+      "start": 92.4,
+      "end": 92.92
+    },
+    {
+      "word": "que",
+      "start": 92.92,
+      "end": 93.04
+    },
+    {
+      "word": "para",
+      "start": 93.04,
+      "end": 93.22
+    },
+    {
+      "word": "proscribirse,",
+      "start": 93.22,
+      "end": 94.04
+    },
+    {
+      "word": "basta",
+      "start": 94.36,
+      "end": 94.68
+    },
+    {
+      "word": "con",
+      "start": 94.68,
+      "end": 94.98
+    },
+    {
+      "word": "que",
+      "start": 94.98,
+      "end": 95.08
+    },
+    {
+      "word": "los",
+      "start": 95.08,
+      "end": 95.24
+    },
+    {
+      "word": "casos",
+      "start": 95.24,
+      "end": 95.52
+    },
+    {
+      "word": "de",
+      "start": 95.52,
+      "end": 95.74
+    },
+    {
+      "word": "daño",
+      "start": 95.74,
+      "end": 96.0
+    },
+    {
+      "word": "automático",
+      "start": 96.0,
+      "end": 96.58
+    },
+    {
+      "word": "excedan",
+      "start": 96.58,
+      "end": 97.58
+    },
+    {
+      "word": "a",
+      "start": 97.58,
+      "end": 97.66
+    },
+    {
+      "word": "los",
+      "start": 97.66,
+      "end": 97.78
+    },
+    {
+      "word": "de",
+      "start": 97.78,
+      "end": 97.9
+    },
+    {
+      "word": "consumo",
+      "start": 97.9,
+      "end": 98.34
+    },
+    {
+      "word": "sin",
+      "start": 98.34,
+      "end": 98.92
+    },
+    {
+      "word": "perjuicias",
+      "start": 98.92,
+      "end": 99.46
+    },
+    {
+      "word": "a",
+      "start": 99.46,
+      "end": 99.62
+    },
+    {
+      "word": "terceros.",
+      "start": 99.62,
+      "end": 100.14
+    },
+    {
+      "word": "En",
+      "start": 100.88000000000001,
+      "end": 101.2
+    },
+    {
+      "word": "el",
+      "start": 101.2,
+      "end": 101.32
+    },
+    {
+      "word": "siguiente",
+      "start": 101.32,
+      "end": 101.58
+    },
+    {
+      "word": "apartado",
+      "start": 101.58,
+      "end": 102.2
+    },
+    {
+      "word": "abordaré",
+      "start": 102.2,
+      "end": 102.78
+    },
+    {
+      "word": "esta",
+      "start": 102.78,
+      "end": 102.96
+    },
+    {
+      "word": "cuestión.",
+      "start": 102.96,
+      "end": 103.36
+    },
+    {
+      "word": "Por",
+      "start": 103.92,
+      "end": 104.08
+    },
+    {
+      "word": "ahora",
+      "start": 104.08,
+      "end": 104.4
+    },
+    {
+      "word": "me",
+      "start": 104.4,
+      "end": 104.82
+    },
+    {
+      "word": "conformaré",
+      "start": 104.82,
+      "end": 105.38
+    },
+    {
+      "word": "con",
+      "start": 105.38,
+      "end": 105.54
+    },
+    {
+      "word": "sostener",
+      "start": 105.54,
+      "end": 105.94
+    },
+    {
+      "word": "que",
+      "start": 105.94,
+      "end": 106.18
+    },
+    {
+      "word": "el",
+      "start": 106.18,
+      "end": 106.32
+    },
+    {
+      "word": "argumento",
+      "start": 106.32,
+      "end": 106.86
+    },
+    {
+      "word": "del",
+      "start": 106.86,
+      "end": 107.0
+    },
+    {
+      "word": "daño",
+      "start": 107.0,
+      "end": 107.28
+    },
+    {
+      "word": "terceros,",
+      "start": 107.28,
+      "end": 107.92
+    },
+    {
+      "word": "al",
+      "start": 108.24,
+      "end": 108.36
+    },
+    {
+      "word": "menos",
+      "start": 108.36,
+      "end": 108.58
+    },
+    {
+      "word": "de",
+      "start": 108.58,
+      "end": 108.8
+    },
+    {
+      "word": "manera",
+      "start": 108.8,
+      "end": 109.06
+    },
+    {
+      "word": "de",
+      "start": 109.06,
+      "end": 109.28
+    },
+    {
+      "word": "ontológica,",
+      "start": 109.28,
+      "end": 109.88
+    },
+    {
+      "word": "resulta",
+      "start": 110.26,
+      "end": 110.8
+    },
+    {
+      "word": "insuficiente",
+      "start": 110.8,
+      "end": 111.56
+    },
+    {
+      "word": "para",
+      "start": 111.56,
+      "end": 112.22
+    },
+    {
+      "word": "desaprobar",
+      "start": 112.22,
+      "end": 112.86
+    },
+    {
+      "word": "el",
+      "start": 112.86,
+      "end": 113.0
+    },
+    {
+      "word": "uso",
+      "start": 113.0,
+      "end": 113.18
+    },
+    {
+      "word": "recreativo",
+      "start": 113.18,
+      "end": 113.78
+    },
+    {
+      "word": "de",
+      "start": 113.78,
+      "end": 113.9
+    },
+    {
+      "word": "las",
+      "start": 113.9,
+      "end": 114.08
+    },
+    {
+      "word": "drogas.",
+      "start": 114.08,
+      "end": 114.4
+    },
+    {
+      "word": "Un",
+      "start": 115.18,
+      "end": 115.56
+    },
+    {
+      "word": "segundo",
+      "start": 115.56,
+      "end": 115.86
+    },
+    {
+      "word": "argumento",
+      "start": 115.86,
+      "end": 116.52
+    },
+    {
+      "word": "de",
+      "start": 116.52,
+      "end": 116.6
+    },
+    {
+      "word": "los",
+      "start": 116.6,
+      "end": 116.74
+    },
+    {
+      "word": "prohibicionistas",
+      "start": 116.74,
+      "end": 117.62
+    },
+    {
+      "word": "afirma",
+      "start": 117.62,
+      "end": 118.52
+    },
+    {
+      "word": "que",
+      "start": 118.52,
+      "end": 118.7
+    },
+    {
+      "word": "el",
+      "start": 118.7,
+      "end": 118.84
+    },
+    {
+      "word": "uso",
+      "start": 118.84,
+      "end": 119.04
+    },
+    {
+      "word": "recreativo",
+      "start": 119.04,
+      "end": 119.68
+    },
+    {
+      "word": "de",
+      "start": 119.68,
+      "end": 119.8
+    },
+    {
+      "word": "las",
+      "start": 119.8,
+      "end": 119.96
+    },
+    {
+      "word": "drogas",
+      "start": 119.96,
+      "end": 120.4
+    },
+    {
+      "word": "está",
+      "start": 120.4,
+      "end": 120.98
+    },
+    {
+      "word": "basado",
+      "start": 120.98,
+      "end": 121.38
+    },
+    {
+      "word": "en",
+      "start": 121.38,
+      "end": 121.5
+    },
+    {
+      "word": "un",
+      "start": 121.5,
+      "end": 121.62
+    },
+    {
+      "word": "error",
+      "start": 121.62,
+      "end": 121.84
+    },
+    {
+      "word": "material.",
+      "start": 121.84,
+      "end": 122.32
+    },
+    {
+      "word": "Un",
+      "start": 123.18,
+      "end": 123.4
+    },
+    {
+      "word": "error",
+      "start": 123.4,
+      "end": 123.68
+    },
+    {
+      "word": "es",
+      "start": 123.68,
+      "end": 123.98
+    },
+    {
+      "word": "material",
+      "start": 123.98,
+      "end": 124.48
+    },
+    {
+      "word": "cuando",
+      "start": 124.48,
+      "end": 125.0
+    },
+    {
+      "word": "la",
+      "start": 125.0,
+      "end": 125.22
+    },
+    {
+      "word": "persona",
+      "start": 125.22,
+      "end": 125.64
+    },
+    {
+      "word": "cambiaría",
+      "start": 125.64,
+      "end": 126.18
+    },
+    {
+      "word": "su",
+      "start": 126.18,
+      "end": 126.38
+    },
+    {
+      "word": "gusto",
+      "start": 126.38,
+      "end": 126.72
+    },
+    {
+      "word": "o",
+      "start": 126.72,
+      "end": 126.98
+    },
+    {
+      "word": "preferencia",
+      "start": 126.98,
+      "end": 127.64
+    },
+    {
+      "word": "si",
+      "start": 127.64,
+      "end": 128.08
+    },
+    {
+      "word": "llegara",
+      "start": 128.08,
+      "end": 128.46
+    },
+    {
+      "word": "a",
+      "start": 128.46,
+      "end": 128.58
+    },
+    {
+      "word": "conocer",
+      "start": 128.58,
+      "end": 128.86
+    },
+    {
+      "word": "la",
+      "start": 128.86,
+      "end": 129.08
+    },
+    {
+      "word": "verdad.",
+      "start": 129.08,
+      "end": 129.38
+    },
+    {
+      "word": "Hussach,",
+      "start": 129.38,
+      "end": 130.34
+    },
+    {
+      "word": "2000,",
+      "start": 130.56,
+      "end": 130.92
+    },
+    {
+      "word": "PÁGINA",
+      "start": 131.4,
+      "end": 131.72
+    },
+    {
+      "word": "52.",
+      "start": 131.72,
+      "end": 132.38
+    },
+    {
+      "word": "La",
+      "start": 133.04,
+      "end": 133.3
+    },
+    {
+      "word": "afirmación",
+      "start": 133.3,
+      "end": 133.8
+    },
+    {
+      "word": "anterior",
+      "start": 133.8,
+      "end": 134.24
+    },
+    {
+      "word": "puede",
+      "start": 134.24,
+      "end": 134.8
+    },
+    {
+      "word": "argumentarse",
+      "start": 134.8,
+      "end": 135.5
+    },
+    {
+      "word": "de",
+      "start": 135.5,
+      "end": 135.7
+    },
+    {
+      "word": "dos",
+      "start": 135.7,
+      "end": 135.88
+    },
+    {
+      "word": "formas",
+      "start": 135.88,
+      "end": 136.28
+    },
+    {
+      "word": "respecto",
+      "start": 136.28,
+      "end": 136.9
+    },
+    {
+      "word": "a",
+      "start": 136.9,
+      "end": 137.18
+    },
+    {
+      "word": "las",
+      "start": 137.18,
+      "end": 137.34
+    },
+    {
+      "word": "drogas.",
+      "start": 137.34,
+      "end": 137.66
+    },
+    {
+      "word": "Que",
+      "start": 138.18,
+      "end": 138.36
+    },
+    {
+      "word": "la",
+      "start": 138.36,
+      "end": 138.5
+    },
+    {
+      "word": "preferencia",
+      "start": 138.5,
+      "end": 139.08
+    },
+    {
+      "word": "no",
+      "start": 139.08,
+      "end": 139.34
+    },
+    {
+      "word": "es",
+      "start": 139.34,
+      "end": 139.48
+    },
+    {
+      "word": "auténtica",
+      "start": 139.48,
+      "end": 140.1
+    },
+    {
+      "word": "porque",
+      "start": 140.1,
+      "end": 140.6
+    },
+    {
+      "word": "el",
+      "start": 140.6,
+      "end": 140.76
+    },
+    {
+      "word": "consumidor",
+      "start": 140.76,
+      "end": 141.28
+    },
+    {
+      "word": "desconocía",
+      "start": 141.28,
+      "end": 141.94
+    },
+    {
+      "word": "los",
+      "start": 141.94,
+      "end": 142.14
+    },
+    {
+      "word": "daños",
+      "start": 142.14,
+      "end": 142.44
+    },
+    {
+      "word": "que",
+      "start": 142.44,
+      "end": 142.68
+    },
+    {
+      "word": "la",
+      "start": 142.68,
+      "end": 142.8
+    },
+    {
+      "word": "droga",
+      "start": 142.8,
+      "end": 143.08
+    },
+    {
+      "word": "le",
+      "start": 143.08,
+      "end": 143.2
+    },
+    {
+      "word": "produciría",
+      "start": 143.2,
+      "end": 143.84
+    },
+    {
+      "word": "y",
+      "start": 143.84,
+      "end": 144.36
+    },
+    {
+      "word": "si",
+      "start": 144.36,
+      "end": 144.5
+    },
+    {
+      "word": "los",
+      "start": 144.5,
+      "end": 144.66
+    },
+    {
+      "word": "hubiera",
+      "start": 144.66,
+      "end": 144.96
+    },
+    {
+      "word": "conocido",
+      "start": 144.96,
+      "end": 145.54
+    },
+    {
+      "word": "no",
+      "start": 145.54,
+      "end": 146.06
+    },
+    {
+      "word": "habría",
+      "start": 146.06,
+      "end": 146.4
+    },
+    {
+      "word": "incurrido",
+      "start": 146.4,
+      "end": 146.88
+    },
+    {
+      "word": "en",
+      "start": 146.88,
+      "end": 147.02
+    },
+    {
+      "word": "su",
+      "start": 147.02,
+      "end": 147.16
+    },
+    {
+      "word": "uso.",
+      "start": 147.16,
+      "end": 147.4
+    },
+    {
+      "word": "O",
+      "start": 148.14,
+      "end": 148.4
+    },
+    {
+      "word": "que",
+      "start": 148.4,
+      "end": 148.5
+    },
+    {
+      "word": "las",
+      "start": 148.5,
+      "end": 148.7
+    },
+    {
+      "word": "drogas",
+      "start": 148.7,
+      "end": 149.02
+    },
+    {
+      "word": "no",
+      "start": 149.02,
+      "end": 149.26
+    },
+    {
+      "word": "producen",
+      "start": 149.26,
+      "end": 149.7
+    },
+    {
+      "word": "placer,",
+      "start": 149.7,
+      "end": 150.08
+    },
+    {
+      "word": "se",
+      "start": 150.48,
+      "end": 150.68
+    },
+    {
+      "word": "consumen",
+      "start": 150.68,
+      "end": 151.18
+    },
+    {
+      "word": "por",
+      "start": 151.18,
+      "end": 151.36
+    },
+    {
+      "word": "deficiencias",
+      "start": 151.36,
+      "end": 152.0
+    },
+    {
+      "word": "personales",
+      "start": 152.0,
+      "end": 152.74
+    },
+    {
+      "word": "como",
+      "start": 152.74,
+      "end": 152.9
+    },
+    {
+      "word": "depresión",
+      "start": 152.9,
+      "end": 153.46
+    },
+    {
+      "word": "o",
+      "start": 153.46,
+      "end": 153.94
+    },
+    {
+      "word": "aburrimiento.",
+      "start": 153.94,
+      "end": 154.62
+    },
+    {
+      "word": "Comenzaré",
+      "start": 154.62,
+      "end": 155.88
+    },
+    {
+      "word": "por",
+      "start": 155.88,
+      "end": 156.04
+    },
+    {
+      "word": "refutar",
+      "start": 156.04,
+      "end": 156.5
+    },
+    {
+      "word": "la",
+      "start": 156.5,
+      "end": 156.68
+    },
+    {
+      "word": "segunda",
+      "start": 156.68,
+      "end": 156.96
+    },
+    {
+      "word": "forma",
+      "start": 156.96,
+      "end": 157.34
+    },
+    {
+      "word": "de",
+      "start": 157.34,
+      "end": 157.54
+    },
+    {
+      "word": "argumentación,",
+      "start": 157.54,
+      "end": 158.22
+    },
+    {
+      "word": "ya",
+      "start": 158.58,
+      "end": 158.82
+    },
+    {
+      "word": "que",
+      "start": 158.82,
+      "end": 158.96
+    },
+    {
+      "word": "al",
+      "start": 158.96,
+      "end": 159.08
+    },
+    {
+      "word": "hacerlo",
+      "start": 159.08,
+      "end": 159.44
+    },
+    {
+      "word": "es",
+      "start": 159.44,
+      "end": 159.94
+    },
+    {
+      "word": "más",
+      "start": 159.94,
+      "end": 160.1
+    },
+    {
+      "word": "fácil",
+      "start": 160.1,
+      "end": 160.46
+    },
+    {
+      "word": "debatir",
+      "start": 160.46,
+      "end": 161.0
+    },
+    {
+      "word": "la",
+      "start": 161.0,
+      "end": 161.1
+    },
+    {
+      "word": "primera.",
+      "start": 161.1,
+      "end": 161.3
+    }
+  ]
+}
