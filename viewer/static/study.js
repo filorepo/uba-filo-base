@@ -997,10 +997,7 @@
     window.addEventListener("viewer:context-changed", (ev) => refreshBookmark(ev.detail || {}));
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape" && els.overlay && !els.overlay.hidden) closeStudy();
-      if (ev.key !== "\\" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-      const target = ev.target;
-      const tag = String((target && target.tagName) || "").toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select" || (target && target.isContentEditable)) return;
+      if (window.ViewerShortcuts.key(ev) !== "\\" || window.ViewerShortcuts.typingOutsideEditor(ev) || window.ViewerDialogs?.active()) return;
       ev.preventDefault();
       openStudy();
     });

@@ -197,6 +197,9 @@
     restoringPos: false,
     archivosOpen: false,
     zenMode: false,
+    mdSource: null,
+    mdEdit: null,
+    mdDrafts: new Map(),
   };
 
   const els = {
@@ -216,6 +219,10 @@
     searchHint: document.getElementById("search-hint"),
     searchResults: document.getElementById("search-results"),
     openEditor: document.getElementById("open-editor"),
+    editMd: document.getElementById("edit-md"),
+    editControls: document.getElementById("markdown-edit-controls"),
+    editBadge: document.getElementById("markdown-edit-badge"),
+    publishMd: document.getElementById("publish-md"),
     copyMd: document.getElementById("copy-md"),
     exportPdf: document.getElementById("export-pdf"),
     exportDocx: document.getElementById("export-docx"),
@@ -976,6 +983,14 @@
       els.openEditor.dataset.repo = "";
       els.openEditor.dataset.path = "";
     }
+    if (els.editMd) {
+      els.editMd.hidden = true;
+      els.editMd.dataset.repo = "";
+      els.editMd.dataset.path = "";
+      els.editMd.innerHTML = window.ViewerIcons.icon("edit-pencil");
+      els.editMd.setAttribute("aria-pressed", "false");
+      delete els.editMd.dataset.dirty;
+    }
     if (els.copyMd) {
       els.copyMd.hidden = true;
       els.copyMd.dataset.repo = "";
@@ -998,6 +1013,13 @@
       els.openEditor.dataset.repo = repoId;
       els.openEditor.dataset.path = path;
       els.openEditor.hidden = false;
+    }
+    if (els.editMd) {
+      const isMarkdown = String(path || "").toLowerCase().endsWith(".md");
+      els.editMd.hidden = !isMarkdown;
+      els.editMd.dataset.repo = isMarkdown ? repoId : "";
+      els.editMd.dataset.path = isMarkdown ? path : "";
+      setMarkdownEditButton(false);
     }
     if (els.copyMd) {
       const isMarkdown = String(path || "").toLowerCase().endsWith(".md");
@@ -1066,6 +1088,256 @@
     }
   }
 
+  function markdownDraftKey(repo, path) {
+    return JSON.stringify([repo, path]);
+  }
+
+  function retainMarkdownDraft(session) {
+    const key = markdownDraftKey(session.repo, session.path);
+    if (session.textarea.value === session.savedContent) state.mdDrafts.delete(key);
+    else state.mdDrafts.set(key, session);
+  }
+
+  function setMarkdownEditButton(active) {
+    if (els.editControls) els.editControls.hidden = !active;
+    if (!els.editMd) return;
+    els.editMd.innerHTML = window.ViewerIcons.icon("edit-pencil");
+    els.editMd.setAttribute("aria-pressed", active ? "true" : "false");
+    const session = state.mdEdit || state.mdDrafts.get(markdownDraftKey(els.editMd.dataset.repo, els.editMd.dataset.path));
+    const dirty = Boolean(session && session.textarea.value !== session.savedContent);
+    els.editMd.dataset.dirty = String(dirty);
+    if (els.publishMd) {
+      els.publishMd.hidden = !active;
+      els.publishMd.disabled = dirty || Boolean(session?.inFlight || session?.publishing);
+      els.publishMd.title = dirty ? "Guardá con ⌘/Ctrl+S antes de hacer commit y push" : "Commit y push de este archivo";
+    }
+    const action = active ? "Terminar edición (Option/Alt+E o Esc)" : "Editar Markdown (Option/Alt+E)";
+    els.editMd.title = dirty ? `${action} · Cambios sin guardar (⌘/Ctrl+S)` : action;
+    els.editMd.setAttribute("aria-label", els.editMd.title);
+  }
+
+  function setMarkdownEditStatus(session, text, error = false) {
+    if (!session) return;
+    session.lastStatus = text;
+    retainMarkdownDraft(session);
+    if (state.mdEdit !== session) return;
+    setMarkdownEditButton(true);
+    window.ViewerMarkdownReview.schedule(session);
+    if (error && els.editMd) {
+      els.editMd.title = text;
+      showMarkdownEditError(text);
+    }
+  }
+
+  function showMarkdownEditError(message) {
+    let toast = document.getElementById("markdown-edit-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "markdown-edit-toast";
+      toast.className = "read-aloud-toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+    clearTimeout(showMarkdownEditError.timer);
+    toast.textContent = message;
+    toast.hidden = false;
+    showMarkdownEditError.timer = setTimeout(() => { toast.hidden = true; }, 1800);
+  }
+
+  function setMarkdownEditMode(mode) {
+    const session = state.mdEdit;
+    if (!session) return;
+    session.history?.breakGroup();
+    session.showGitDiff = false;
+    session.mode = mode === "preview" ? "preview" : "raw";
+    const preview = session.mode === "preview";
+    session.textarea.hidden = preview;
+    session.preview.hidden = !preview;
+    if (preview) {
+      window.ViewerMarkdownEditor.render(session);
+    } else {
+      session.textarea.focus({ preventScroll: true });
+    }
+    window.ViewerMarkdownReview.schedule(session);
+  }
+
+  async function persistMarkdownEdit(session = state.mdEdit) {
+    if (!session || session.conflict || session.publishing) return false;
+    session.history?.breakGroup();
+    // Only explicit save requests enqueue snapshots. Typing while a request is
+    // in flight must not silently save the edits made after that shortcut.
+    session.requestedContent = session.textarea.value;
+    if (session.inFlight) return session.inFlight;
+    session.inFlight = (async () => {
+      try {
+        while (session.requestedContent !== null) {
+          const content = session.requestedContent;
+          session.requestedContent = null;
+          if (content === session.savedContent) continue;
+          setMarkdownEditStatus(session, "Guardando…");
+          const response = await fetch("/api/file", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ repo: session.repo, path: session.path, content, base_revision: session.baseRevision }),
+          });
+          let data;
+          try { data = await response.json(); }
+          catch {
+            throw new Error(`El servidor devolvió una respuesta no válida (HTTP ${response.status}). Reiniciá el servidor del viewer si acabás de actualizarlo`);
+          }
+          if (!response.ok) {
+            if (response.status === 409) session.conflict = true;
+            throw new Error(response.status === 404
+              ? "El servidor no reconoce el guardado de Markdown. Reiniciá el servidor del viewer y recargá la página después de copiar tu borrador"
+              : data.error || "No se pudo guardar el Markdown");
+          }
+          if (!data.base_revision) throw new Error("El servidor devolvió una respuesta de guardado incompleta");
+          session.baseRevision = data.base_revision;
+          session.savedContent = content;
+          if (state.mdSource?.repo === session.repo && state.mdSource?.path === session.path) {
+            state.mdSource = { repo: session.repo, path: session.path, content, baseRevision: data.base_revision };
+          }
+        }
+        setMarkdownEditStatus(session, session.textarea.value === session.savedContent ? "Guardado" : "Cambios sin guardar");
+        return true;
+      } catch (error) {
+        session.requestedContent = null;
+        setMarkdownEditStatus(session, `${error.message}. Cambios sin guardar.`, true);
+        return false;
+      }
+    })();
+    try { return await session.inFlight; }
+    finally { session.inFlight = null; if (state.mdEdit === session) setMarkdownEditButton(true); }
+  }
+
+  async function publishMarkdownFile() {
+    const session = state.mdEdit;
+    if (!session || session.inFlight || session.publishing || session.textarea.value !== session.savedContent) return;
+    session.publishing = true;
+    session.publishNotice = "Creando commit y haciendo push…";
+    setMarkdownEditButton(true);
+    window.ViewerMarkdownReview.schedule(session);
+    try {
+      const response = await fetch("/api/markdown-publish", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ repo: session.repo, path: session.path, base_revision: session.baseRevision }),
+      });
+      let data;
+      try { data = await response.json(); }
+      catch { throw Error("El servidor no reconoce la publicación. Reiniciá el viewer y recargá la página"); }
+      if (!response.ok || !data.ok) throw Error(data.error || "No se pudo publicar este archivo");
+      session.publishNotice = data.message;
+      if (state.mdEdit === session) window.ViewerClickSpark?.burstAt(els.publishMd);
+    } catch (error) {
+      session.publishNotice = error.message;
+      if (state.mdEdit === session) showMarkdownEditError(error.message);
+    } finally {
+      session.publishing = false;
+      if (state.mdEdit === session) {
+        setMarkdownEditButton(true);
+        window.ViewerMarkdownReview.start(session);
+      }
+    }
+  }
+
+  function discardMarkdownEditForNavigation() {
+    const session = state.mdEdit;
+    if (!session) return;
+    retainMarkdownDraft(session);
+    window.ViewerMarkdownReview.stop(session);
+    state.mdEdit = null;
+    setMarkdownEditButton(false);
+  }
+
+  async function finishMarkdownEdit() {
+    const session = state.mdEdit;
+    if (!session) return true;
+    if (session.inFlight) await session.inFlight;
+    if (state.mdEdit !== session) return true;
+    retainMarkdownDraft(session);
+    window.ViewerMarkdownReview.stop(session);
+    const reader = document.createElement("article");
+    reader.className = "reader";
+    const html = window.ViewerMarkdown.html(stripYamlFrontmatter(session.savedContent));
+    reader.innerHTML = rewriteMdLinks(html, session.repo, session.path);
+    enhanceResourceSeparators(reader);
+    els.viewport.replaceChildren(reader);
+    renderKatex(reader);
+    state.mdEdit = null;
+    setMarkdownEditButton(false);
+    notifyMdReady(session.repo, session.path, reader);
+    return true;
+  }
+
+  function startMarkdownEdit() {
+    const repo = els.editMd?.dataset.repo;
+    const path = els.editMd?.dataset.path;
+    const source = state.mdSource;
+    if (!repo || !path || !source || source.repo !== repo || source.path !== path) return;
+    if (!source.baseRevision) {
+      showMarkdownEditError("El servidor del viewer necesita reiniciarse para habilitar la edición. Reinicialo y recargá la página.");
+      return;
+    }
+    window.ReadAloud?.stop();
+    setZenMode(false, false);
+    state.mdContext = null;
+    document.getElementById("mark-open").disabled = true;
+    document.dispatchEvent(new CustomEvent("viewer:md-leave"));
+    const draft = state.mdDrafts.get(markdownDraftKey(repo, path));
+    if (draft) {
+      draft.showGitDiff = false;
+      state.mdEdit = draft;
+      els.viewport.replaceChildren(draft.shell);
+      setMarkdownEditButton(true);
+      window.ViewerMarkdownReview.start(draft);
+      return;
+    }
+    const shell = document.createElement("section");
+    shell.className = "markdown-editor-shell";
+    shell.innerHTML = `<div class="markdown-editor-document"><textarea class="markdown-editor-raw" spellcheck="false" aria-label="Editar Markdown raw" hidden></textarea><article class="reader markdown-editor-preview" aria-label="Editar la vista renderizada del Markdown"></article><section class="markdown-inline-diff" tabindex="0" aria-label="Cambios Git sobre el texto renderizado, solo lectura" hidden></section><span class="markdown-edit-notice" role="status" aria-live="polite"></span></div>`;
+    const session = {
+      repo,
+      path,
+      shell,
+      textarea: shell.querySelector(".markdown-editor-raw"),
+      preview: shell.querySelector(".markdown-editor-preview"),
+      baseRevision: source.baseRevision,
+      savedContent: source.content,
+      conflict: false,
+      inFlight: null,
+      requestedContent: null,
+      mode: "raw",
+    };
+    session.textarea.value = source.content;
+    session.textarea.addEventListener("input", () => {
+      setMarkdownEditStatus(session, "Cambios sin guardar");
+    });
+    session.textarea.addEventListener("keydown", (event) => {
+      if (event.key === "Tab") {
+        event.preventDefault();
+        session.history.before({inputType:"insertText",data:"  "});
+        session.textarea.setRangeText("  ", session.textarea.selectionStart, session.textarea.selectionEnd, "end");
+        session.textarea.dispatchEvent(new Event("input"));
+      }
+    });
+    session.preview.addEventListener("input", () => {
+      session.textarea.value = window.ViewerMarkdownEditor.read(session);
+      setMarkdownEditStatus(session, "Cambios sin guardar");
+    });
+    session.history = window.ViewerMarkdownHistory.connect(session, () => setMarkdownEditStatus(session, "Cambios sin guardar"));
+    state.mdEdit = session;
+    els.viewport.replaceChildren(shell);
+    setMarkdownEditButton(true);
+    setMarkdownEditMode("preview");
+    window.ViewerMarkdownReview.start(session);
+  }
+
+  function toggleMarkdownEdit() {
+    if (state.mdEdit) void finishMarkdownEdit();
+    else startMarkdownEdit();
+  }
+
   async function exportMdDocx() {
     const repo = (els.exportDocx && els.exportDocx.dataset.repo) || state.repoId;
     const path = (els.exportDocx && els.exportDocx.dataset.path) || "";
@@ -1097,9 +1369,11 @@
   }
 
   function notifyMdLeave() {
+    discardMarkdownEditForNavigation();
     window.OrbeUI?.dispose();
     window.HomeLayout?.disconnect();
     state.mdContext = null;
+    state.mdSource = null;
     document.getElementById("mark-open").disabled = true;
     window.ReadAloud?.stop();
     setZenMode(false, false);
@@ -1112,7 +1386,7 @@
     window.ViewerMarkdown.decorate(reader);
     const mark = document.getElementById("mark-open");
     mark.disabled = !reader.querySelector("p.ocr-page");
-    mark.title = mark.disabled ? "Este Markdown no tiene páginas OCR para marcar" : "Marcar contenido (m)";
+    mark.title = mark.disabled ? "Este Markdown no tiene páginas OCR para marcar" : "Marcar contenido (Option/Alt+M)";
     window.ReadAloud?.setContext(repoId, path);
     document.dispatchEvent(
       new CustomEvent("viewer:md-ready", { detail: { repoId, path, reader } })
@@ -1131,7 +1405,7 @@
     els.zenToggle.classList.toggle("active", state.zenMode);
     els.zenToggle.setAttribute("aria-pressed", state.zenMode ? "true" : "false");
     els.zenToggle.setAttribute("aria-label", state.zenMode ? "Salir del modo zen" : "Activar modo zen");
-    els.zenToggle.title = state.zenMode ? "Salir del modo zen (z o Esc)" : "Modo zen (z)";
+    els.zenToggle.title = state.zenMode ? "Salir del modo zen (Option/Alt+Z o Esc)" : "Modo zen (Option/Alt+Z)";
   }
 
   function captureZenAnchor() {
@@ -3222,6 +3496,12 @@
         );
         if (gen !== state.fileGen) return;
         if (ext === ".md") {
+          state.mdSource = {
+            repo: repoId,
+            path,
+            content: data.content || "",
+            baseRevision: data.base_revision || "",
+          };
           const reader = document.createElement("article");
           reader.className = "reader";
           const html = window.ViewerMarkdown.html(stripYamlFrontmatter(data.content || ""));
@@ -3625,6 +3905,8 @@
     });
     bindSidebarResize();
     els.openEditor.addEventListener("click", openInEditor);
+    if (els.editMd) els.editMd.addEventListener("click", toggleMarkdownEdit);
+    if (els.publishMd) els.publishMd.addEventListener("click", publishMarkdownFile);
     if (els.copyMd) els.copyMd.addEventListener("click", copyMdSource);
     if (els.exportPdf) els.exportPdf.addEventListener("click", exportMdPdf);
     if (els.exportDocx) els.exportDocx.addEventListener("click", exportMdDocx);
@@ -3678,7 +3960,21 @@
       if (!ev.target.closest(".todo-dd")) closeTodoMenus();
     });
     document.addEventListener("keydown", (ev) => {
+      if (state.mdEdit && (ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "s" && !ev.altKey) {
+        ev.preventDefault();
+        const session = state.mdEdit;
+        void persistMarkdownEdit(session).then(saved => {
+          if (!saved || state.mdEdit !== session) return;
+          window.ViewerClickSpark?.burstAt(els.editMd);
+        });
+        return;
+      }
       if (ev.key === "Escape") {
+        if (state.mdEdit && !window.ViewerDialogs?.active()) {
+          ev.preventDefault();
+          void finishMarkdownEdit();
+          return;
+        }
         if (state.zenMode) {
           ev.preventDefault();
           setZenMode(false);
@@ -3700,19 +3996,29 @@
         openSearch();
         return;
       }
-      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
-      if (isTypingTarget(ev.target)) return;
-      if (ev.shiftKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
-        if (!els.searchOverlay.hidden) return;
-        if (els.gotoPageOverlay && !els.gotoPageOverlay.hidden) return;
-        if (!els.viewport || !els.viewport.querySelector(".reader")) return;
-        ev.preventDefault();
-        closeHelp();
-        if (ev.key === "ArrowUp") jumpDocStart();
-        else jumpOcrPages(5);
+      const key = window.ViewerShortcuts.key(ev);
+      if (!key) {
+        if (!ev.altKey && !ev.metaKey && !ev.ctrlKey && !isTypingTarget(ev.target) && ev.shiftKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
+          if (!els.searchOverlay.hidden || (els.gotoPageOverlay && !els.gotoPageOverlay.hidden) || !els.viewport?.querySelector(".reader")) return;
+          ev.preventDefault();closeHelp();
+          if (ev.key === "ArrowUp") jumpDocStart();else jumpOcrPages(5);
+        }
         return;
       }
-      const key = ev.key.toLowerCase();
+      if (window.ViewerShortcuts.typingOutsideEditor(ev)) return;
+      if (window.ViewerDialogs?.active()) return;
+      if (key === "/" && state.mdEdit) {
+        ev.preventDefault();
+        setMarkdownEditMode(state.mdEdit.mode === "raw" ? "preview" : "raw");
+        return;
+      }
+      if (key === "e" && !ev.repeat && !ev.shiftKey && !ev.isComposing) {
+        if (window.ViewerDialogs?.active() || !els.helpOverlay.hidden) return;
+        if (!els.editMd || els.editMd.hidden) return;
+        ev.preventDefault();
+        toggleMarkdownEdit();
+        return;
+      }
       if (key === "8" && !ev.repeat && !ev.shiftKey) {
         if (window.ViewerDialogs?.active()) return;
         ev.preventDefault();
@@ -3722,7 +4028,8 @@
       if (key === "'" && !ev.repeat) {
         if (window.ViewerDialogs?.active()) return;
         ev.preventDefault();
-        window.ReadingList.openBookmarks(state.repoId);
+        if (state.mdEdit) window.ViewerMarkdownReview.toggle(state.mdEdit);
+        else window.ReadingList.openBookmarks(state.repoId);
         return;
       }
       if (key === "-" && !ev.repeat) {
@@ -3810,6 +4117,11 @@
     els.viewport.addEventListener("scroll", scheduleRememberMdPos, { passive: true });
     window.addEventListener("pagehide", rememberMdPos);
     window.addEventListener("beforeunload", rememberMdPos);
+    window.addEventListener("beforeunload", event => {
+      if (!state.mdDrafts.size) return;
+      event.preventDefault();
+      event.returnValue = "";
+    });
 
     window.UbaViewer = {
       getRepoId: () => state.repoId,

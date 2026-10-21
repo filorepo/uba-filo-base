@@ -10,12 +10,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=20261018-word-drag2" />
-  <link rel="stylesheet" href="/ink_cursor.css?v=20261018-word-hover-circle1" />
+  <link rel="stylesheet" href="/style.css?v=20261021-minimap-drag1" />
+  <link rel="stylesheet" href="/ink_cursor.css?v=20261020-editable-pointer1" />
   <link rel="stylesheet" href="/gradual_blur.css?v=20261012-reading-pane4" />
   <link rel="stylesheet" href="/click_spark.css?v=20261012-click-spark2" />
   <link rel="stylesheet" href="/ui.css?v=20261016-notes1" />
-  <link rel="stylesheet" href="/iconoir.css?v=7.12.1-local" />
+  <link rel="stylesheet" href="/iconoir.css?v=7.12.1-pencil" />
   <link rel="stylesheet" href="/authors.css?v=20261018-sep-search2" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="/vendor/marked-12.0.2.min.js?v=20261002-audio6"></script>
@@ -25,13 +25,14 @@
   <script defer src="/footnote_selection.js?v=20261016-notes2"></script>
   <script defer src="/renderer_markdown.js?v=20261016-notes1"></script>
   <script defer src="/gradual_blur.js?v=20261012-reading-pane4"></script>
-  <script defer src="/click_spark.js?v=20261012-click-spark2"></script>
+  <script defer src="/click_spark.js?v=20261020-save-feedback1"></script>
   <script defer src="/read_aloud_alignment.js?v=20261005-long-book-anchor-alignment2"></script>
   <script defer src="/audio_recall.js?v=20261002-audio6"></script>
   <script defer src="/icons.js?v=20261010-iconoir1"></script>
   <script defer src="/ink_cursor.js?v=20261017-dialog-platform3"></script>
   <script defer src="/home_layout.js?v=20261002-audio6"></script>
-  <script defer src="/dialogs.js?v=20261002-audio6"></script>
+  <script defer src="/shortcuts.js?v=20261021-option-commands2"></script>
+  <script defer src="/dialogs.js?v=20261021-option-commands2"></script>
   <script defer src="/audio_settings.js?v=20261002-direct-20261002-audio6"></script>
   <script defer src="/read_aloud.js?v=20261018-word-hover-circle1"></script>
   <script defer src="/progress_model.js?v=20261002-audio6"></script>
@@ -42,27 +43,32 @@
   <script defer src="/library_ui.js?v=20261012-library-route2"></script>
   <script defer src="/coursework_ui.js?v=20261002-audio6"></script>
   <script defer src="/prompt_config_ui.js?v=20261012-auto-save1"></script>
-  <script defer src="/zen_notebook.js?v=20261017-mode8-index1"></script>
+  <script defer src="/zen_notebook.js?v=20261021-option-commands2"></script>
   <link rel="stylesheet" href="/philosopher.css?v=20261011-recording1" />
   <link rel="stylesheet" href="/conversations_ui.css?v=20261017-recording-visible1" />
   <script defer src="/philosopher_audio.js?v=20261011-recording1"></script>
-  <script defer src="/philosopher.js?v=20261017-recording-live1"></script>
+  <script defer src="/philosopher.js?v=20261021-option-commands2"></script>
   <script defer src="/orb.js?v=20261011-header-idle1"></script>
-  <script defer src="/conversations_ui.js?v=20261019-discuss-comment1"></script>
+  <script defer src="/conversations_ui.js?v=20261021-option-commands2"></script>
   <link rel="stylesheet" href="/orbe.css?v=20261018-orbe2" />
   <script defer src="/vendor/ogl-1.0.11.min.js?v=1.0.11"></script>
   <script defer src="/orbe_tech_text.js?v=20261018-orbe1"></script>
   <script defer src="/orbe_crystalized_ball.js?v=20261018-orbe1"></script>
   <script defer src="/orbe.js?v=20261018-orbe1"></script>
-  <script defer src="/app.js?v=20261018-orbe2"></script>
+  <script defer src="/vendor/jsdiff-8.0.2.min.js?v=8.0.2"></script>
+  <script defer src="/markdown_history.js?v=20261021-minimap-drag1"></script>
+  <script defer src="/markdown_minimap.js?v=20261021-minimap-drag1"></script>
+  <script defer src="/markdown_review.js?v=20261021-minimap-drag1"></script>
+  <script defer src="/markdown_editor.js?v=20261021-minimap-drag1"></script>
+  <script defer src="/app.js?v=20261021-option-commands2"></script>
   <script defer src="/author_model.js?v=20261018-aliases1"></script>
   <script defer src="/authors_ui.js?v=20261018-author-add1"></script>
   <script defer src="/synthetic_annotations.js?v=20261007-long-md1"></script>
   <script defer src="/annotation_model.js?v=20261002-audio6"></script>
-  <script defer src="/annotations.js?v=20261018-page-labels-author-add1"></script>
+  <script defer src="/annotations.js?v=20261021-option-commands2"></script>
   <script defer src="/reading_progress.js?v=20261010-inline-progress2"></script>
   <script defer src="/content_tags.js?v=20261012-settings-prompts1"></script>
-  <script defer src="/study.js?v=20261013-bookmark-icon1"></script>
+  <script defer src="/study.js?v=20261021-option-commands2"></script>
   <script defer src="/logic_check.js?v=20261002-audio6"></script>
   <script defer src="/selects.js?v=20261010-iconoir1"></script>
   <script defer src="/reading_list.js?v=20261014-reading-drag2"></script>
@@ -99,27 +105,31 @@
 
     <main class="main">
       <header class="topbar">
+        <div id="markdown-edit-controls" class="markdown-edit-controls" hidden>
+          <span id="markdown-edit-badge" class="markdown-edit-badge" role="status">Editando</span>
+          <button type="button" class="icon-btn markdown-publish-button" id="publish-md" hidden title="Commit y push de este archivo" aria-label="Commit y push de este archivo"><span data-icon="arrow-up"></span></button>
+        </div>
         <div class="crumb" id="crumb">
           <span class="crumb-muted">Elegí un archivo</span>
         </div>
         <div class="topbar-actions">
-          <button type="button" class="icon-btn" id="philosopher-toggle" title="Conversar" aria-label="Conversar" aria-pressed="false" disabled><span class="orb-visual" aria-hidden="true"></span></button>
-          <button type="button" class="icon-btn" id="text-chat-toggle" title="Chat (1)" aria-label="Chat (1)" aria-pressed="false" disabled><span data-icon="chat-lines"></span></button>
+          <button type="button" class="icon-btn" id="philosopher-toggle" aria-keyshortcuts="Alt+`" title="Conversar (Option/Alt+`)" aria-label="Conversar" aria-pressed="false" disabled><span class="orb-visual" aria-hidden="true"></span></button>
+          <button type="button" class="icon-btn" id="text-chat-toggle" aria-keyshortcuts="Alt+1" title="Chat (Option/Alt+1)" aria-label="Chat (Option/Alt+1)" aria-pressed="false" disabled><span data-icon="chat-lines"></span></button>
           <button type="button" class="icon-btn read-aloud-btn" id="read-aloud-toggle" title="Iniciar lectura con voz generada por IA" aria-label="Iniciar lectura del Markdown con voz generada por IA" aria-pressed="false" disabled>
             <span data-icon="sound-high"></span>
           </button>
-          <button type="button" class="icon-btn" id="comments-view-toggle" title="Mostrar solo comentarios (8)" aria-label="Mostrar solo comentarios (8)" aria-pressed="false" disabled>
+          <button type="button" class="icon-btn" id="comments-view-toggle" aria-keyshortcuts="Alt+8" title="Mostrar solo comentarios (Option/Alt+8)" aria-label="Mostrar solo comentarios (Option/Alt+8)" aria-pressed="false" disabled>
             <span data-icon="chat-lines"></span>
           </button>
-          <button type="button" class="icon-btn search-btn" id="search-open" title="Buscar documentos" aria-label="Buscar documentos"><span data-icon="search"></span></button>
+          <button type="button" class="icon-btn search-btn" id="search-open" aria-keyshortcuts="Alt+B" title="Buscar documentos (Option/Alt+B o ⌘/Ctrl+K)" aria-label="Buscar documentos"><span data-icon="search"></span></button>
           <button type="button" class="icon-btn" id="study-open" title="Practicar con una pregunta" aria-label="Practicar con una pregunta"><span data-icon="brain"></span></button>
-          <button type="button" class="icon-btn concept-mode-btn" id="concept-mode-toggle" title="Modo conceptos (x)" aria-label="Activar modo conceptos" aria-pressed="false" disabled>
+          <button type="button" class="icon-btn concept-mode-btn" id="concept-mode-toggle" aria-keyshortcuts="Alt+X" title="Modo conceptos (Option/Alt+X)" aria-label="Activar modo conceptos" aria-pressed="false" disabled>
             <span data-icon="light-bulb"></span>
           </button>
-          <button type="button" class="icon-btn zen-mode-btn" id="zen-mode-toggle" title="Modo zen (z)" aria-label="Activar modo zen" aria-pressed="false" disabled>
+          <button type="button" class="icon-btn zen-mode-btn" id="zen-mode-toggle" aria-keyshortcuts="Alt+Z" title="Modo zen (Option/Alt+Z)" aria-label="Activar modo zen" aria-pressed="false" disabled>
             <span data-icon="frame"></span>
           </button>
-          <button type="button" class="icon-btn" id="mark-open" title="Marcar contenido (m)" aria-label="Marcar contenido" disabled><span data-icon="page-star"></span></button>
+          <button type="button" class="icon-btn" id="mark-open" aria-keyshortcuts="Alt+M" title="Marcar contenido (Option/Alt+M)" aria-label="Marcar contenido" disabled><span data-icon="page-star"></span></button>
           <button type="button" class="icon-btn bookmark-btn" id="bookmark-toggle" title="Abrí un documento para agregar un bookmark" aria-label="Agregar bookmark" aria-pressed="false" disabled>
             <span data-icon="bookmark"></span>
           </button>
@@ -190,10 +200,11 @@
         <button type="button" class="doc-action-btn doc-action-copy-md" id="copy-md" hidden title="Copiar Markdown completo" aria-label="Copiar Markdown completo">
           <span data-icon="copy"></span>
         </button>
-        <button type="button" class="doc-action-btn doc-action-popups-off" id="ann-popups-off" hidden title="Popups de comentarios desactivados (t para reactivar)" aria-label="Popups desactivados" aria-pressed="true"><span data-icon="xmark"></span></button>
+        <button type="button" class="doc-action-btn doc-action-popups-off" id="ann-popups-off" hidden title="Popups de comentarios desactivados (Option/Alt+T para reactivar)" aria-label="Popups desactivados" aria-pressed="true"><span data-icon="xmark"></span></button>
         <button type="button" class="doc-action-btn doc-action-pdf" id="export-pdf" title="Exportar a PDF" aria-label="Exportar a PDF" data-file-icon=".pdf"></button>
-        <button type="button" class="doc-action-btn doc-action-docx" id="export-docx" title="Exportar a Word (.docx)" aria-label="Exportar a Word" data-file-icon=".docx"></button>
-        <button type="button" class="doc-action-btn" id="open-editor" title="Abrir en Cursor" aria-label="Abrir en Cursor">
+        <button type="button" class="doc-action-btn doc-action-docx" id="export-docx" aria-keyshortcuts="Alt+W" title="Exportar a Word (.docx, Option/Alt+W)" aria-label="Exportar a Word" data-file-icon=".docx"></button>
+        <button type="button" class="doc-action-btn doc-action-edit-md" id="edit-md" aria-keyshortcuts="Alt+E" hidden title="Editar Markdown" aria-label="Editar Markdown" aria-pressed="false"><span data-icon="edit-pencil"></span></button>
+        <button type="button" class="doc-action-btn" id="open-editor" aria-keyshortcuts="Alt+N" title="Abrir en Cursor (Option/Alt+N)" aria-label="Abrir en Cursor (Option/Alt+N)">
           <span data-icon="page-edit"></span>
         </button>
         <button type="button" class="doc-action-btn" id="audio-regenerate" hidden title="borrar narracion generada" aria-label="borrar narracion generada"><span data-icon="sound-high"></span></button>
@@ -308,37 +319,43 @@
         <h2 id="help-title">Atajos de teclado</h2>
         <button type="button" class="icon-btn" id="help-close" aria-label="Cerrar"><span data-icon="xmark"></span></button>
       </div>
-      <p class="search-hint">No aplican si estás escribiendo en un campo (p. ej. el buscador).</p>
+      <p class="search-hint">Los comandos usan Option/Alt + carácter, tanto en lectura como al editar. Los caracteres sin modificador siempre se escriben. No interceptamos campos de búsqueda o formularios; Guardar, Deshacer y Rehacer conservan ⌘/Ctrl.</p>
       <table class="help-table">
         <thead>
           <tr><th>Atajo o control</th><th>Qué hace</th></tr>
         </thead>
         <tbody>
-          <tr><td><kbd>v</kbd></td><td>Colapsar / mostrar el menú lateral</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>v</kbd></td><td>Colapsar / mostrar el menú lateral</td></tr>
           <tr><td><kbd>Shift derecho</kbd>+<kbd>→</kbd> / <kbd>←</kbd></td><td>Adelantar / retroceder 10 segundos en la lectura de audio activa, también en zen. No aplica en campos de edición ni popups.</td></tr>
           <tr><td><kbd>Shift</kbd> + clic</td><td>Iniciar o continuar la lectura de audio desde la palabra elegida en un Markdown.</td></tr>
 <tr><td>Player · velocidad / <span data-icon="brain"></span> / <span data-icon="nav-arrow-down"></span></td><td>Barra compacta por defecto. Velocidad 1×, 1.5× o 2×; cerebro para comprensión oral automática (consume API). La barra de progreso y los tiempos permanecen visibles. El chevron expande o contrae las opciones de práctica. Una pausa de práctica despliega sus acciones automáticamente.</td></tr>
-          <tr><td><kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>b</kbd></td><td>Abrir la búsqueda de documentos</td></tr>
           <tr><td><span data-icon="sound-high"></span></td><td>Iniciar lectura con voz IA y abrir el reproductor flotante (play/pausa, ±30 s y posición). Otro click detiene y oculta. El scroll manual suspende el seguimiento; «Volver a la lectura» lo reanuda.</td></tr>
-          <tr><td><kbd>\</kbd></td><td>Abrir una nueva pregunta de estudio</td></tr>
-          <tr><td><kbd>`</kbd></td><td>Activar / desactivar Conversar por voz sobre el pasaje actual</td></tr>
-          <tr><td><kbd>x</kbd></td><td>Activar o desactivar el modo conceptos</td></tr>
-          <tr><td><kbd>x</kbd> <kbd>x</kbd></td><td>Ver todos los conceptos del documento</td></tr>
-          <tr><td><kbd>z</kbd></td><td>Activar o desactivar el modo zen en pantalla completa</td></tr>
-          <tr><td><kbd>i</kbd></td><td>Mostrar u ocultar el índice del documento en modo zen</td></tr>
-          <tr><td><kbd>-</kbd></td><td>Colapsar / expandir todas las secciones desplegables del Markdown</td></tr>
-          <tr><td><kbd>n</kbd></td><td>Abrir el Markdown actual en el editor (botón ✎)</td></tr>
-          <tr><td><kbd>p</kbd></td><td>Ir a una página OCR del Markdown</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>\</kbd></td><td>Abrir una nueva pregunta de estudio</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>`</kbd></td><td>Activar / desactivar Conversar por voz sobre el pasaje actual</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>x</kbd></td><td>Activar o desactivar el modo conceptos</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>x</kbd> <kbd>Option/Alt</kbd>+<kbd>x</kbd></td><td>Ver todos los conceptos del documento</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>z</kbd></td><td>Activar o desactivar el modo zen en pantalla completa</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>i</kbd></td><td>Mostrar u ocultar el índice del documento en modo zen</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>-</kbd></td><td>Colapsar / expandir todas las secciones desplegables del Markdown</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>n</kbd></td><td>Abrir el Markdown actual en Cursor</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>e</kbd></td><td>Entrar / salir de la edición del Markdown actual. Esc también sale sin guardar.</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>/</kbd></td><td>Durante la edición, alternar vista renderizada / Markdown raw</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>'</kbd></td><td>Durante la edición: mostrar / ocultar los cambios Git por carácter sobre el texto renderizado y su minimapa. En lectura: bookmarks.</td></tr>
+          <tr><td><kbd>⌘/Ctrl</kbd>+<kbd>S</kbd></td><td>Guardar inmediatamente el Markdown que estás editando</td></tr>
+          <tr><td><kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd></td><td>Deshacer la última palabra o edición completa</td></tr>
+          <tr><td><kbd>⌘/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Rehacer la última palabra o edición completa</td></tr>
+          <tr><td>↑ junto a Editando</td><td>Commit y push del archivo guardado. Requiere rama upstream; conserva cambios de otros archivos.</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>p</kbd></td><td>Ir a una página OCR del Markdown</td></tr>
           <tr><td><kbd>Shift</kbd>+<kbd>↑</kbd></td><td>Ir al principio del documento</td></tr>
           <tr><td><kbd>Shift</kbd>+<kbd>↓</kbd></td><td>Saltar 5 páginas OCR hacia abajo</td></tr>
-          <tr><td><kbd>m</kbd></td><td>Marcar rangos de página con una o más etiquetas</td></tr>
-          <tr><td><kbd>8</kbd></td><td>Alternar comentarios del documento / texto Markdown</td></tr>
-          <tr><td><kbd>t</kbd></td><td>Activar / desactivar popups de notas y autores; oculta el arcoíris de autores y conserva las marcas personales</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>m</kbd></td><td>Marcar rangos de página con una o más etiquetas</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>8</kbd></td><td>Alternar comentarios del documento / texto Markdown</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>t</kbd></td><td>Activar / desactivar popups de notas y autores; oculta el arcoíris de autores y conserva las marcas personales</td></tr>
           <tr><td>Autor · nombre</td><td>Los nombres subrayados abren una ficha compartida. «Autores mencionados» ofrece acceso con teclado. Editar ficha global cambia todas sus apariciones. El catálogo AUTORES está en Carrera Filo.</td></tr>
-          <tr><td><kbd>w</kbd></td><td>Exportar el Markdown actual a Word (.docx)</td></tr>
-          <tr><td><kbd>'</kbd></td><td>Abrir los bookmarks de esta materia</td></tr>
-          <tr><td><kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Cerrar primero el popup activo (búsqueda, ayuda, conceptos, comentario, edición o generación); sin popup, salir del modo zen</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>w</kbd></td><td>Exportar el Markdown actual a Word (.docx)</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Cerrar primero el popup activo (búsqueda, ayuda, conceptos, comentario, edición o generación); sin popup, terminar edición o salir del modo zen</td></tr>
           <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Abrir la búsqueda</td></tr>
         </tbody>
       </table>

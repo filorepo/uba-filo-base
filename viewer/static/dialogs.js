@@ -45,12 +45,10 @@
         const close = dialog.querySelector('[id$="-close"],button[aria-label="Cerrar"]');
         if (close) close.click();
         else dialog.parentElement.hidden = true;
-      } else if (event.key.toLowerCase() === "h" && !event.ctrlKey && !event.metaKey && !event.altKey && dialog.closest("#help-overlay")) {
+      } else if (window.ViewerShortcuts.key(event) === "h" && dialog.closest("#help-overlay")) {
         event.preventDefault(); event.stopImmediatePropagation();
         document.getElementById("help-close").click();
-      } else if (!event.ctrlKey && !event.metaKey && !event.altKey &&
-          !event.target.matches("input,textarea,select,[contenteditable='true']") &&
-          ["b","v","n","p","m","z","x","h","\\"].includes(event.key.toLowerCase())) {
+      } else if (window.ViewerShortcuts.key(event)) {
         event.stopImmediatePropagation();
       }
     }, true);

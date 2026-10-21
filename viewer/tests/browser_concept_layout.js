@@ -54,7 +54,7 @@ async page => {
     await page.goto(origin+'/?concept-layout='+Date.now()+'#/12001/bibliografia/teorico/unidad_4/FICHA_el_simil_de_la_caverna_2c_2026.md');
     await page.locator('mark.md-ann-concept').first().waitFor();
     check(await page.locator('#viewport .ocr-page').count()===20, 'Real caverna: recognize 20 legacy page markers');
-    await page.keyboard.press('x');
+    await page.keyboard.press('Alt+x');
     await page.locator('.concept-panel').first().waitFor();
     let layout=await page.evaluate(measure);
     check(layout.aligned && layout.fullWidth && layout.centered && layout.anchored && layout.visiblePages===0 && layout.gap>=16 && layout.maxGap<=250 && layout.clearHeader && !layout.clipped, 'Real caverna: centered full-width text, hidden pages, safe headers and exact source anchors without accumulating gaps');
@@ -85,12 +85,12 @@ async page => {
     const originalId=await rereading.getAttribute('data-ann-id');
     const source=page.locator(`mark.md-ann-concept[data-ann-id="${originalId}"]`);
     const panelCenter=await rereading.evaluate(p=>{const r=p.getBoundingClientRect();return r.top+r.height/2;});
-    await page.keyboard.press('x');
+    await page.keyboard.press('Alt+x');
     await page.waitForFunction(()=>document.getElementById('concept-mode-toggle').getAttribute('aria-pressed')==='false');
     const sourceCenter=await source.evaluate(m=>{const r=m.getBoundingClientRect();return r.top+r.height/2;});
     check((await source.textContent()).trim()==='Volvamos a nuestro texto:' && Math.abs(sourceCenter-panelCenter)<2, 'Exit X reveals the exact rereading quote at the same viewport position');
     await source.hover();
-    await page.keyboard.press('x');
+    await page.keyboard.press('Alt+x');
     await rereading.waitFor();
     const restoredCenter=await rereading.evaluate(p=>{const r=p.getBoundingClientRect();return r.top+r.height/2;});
     check(Math.abs(restoredCenter-panelCenter)<2, 'Enter X returns to the same concept and source context');
@@ -99,7 +99,7 @@ async page => {
     for (const width of [1280,390]) for (const theme of ['light','dark']) for (const zen of [false,true]) {
       await page.setViewportSize({width,height:900});
       await page.evaluate(({theme,zen})=>{document.body.dataset.theme=theme;document.body.classList.toggle('zen-mode',zen);window.dispatchEvent(new Event('resize'));},{theme,zen});
-      if (!await page.locator('#concept-mode-toggle').getAttribute('aria-pressed').then(v=>v==='true')) await page.keyboard.press('x');
+      if (!await page.locator('#concept-mode-toggle').getAttribute('aria-pressed').then(v=>v==='true')) await page.keyboard.press('Alt+x');
       await page.locator('.concept-panel').first().waitFor();
       layout=await page.evaluate(measure);
       const label=`${width}/${theme}/${zen?'zen':'reader'}`;
@@ -112,7 +112,7 @@ async page => {
       await page.waitForFunction(()=>getComputedStyle(document.querySelector('.concept-panel-head')).opacity==='1');
       check(await page.locator('.concept-panel-head').first().evaluate(el=>getComputedStyle(el).opacity==='1'),label+': hover controls visible');
       await page.screenshot({path:`output/playwright/concepts-${width}-${theme}-${zen?'zen':'reader'}.png`});
-      await page.keyboard.press('x');
+      await page.keyboard.press('Alt+x');
       await page.waitForFunction(()=>document.getElementById('concept-mode-toggle').getAttribute('aria-pressed')==='false');
       check(await page.locator('.concept-panel').count()===0 && await page.locator('#viewport .ocr-page:visible').count()===2,label+': exit restores page markers');
       check(await page.locator('[data-concept-reserved-space]').count()===0,label+': exit restores source spacing');

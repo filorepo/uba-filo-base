@@ -50,7 +50,7 @@ async page => {
     check(await page.locator('#zen-outline a').count()===651,'Zen index includes every chapter');
     await page.locator('#zen-outline a').last().click();
     check(await page.evaluate(()=>{const h=[...document.querySelectorAll('.reader h2')].at(-1),vp=document.getElementById('viewport'),r=h.getBoundingClientRect();return r.top>=vp.getBoundingClientRect().top-2&&r.top<innerHeight;}),'Index jumps directly to the last chapter');
-    await page.keyboard.press('z');
+    await page.keyboard.press('Alt+z');
     await page.evaluate(()=>{
       const top=document.getElementById('viewport').getBoundingClientRect().top;
       window.expectedCurrentPage=[...document.querySelectorAll('.ocr-page strong')].filter(mark=>mark.getBoundingClientRect().top-top<=96).at(-1)?.textContent.trim() || '';
@@ -58,7 +58,7 @@ async page => {
       window.originalBookRect=Element.prototype.getBoundingClientRect;
       Element.prototype.getBoundingClientRect=function(...args){if(this.matches('.ocr-page strong'))window.pageGeometryReads++;return window.originalBookRect.apply(this,args);};
     });
-    await page.keyboard.press('p');
+    await page.keyboard.press('Alt+p');
     check(await page.locator('#goto-page-input').inputValue()===await page.evaluate(()=>window.expectedCurrentPage),'OCR page dialog matches the original position semantics');
     metrics.pageGeometryReads=await page.evaluate(()=>{Element.prototype.getBoundingClientRect=window.originalBookRect;return window.pageGeometryReads;});
     check(metrics.pageGeometryReads<=12,'Page lookup measures only logarithmically many OCR positions');
@@ -71,9 +71,9 @@ async page => {
     await page.locator('#ann-hover').waitFor({state:'visible'});
     check((await page.locator('#ann-hover-body').textContent()).includes('Comentario superpuesto'),'Comment remains usable inside a large book');
     await page.keyboard.press('Escape');
-    await page.keyboard.press('8');
+    await page.keyboard.press('Alt+8');
     await page.waitForFunction(()=>document.querySelector('[data-reader-ui="comments"]'));
-    await page.keyboard.press('8');
+    await page.keyboard.press('Alt+8');
     await page.waitForFunction(()=>document.querySelectorAll('.ocr-page').length===650);
     check(await page.locator('mark[data-ann-id="inline"]').textContent()==='buscable irrepetible','Comments view restores full book and annotations');
     check(errors.length===0,'No JavaScript errors');

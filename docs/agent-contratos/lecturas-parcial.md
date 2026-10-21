@@ -24,7 +24,7 @@ Cada fila usa data-reading-state (0–5): rojo, amarillo, verde claro, verde osc
 
 `static/reading_list.js` y `reading_list.css`: filas responsivas con controles ViewerSelects (mismos trigger/menu/options del selector de materias), no select nativo visible. Errores de guardado visibles y rollback, también al reordenar; sin reconstruir página al guardar. No agregar controles al mapa de anotaciones.
 
-Tecla `'` abre bookmarks de la materia actual; ignorar edición, modificadores, repetición y otros diálogos. Ayuda h documenta el atajo. El popup estático usa ViewerDialogs para foco, Tab y Escape; funciona en zen. HOME y popup permiten quitar con la misma API /api/bookmarks action=remove y evento viewer:bookmarks-changed que sincroniza el toggle del documento. Quitar bookmark nunca elimina el libro ni su progreso.
+Tecla `Option/Alt+'` abre bookmarks de la materia actual; fuera de la edición; en edición, esa combinación alterna los cambios Git. Ignorar Ctrl/Meta/Shift, composición, repetición y otros diálogos. `Option/Alt+H` documenta los atajos. El popup estático usa ViewerDialogs para foco, Tab y Escape; funciona en zen. HOME y popup permiten quitar con la misma API /api/bookmarks action=remove y evento viewer:bookmarks-changed que sincroniza el toggle del documento. Quitar bookmark nunca elimina el libro ni su progreso.
 
 ## Actualizaciones y QA
 

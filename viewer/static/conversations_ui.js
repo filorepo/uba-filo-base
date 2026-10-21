@@ -348,7 +348,7 @@
     finally{deleteMarkerButton.disabled=false;}
   });
   document.addEventListener('pointerdown',event=>{if(!markerMenu.hidden&&!markerMenu.contains(event.target))closeMarkerMenu();});
-  document.addEventListener('keydown',event=>{if((event.key==='Escape'||event.key.toLowerCase()==='t')&&!markerMenu.hidden)closeMarkerMenu();});
+  document.addEventListener('keydown',event=>{if((event.key==='Escape'||window.ViewerShortcuts.key(event)==='t')&&!markerMenu.hidden)closeMarkerMenu();});
   toggle.addEventListener('click',()=>open(!panel.classList.contains('is-open')));
   byId('text-chat-close').addEventListener('click',()=>open(false));
   function setExpanded(expanded){
@@ -401,7 +401,7 @@
     requestAnimationFrame(focusComposerAtEnd);
   }};
   document.addEventListener('keydown',e=>{
-    if(e.key!=='1'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.isComposing||e.target.closest?.('input,textarea,select,[contenteditable="true"]')||window.ViewerDialogs?.active()||!context)return;
+    if(window.ViewerShortcuts.key(e)!=='1'||window.ViewerShortcuts.typingOutsideEditor(e)||window.ViewerDialogs?.active()||!context)return;
     e.preventDefault();e.stopImmediatePropagation();open(!panel.classList.contains('is-open'));
   },true);
   document.addEventListener('viewer:md-ready',e=>{context=e.detail;toggle.disabled=false;void load();});

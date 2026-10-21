@@ -25,14 +25,14 @@ async (page) => {
       window.savedSummaryScroll=viewport.scrollTop;
       window.savedCommentId=segment.dataset.annId;
     });
-    await page.keyboard.press('8');
+    await page.keyboard.press('Alt+8');
     check(await page.evaluate(()=>window.savedNodes.every((node,i)=>window.savedReader.childNodes[i]===node)),'Shortcut restores original nodes');
     check(await page.evaluate(()=>{
       const mark=[...document.querySelectorAll('#viewport mark.md-ann-comment')].find(el=>el.dataset.annId===window.savedCommentId);
       const passage=mark.closest('p, li, blockquote, h1, h2, h3, h4, h5, h6, td, th')||mark;
       return Math.abs(passage.getBoundingClientRect().top-document.getElementById('viewport').getBoundingClientRect().top)<2;
     }),'Text passage for current comment aligned at top');
-    await page.keyboard.press('8');
+    await page.keyboard.press('Alt+8');
     check(await button.getAttribute('aria-pressed')==='true','Shortcut enables summary');
     check(await page.evaluate(()=>document.getElementById('viewport').scrollTop===window.savedSummaryScroll),'Comments scroll restored');
     for(const theme of ['light','dark']) {

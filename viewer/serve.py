@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import mimetypes
 import os
@@ -84,7 +85,7 @@ from read_aloud import generate_alignment as generate_read_aloud_alignment
 from read_aloud import markdown_to_speech_text
 from read_aloud import prepare_manifest as prepare_read_aloud_manifest
 from read_aloud import public_manifest as public_read_aloud_manifest
-from storage import atomic_json, atomic_text
+from storage import atomic_bytes, atomic_json, atomic_text, file_lock
 import training
 
 STATIC_DIR = VIEWER_DIR / "static"
@@ -285,10 +286,11 @@ def read_text_file(repo_id: str, rel: str) -> dict[str, Any]:
                 "ext": ext,
             }
     try:
-        text = path.read_text(encoding="utf-8")
+        raw = path.read_bytes()
+        text = raw.decode("utf-8")
     except UnicodeDecodeError:
         try:
-            text = path.read_text(encoding="latin-1")
+            text = raw.decode("latin-1")
         except OSError as exc:
             return {"error": str(exc), "repo": repo_id, "path": rel}
     except OSError as exc:
@@ -301,7 +303,32 @@ def read_text_file(repo_id: str, rel: str) -> dict[str, Any]:
         "ext": ext,
         "size": path.stat().st_size,
         "content": text,
+        "base_revision": hashlib.sha256(raw).hexdigest(),
     }
+
+
+def save_markdown_file(repo_id: str, rel: str, body: Any) -> dict[str, Any]:
+    path = safe_resolve(repo_id, rel)
+    info = repo_map().get(repo_id)
+    if path is None or info is None or not path.is_file() or path.suffix.lower() != ".md":
+        raise ValueError("Documento Markdown no encontrado")
+    if not isinstance(body, dict) or not isinstance(body.get("content"), str):
+        raise ValueError("Contenido Markdown requerido")
+    encoded = body["content"].encode("utf-8")
+    if len(encoded) > 8_000_000:
+        raise ValueError("Markdown demasiado grande (máximo 8 MB)")
+    with file_lock(path):
+        raw = path.read_bytes()
+        revision = hashlib.sha256(raw).hexdigest()
+        if body.get("base_revision") != revision:
+            raise RuntimeError("El Markdown cambió en otra pestaña o editor. Tu borrador se conserva; recargá para comparar.")
+        if encoded == raw:
+            return {**read_text_file(repo_id, rel), "changed": False}
+        rel_norm = path.relative_to(info["root"]).as_posix()
+        backup = info["root"] / ".meta/.backups/markdown-files" / hashlib.sha256(rel_norm.encode()).hexdigest() / f"{revision}.md"
+        atomic_bytes(backup, raw)
+        atomic_bytes(path, encoded)
+        return {**read_text_file(repo_id, rel), "changed": True}
 
 
 def open_in_editor(repo_id: str, rel: str) -> dict[str, Any]:
@@ -684,6 +711,8 @@ class ViewerHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if self.close_connection:
+            self.send_header("Connection", "close")
         if extra:
             for k, v in extra.items():
                 self.send_header(k, v)
@@ -787,6 +816,20 @@ class ViewerHandler(BaseHTTPRequestHandler):
             payload = read_text_file(repo, rel)
             status = 200 if "error" not in payload else 404
             self._send_json(payload, status)
+            return
+
+        if path == "/api/markdown-base":
+            import markdown_git
+            repo = (qs.get("repo") or [""])[0]
+            rel = (qs.get("path") or [""])[0]
+            source = safe_resolve(repo, rel)
+            if source is None or not source.is_file() or source.suffix.lower() != ".md":
+                self._send_json({"error": "Documento Markdown no encontrado"}, 404)
+                return
+            try:
+                self._send_json(markdown_git.checkpoint(repo_map()[repo]["root"], source))
+            except (OSError, ValueError, UnicodeError, subprocess.TimeoutExpired) as exc:
+                self._send_json({"error": str(exc)}, 400)
             return
 
         if path == "/api/open":
@@ -1201,11 +1244,15 @@ class ViewerHandler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
+            self.close_connection = True
             return None, "invalid Content-Length"
         if length <= 0:
+            self.close_connection = True
             return None, "empty body"
         limit = ANN_MAX_BODY if max_body is None else max_body
         if length > limit:
+            # Unread bytes must never become the next HTTP request line.
+            self.close_connection = True
             return None, "body too large"
         raw = self.rfile.read(length)
         try:
@@ -1258,6 +1305,26 @@ class ViewerHandler(BaseHTTPRequestHandler):
             else None
         )
         body, err = self._read_json_body(max_body)
+
+        if path == "/api/markdown-publish":
+            origin = self.headers.get("Origin")
+            if self.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and urllib.parse.urlparse(origin).netloc != self.headers.get("Host")):
+                self._send_json({"error": "Origen no permitido"}, 403); return
+            try:
+                import markdown_git
+                if err or not isinstance(body, dict):
+                    raise ValueError(err or "JSON inválido")
+                repo, rel = str(body.get("repo") or ""), str(body.get("path") or "")
+                source = safe_resolve(repo, rel)
+                if source is None or not source.is_file() or source.suffix.lower() != ".md":
+                    raise ValueError("Documento Markdown no encontrado")
+                payload = markdown_git.publish(repo_map()[repo]["root"], source, body.get("base_revision"))
+                self._send_json(payload, 200 if payload.get("ok") else 502)
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, 400)
+            except (OSError, subprocess.TimeoutExpired):
+                self._send_json({"error": "No se pudo completar la operación Git. Revisá el estado del repositorio antes de reintentar"}, 400)
+            return
 
         if path=="/api/author-create":
             try:
@@ -1708,6 +1775,16 @@ class ViewerHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
+        if path == '/api/file':
+            # 8 MB of source can expand sixfold when JSON-escaped.
+            body,err=self._read_json_body(50_000_000)
+            try:
+                if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
+                repo=str(body.get('repo') or '');rel=str(body.get('path') or '')
+                self._send_json(save_markdown_file(repo,rel,body))
+            except RuntimeError as exc:self._send_json({'error':str(exc),'code':'markdown_conflict'},409)
+            except (ValueError,OSError,TypeError,KeyError,UnicodeError) as exc:self._send_json({'error':str(exc)},400)
+            return
         if path=='/api/prompt-file':
             body,err=self._read_json_body()
             try:
@@ -1747,6 +1824,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
             except (OSError,ValueError) as exc: self._send_json({"error":str(exc)},400)
             return
         if path != "/api/annotations":
+            self.close_connection = True
             self._send_json({"error": "not found"}, 404)
             return
         repo = (qs.get("repo") or [""])[0]

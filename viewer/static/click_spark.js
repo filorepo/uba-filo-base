@@ -21,6 +21,14 @@
     window.setTimeout(() => layer.remove(), 650);
   }
 
+  function burstAt(element) {
+    if (!element?.isConnected || element.hidden) return;
+    const rect = element.getBoundingClientRect();
+    burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  }
+
+  window.ViewerClickSpark = { burstAt };
+
   document.addEventListener('click', (event) => {
     const hasPointer = event.detail !== 0 && Number.isFinite(event.clientX) && Number.isFinite(event.clientY);
     if (hasPointer) {
@@ -30,7 +38,6 @@
 
     const target = event.target.closest?.('button,[role="button"],[role="switch"],input[type="checkbox"]');
     if (!target) return;
-    const rect = target.getBoundingClientRect();
-    burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    burstAt(target);
   }, true);
 })();

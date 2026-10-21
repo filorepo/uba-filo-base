@@ -60,7 +60,7 @@ async page => {
     await page.locator('#viewport > .reader').waitFor();
     await page.locator('#read-aloud-toggle').click();
     await page.waitForFunction(()=>window.__recallAudio.some(a=>!a.paused));
-    await page.keyboard.press('z');
+    await page.keyboard.press('Alt+z');
     check(await page.evaluate(()=>!!document.fullscreenElement),'oral flow enters real fullscreen zen');
     check(await page.locator('#read-aloud-recall').getAttribute('aria-pressed')==='false','brain is opt-in');
     await page.locator('#read-aloud-playback').click();
@@ -141,7 +141,7 @@ async page => {
     await page.keyboard.press('Escape');
     await page.locator('#read-aloud-seek').evaluate(el=>{el.value='15';el.dispatchEvent(new Event('change',{bubbles:true}));});
     check(await page.locator('#read-aloud-recall-prompt').isHidden(),'seek clears active round');
-    if(!await page.evaluate(()=>!!document.fullscreenElement)) await page.keyboard.press('z');
+    if(!await page.evaluate(()=>!!document.fullscreenElement)) await page.keyboard.press('Alt+z');
     await page.setViewportSize({width:390,height:844});
     check(await page.locator('#read-aloud-player').evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1),'mobile zen player does not overflow');
     await page.screenshot({path:'output/playwright/audio-recall-mobile-zen.png'});

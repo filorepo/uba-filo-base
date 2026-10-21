@@ -1,6 +1,6 @@
 @media(hover:hover) and (pointer:fine){
   body.ink-cursor-enabled,body.ink-cursor-enabled *{cursor:none!important}
-  body.ink-cursor-enabled :is(input,textarea,[contenteditable="true"]){cursor:text!important}
+  body.ink-cursor-enabled :is(input,textarea,[contenteditable="true"],[contenteditable="true"] *){cursor:text!important}
   body.ink-cursor-enabled select{cursor:default!important}
   .ink-cursor{position:fixed;inset:0;z-index:10000;pointer-events:none;opacity:0;mix-blend-mode:difference;filter:url(#ink-cursor-goo);transition:opacity .12s ease}
   .ink-cursor.is-visible{opacity:1}

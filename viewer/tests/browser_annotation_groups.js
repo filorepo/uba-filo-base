@@ -105,11 +105,11 @@ async (page) => {
     await page.locator('#read-aloud-toggle').click();
     await page.locator('#comments-view-toggle').click();
     check(await page.locator('.comments-summary-segment').count()===4,'Main toggle opens the complete comments reading view');
-    await page.keyboard.press('z');await page.locator('#zen-tools-open').click();
+    await page.keyboard.press('Alt+z');await page.locator('#zen-tools-open').click();
     check(await page.locator('#zen-outline a').allTextContents().then(items=>items.length===4&&items.includes('Otra lectura.')),'Mode 8 index lists comments and falls back to the first content line');
     await page.locator('#zen-outline a').first().hover();
     check(await page.locator('.zen-drawer > .ink-cursor.is-visible').count()===1&&await page.locator('#zen-outline a').first().evaluate(el=>getComputedStyle(el).cursor)==='none','Zen index keeps the platform cursor above the modal layer');
-    await page.locator('#zen-drawer-close').click();await page.keyboard.press('z');
+    await page.locator('#zen-drawer-close').click();await page.keyboard.press('Alt+z');
     check(await page.locator('.conversation-marker').evaluate(el=>el._commentsFallback&&Boolean(el._anchor?.matches('.comments-summary'))&&!el.hidden),'Saved conversation without a matching comment remains visible in mode 8');
     await page.evaluate(recording=>document.dispatchEvent(new CustomEvent('viewer:conversation-saved',{detail:{repoId:'12001',path:'fixture.md',recording}})),{
       id:'00000000-0000-4000-8000-000000000002',anchor:paragraphs[8],mime:'audio/webm',complete:true,bytes:256
@@ -129,21 +129,21 @@ async (page) => {
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const scrolledOffset=await savedMarker.evaluate(el=>{const marker=el.getBoundingClientRect(),anchor=el._anchor.getBoundingClientRect();return {x:marker.left-anchor.left,y:marker.top-anchor.top};});
     check(Math.abs(draggedOffset.x-scrolledOffset.x)<2&&Math.abs(draggedOffset.y-scrolledOffset.y)<2,'Dragged mode 8 conversation icon keeps its placement while scrolling');
-    await page.keyboard.press('8');
+    await page.keyboard.press('Alt+8');
     await page.evaluate(()=>{window.reader=document.querySelector('#viewport .reader');window.nodes=[...reader.childNodes];document.getElementById('viewport').scrollTop=450;window.before=document.getElementById('viewport').scrollTop;});
     await page.locator('#comments-view-toggle').click();
     check(await page.locator('.comments-summary-segment').first().getAttribute('data-ann-id')==='c','Opening first and exactly once');
-    await page.keyboard.press('8');
+    await page.keyboard.press('Alt+8');
     check(await page.evaluate(()=>document.getElementById('viewport').scrollTop===window.before),'Enter/exit without moving preserves source scroll');
     check(await page.evaluate(()=>nodes.every((node,i)=>reader.childNodes[i]===node)),'Original source nodes preserved');
-    await page.keyboard.press('8');
+    await page.keyboard.press('Alt+8');
     await page.locator('select[aria-label="Filtrar comentarios por etiqueta"]').selectOption('argumento',{force:true});
     check(await page.locator('.comments-summary-segment').count()===1,'Tag filter shows only matching notes');
     check(await page.locator('#read-aloud-toggle').isDisabled(),'Filtered audio cannot read hidden notes');
     await page.getByRole('button',{name:'Limpiar',exact:true}).click();
     check(await page.locator('.comments-summary-segment').count()===4,'Clear restores all notes');
     check(await page.locator('#read-aloud-toggle').isEnabled(),'Unfiltered comments retain audio access');
-    await page.keyboard.press('8');
+    await page.keyboard.press('Alt+8');
     // Partial removal across inline/text nodes must keep both outside fragments.
     await page.evaluate(()=>{
       const mark=document.querySelector('mark[data-ann-id=hl]'), node=mark.firstChild;
@@ -178,7 +178,7 @@ async (page) => {
     await page.locator('#read-aloud-toggle').click();
     await page.waitForFunction(()=>window.__integrationAudio.some(a=>!a.paused));
     await page.evaluate(()=>window.integratedReader=document.querySelector('#viewport>.reader'));
-    await page.keyboard.press('z');
+    await page.keyboard.press('Alt+z');
     await page.waitForFunction(()=>document.body.classList.contains('zen-mode'));
     await page.locator('#zen-tools-open').click();
     check(await page.locator('#zen-outline a').count()===1,'Zen index includes the fixture title');

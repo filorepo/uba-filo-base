@@ -1,0 +1,2417 @@
+{
+  "generation_id": "c8b11e77-1d26-44c0-ab04-d2a87b9f2df9",
+  "version": 1,
+  "repo": "extras",
+  "path": "bibliografia/geoff_keeling_y_winnie_street/chuck_wilson_and_the_emergence_of_artificial_minds_es.md",
+  "part": 0,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-10-20T22:48:07.564271+00:00",
+  "duration": 211.98,
+  "words": [
+    {
+      "word": "Chuck",
+      "start": 0.0,
+      "end": 0.3
+    },
+    {
+      "word": "Wilson",
+      "start": 0.3,
+      "end": 0.88
+    },
+    {
+      "word": "y",
+      "start": 0.88,
+      "end": 1.36
+    },
+    {
+      "word": "la",
+      "start": 1.36,
+      "end": 1.48
+    },
+    {
+      "word": "emergencia",
+      "start": 1.48,
+      "end": 2.0
+    },
+    {
+      "word": "de",
+      "start": 2.0,
+      "end": 2.12
+    },
+    {
+      "word": "mentes",
+      "start": 2.12,
+      "end": 2.42
+    },
+    {
+      "word": "artificiales",
+      "start": 2.42,
+      "end": 3.22
+    },
+    {
+      "word": "en",
+      "start": 3.22,
+      "end": 3.38
+    },
+    {
+      "word": "conversaciones",
+      "start": 3.38,
+      "end": 3.98
+    },
+    {
+      "word": "humana",
+      "start": 3.98,
+      "end": 4.38
+    },
+    {
+      "word": "y",
+      "start": 4.38,
+      "end": 4.56
+    },
+    {
+      "word": "ya.",
+      "start": 4.56,
+      "end": 4.7
+    },
+    {
+      "word": "Jeff",
+      "start": 5.52,
+      "end": 5.58
+    },
+    {
+      "word": "Keeling",
+      "start": 5.58,
+      "end": 5.94
+    },
+    {
+      "word": "y",
+      "start": 5.94,
+      "end": 6.22
+    },
+    {
+      "word": "Winnie",
+      "start": 6.22,
+      "end": 6.46
+    },
+    {
+      "word": "Street,",
+      "start": 6.46,
+      "end": 6.78
+    },
+    {
+      "word": "Institute",
+      "start": 7.18,
+      "end": 7.66
+    },
+    {
+      "word": "of",
+      "start": 7.66,
+      "end": 7.9
+    },
+    {
+      "word": "Philosophy,",
+      "start": 7.9,
+      "end": 8.24
+    },
+    {
+      "word": "School",
+      "start": 8.8,
+      "end": 9.0
+    },
+    {
+      "word": "of",
+      "start": 9.0,
+      "end": 9.18
+    },
+    {
+      "word": "Advanced",
+      "start": 9.18,
+      "end": 9.46
+    },
+    {
+      "word": "Study,",
+      "start": 9.46,
+      "end": 9.82
+    },
+    {
+      "word": "University",
+      "start": 10.34,
+      "end": 10.58
+    },
+    {
+      "word": "of",
+      "start": 10.58,
+      "end": 10.96
+    },
+    {
+      "word": "London,",
+      "start": 10.96,
+      "end": 11.24
+    },
+    {
+      "word": "Junio",
+      "start": 11.72,
+      "end": 12.1
+    },
+    {
+      "word": "de",
+      "start": 12.1,
+      "end": 12.2
+    },
+    {
+      "word": "2026,",
+      "start": 12.2,
+      "end": 12.98
+    },
+    {
+      "word": "Proximo",
+      "start": 13.64,
+      "end": 14.1
+    },
+    {
+      "word": "and",
+      "start": 14.1,
+      "end": 14.24
+    },
+    {
+      "word": "Journal",
+      "start": 14.24,
+      "end": 14.48
+    },
+    {
+      "word": "of",
+      "start": 14.48,
+      "end": 14.7
+    },
+    {
+      "word": "Consciousness",
+      "start": 14.7,
+      "end": 15.22
+    },
+    {
+      "word": "Studies,",
+      "start": 15.22,
+      "end": 15.52
+    },
+    {
+      "word": "The",
+      "start": 16.18,
+      "end": 16.28
+    },
+    {
+      "word": "Summen.",
+      "start": 16.28,
+      "end": 16.64
+    },
+    {
+      "word": "Los",
+      "start": 17.24,
+      "end": 17.34
+    },
+    {
+      "word": "grandes",
+      "start": 17.34,
+      "end": 17.64
+    },
+    {
+      "word": "modelos",
+      "start": 17.64,
+      "end": 18.08
+    },
+    {
+      "word": "de",
+      "start": 18.08,
+      "end": 18.18
+    },
+    {
+      "word": "lenguaje,",
+      "start": 18.18,
+      "end": 18.62
+    },
+    {
+      "word": "LLMS,",
+      "start": 19.02,
+      "end": 19.62
+    },
+    {
+      "word": "pueden",
+      "start": 20.16,
+      "end": 20.34
+    },
+    {
+      "word": "simular",
+      "start": 20.34,
+      "end": 20.76
+    },
+    {
+      "word": "cosas",
+      "start": 20.76,
+      "end": 21.06
+    },
+    {
+      "word": "semejantes",
+      "start": 21.06,
+      "end": 21.6
+    },
+    {
+      "word": "a",
+      "start": 21.6,
+      "end": 21.76
+    },
+    {
+      "word": "personas",
+      "start": 21.76,
+      "end": 22.16
+    },
+    {
+      "word": "que",
+      "start": 22.16,
+      "end": 22.72
+    },
+    {
+      "word": "al",
+      "start": 22.72,
+      "end": 22.86
+    },
+    {
+      "word": "menos",
+      "start": 22.86,
+      "end": 23.02
+    },
+    {
+      "word": "parecen",
+      "start": 23.02,
+      "end": 23.5
+    },
+    {
+      "word": "tener",
+      "start": 23.5,
+      "end": 23.8
+    },
+    {
+      "word": "disposiciones",
+      "start": 23.8,
+      "end": 24.38
+    },
+    {
+      "word": "conductuales",
+      "start": 24.38,
+      "end": 25.4
+    },
+    {
+      "word": "y",
+      "start": 25.4,
+      "end": 25.62
+    },
+    {
+      "word": "psicológicas",
+      "start": 25.62,
+      "end": 26.28
+    },
+    {
+      "word": "estables.",
+      "start": 26.28,
+      "end": 26.8
+    },
+    {
+      "word": "Llamemos",
+      "start": 26.8,
+      "end": 28.06
+    },
+    {
+      "word": "a",
+      "start": 28.06,
+      "end": 28.24
+    },
+    {
+      "word": "estas",
+      "start": 28.24,
+      "end": 28.4
+    },
+    {
+      "word": "cosas",
+      "start": 28.4,
+      "end": 28.78
+    },
+    {
+      "word": "personajes.",
+      "start": 28.78,
+      "end": 29.54
+    },
+    {
+      "word": "¿Son",
+      "start": 30.3,
+      "end": 30.66
+    },
+    {
+      "word": "los",
+      "start": 30.66,
+      "end": 30.84
+    },
+    {
+      "word": "personajes",
+      "start": 30.84,
+      "end": 31.32
+    },
+    {
+      "word": "entidades",
+      "start": 31.32,
+      "end": 31.98
+    },
+    {
+      "word": "con",
+      "start": 31.98,
+      "end": 32.26
+    },
+    {
+      "word": "mente",
+      "start": 32.26,
+      "end": 32.52
+    },
+    {
+      "word": "y",
+      "start": 32.52,
+      "end": 32.7
+    },
+    {
+      "word": "con",
+      "start": 32.7,
+      "end": 32.84
+    },
+    {
+      "word": "continuidad",
+      "start": 32.84,
+      "end": 33.4
+    },
+    {
+      "word": "psicológica",
+      "start": 33.4,
+      "end": 34.04
+    },
+    {
+      "word": "con",
+      "start": 34.04,
+      "end": 34.52
+    },
+    {
+      "word": "estados",
+      "start": 34.52,
+      "end": 34.86
+    },
+    {
+      "word": "mentales",
+      "start": 34.86,
+      "end": 35.34
+    },
+    {
+      "word": "como",
+      "start": 35.34,
+      "end": 35.86
+    },
+    {
+      "word": "creencias,",
+      "start": 35.86,
+      "end": 36.36
+    },
+    {
+      "word": "deseos",
+      "start": 36.84,
+      "end": 37.26
+    },
+    {
+      "word": "e",
+      "start": 37.26,
+      "end": 37.42
+    },
+    {
+      "word": "intenciones?",
+      "start": 37.42,
+      "end": 37.92
+    },
+    {
+      "word": "Los",
+      "start": 38.76,
+      "end": 38.96
+    },
+    {
+      "word": "ilusionistas",
+      "start": 38.96,
+      "end": 39.54
+    },
+    {
+      "word": "sobre",
+      "start": 39.54,
+      "end": 39.82
+    },
+    {
+      "word": "los",
+      "start": 39.82,
+      "end": 39.98
+    },
+    {
+      "word": "personajes",
+      "start": 39.98,
+      "end": 40.5
+    },
+    {
+      "word": "dicen",
+      "start": 40.5,
+      "end": 40.84
+    },
+    {
+      "word": "no.",
+      "start": 40.84,
+      "end": 41.46
+    },
+    {
+      "word": "Los",
+      "start": 42.38,
+      "end": 42.62
+    },
+    {
+      "word": "personajes",
+      "start": 42.62,
+      "end": 43.1
+    },
+    {
+      "word": "son",
+      "start": 43.1,
+      "end": 43.38
+    },
+    {
+      "word": "meramente",
+      "start": 43.38,
+      "end": 43.92
+    },
+    {
+      "word": "proyecciones",
+      "start": 43.92,
+      "end": 44.5
+    },
+    {
+      "word": "antropomórficas",
+      "start": 44.5,
+      "end": 45.46
+    },
+    {
+      "word": "en",
+      "start": 45.46,
+      "end": 45.64
+    },
+    {
+      "word": "la",
+      "start": 45.64,
+      "end": 45.74
+    },
+    {
+      "word": "mente",
+      "start": 45.74,
+      "end": 45.96
+    },
+    {
+      "word": "del",
+      "start": 45.96,
+      "end": 46.14
+    },
+    {
+      "word": "usuario",
+      "start": 46.14,
+      "end": 46.56
+    },
+    {
+      "word": "y,",
+      "start": 46.56,
+      "end": 47.18
+    },
+    {
+      "word": "por",
+      "start": 47.24,
+      "end": 47.32
+    },
+    {
+      "word": "tanto,",
+      "start": 47.32,
+      "end": 47.62
+    },
+    {
+      "word": "carecen",
+      "start": 47.94,
+      "end": 48.3
+    },
+    {
+      "word": "de",
+      "start": 48.3,
+      "end": 48.46
+    },
+    {
+      "word": "estados",
+      "start": 48.46,
+      "end": 48.76
+    },
+    {
+      "word": "mentales.",
+      "start": 48.76,
+      "end": 49.2
+    },
+    {
+      "word": "Jonathan",
+      "start": 50.02,
+      "end": 50.5
+    },
+    {
+      "word": "Birch,",
+      "start": 50.5,
+      "end": 51.04
+    },
+    {
+      "word": "2025,",
+      "start": 51.22,
+      "end": 51.78
+    },
+    {
+      "word": "defiende",
+      "start": 52.52,
+      "end": 52.9
+    },
+    {
+      "word": "esta",
+      "start": 52.9,
+      "end": 53.12
+    },
+    {
+      "word": "postura.",
+      "start": 53.12,
+      "end": 53.56
+    },
+    {
+      "word": "Afirma",
+      "start": 54.1,
+      "end": 54.72
+    },
+    {
+      "word": "que",
+      "start": 54.72,
+      "end": 54.84
+    },
+    {
+      "word": "la",
+      "start": 54.84,
+      "end": 54.94
+    },
+    {
+      "word": "naturaleza",
+      "start": 54.94,
+      "end": 55.46
+    },
+    {
+      "word": "distribuida",
+      "start": 55.46,
+      "end": 56.1
+    },
+    {
+      "word": "del",
+      "start": 56.1,
+      "end": 56.26
+    },
+    {
+      "word": "procesamiento",
+      "start": 56.26,
+      "end": 56.9
+    },
+    {
+      "word": "de",
+      "start": 56.9,
+      "end": 57.04
+    },
+    {
+      "word": "los",
+      "start": 57.04,
+      "end": 57.16
+    },
+    {
+      "word": "LLMS,",
+      "start": 57.16,
+      "end": 57.9
+    },
+    {
+      "word": "en",
+      "start": 58.42,
+      "end": 58.5
+    },
+    {
+      "word": "la",
+      "start": 58.5,
+      "end": 58.6
+    },
+    {
+      "word": "que",
+      "start": 58.6,
+      "end": 58.7
+    },
+    {
+      "word": "varios",
+      "start": 58.7,
+      "end": 58.98
+    },
+    {
+      "word": "LLMS",
+      "start": 58.98,
+      "end": 59.76
+    },
+    {
+      "word": "pueden",
+      "start": 59.76,
+      "end": 60.28
+    },
+    {
+      "word": "estar",
+      "start": 60.28,
+      "end": 60.58
+    },
+    {
+      "word": "implicados",
+      "start": 60.58,
+      "end": 61.14
+    },
+    {
+      "word": "en",
+      "start": 61.14,
+      "end": 61.3
+    },
+    {
+      "word": "la",
+      "start": 61.3,
+      "end": 61.4
+    },
+    {
+      "word": "simulación",
+      "start": 61.4,
+      "end": 61.86
+    },
+    {
+      "word": "de",
+      "start": 61.86,
+      "end": 62.02
+    },
+    {
+      "word": "un",
+      "start": 62.02,
+      "end": 62.08
+    },
+    {
+      "word": "personaje",
+      "start": 62.08,
+      "end": 62.54
+    },
+    {
+      "word": "en",
+      "start": 62.54,
+      "end": 62.84
+    },
+    {
+      "word": "un",
+      "start": 62.84,
+      "end": 62.96
+    },
+    {
+      "word": "hilo",
+      "start": 62.96,
+      "end": 63.08
+    },
+    {
+      "word": "conversacional",
+      "start": 63.08,
+      "end": 63.7
+    },
+    {
+      "word": "dado,",
+      "start": 63.7,
+      "end": 64.04
+    },
+    {
+      "word": "impide",
+      "start": 64.58,
+      "end": 64.96
+    },
+    {
+      "word": "la",
+      "start": 64.96,
+      "end": 65.1
+    },
+    {
+      "word": "existencia",
+      "start": 65.1,
+      "end": 65.64
+    },
+    {
+      "word": "de",
+      "start": 65.64,
+      "end": 65.78
+    },
+    {
+      "word": "una",
+      "start": 65.78,
+      "end": 65.9
+    },
+    {
+      "word": "entidad",
+      "start": 65.9,
+      "end": 66.28
+    },
+    {
+      "word": "con",
+      "start": 66.28,
+      "end": 66.54
+    },
+    {
+      "word": "mente",
+      "start": 66.54,
+      "end": 66.84
+    },
+    {
+      "word": "y",
+      "start": 66.84,
+      "end": 67.32
+    },
+    {
+      "word": "con",
+      "start": 67.32,
+      "end": 67.5
+    },
+    {
+      "word": "continuidad",
+      "start": 67.5,
+      "end": 68.02
+    },
+    {
+      "word": "psicológica",
+      "start": 68.02,
+      "end": 68.66
+    },
+    {
+      "word": "que",
+      "start": 68.66,
+      "end": 69.1
+    },
+    {
+      "word": "sea",
+      "start": 69.1,
+      "end": 69.3
+    },
+    {
+      "word": "identificable",
+      "start": 69.3,
+      "end": 70.04
+    },
+    {
+      "word": "con",
+      "start": 70.04,
+      "end": 70.2
+    },
+    {
+      "word": "el",
+      "start": 70.2,
+      "end": 70.36
+    },
+    {
+      "word": "personaje.",
+      "start": 70.36,
+      "end": 70.78
+    },
+    {
+      "word": "En",
+      "start": 71.66,
+      "end": 71.88
+    },
+    {
+      "word": "contra",
+      "start": 71.88,
+      "end": 72.18
+    },
+    {
+      "word": "del",
+      "start": 72.18,
+      "end": 72.38
+    },
+    {
+      "word": "ilusionismo,",
+      "start": 72.38,
+      "end": 72.98
+    },
+    {
+      "word": "articulamos",
+      "start": 73.48,
+      "end": 73.98
+    },
+    {
+      "word": "y",
+      "start": 73.98,
+      "end": 74.16
+    },
+    {
+      "word": "defendemos",
+      "start": 74.16,
+      "end": 74.62
+    },
+    {
+      "word": "la",
+      "start": 74.62,
+      "end": 74.8
+    },
+    {
+      "word": "plausibilidad",
+      "start": 74.8,
+      "end": 75.42
+    },
+    {
+      "word": "de",
+      "start": 75.42,
+      "end": 75.92
+    },
+    {
+      "word": "una",
+      "start": 75.92,
+      "end": 76.06
+    },
+    {
+      "word": "posición",
+      "start": 76.06,
+      "end": 76.44
+    },
+    {
+      "word": "realista,",
+      "start": 76.44,
+      "end": 77.02
+    },
+    {
+      "word": "según",
+      "start": 77.46,
+      "end": 77.7
+    },
+    {
+      "word": "la",
+      "start": 77.7,
+      "end": 77.92
+    },
+    {
+      "word": "cual",
+      "start": 77.92,
+      "end": 78.08
+    },
+    {
+      "word": "los",
+      "start": 78.08,
+      "end": 78.3
+    },
+    {
+      "word": "personajes",
+      "start": 78.3,
+      "end": 78.76
+    },
+    {
+      "word": "existen",
+      "start": 78.76,
+      "end": 79.46
+    },
+    {
+      "word": "como",
+      "start": 79.46,
+      "end": 79.92
+    },
+    {
+      "word": "entidades",
+      "start": 79.92,
+      "end": 80.34
+    },
+    {
+      "word": "con",
+      "start": 80.34,
+      "end": 80.66
+    },
+    {
+      "word": "mente",
+      "start": 80.66,
+      "end": 80.96
+    },
+    {
+      "word": "y",
+      "start": 80.96,
+      "end": 81.46
+    },
+    {
+      "word": "con",
+      "start": 81.46,
+      "end": 81.64
+    },
+    {
+      "word": "continuidad",
+      "start": 81.64,
+      "end": 82.16
+    },
+    {
+      "word": "psicológica.",
+      "start": 82.16,
+      "end": 82.82
+    },
+    {
+      "word": "Sostenemos",
+      "start": 83.52,
+      "end": 84.16
+    },
+    {
+      "word": "que",
+      "start": 84.16,
+      "end": 84.34
+    },
+    {
+      "word": "el",
+      "start": 84.34,
+      "end": 84.42
+    },
+    {
+      "word": "argumento",
+      "start": 84.42,
+      "end": 84.86
+    },
+    {
+      "word": "de",
+      "start": 84.86,
+      "end": 84.94
+    },
+    {
+      "word": "Birch",
+      "start": 84.94,
+      "end": 85.26
+    },
+    {
+      "word": "se",
+      "start": 85.26,
+      "end": 85.66
+    },
+    {
+      "word": "basa",
+      "start": 85.66,
+      "end": 85.9
+    },
+    {
+      "word": "en",
+      "start": 85.9,
+      "end": 86.0
+    },
+    {
+      "word": "un",
+      "start": 86.0,
+      "end": 86.1
+    },
+    {
+      "word": "error",
+      "start": 86.1,
+      "end": 86.3
+    },
+    {
+      "word": "de",
+      "start": 86.3,
+      "end": 86.46
+    },
+    {
+      "word": "categoría.",
+      "start": 86.46,
+      "end": 87.0
+    },
+    {
+      "word": "Los",
+      "start": 87.58,
+      "end": 87.76
+    },
+    {
+      "word": "personajes",
+      "start": 87.76,
+      "end": 88.28
+    },
+    {
+      "word": "no",
+      "start": 88.28,
+      "end": 88.58
+    },
+    {
+      "word": "son",
+      "start": 88.58,
+      "end": 88.8
+    },
+    {
+      "word": "internos",
+      "start": 88.8,
+      "end": 89.3
+    },
+    {
+      "word": "a",
+      "start": 89.3,
+      "end": 89.42
+    },
+    {
+      "word": "los",
+      "start": 89.42,
+      "end": 89.54
+    },
+    {
+      "word": "LLMS",
+      "start": 89.54,
+      "end": 90.16
+    },
+    {
+      "word": "que",
+      "start": 90.16,
+      "end": 90.3
+    },
+    {
+      "word": "los",
+      "start": 90.3,
+      "end": 90.42
+    },
+    {
+      "word": "simulan,",
+      "start": 90.42,
+      "end": 90.8
+    },
+    {
+      "word": "sino",
+      "start": 91.28,
+      "end": 91.54
+    },
+    {
+      "word": "que",
+      "start": 91.54,
+      "end": 91.74
+    },
+    {
+      "word": "emergen",
+      "start": 91.74,
+      "end": 92.06
+    },
+    {
+      "word": "en",
+      "start": 92.06,
+      "end": 92.42
+    },
+    {
+      "word": "la",
+      "start": 92.42,
+      "end": 92.5
+    },
+    {
+      "word": "interacción",
+      "start": 92.5,
+      "end": 92.92
+    },
+    {
+      "word": "dinámica",
+      "start": 92.92,
+      "end": 93.46
+    },
+    {
+      "word": "entre",
+      "start": 93.46,
+      "end": 93.82
+    },
+    {
+      "word": "usuarios",
+      "start": 93.82,
+      "end": 94.3
+    },
+    {
+      "word": "y",
+      "start": 94.3,
+      "end": 94.6
+    },
+    {
+      "word": "LLMS,",
+      "start": 94.6,
+      "end": 95.24
+    },
+    {
+      "word": "a",
+      "start": 95.56,
+      "end": 95.76
+    },
+    {
+      "word": "través",
+      "start": 95.76,
+      "end": 96.0
+    },
+    {
+      "word": "de",
+      "start": 96.0,
+      "end": 96.14
+    },
+    {
+      "word": "un",
+      "start": 96.14,
+      "end": 96.24
+    },
+    {
+      "word": "proceso",
+      "start": 96.24,
+      "end": 96.6
+    },
+    {
+      "word": "de",
+      "start": 96.6,
+      "end": 96.78
+    },
+    {
+      "word": "modelado",
+      "start": 96.78,
+      "end": 97.2
+    },
+    {
+      "word": "recíproco",
+      "start": 97.2,
+      "end": 97.8
+    },
+    {
+      "word": "de",
+      "start": 97.8,
+      "end": 97.98
+    },
+    {
+      "word": "teoría",
+      "start": 97.98,
+      "end": 98.3
+    },
+    {
+      "word": "de",
+      "start": 98.3,
+      "end": 98.4
+    },
+    {
+      "word": "la",
+      "start": 98.4,
+      "end": 98.5
+    },
+    {
+      "word": "mente.",
+      "start": 98.5,
+      "end": 98.74
+    },
+    {
+      "word": "A",
+      "start": 99.42,
+      "end": 99.62
+    },
+    {
+      "word": "continuación,",
+      "start": 99.62,
+      "end": 100.24
+    },
+    {
+      "word": "sugerimos",
+      "start": 100.66,
+      "end": 101.06
+    },
+    {
+      "word": "que",
+      "start": 101.06,
+      "end": 101.22
+    },
+    {
+      "word": "los",
+      "start": 101.22,
+      "end": 101.36
+    },
+    {
+      "word": "personajes",
+      "start": 101.36,
+      "end": 101.88
+    },
+    {
+      "word": "y",
+      "start": 101.88,
+      "end": 102.4
+    },
+    {
+      "word": "sus",
+      "start": 102.4,
+      "end": 102.58
+    },
+    {
+      "word": "mentes",
+      "start": 102.58,
+      "end": 103.02
+    },
+    {
+      "word": "constituyen",
+      "start": 103.02,
+      "end": 104.0
+    },
+    {
+      "word": "patrones",
+      "start": 104.0,
+      "end": 104.46
+    },
+    {
+      "word": "reales,",
+      "start": 104.46,
+      "end": 105.02
+    },
+    {
+      "word": "sobre",
+      "start": 105.34,
+      "end": 105.62
+    },
+    {
+      "word": "la",
+      "start": 105.62,
+      "end": 105.76
+    },
+    {
+      "word": "base",
+      "start": 105.76,
+      "end": 106.04
+    },
+    {
+      "word": "de",
+      "start": 106.04,
+      "end": 106.52
+    },
+    {
+      "word": "que",
+      "start": 106.52,
+      "end": 106.62
+    },
+    {
+      "word": "atribuir",
+      "start": 106.62,
+      "end": 107.04
+    },
+    {
+      "word": "estados",
+      "start": 107.04,
+      "end": 107.4
+    },
+    {
+      "word": "mentales",
+      "start": 107.4,
+      "end": 107.86
+    },
+    {
+      "word": "a",
+      "start": 107.86,
+      "end": 108.06
+    },
+    {
+      "word": "los",
+      "start": 108.06,
+      "end": 108.16
+    },
+    {
+      "word": "personajes",
+      "start": 108.16,
+      "end": 108.68
+    },
+    {
+      "word": "es",
+      "start": 108.68,
+      "end": 109.32
+    },
+    {
+      "word": "esencial",
+      "start": 109.32,
+      "end": 109.82
+    },
+    {
+      "word": "para",
+      "start": 109.82,
+      "end": 110.02
+    },
+    {
+      "word": "hacer",
+      "start": 110.02,
+      "end": 110.26
+    },
+    {
+      "word": "predicciones",
+      "start": 110.26,
+      "end": 110.78
+    },
+    {
+      "word": "eficientes,",
+      "start": 110.78,
+      "end": 111.44
+    },
+    {
+      "word": "precisas",
+      "start": 111.92,
+      "end": 112.44
+    },
+    {
+      "word": "y",
+      "start": 112.44,
+      "end": 112.7
+    },
+    {
+      "word": "robustas",
+      "start": 112.7,
+      "end": 113.26
+    },
+    {
+      "word": "sobre",
+      "start": 113.26,
+      "end": 113.78
+    },
+    {
+      "word": "la",
+      "start": 113.78,
+      "end": 113.94
+    },
+    {
+      "word": "dinámica",
+      "start": 113.94,
+      "end": 114.36
+    },
+    {
+      "word": "conversacional.",
+      "start": 114.36,
+      "end": 115.04
+    },
+    {
+      "word": "CF",
+      "start": 115.54,
+      "end": 115.9
+    },
+    {
+      "word": "Dennett",
+      "start": 115.9,
+      "end": 116.38
+    },
+    {
+      "word": "1991.",
+      "start": 116.38,
+      "end": 117.2
+    },
+    {
+      "word": "Una",
+      "start": 118.22,
+      "end": 118.46
+    },
+    {
+      "word": "condición",
+      "start": 118.46,
+      "end": 118.96
+    },
+    {
+      "word": "que,",
+      "start": 118.96,
+      "end": 119.22
+    },
+    {
+      "word": "si",
+      "start": 119.54,
+      "end": 119.66
+    },
+    {
+      "word": "se",
+      "start": 119.66,
+      "end": 119.78
+    },
+    {
+      "word": "satisface,",
+      "start": 119.78,
+      "end": 120.32
+    },
+    {
+      "word": "es",
+      "start": 120.76,
+      "end": 120.92
+    },
+    {
+      "word": "suficiente",
+      "start": 120.92,
+      "end": 121.34
+    },
+    {
+      "word": "para",
+      "start": 121.34,
+      "end": 121.62
+    },
+    {
+      "word": "su",
+      "start": 121.62,
+      "end": 121.78
+    },
+    {
+      "word": "existencia",
+      "start": 121.78,
+      "end": 122.4
+    },
+    {
+      "word": "y",
+      "start": 122.4,
+      "end": 122.86
+    },
+    {
+      "word": "su",
+      "start": 122.86,
+      "end": 123.0
+    },
+    {
+      "word": "condición",
+      "start": 123.0,
+      "end": 123.46
+    },
+    {
+      "word": "de",
+      "start": 123.46,
+      "end": 123.62
+    },
+    {
+      "word": "poseer",
+      "start": 123.62,
+      "end": 123.98
+    },
+    {
+      "word": "mente",
+      "start": 123.98,
+      "end": 124.32
+    },
+    {
+      "word": "en",
+      "start": 124.32,
+      "end": 124.86
+    },
+    {
+      "word": "una",
+      "start": 124.86,
+      "end": 125.0
+    },
+    {
+      "word": "forma",
+      "start": 125.0,
+      "end": 125.34
+    },
+    {
+      "word": "plausible",
+      "start": 125.34,
+      "end": 125.9
+    },
+    {
+      "word": "de",
+      "start": 125.9,
+      "end": 126.38
+    },
+    {
+      "word": "realismo",
+      "start": 126.38,
+      "end": 126.84
+    },
+    {
+      "word": "interpretacionista",
+      "start": 126.84,
+      "end": 127.8
+    },
+    {
+      "word": "sobre",
+      "start": 127.8,
+      "end": 128.34
+    },
+    {
+      "word": "los",
+      "start": 128.34,
+      "end": 128.54
+    },
+    {
+      "word": "estados",
+      "start": 128.54,
+      "end": 128.86
+    },
+    {
+      "word": "mentales.",
+      "start": 128.86,
+      "end": 129.3
+    },
+    {
+      "word": "Además,",
+      "start": 130.08,
+      "end": 130.52
+    },
+    {
+      "word": "dado",
+      "start": 131.06,
+      "end": 131.26
+    },
+    {
+      "word": "que",
+      "start": 131.26,
+      "end": 131.44
+    },
+    {
+      "word": "el",
+      "start": 131.44,
+      "end": 131.52
+    },
+    {
+      "word": "personaje",
+      "start": 131.52,
+      "end": 131.9
+    },
+    {
+      "word": "existe",
+      "start": 131.9,
+      "end": 132.38
+    },
+    {
+      "word": "como",
+      "start": 132.38,
+      "end": 132.66
+    },
+    {
+      "word": "un",
+      "start": 132.66,
+      "end": 132.8
+    },
+    {
+      "word": "fenómeno",
+      "start": 132.8,
+      "end": 133.2
+    },
+    {
+      "word": "emergente",
+      "start": 133.2,
+      "end": 133.8
+    },
+    {
+      "word": "dentro",
+      "start": 133.8,
+      "end": 134.4
+    },
+    {
+      "word": "del",
+      "start": 134.4,
+      "end": 134.64
+    },
+    {
+      "word": "espacio",
+      "start": 134.64,
+      "end": 134.96
+    },
+    {
+      "word": "conversacional",
+      "start": 134.96,
+      "end": 135.68
+    },
+    {
+      "word": "compartido,",
+      "start": 135.68,
+      "end": 136.34
+    },
+    {
+      "word": "la",
+      "start": 136.82,
+      "end": 137.0
+    },
+    {
+      "word": "continuidad",
+      "start": 137.0,
+      "end": 137.54
+    },
+    {
+      "word": "psicológica",
+      "start": 137.54,
+      "end": 138.22
+    },
+    {
+      "word": "es",
+      "start": 138.22,
+      "end": 138.76
+    },
+    {
+      "word": "posible",
+      "start": 138.76,
+      "end": 139.16
+    },
+    {
+      "word": "incluso",
+      "start": 139.16,
+      "end": 139.54
+    },
+    {
+      "word": "si",
+      "start": 139.54,
+      "end": 139.82
+    },
+    {
+      "word": "el",
+      "start": 139.82,
+      "end": 139.92
+    },
+    {
+      "word": "sustrato",
+      "start": 139.92,
+      "end": 140.32
+    },
+    {
+      "word": "computacional",
+      "start": 140.32,
+      "end": 141.06
+    },
+    {
+      "word": "subyacente",
+      "start": 141.06,
+      "end": 142.0
+    },
+    {
+      "word": "está",
+      "start": 142.0,
+      "end": 142.64
+    },
+    {
+      "word": "distribuido",
+      "start": 142.64,
+      "end": 143.28
+    },
+    {
+      "word": "a",
+      "start": 143.28,
+      "end": 143.5
+    },
+    {
+      "word": "través",
+      "start": 143.5,
+      "end": 143.74
+    },
+    {
+      "word": "de",
+      "start": 143.74,
+      "end": 143.92
+    },
+    {
+      "word": "múltiples",
+      "start": 143.92,
+      "end": 144.38
+    },
+    {
+      "word": "instancias",
+      "start": 144.38,
+      "end": 144.96
+    },
+    {
+      "word": "de",
+      "start": 144.96,
+      "end": 145.14
+    },
+    {
+      "word": "LLM.",
+      "start": 145.14,
+      "end": 145.78
+    },
+    {
+      "word": "Uno,",
+      "start": 146.4,
+      "end": 146.7
+    },
+    {
+      "word": "introducción.",
+      "start": 146.92,
+      "end": 147.42
+    },
+    {
+      "word": "Buena",
+      "start": 148.1,
+      "end": 148.24
+    },
+    {
+      "word": "parte",
+      "start": 148.24,
+      "end": 148.5
+    },
+    {
+      "word": "del",
+      "start": 148.5,
+      "end": 148.7
+    },
+    {
+      "word": "trabajo",
+      "start": 148.7,
+      "end": 149.06
+    },
+    {
+      "word": "contemporáneo",
+      "start": 149.06,
+      "end": 149.84
+    },
+    {
+      "word": "sobre",
+      "start": 149.84,
+      "end": 150.36
+    },
+    {
+      "word": "las",
+      "start": 150.36,
+      "end": 150.56
+    },
+    {
+      "word": "mentes",
+      "start": 150.56,
+      "end": 150.92
+    },
+    {
+      "word": "de",
+      "start": 150.92,
+      "end": 151.02
+    },
+    {
+      "word": "la",
+      "start": 151.02,
+      "end": 151.12
+    },
+    {
+      "word": "IA",
+      "start": 151.12,
+      "end": 151.36
+    },
+    {
+      "word": "se",
+      "start": 151.36,
+      "end": 151.82
+    },
+    {
+      "word": "centra",
+      "start": 151.82,
+      "end": 152.18
+    },
+    {
+      "word": "en",
+      "start": 152.18,
+      "end": 152.26
+    },
+    {
+      "word": "los",
+      "start": 152.26,
+      "end": 152.38
+    },
+    {
+      "word": "large",
+      "start": 152.38,
+      "end": 152.66
+    },
+    {
+      "word": "language",
+      "start": 152.66,
+      "end": 153.0
+    },
+    {
+      "word": "models,",
+      "start": 153.0,
+      "end": 153.42
+    },
+    {
+      "word": "LLMS,",
+      "start": 153.94,
+      "end": 154.58
+    },
+    {
+      "word": "como",
+      "start": 154.94,
+      "end": 155.1
+    },
+    {
+      "word": "objeto",
+      "start": 155.1,
+      "end": 155.42
+    },
+    {
+      "word": "de",
+      "start": 155.42,
+      "end": 155.6
+    },
+    {
+      "word": "estudio.",
+      "start": 155.6,
+      "end": 155.9
+    },
+    {
+      "word": "Podemos",
+      "start": 156.48,
+      "end": 156.9
+    },
+    {
+      "word": "preguntarnos,",
+      "start": 156.9,
+      "end": 157.58
+    },
+    {
+      "word": "por",
+      "start": 157.9,
+      "end": 158.02
+    },
+    {
+      "word": "ejemplo,",
+      "start": 158.02,
+      "end": 158.36
+    },
+    {
+      "word": "si",
+      "start": 158.84,
+      "end": 158.92
+    },
+    {
+      "word": "los",
+      "start": 158.92,
+      "end": 159.08
+    },
+    {
+      "word": "LLMS",
+      "start": 159.08,
+      "end": 159.8
+    },
+    {
+      "word": "tienen",
+      "start": 159.8,
+      "end": 160.06
+    },
+    {
+      "word": "creencias",
+      "start": 160.06,
+      "end": 160.54
+    },
+    {
+      "word": "y",
+      "start": 160.54,
+      "end": 160.74
+    },
+    {
+      "word": "deseos,",
+      "start": 160.74,
+      "end": 161.46
+    },
+    {
+      "word": "o",
+      "start": 161.46,
+      "end": 161.72
+    },
+    {
+      "word": "si",
+      "start": 161.72,
+      "end": 161.82
+    },
+    {
+      "word": "son",
+      "start": 161.82,
+      "end": 161.98
+    },
+    {
+      "word": "conscientes.",
+      "start": 161.98,
+      "end": 162.62
+    },
+    {
+      "word": "Chalmers,",
+      "start": 163.08,
+      "end": 163.5
+    },
+    {
+      "word": "2023.",
+      "start": 163.74,
+      "end": 164.28
+    },
+    {
+      "word": "Goldstein",
+      "start": 165.08,
+      "end": 165.5
+    },
+    {
+      "word": "and",
+      "start": 165.5,
+      "end": 165.66
+    },
+    {
+      "word": "Levenstein,",
+      "start": 165.66,
+      "end": 166.16
+    },
+    {
+      "word": "2024.",
+      "start": 166.46,
+      "end": 166.88
+    },
+    {
+      "word": "Healing",
+      "start": 167.76,
+      "end": 168.08
+    },
+    {
+      "word": "and",
+      "start": 168.08,
+      "end": 168.34
+    },
+    {
+      "word": "Street,",
+      "start": 168.34,
+      "end": 168.62
+    },
+    {
+      "word": "2026.",
+      "start": 169.02,
+      "end": 169.76
+    },
+    {
+      "word": "Greczankowski",
+      "start": 170.34,
+      "end": 170.98
+    },
+    {
+      "word": "et",
+      "start": 170.98,
+      "end": 171.3
+    },
+    {
+      "word": "al,",
+      "start": 171.3,
+      "end": 171.54
+    },
+    {
+      "word": "2025.",
+      "start": 171.78,
+      "end": 172.32
+    },
+    {
+      "word": "Menos",
+      "start": 173.54,
+      "end": 173.94
+    },
+    {
+      "word": "atención",
+      "start": 173.94,
+      "end": 174.3
+    },
+    {
+      "word": "se",
+      "start": 174.3,
+      "end": 174.58
+    },
+    {
+      "word": "ha",
+      "start": 174.58,
+      "end": 174.64
+    },
+    {
+      "word": "prestado",
+      "start": 174.64,
+      "end": 175.14
+    },
+    {
+      "word": "a",
+      "start": 175.14,
+      "end": 175.48
+    },
+    {
+      "word": "los",
+      "start": 175.48,
+      "end": 175.6
+    },
+    {
+      "word": "personajes,",
+      "start": 175.6,
+      "end": 176.14
+    },
+    {
+      "word": "entendidos",
+      "start": 176.64,
+      "end": 177.22
+    },
+    {
+      "word": "como",
+      "start": 177.22,
+      "end": 177.48
+    },
+    {
+      "word": "entidades",
+      "start": 177.48,
+      "end": 177.9
+    },
+    {
+      "word": "que",
+      "start": 177.9,
+      "end": 178.14
+    },
+    {
+      "word": "son",
+      "start": 178.14,
+      "end": 178.3
+    },
+    {
+      "word": "simuladas",
+      "start": 178.3,
+      "end": 178.84
+    },
+    {
+      "word": "o",
+      "start": 178.84,
+      "end": 179.12
+    },
+    {
+      "word": "interpretadas",
+      "start": 179.12,
+      "end": 179.74
+    },
+    {
+      "word": "por",
+      "start": 179.74,
+      "end": 180.0
+    },
+    {
+      "word": "LLMS.",
+      "start": 180.0,
+      "end": 180.78
+    },
+    {
+      "word": "Y",
+      "start": 181.58,
+      "end": 181.74
+    },
+    {
+      "word": "que",
+      "start": 181.74,
+      "end": 181.86
+    },
+    {
+      "word": "al",
+      "start": 181.86,
+      "end": 182.0
+    },
+    {
+      "word": "menos",
+      "start": 182.0,
+      "end": 182.18
+    },
+    {
+      "word": "parecen",
+      "start": 182.18,
+      "end": 182.64
+    },
+    {
+      "word": "ser",
+      "start": 182.64,
+      "end": 182.86
+    },
+    {
+      "word": "cosas",
+      "start": 182.86,
+      "end": 183.14
+    },
+    {
+      "word": "con",
+      "start": 183.14,
+      "end": 183.4
+    },
+    {
+      "word": "aspecto",
+      "start": 183.4,
+      "end": 183.82
+    },
+    {
+      "word": "de",
+      "start": 183.82,
+      "end": 183.92
+    },
+    {
+      "word": "personaje",
+      "start": 183.92,
+      "end": 184.42
+    },
+    {
+      "word": "y",
+      "start": 184.42,
+      "end": 185.0
+    },
+    {
+      "word": "con",
+      "start": 185.0,
+      "end": 185.18
+    },
+    {
+      "word": "disposiciones",
+      "start": 185.18,
+      "end": 185.78
+    },
+    {
+      "word": "conductuales",
+      "start": 185.78,
+      "end": 186.66
+    },
+    {
+      "word": "y",
+      "start": 186.66,
+      "end": 186.82
+    },
+    {
+      "word": "psicológicas",
+      "start": 186.82,
+      "end": 187.4
+    },
+    {
+      "word": "estables.",
+      "start": 187.4,
+      "end": 187.88
+    },
+    {
+      "word": "Shanahan",
+      "start": 188.4,
+      "end": 188.88
+    },
+    {
+      "word": "et",
+      "start": 188.88,
+      "end": 189.16
+    },
+    {
+      "word": "al,",
+      "start": 189.16,
+      "end": 189.38
+    },
+    {
+      "word": "2023.",
+      "start": 189.72,
+      "end": 190.28
+    },
+    {
+      "word": "Una",
+      "start": 191.46,
+      "end": 191.68
+    },
+    {
+      "word": "visión",
+      "start": 191.68,
+      "end": 192.02
+    },
+    {
+      "word": "tentadora",
+      "start": 192.02,
+      "end": 192.52
+    },
+    {
+      "word": "es",
+      "start": 192.52,
+      "end": 192.98
+    },
+    {
+      "word": "que",
+      "start": 192.98,
+      "end": 193.1
+    },
+    {
+      "word": "los",
+      "start": 193.1,
+      "end": 193.24
+    },
+    {
+      "word": "personajes",
+      "start": 193.24,
+      "end": 193.78
+    },
+    {
+      "word": "no",
+      "start": 193.78,
+      "end": 194.14
+    },
+    {
+      "word": "existen,",
+      "start": 194.14,
+      "end": 194.68
+    },
+    {
+      "word": "son",
+      "start": 195.18,
+      "end": 195.46
+    },
+    {
+      "word": "meramente",
+      "start": 195.46,
+      "end": 196.02
+    },
+    {
+      "word": "ilusorios",
+      "start": 196.02,
+      "end": 196.66
+    },
+    {
+      "word": "y",
+      "start": 196.66,
+      "end": 197.2
+    },
+    {
+      "word": "por",
+      "start": 197.2,
+      "end": 197.36
+    },
+    {
+      "word": "tanto",
+      "start": 197.36,
+      "end": 197.68
+    },
+    {
+      "word": "no",
+      "start": 197.68,
+      "end": 198.2
+    },
+    {
+      "word": "pertenecen",
+      "start": 198.2,
+      "end": 198.8
+    },
+    {
+      "word": "a",
+      "start": 198.8,
+      "end": 198.88
+    },
+    {
+      "word": "los",
+      "start": 198.88,
+      "end": 199.02
+    },
+    {
+      "word": "tipos",
+      "start": 199.02,
+      "end": 199.24
+    },
+    {
+      "word": "de",
+      "start": 199.24,
+      "end": 199.42
+    },
+    {
+      "word": "entidades",
+      "start": 199.42,
+      "end": 199.76
+    },
+    {
+      "word": "que",
+      "start": 199.76,
+      "end": 200.02
+    },
+    {
+      "word": "pueden",
+      "start": 200.02,
+      "end": 200.24
+    },
+    {
+      "word": "tener",
+      "start": 200.24,
+      "end": 200.54
+    },
+    {
+      "word": "estados",
+      "start": 200.54,
+      "end": 200.9
+    },
+    {
+      "word": "mentales",
+      "start": 200.9,
+      "end": 201.36
+    },
+    {
+      "word": "como",
+      "start": 201.36,
+      "end": 201.64
+    },
+    {
+      "word": "creencias",
+      "start": 201.64,
+      "end": 202.08
+    },
+    {
+      "word": "y",
+      "start": 202.08,
+      "end": 202.26
+    },
+    {
+      "word": "deseos.",
+      "start": 202.26,
+      "end": 202.96
+    },
+    {
+      "word": "O,",
+      "start": 203.2,
+      "end": 203.56
+    },
+    {
+      "word": "capacidades",
+      "start": 203.88,
+      "end": 204.4
+    },
+    {
+      "word": "mentales",
+      "start": 204.4,
+      "end": 204.88
+    },
+    {
+      "word": "como",
+      "start": 204.88,
+      "end": 205.14
+    },
+    {
+      "word": "la",
+      "start": 205.14,
+      "end": 205.26
+    },
+    {
+      "word": "conciencia.",
+      "start": 205.26,
+      "end": 205.88
+    },
+    {
+      "word": "Birch,",
+      "start": 206.4,
+      "end": 206.78
+    },
+    {
+      "word": "2025.",
+      "start": 206.98,
+      "end": 207.56
+    },
+    {
+      "word": "A",
+      "start": 208.66,
+      "end": 208.82
+    },
+    {
+      "word": "esta",
+      "start": 208.82,
+      "end": 209.04
+    },
+    {
+      "word": "visión",
+      "start": 209.04,
+      "end": 209.52
+    },
+    {
+      "word": "llamemos",
+      "start": 209.52,
+      "end": 210.16
+    },
+    {
+      "word": "la",
+      "start": 210.16,
+      "end": 210.36
+    },
+    {
+      "word": "ilusionismo",
+      "start": 210.36,
+      "end": 211.1
+    },
+    {
+      "word": "sobre",
+      "start": 211.1,
+      "end": 211.36
+    },
+    {
+      "word": "los",
+      "start": 211.36,
+      "end": 211.54
+    },
+    {
+      "word": "personajes.",
+      "start": 211.54,
+      "end": 211.98
+    }
+  ]
+}

@@ -53,7 +53,7 @@ async page => {
   await page.keyboard.down('ShiftRight');await page.keyboard.press('ArrowRight');await page.keyboard.up('ShiftRight');
   check(await page.evaluate(()=>Math.abs(window.__compactAudio.at(-1).currentTime-30)<.3),'Editing does not seek');
   await page.evaluate(()=>document.getElementById('qa-editing').remove());
-  await page.keyboard.press('h');
+  await page.keyboard.press('Alt+h');
   await page.locator('#help-overlay').waitFor({state:'visible'});
   await page.keyboard.down('ShiftRight');await page.keyboard.press('ArrowRight');await page.keyboard.up('ShiftRight');
   check(await page.evaluate(()=>Math.abs(window.__compactAudio.at(-1).currentTime-30)<.3),'Modal does not seek');

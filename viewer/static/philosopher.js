@@ -468,7 +468,7 @@
   get('mute').addEventListener('click',()=>{const s=session;if(!s?.ready)return;s.muted=!s.muted;microphone(s);});
   get('sound').addEventListener('click',()=>{const s=session;if(s)s.voice.output.resume().then(()=>get('sound').hidden=true).catch(()=>status('El navegador bloqueó la voz. Revisá los permisos de sonido.','error'));});
   document.addEventListener('keydown',e=>{
-    if(e.key!=='`'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.isComposing||e.target.closest?.('input,textarea,select,[contenteditable="true"]')||window.ViewerDialogs?.active())return;
+    if(window.ViewerShortcuts.key(e)!=='`'||window.ViewerShortcuts.typingOutsideEditor(e)||window.ViewerDialogs?.active())return;
     e.preventDefault();e.stopImmediatePropagation();if(session)stop(true);else void start();
   },true);
   document.addEventListener('viewer:md-ready',e=>{stop();context=e.detail;blocks=[];sync();});

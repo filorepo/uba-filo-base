@@ -53,7 +53,7 @@ async (page) => {
   checks.push('Omitido se guarda y muestra gris');
   await page.locator('.reading-priority').first().locator('.reading-star').nth(2).click();
   await page.getByText('Guardado',{exact:true}).waitFor();
-  await page.keyboard.press("'"); await page.getByRole('dialog',{name:'Bookmarks de la materia'}).waitFor();
+  await page.keyboard.press("Alt+'"); await page.getByRole('dialog',{name:'Bookmarks de la materia'}).waitFor();
   await page.getByRole('button',{name:'Quitar bookmark Ion',exact:true}).click();
   await page.getByText('Sin documentos guardados en esta materia.',{exact:true}).waitFor();
   checks.push('Atajo y quitar bookmark');
@@ -80,13 +80,13 @@ async (page) => {
   }
   await page.setViewportSize({width:1280,height:900});
   await page.locator('.tag-pack-head h1').click();
-  await page.keyboard.press('z');
+  await page.keyboard.press('Alt+z');
   await page.locator('body.zen-mode').waitFor();
   assert(await page.locator('body').evaluate(el=>el.classList.contains('zen-mode')),'Zen disponible');
-  await page.keyboard.press("'"); await page.getByRole('dialog',{name:'Bookmarks de la materia'}).waitFor();
+  await page.keyboard.press("Alt+'"); await page.getByRole('dialog',{name:'Bookmarks de la materia'}).waitFor();
   await page.keyboard.press('Escape');
   assert(await page.locator('body').evaluate(el=>el.classList.contains('zen-mode')),'Escape de popup preserva zen');
-  await page.keyboard.press('z');
+  await page.keyboard.press('Alt+z');
   await page.unrouteAll({behavior:'wait'});
   return {checks};
 }

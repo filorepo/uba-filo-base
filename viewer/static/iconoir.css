@@ -56,6 +56,7 @@
 .iconoir-notes { --iconoir-src: url("/iconoir/notes.svg"); }
 .iconoir-page { --iconoir-src: url("/iconoir/page.svg"); }
 .iconoir-page-edit { --iconoir-src: url("/iconoir/page-edit.svg"); }
+.iconoir-edit-pencil { --iconoir-src: url("/iconoir/edit-pencil.svg"); }
 .iconoir-page-search { --iconoir-src: url("/iconoir/page-search.svg"); }
 .iconoir-page-star { --iconoir-src: url("/iconoir/page-star.svg"); }
 .iconoir-pause { --iconoir-src: url("/iconoir/pause.svg"); }

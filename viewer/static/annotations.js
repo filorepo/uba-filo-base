@@ -1786,7 +1786,7 @@
     button.disabled = !state.reader || !commentsReady;
     button.classList.toggle("active", Boolean(commentsContent));
     button.setAttribute("aria-pressed", String(Boolean(commentsContent)));
-    const label = commentsContent ? "Volver al texto Markdown (8)" : "Mostrar solo comentarios (8)";
+    const label = commentsContent ? "Volver al texto Markdown (Option/Alt+8)" : "Mostrar solo comentarios (Option/Alt+8)";
     button.title = label;
     button.setAttribute("aria-label", label);
   }
@@ -2213,13 +2213,9 @@
         target.matches?.("input, textarea, select") || target.isContentEditable
       );
       if (
-        ev.key.toLowerCase() === "x" &&
-        !typing &&
-        !ev.metaKey &&
-        !ev.ctrlKey &&
-        !ev.altKey &&
-        !ev.shiftKey &&
-        !ev.repeat &&
+        window.ViewerShortcuts.key(ev) === "x" &&
+        !window.ViewerShortcuts.typingOutsideEditor(ev) &&
+        !window.ViewerDialogs?.active() &&
         state.reader
       ) {
         ev.preventDefault();
