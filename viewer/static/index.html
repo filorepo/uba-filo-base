@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=20261021-minimap-drag1" />
+  <link rel="stylesheet" href="/style.css?v=20261021-editable-diff6" />
   <link rel="stylesheet" href="/ink_cursor.css?v=20261020-editable-pointer1" />
   <link rel="stylesheet" href="/gradual_blur.css?v=20261012-reading-pane4" />
   <link rel="stylesheet" href="/click_spark.css?v=20261012-click-spark2" />
@@ -31,8 +31,8 @@
   <script defer src="/icons.js?v=20261010-iconoir1"></script>
   <script defer src="/ink_cursor.js?v=20261017-dialog-platform3"></script>
   <script defer src="/home_layout.js?v=20261002-audio6"></script>
-  <script defer src="/shortcuts.js?v=20261021-option-commands2"></script>
-  <script defer src="/dialogs.js?v=20261021-option-commands2"></script>
+  <script defer src="/shortcuts.js?v=20261021-editable-diff6"></script>
+  <script defer src="/dialogs.js?v=20261021-editable-diff6"></script>
   <script defer src="/audio_settings.js?v=20261002-direct-20261002-audio6"></script>
   <script defer src="/read_aloud.js?v=20261018-word-hover-circle1"></script>
   <script defer src="/progress_model.js?v=20261002-audio6"></script>
@@ -43,32 +43,35 @@
   <script defer src="/library_ui.js?v=20261012-library-route2"></script>
   <script defer src="/coursework_ui.js?v=20261002-audio6"></script>
   <script defer src="/prompt_config_ui.js?v=20261012-auto-save1"></script>
-  <script defer src="/zen_notebook.js?v=20261021-option-commands2"></script>
+  <script defer src="/zen_notebook.js?v=20261021-editable-diff6"></script>
   <link rel="stylesheet" href="/philosopher.css?v=20261011-recording1" />
   <link rel="stylesheet" href="/conversations_ui.css?v=20261017-recording-visible1" />
   <script defer src="/philosopher_audio.js?v=20261011-recording1"></script>
-  <script defer src="/philosopher.js?v=20261021-option-commands2"></script>
+  <script defer src="/philosopher.js?v=20261021-editable-diff6"></script>
   <script defer src="/orb.js?v=20261011-header-idle1"></script>
-  <script defer src="/conversations_ui.js?v=20261021-option-commands2"></script>
+  <script defer src="/conversations_ui.js?v=20261021-editable-diff6"></script>
   <link rel="stylesheet" href="/orbe.css?v=20261018-orbe2" />
   <script defer src="/vendor/ogl-1.0.11.min.js?v=1.0.11"></script>
   <script defer src="/orbe_tech_text.js?v=20261018-orbe1"></script>
   <script defer src="/orbe_crystalized_ball.js?v=20261018-orbe1"></script>
   <script defer src="/orbe.js?v=20261018-orbe1"></script>
   <script defer src="/vendor/jsdiff-8.0.2.min.js?v=8.0.2"></script>
-  <script defer src="/markdown_history.js?v=20261021-minimap-drag1"></script>
-  <script defer src="/markdown_minimap.js?v=20261021-minimap-drag1"></script>
-  <script defer src="/markdown_review.js?v=20261021-minimap-drag1"></script>
-  <script defer src="/markdown_editor.js?v=20261021-minimap-drag1"></script>
-  <script defer src="/app.js?v=20261021-option-commands2"></script>
+  <script defer src="/markdown_edit_selection.js?v=20261021-editable-diff6"></script>
+  <script defer src="/markdown_raw.js?v=20261021-editable-diff6"></script>
+  <script defer src="/markdown_navigation.js?v=20261021-editable-diff6"></script>
+  <script defer src="/markdown_history.js?v=20261021-editable-diff6"></script>
+  <script defer src="/markdown_minimap.js?v=20261021-editable-diff6"></script>
+  <script defer src="/markdown_review.js?v=20261021-editable-diff6"></script>
+  <script defer src="/markdown_editor.js?v=20261021-editable-diff6"></script>
+  <script defer src="/app.js?v=20261021-editable-diff6"></script>
   <script defer src="/author_model.js?v=20261018-aliases1"></script>
   <script defer src="/authors_ui.js?v=20261018-author-add1"></script>
   <script defer src="/synthetic_annotations.js?v=20261007-long-md1"></script>
   <script defer src="/annotation_model.js?v=20261002-audio6"></script>
-  <script defer src="/annotations.js?v=20261021-option-commands2"></script>
+  <script defer src="/annotations.js?v=20261021-editable-diff6"></script>
   <script defer src="/reading_progress.js?v=20261010-inline-progress2"></script>
   <script defer src="/content_tags.js?v=20261012-settings-prompts1"></script>
-  <script defer src="/study.js?v=20261021-option-commands2"></script>
+  <script defer src="/study.js?v=20261021-editable-diff6"></script>
   <script defer src="/logic_check.js?v=20261002-audio6"></script>
   <script defer src="/selects.js?v=20261010-iconoir1"></script>
   <script defer src="/reading_list.js?v=20261014-reading-drag2"></script>
@@ -340,8 +343,8 @@
           <tr><td><kbd>Option/Alt</kbd>+<kbd>-</kbd></td><td>Colapsar / expandir todas las secciones desplegables del Markdown</td></tr>
           <tr><td><kbd>Option/Alt</kbd>+<kbd>n</kbd></td><td>Abrir el Markdown actual en Cursor</td></tr>
           <tr><td><kbd>Option/Alt</kbd>+<kbd>e</kbd></td><td>Entrar / salir de la edición del Markdown actual. Esc también sale sin guardar.</td></tr>
-          <tr><td><kbd>Option/Alt</kbd>+<kbd>/</kbd></td><td>Durante la edición, alternar vista renderizada / Markdown raw</td></tr>
-          <tr><td><kbd>Option/Alt</kbd>+<kbd>'</kbd></td><td>Durante la edición: mostrar / ocultar los cambios Git por carácter sobre el texto renderizado y su minimapa. En lectura: bookmarks.</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>/</kbd></td><td>Durante la edición, alternar vista renderizada / Markdown raw conservando cursor y pasaje; raw incluye cambios y minimapa</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>'</kbd></td><td>Durante la edición: mostrar / ocultar los cambios Git por carácter sin bloquear la escritura. En lectura: bookmarks.</td></tr>
           <tr><td><kbd>⌘/Ctrl</kbd>+<kbd>S</kbd></td><td>Guardar inmediatamente el Markdown que estás editando</td></tr>
           <tr><td><kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd></td><td>Deshacer la última palabra o edición completa</td></tr>
           <tr><td><kbd>⌘/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Rehacer la última palabra o edición completa</td></tr>

@@ -7,12 +7,12 @@
     return node===root?result:null;
   }
   function position(session) {
-    if(session.mode==='raw')return {start:session.textarea.selectionStart,end:session.textarea.selectionEnd,direction:session.textarea.selectionDirection};
+    if(session.mode==='raw')return window.ViewerMarkdownRaw.position(session.rawEditor);
     const selection=getSelection();
     return {anchor:path(session.preview,selection.anchorNode),anchorOffset:selection.anchorOffset,focus:path(session.preview,selection.focusNode),focusOffset:selection.focusOffset};
   }
   function collapsed(session) {
-    return session.mode==='raw'?session.textarea.selectionStart===session.textarea.selectionEnd:getSelection().isCollapsed;
+    return getSelection().isCollapsed;
   }
   function capture(session) {
     return {content:session.textarea.value,html:session.preview.innerHTML,document:session.editDocument,mode:session.mode,position:position(session),scroll:session.shell.parentElement?.scrollTop||0};
@@ -29,15 +29,16 @@
         if(anchor&&focus)getSelection().setBaseAndExtent(anchor,saved.position.anchorOffset,focus,saved.position.focusOffset);
       }
     }else{
-      session.textarea.focus({preventScroll:true});
-      if(saved.mode==='raw')session.textarea.setSelectionRange(saved.position.start,saved.position.end,saved.position.direction);
+      window.ViewerMarkdownRaw.render(session);
+      if(saved.mode==='raw')window.ViewerMarkdownRaw.select(session.rawEditor,saved.position.start,saved.position.end);
+      else session.rawEditor.focus({preventScroll:true});
     }
     if(session.shell.parentElement)session.shell.parentElement.scrollTop=saved.scroll;
   }
   function deletionCharacter(session,backward) {
     if(session.mode==='raw') {
-      const field=session.textarea;
-      return backward?field.value.slice(Math.max(0,field.selectionStart-1),field.selectionStart):field.value.slice(field.selectionEnd,field.selectionEnd+1);
+      const here=window.ViewerMarkdownRaw.position(session.rawEditor),value=session.textarea.value;
+      return backward?value.slice(Math.max(0,here.start-1),here.start):value.slice(here.end,here.end+1);
     }
     const selection=getSelection();
     if(!selection.rangeCount)return '';
@@ -48,6 +49,14 @@
   function connect(session,changed) {
     const undo=[],redo=[];
     let active=null,composing=false;
+    const blockIds=new WeakMap();let nextBlock=0;
+    function caretKey(){
+      if(session.mode==='raw')return JSON.stringify(window.ViewerMarkdownRaw.position(session.rawEditor));
+      const saved=window.ViewerEditSelection.capture(session.preview);
+      if(!saved)return '';
+      const point=value=>{if(!blockIds.has(value.block))blockIds.set(value.block,++nextBlock);return [blockIds.get(value.block),value.index];};
+      return JSON.stringify([point(saved.anchor),point(saved.focus)]);
+    }
     function push(stack,value) {
       stack.push(value);
       let bytes=stack.reduce((size,item)=>size+item.content.length*2+item.html.length*2,0);
@@ -62,7 +71,7 @@
       const type=event.inputType||'other';
       const typing=type==='insertText'&&typeof event.data==='string'&&Array.from(event.data).length===1;
       const kind=composing?'composition':typing?'typing':type==='deleteContentBackward'||type==='deleteContentForward'?type:'atomic';
-      const here=JSON.stringify(position(session));
+      const here=caretKey();
       const deleting=kind==='deleteContentBackward'||kind==='deleteContentForward';
       const character=typing?event.data:deleting?deletionCharacter(session,kind==='deleteContentBackward'):'';
       const separator=(typing||deleting)&&!/[\p{L}\p{N}\p{M}_'’]/u.test(character);
@@ -72,7 +81,7 @@
       redo.length=0;
     }
     function after() {
-      if(active)active.after=JSON.stringify(position(session));
+      if(active)active.after=caretKey();
     }
     function travel(forward) {
       const from=forward?redo:undo,to=forward?undo:redo;
@@ -81,7 +90,7 @@
       restore(session,from.pop());active=null;changed();
     }
     function breakGroup(){active=null;}
-    for(const field of [session.textarea,session.preview]) {
+    for(const field of [session.rawEditor,session.preview]) {
       field.addEventListener('beforeinput',before);
       field.addEventListener('input',after);
       field.addEventListener('pointerdown',breakGroup);

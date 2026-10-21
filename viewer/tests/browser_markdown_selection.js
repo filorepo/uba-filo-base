@@ -20,7 +20,7 @@ async page => {
     await page.goto('about:blank');await page.goto('http://127.0.0.1:8765/#/12005/'+target);
     await page.locator('#edit-md').click();
     const preview=page.locator('.markdown-editor-preview'),raw=page.locator('.markdown-editor-raw');
-    const value=()=>raw.inputValue();
+    const value=()=>page.locator('.markdown-editor-source').inputValue();
     const caret=async(locator,end)=>locator.evaluate((el,end)=>{el.closest('[contenteditable]').focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(!end);const s=getSelection();s.removeAllRanges();s.addRange(r);},end);
     const reset=async()=>{await page.keyboard.press('Alt+/');await raw.waitFor();await raw.fill(source);await page.keyboard.press('Alt+/');await preview.waitFor();};
     const point=async(locator,end)=>locator.evaluate((el,end)=>{

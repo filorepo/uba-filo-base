@@ -1,18 +1,12 @@
-/* Character diff on a rendered clone; never mutates the editable document. */
+/* Temporary character marks on editable hosts, excluded from Markdown source. */
 (() => {
   'use strict';
   function surfaces(session) {
-    session.textarea.hidden=Boolean(session.showGitDiff)||session.mode!=='raw';
-    session.preview.hidden=Boolean(session.showGitDiff)||session.mode!=='preview';
-    session.inlineDiff.hidden=!session.showGitDiff;
+    session.textarea.hidden=true;
+    session.rawEditor.hidden=session.mode!=='raw';session.preview.hidden=session.mode!=='preview';
   }
-  function rendered(session,source) {
-    // Clone native edits exactly; raw mode uses the same renderer as editing.
-    if(source===null)return session.preview.cloneNode(true);
-    const preview=document.createElement('article');
-    window.ViewerMarkdownEditor.render({textarea:{value:source},preview});
-    return preview;
-  }
+  function rendered(source){const preview=document.createElement('article');window.ViewerMarkdownEditor.render({textarea:{value:source},preview});return preview;}
+  function clean(session){for(const field of [session.preview,session.rawEditor])if(field)window.ViewerEditSelection.clean(field);}
   function textMap(root) {
     const nodes=[],walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     let node,plain='';
@@ -23,7 +17,7 @@
   }
   function markCharacters(root,map,parts) {
     if(!map.nodes.length){
-      const paragraph=root.querySelector('p,h1,h2,h3,li,td')||root.appendChild(document.createElement('p'));
+      const paragraph=root.classList.contains('markdown-editor-raw')?root:root.querySelector('p,h1,h2,h3,li,td')||root.appendChild(document.createElement('p'));
       const node=paragraph.appendChild(document.createTextNode(''));
       map.nodes.push({node,start:0,end:0});
     }
@@ -51,7 +45,7 @@
       }
       offset+=part.value.length;
     }
-    function mark(tag,text){const node=document.createElement(tag);node.className=tag==='ins'?'markdown-inline-add':'markdown-inline-remove';node.textContent=text;return node;}
+    function mark(tag,text){const node=document.createElement(tag);node.className=tag==='ins'?'markdown-inline-add':'markdown-inline-remove';node.textContent=text;if(tag==='del')node.contentEditable='false';return node;}
     for(const [item,changes] of plans){
       const text=item.node.nodeValue,fragment=document.createDocumentFragment();
       const boundaries=[...new Set([0,text.length,...changes.adds.flatMap(range=>[range.start,range.end]),...changes.removes.map(change=>change.offset)])].sort((a,b)=>a-b);
@@ -67,76 +61,58 @@
     }
   }
   function draw(session) {
-    if(!session.reviewActive||!session.shell.isConnected)return;
-    window.CSS?.highlights?.delete('md-editor-additions');surfaces(session);
+    clearTimeout(session.reviewTimer);session.reviewTimer=null;
+    if(!session.reviewActive||!session.shell.isConnected||session.reviewComposing)return;
+    const needsMap=session.mode==='raw'||session.showGitDiff;
+    const minimap=session.shell.querySelector('.markdown-review-minimap');
+    if(needsMap&&session.mapMode===session.mode&&minimap.classList.contains('is-dragging')){session.reviewAfterDrag=true;return;}
+    session.reviewMapCleanup?.();session.reviewMapCleanup=null;
+    surfaces(session);clean(session);if(session.mode==='raw')window.ViewerMarkdownRaw.normalize(session);
+    const field=session.mode==='raw'?session.rawEditor:session.preview;
+    const caret=window.ViewerEditSelection.capture(field);
+    const base=session.gitBase,status=session.shell.querySelector('.markdown-inline-status');
     session.shell.querySelector('.markdown-edit-notice').textContent=session.publishNotice||'';
     const button=document.getElementById('publish-md');
     if(button)button.title=session.publishNotice||(button.disabled?'Guardá con ⌘/Ctrl+S antes de hacer commit y push':'Commit y push de este archivo');
-    session.reviewMapCleanup?.();session.reviewMapCleanup=null;
-    if(!session.showGitDiff)return;
-    const view=session.inlineDiff,base=session.gitBase;
-    view.replaceChildren();
-    const status=document.createElement('p');status.className='markdown-inline-status';status.setAttribute('role','status');view.append(status);
-    if(!base||!base.available){status.textContent=session.gitError||base?.reason||'Cargando versión de Git…';return;}
-    const current=rendered(session,session.mode==='preview'?null:session.textarea.value);
-    current.className='reader markdown-review-rendered';
-    current.removeAttribute('hidden');current.removeAttribute('contenteditable');current.removeAttribute('aria-label');
-    for(const element of [current,...current.querySelectorAll('[data-md-edit-token],[contenteditable],[id]')]){
-      element.removeAttribute('data-md-edit-token');element.removeAttribute('contenteditable');element.removeAttribute('id');
+    for(const surface of [session.preview,session.rawEditor])surface.classList.toggle('markdown-inline-diff',surface===field&&Boolean(session.showGitDiff));
+    session.inlineDiff=field;
+    session.shell.querySelector('.markdown-editor-layout').classList.toggle('has-minimap',Boolean(needsMap));minimap.hidden=!needsMap;
+    status.textContent='';
+    if(session.showGitDiff){
+      if(!base||!base.available)status.textContent=session.gitError||base?.reason||'Cargando versión de Git…';
+      else{
+        const source=base.tracked?base.content:session.reviewInitialContent;
+        const baseline=session.mode==='raw'?source:textMap(rendered(source)).plain;
+        const now=textMap(field);
+        const comparable=text=>session.mode==='raw'?text:text.replaceAll('\u00a0',' ');
+        const parts=Diff.diffChars(comparable(baseline),comparable(now.plain),{timeout:150});
+        if(parts){
+          if(parts.some(part=>part.added||part.removed))markCharacters(field,now,parts);
+          status.textContent=base.tracked?'Comparación con Git':'Sin versión en Git: comparación con el texto al abrir el editor';
+        }else status.textContent='La comparación excedió el tiempo disponible';
+      }
     }
-    // A file without HEAD needs a real starting point, not an empty document.
-    const baseline=rendered(session,base.tracked?base.content:session.reviewInitialContent);
-    const old=textMap(baseline),now=textMap(current);
-    // Native contenteditable uses NBSP to display trailing spaces; ignore that
-    // presentation-only distinction while preserving the original DOM text.
-    const parts=Diff.diffChars(old.plain.replaceAll('\u00a0',' '),now.plain.replaceAll('\u00a0',' '),{timeout:150});
-    if(!parts){status.textContent='La comparación excedió el tiempo disponible';view.append(current);return;}
-    const changed=parts.some(part=>part.added||part.removed);
-    if(base.tracked){status.classList.add('is-accessible-only');status.textContent=changed?'Cambios respecto de Git':'Sin cambios respecto de Git';}
-    else status.textContent='Sin versión en Git: comparación con el texto al abrir el editor';
-    if(changed)markCharacters(current,now,parts);
-    const layout=document.createElement('div');layout.className='markdown-review-layout';
-    const minimap=document.createElement('aside');minimap.className='markdown-review-minimap';minimap.setAttribute('aria-label','Minimapa de cambios');
-    layout.append(current,minimap);view.append(layout);
-    session.reviewMapCleanup=window.ViewerMarkdownMinimap.mount(session,current,minimap);
+    window.ViewerEditSelection.restore(field,caret);
+    if(needsMap){minimap.replaceChildren();session.mapMode=session.mode;session.reviewMapCleanup=window.ViewerMarkdownMinimap.mount(session,field,minimap);}
   }
-  function schedule(session){
-    if(!session.reviewActive)return;
-    clearTimeout(session.reviewTimer);session.reviewTimer=setTimeout(()=>draw(session),100);
-  }
+  function schedule(session){if(!session.reviewActive)return;clearTimeout(session.reviewTimer);session.reviewTimer=setTimeout(()=>draw(session),100);}
   function toggle(session){
     session.history?.breakGroup();
-    if(!session.showGitDiff){
-      if(session.mode==='preview'){
-        const selection=getSelection();session.reviewCaret=selection.rangeCount?selection.getRangeAt(0).cloneRange():null;
-      }
-      session.reviewScroll=session.shell.parentElement.scrollTop;
-    }
-    session.showGitDiff=!session.showGitDiff;
-    draw(session);
-    if(session.showGitDiff)session.inlineDiff.focus({preventScroll:true});
-    else{
-      const field=session.mode==='raw'?session.textarea:session.preview;field.focus({preventScroll:true});
-      if(session.mode==='preview'&&session.reviewCaret&&session.preview.contains(session.reviewCaret.startContainer)){
-        const selection=getSelection();selection.removeAllRanges();selection.addRange(session.reviewCaret);
-      }
-      session.shell.parentElement.scrollTop=session.reviewScroll||0;
-    }
+    const position=window.ViewerMarkdownNavigation.capture(session);
+    session.reviewShown ||= {preview:false,raw:true};session.showGitDiff=!session.showGitDiff;session.reviewShown[session.mode]=session.showGitDiff;
+    draw(session);window.ViewerMarkdownNavigation.restore(session,position);
   }
-  async function start(session) {
-    session.reviewActive=true;session.gitError=null;
-    session.reviewInitialContent ??= session.savedContent;
-    session.inlineDiff=session.shell.querySelector('.markdown-inline-diff');
+  async function start(session){
+    session.reviewActive=true;session.gitError=null;session.reviewInitialContent ??= session.savedContent;
     session.reviewAbort?.abort();session.reviewAbort=new AbortController();draw(session);
     const controller=session.reviewAbort;
     try{
-      const response=await fetch(`/api/markdown-base?repo=${encodeURIComponent(session.repo)}&path=${encodeURIComponent(session.path)}`,{signal:controller.signal});
-      const data=await response.json();
+      const response=await fetch(`/api/markdown-base?repo=${encodeURIComponent(session.repo)}&path=${encodeURIComponent(session.path)}`,{signal:controller.signal});const data=await response.json();
       if(!response.ok)throw Error(data.error||'No se pudo leer la versión de Git');
       if(controller.signal.aborted)return;session.gitBase=data;
     }catch(error){if(controller.signal.aborted)return;session.gitBase=null;session.gitError=error.message;}
     draw(session);
   }
-  function stop(session){session.reviewMapCleanup?.();session.reviewMapCleanup=null;session.reviewActive=false;clearTimeout(session.reviewTimer);session.reviewAbort?.abort();window.CSS?.highlights?.delete('md-editor-additions');}
-  window.ViewerMarkdownReview={start,schedule,stop,toggle};
+  function stop(session){session.reviewActive=false;session.reviewMapCleanup?.();session.reviewMapCleanup=null;clearTimeout(session.reviewTimer);session.reviewAbort?.abort();clean(session);}
+  window.ViewerMarkdownReview={start,schedule,stop,toggle,clean,refresh:draw};
 })();

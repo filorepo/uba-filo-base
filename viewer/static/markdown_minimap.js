@@ -50,7 +50,8 @@
         const total=boxes.reduce((n,box)=>n+box.width,0);if(!total)continue;
         const style=getComputedStyle(node.parentElement),text=node.nodeValue;
         ctx.font=style.font||`${style.fontSize} ${style.fontFamily}`;
-        ctx.fillStyle=style.color;let cursor=0;
+        const changeText=node.parentElement?.closest('.markdown-inline-add,.markdown-inline-remove');
+        ctx.fillStyle=document.body.dataset.theme==='dark'?style.color:'#f5f7fa';let cursor=0;
         for(let index=0;index<boxes.length;index++){
           const box=boxes[index],end=index===boxes.length-1?text.length:Math.min(text.length,cursor+Math.round(text.length*box.width/total));
           const piece=text.slice(cursor,end).replaceAll('\n',' ');cursor=end;
@@ -92,6 +93,7 @@
       if(!drag||(event&&event.pointerId!==drag.id))return;
       const id=drag.id;drag=null;host.classList.remove('is-dragging');canvas.style.cursor='grab';
       if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+      if(session.reviewAfterDrag&&!closed){session.reviewAfterDrag=false;window.ViewerMarkdownReview.schedule(session);}
     }
     function key(event){
       if(!['ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Enter',' '].includes(event.key))return;

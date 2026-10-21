@@ -72,7 +72,7 @@ async page => {
     await button.click();await preview.waitFor();
     check((await preview.textContent()).includes('Segunda línea.'),'Reopening keeps the unsaved draft');
     await page.keyboard.press('Alt+/');await raw.waitFor();
-    check((await raw.inputValue()).includes('Texto editado.\n\nSegunda línea.'),'Raw preserves line containers inserted with Enter');
+    check((await raw.evaluate(el=>ViewerMarkdownRaw.read(el))).includes('Texto editado.\n\nSegunda línea.'),'Raw preserves line containers inserted with Enter');
     check(await raw.evaluate(el=>getComputedStyle(el).borderTopWidth)==='0px','Raw has no border');
     check(await raw.evaluate(el=>el.clientHeight>100),'Raw keeps a document-height multiline area');
     await page.waitForTimeout(700);
@@ -94,20 +94,20 @@ async page => {
     check(content.includes('Edición posterior.'),'Both Ctrl+S and Command+S save explicitly');
     htmlError=true;const failedDraft=content+'\nBorrador ante respuesta HTML.\n';await raw.fill(failedDraft);await page.keyboard.press('ControlOrMeta+S');
     await waitFor(()=>attempts===4);await page.waitForTimeout(100);
-    check((await raw.inputValue())===failedDraft,'An HTML error response preserves the draft');
+    check((await raw.evaluate(el=>ViewerMarkdownRaw.read(el)))===failedDraft,'An HTML error response preserves the draft');
     check((await page.locator('#markdown-edit-toast').textContent()).includes('HTTP 502'),'Non-JSON errors show an actionable status instead of a JSON parse exception');
     htmlError=false;await page.keyboard.press('ControlOrMeta+S');await waitFor(()=>writes===4);
     check(content===failedDraft,'The draft can be saved after a server error');
     conflict=true;await raw.fill(content+'\nCambio en conflicto.');await page.keyboard.press('ControlOrMeta+S');
     await waitFor(()=>attempts===6);await page.waitForTimeout(100);
-    check((await raw.inputValue()).includes('Cambio en conflicto'),'Conflict keeps the visible draft');
+    check((await raw.evaluate(el=>ViewerMarkdownRaw.read(el))).includes('Cambio en conflicto'),'Conflict keeps the visible draft');
     check(await button.getAttribute('aria-pressed')==='true','Editor stays open after a conflict');
     check((await page.locator('#markdown-edit-toast').textContent()).includes('otra pestaña'),'Conflict is announced visibly');
     await page.waitForTimeout(850);check(attempts===6,'A failed save never starts an automatic retry loop');
     await page.evaluate(()=>{location.hash='#/12005/__home__';});
     await raw.waitFor({state:'detached'});check(attempts===6,'Navigation does not save');
     await page.goBack();await button.waitFor();await button.click();await raw.waitFor();
-    check((await raw.inputValue()).includes('Cambio en conflicto'),'Navigation back recovers the unsaved draft');
+    check((await raw.evaluate(el=>ViewerMarkdownRaw.read(el))).includes('Cambio en conflicto'),'Navigation back recovers the unsaved draft');
     return {checks,writes,attempts};
   }catch(error){return {failure:error.message,checks,writes,attempts};}
   finally{releaseSave?.();await page.unroute('**/api/**',route);page.off('dialog',acceptUnload);}

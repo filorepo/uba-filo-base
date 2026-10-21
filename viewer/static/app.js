@@ -1148,18 +1148,16 @@
   function setMarkdownEditMode(mode) {
     const session = state.mdEdit;
     if (!session) return;
+    const position=window.ViewerMarkdownNavigation.capture(session);
     session.history?.breakGroup();
-    session.showGitDiff = false;
+    window.ViewerMarkdownReview.clean(session);
     session.mode = mode === "preview" ? "preview" : "raw";
-    const preview = session.mode === "preview";
-    session.textarea.hidden = preview;
-    session.preview.hidden = !preview;
-    if (preview) {
-      window.ViewerMarkdownEditor.render(session);
-    } else {
-      session.textarea.focus({ preventScroll: true });
-    }
-    window.ViewerMarkdownReview.schedule(session);
+    session.reviewShown ||= {preview:false,raw:true};
+    session.showGitDiff = session.reviewShown[session.mode];
+    if(session.mode==='preview')window.ViewerMarkdownEditor.render(session);
+    else window.ViewerMarkdownRaw.render(session);
+    window.ViewerMarkdownReview.refresh(session);
+    window.ViewerMarkdownNavigation.restore(session,position);
   }
 
   async function persistMarkdownEdit(session = state.mdEdit) {
@@ -1286,7 +1284,7 @@
     document.dispatchEvent(new CustomEvent("viewer:md-leave"));
     const draft = state.mdDrafts.get(markdownDraftKey(repo, path));
     if (draft) {
-      draft.showGitDiff = false;
+      draft.showGitDiff = draft.reviewShown?.[draft.mode] ?? draft.mode === "raw";
       state.mdEdit = draft;
       els.viewport.replaceChildren(draft.shell);
       setMarkdownEditButton(true);
@@ -1295,12 +1293,13 @@
     }
     const shell = document.createElement("section");
     shell.className = "markdown-editor-shell";
-    shell.innerHTML = `<div class="markdown-editor-document"><textarea class="markdown-editor-raw" spellcheck="false" aria-label="Editar Markdown raw" hidden></textarea><article class="reader markdown-editor-preview" aria-label="Editar la vista renderizada del Markdown"></article><section class="markdown-inline-diff" tabindex="0" aria-label="Cambios Git sobre el texto renderizado, solo lectura" hidden></section><span class="markdown-edit-notice" role="status" aria-live="polite"></span></div>`;
+    shell.innerHTML = `<div class="markdown-editor-document"><div class="markdown-editor-layout"><div class="markdown-editor-main"><textarea class="markdown-editor-source" hidden></textarea><article class="reader markdown-editor-preview markdown-review-rendered" aria-label="Editar la vista renderizada del Markdown"></article><pre class="markdown-editor-raw markdown-review-rendered" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false" aria-label="Editar Markdown raw" hidden></pre></div><aside class="markdown-review-minimap" aria-label="Minimapa de cambios" hidden></aside></div><span class="markdown-inline-status is-accessible-only" role="status"></span><span class="markdown-edit-notice" role="status" aria-live="polite"></span></div>`;
     const session = {
       repo,
       path,
       shell,
-      textarea: shell.querySelector(".markdown-editor-raw"),
+      textarea: shell.querySelector(".markdown-editor-source"),
+      rawEditor: shell.querySelector(".markdown-editor-raw"),
       preview: shell.querySelector(".markdown-editor-preview"),
       baseRevision: source.baseRevision,
       savedContent: source.content,
@@ -1310,22 +1309,22 @@
       mode: "raw",
     };
     session.textarea.value = source.content;
-    session.textarea.addEventListener("input", () => {
+    session.rawEditor.addEventListener("input", () => {
+      session.textarea.value = window.ViewerMarkdownRaw.read(session.rawEditor);
+      window.ViewerMarkdownRaw.normalize(session);
       setMarkdownEditStatus(session, "Cambios sin guardar");
     });
-    session.textarea.addEventListener("keydown", (event) => {
-      if (event.key === "Tab") {
-        event.preventDefault();
-        session.history.before({inputType:"insertText",data:"  "});
-        session.textarea.setRangeText("  ", session.textarea.selectionStart, session.textarea.selectionEnd, "end");
-        session.textarea.dispatchEvent(new Event("input"));
-      }
-    });
+    for(const field of [session.preview,session.rawEditor]){
+      field.addEventListener('beforeinput',()=>window.ViewerMarkdownReview.clean(session),true);
+      field.addEventListener('compositionstart',()=>{session.reviewComposing=true;});
+      field.addEventListener('compositionend',()=>{session.reviewComposing=false;window.ViewerMarkdownReview.schedule(session);});
+    }
     session.preview.addEventListener("input", () => {
       session.textarea.value = window.ViewerMarkdownEditor.read(session);
       setMarkdownEditStatus(session, "Cambios sin guardar");
     });
     session.history = window.ViewerMarkdownHistory.connect(session, () => setMarkdownEditStatus(session, "Cambios sin guardar"));
+    window.ViewerMarkdownRaw.connect(session);
     state.mdEdit = session;
     els.viewport.replaceChildren(shell);
     setMarkdownEditButton(true);

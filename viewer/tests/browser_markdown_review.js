@@ -43,14 +43,14 @@ async page => {
     check(await page.locator('.markdown-review-minimap').isVisible(),'Toggle opens the text minimap on the right');
     await page.keyboard.press("Alt+'");await preview.waitFor();
     await preview.locator('strong').fill('cas');
-    const deletedDraft=await raw.inputValue();await page.keyboard.press("Alt+'");await diff.waitFor();
+    const deletedDraft=await page.locator('.markdown-editor-source').inputValue();await page.keyboard.press("Alt+'");await diff.waitFor();
     check(await diff.locator('.markdown-inline-remove').textContent()==='a'&&await diff.locator('.markdown-inline-add').count()===0,'Removing last a from casa strikes through only a');
     check((await diff.locator('p').filter({hasText:'la casa de al lado.'}).count())===1,'Removed letter stays inline in the rendered sentence');
     check(await diff.locator('.markdown-inline-remove').evaluate(el=>{const s=getComputedStyle(el);return s.backgroundImage.includes('linear-gradient')&&s.backgroundPositionY==='56%'&&s.textDecorationLine==='none';}),'Deletion uses a centered custom strike instead of the high font strike');
     await page.waitForFunction(()=>Number(document.querySelector('.markdown-minimap-canvas')?.dataset.changedLines)>0);
     check(Number(await page.locator('.markdown-minimap-canvas').getAttribute('data-changed-lines'))===1,'Deleted character marks exactly one visual line in minimap');
     await page.screenshot({path:'/tmp/markdown-delete-minimap.png',fullPage:false});
-    check(await raw.inputValue()===deletedDraft&&writes===0,'Showing deletions does not modify or save source');
+    check(await page.locator('.markdown-editor-source').inputValue()===deletedDraft&&writes===0,'Showing deletions does not modify or save source');
     await page.keyboard.press("Alt+'");await preview.waitFor();await preview.locator('strong').fill('casal');
     await page.keyboard.press("Alt+'");await diff.waitFor();
     check(await diff.locator('.markdown-inline-add').textContent()==='l'&&await diff.locator('.markdown-inline-remove').count()===0,'Adding l to casa highlights only l');
@@ -62,7 +62,7 @@ async page => {
     await page.screenshot({path:'/tmp/markdown-rendered-chars.png',fullPage:false});
     await page.evaluate(()=>document.body.dataset.theme='dark');
     await page.locator('#zen-mode-toggle').click();await page.waitForFunction(()=>document.body.classList.contains('zen-mode'));
-    check(await diff.locator('.reader').evaluate(el=>{const s=getComputedStyle(el);return s.backgroundColor==='rgb(255, 241, 229)'&&s.color==='rgb(32, 32, 32)';}),'Dark Zen review has FT Pink paper and dark text');
+    check(await diff.evaluate(el=>{const s=getComputedStyle(el);return s.backgroundColor==='rgb(255, 241, 229)'&&s.color==='rgb(32, 32, 32)';}),'Dark Zen review has FT Pink paper and dark text');
     check(await page.locator('.markdown-editor-shell').evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(255, 241, 229)'),'Dark Zen editor shell has no black rectangle');
     await page.screenshot({path:'/tmp/markdown-zen-minimap.png',fullPage:false});
     await page.keyboard.press("Alt+'");await preview.waitFor();
@@ -80,9 +80,9 @@ async page => {
     await page.keyboard.press("Alt+'");await push.click();await page.waitForFunction(()=>document.querySelector('#publish-md').title.includes('Publicado'));await pause();
     await page.keyboard.press("Alt+'");await diff.waitFor();check(await marks().count()===0,'Publish refreshes HEAD and clears all paint');
     await page.keyboard.press("Alt+'");await page.keyboard.press('Alt+/');await raw.waitFor();
-    const before=await raw.inputValue();await page.keyboard.press("Alt+'");await diff.waitFor();
-    check(await diff.locator('h1').textContent()==='Ensayo'&&await marks().count()===0,'Review from raw mode is also rendered');
-    await page.keyboard.press("Alt+'");await raw.waitFor();check(await raw.inputValue()===before,'Return to raw preserves source');
+    const before=await raw.evaluate(el=>ViewerMarkdownRaw.read(el));await diff.waitFor();
+    check((await raw.evaluate(el=>ViewerMarkdownRaw.read(el))).startsWith('# Ensayo')&&await raw.evaluate(el=>el.isContentEditable),'Raw comparison preserves editable Markdown syntax');
+    await page.keyboard.press("Alt+'");await raw.waitFor();check(await raw.evaluate(el=>ViewerMarkdownRaw.read(el))===before,'Return to raw preserves source');
     failPush=true;await push.click();await page.waitForFunction(()=>document.querySelector('#publish-md').title.includes('Commit local'));
     check((await push.getAttribute('title')).includes('reintentar'),'Publish errors remain visible');
     await page.keyboard.press('Escape');await raw.waitFor({state:'detached'});
@@ -90,7 +90,7 @@ async page => {
     tracked=false;await page.keyboard.press('Alt+e');await preview.waitFor();await pause();
     await page.keyboard.press("Alt+'");await diff.waitFor();
     check(await marks().count()===0,'Untracked existing text is not treated as an entirely new document');
-    check((await diff.locator('.markdown-inline-status').textContent()).includes('texto al abrir'),'Untracked fallback baseline is explicit');
+    check((await page.locator('.markdown-inline-status').textContent()).includes('texto al abrir'),'Untracked fallback baseline is explicit');
     await page.keyboard.press("Alt+'");await preview.waitFor();await preview.locator('strong').fill('casalx');
     await page.keyboard.press("Alt+'");await diff.waitFor();
     check(await diff.locator('.markdown-inline-add').textContent()==='x'&&await diff.locator('.markdown-inline-remove').count()===0,'Untracked file marks only the new character since opening');
@@ -98,10 +98,10 @@ async page => {
     check(await diff.evaluate(el=>el.getBoundingClientRect().right<=innerWidth),'Rendered review fits a narrow dark viewport');
     await page.screenshot({path:'/tmp/markdown-rendered-chars-dark.png',fullPage:false});
     await page.keyboard.press("Alt+'");await preview.waitFor();
-    check(!await page.locator('.markdown-review-minimap').isVisible(),'Closing diff hides the minimap');
+    check(!await page.locator('.markdown-review-minimap').isVisible(),'Rendered view hides its minimap with colors disabled');
     await page.keyboard.press('Alt+/');await raw.waitFor();
-    const longDraft=(await raw.inputValue())+'\n'+Array.from({length:90},(_,n)=>`Párrafo ${n+1} para recorrer el documento y verificar el minimapa.`).join('\n\n');
-    await raw.fill(longDraft);await page.keyboard.press("Alt+'");await diff.waitFor();
+    const longDraft=(await raw.evaluate(el=>ViewerMarkdownRaw.read(el)))+'\n'+Array.from({length:90},(_,n)=>`Párrafo ${n+1} para recorrer el documento y verificar el minimapa.`).join('\n\n');
+    await raw.fill(longDraft);if(!await diff.isVisible())await page.keyboard.press("Alt+'");await diff.waitFor();
     await page.waitForFunction(()=>Number(document.querySelector('.markdown-minimap-canvas')?.dataset.changedLines)>20);
     const map=page.locator('.markdown-minimap-canvas');
     await map.click({position:{x:20,y:(await map.boundingBox()).height*.85}});
@@ -113,7 +113,7 @@ async page => {
     const initial=await page.locator('#viewport').evaluate(el=>el.scrollTop);
     await page.mouse.move(point.x,point.y);await page.mouse.down();
     check(Math.abs(await page.locator('#viewport').evaluate(el=>el.scrollTop)-initial)<1,'Grabbing current passage never recenters or jumps');
-    const scale=await map.evaluate(el=>document.querySelector('.markdown-review-rendered').getBoundingClientRect().height/el.clientHeight);
+    const scale=await map.evaluate(el=>document.querySelector('.markdown-editor-raw:not([hidden]),.markdown-editor-preview:not([hidden])').getBoundingClientRect().height/el.clientHeight);
     await page.mouse.move(point.x,point.y+35,{steps:10});
     const dragged=await page.locator('#viewport').evaluate(el=>el.scrollTop);
     check(Math.abs(dragged-initial-35*scale)<3,'Dragging preserves the grabbed position and scrolls proportionally');
@@ -125,7 +125,7 @@ async page => {
     await page.mouse.move(point.x-180,point.y+100);
     check(Math.abs(await page.locator('#viewport').evaluate(el=>el.scrollTop)-outside)<1,'Pointer movement stops scrolling after release');
     await map.press('Home');
-    check(await raw.inputValue()===longDraft&&writes===1,'Minimap navigation never changes or saves the draft');
+    check(await raw.evaluate(el=>ViewerMarkdownRaw.read(el))===longDraft&&writes===1,'Minimap navigation never changes or saves the draft');
 
     return {checks,writes,pushes};
   }catch(error){return {failure:error.message,checks,writes,pushes};}

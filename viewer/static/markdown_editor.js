@@ -1,7 +1,13 @@
 /* One native editing host, with lossless source reuse for untouched tokens. */
 (() => {
   'use strict';
-  const snapshot = node => node.nodeType === Node.ELEMENT_NODE ? node.outerHTML : `${node.nodeType}:${node.nodeValue}`;
+  const snapshot = node => {
+    if(node.nodeType!==Node.ELEMENT_NODE)return `${node.nodeType}:${node.nodeValue}`;
+    const clone=node.cloneNode(true);
+    for(const mark of clone.querySelectorAll('.markdown-inline-remove'))mark.remove();
+    for(const mark of clone.querySelectorAll('.markdown-inline-add'))mark.replaceWith(...mark.childNodes);
+    return clone.outerHTML;
+  };
 
   function render(session) {
     const source = session.textarea.value;
@@ -66,6 +72,7 @@
 
   function html(node) {
     const copy = node.cloneNode(true);
+    if(copy.nodeType===1){for(const mark of copy.querySelectorAll('.markdown-inline-remove'))mark.remove();for(const mark of copy.querySelectorAll('.markdown-inline-add'))mark.replaceWith(...mark.childNodes);}
     if (copy.nodeType !== Node.ELEMENT_NODE) return `<!--${copy.nodeValue}-->`;
     for (const element of [copy, ...copy.querySelectorAll('[data-md-edit-token]')]) element.removeAttribute('data-md-edit-token');
     return copy.outerHTML;
@@ -75,7 +82,7 @@
     return Array.from(parent.childNodes).map(child => {
       if (child.nodeType === Node.TEXT_NODE) return child.nodeValue;
       if (child.nodeType === Node.COMMENT_NODE) return html(child);
-      if (child.nodeType !== Node.ELEMENT_NODE) return '';
+      if (child.nodeType !== Node.ELEMENT_NODE || child.classList.contains('markdown-inline-remove')) return '';
       const tag = child.tagName.toLowerCase(), body = inline(child);
       if (tag === 'strong' || tag === 'b') return `**${body}**`;
       if (tag === 'em' || tag === 'i') return `*${body}*`;
@@ -131,6 +138,7 @@
     const { byNode, byId, byComment, prefix } = session.editDocument;
     const nodes = Array.from(session.preview.childNodes), reused = new Set();
     let output = prefix, previous = null;
+    session.sourceBlocks=[];
     function append(text, group = null) {
       if (!text) return;
       // Original adjacent groups concatenate byte-for-byte. A native edit may
@@ -150,10 +158,12 @@
       const intact = group && !reused.has(group) && group.snapshots.every((value, offset) => nodes[index + offset] && snapshot(nodes[index + offset]) === value);
       if (intact) {
         append(group.raw, group);
+        session.sourceBlocks.push({nodes:nodes.slice(index,index+group.nodes.length),raw:group.raw,start:output.length-group.raw.length});
         reused.add(group);
         index += group.nodes.length;
       } else {
-        append(group?.type === 'html' && node.nodeType !== Node.TEXT_NODE ? `${html(node)}\n` : block(node));
+        const raw=group?.type === 'html' && node.nodeType !== Node.TEXT_NODE ? `${html(node)}\n` : block(node);
+        append(raw);session.sourceBlocks.push({nodes:[node],raw,start:output.length-raw.length});
         index++;
       }
     }
