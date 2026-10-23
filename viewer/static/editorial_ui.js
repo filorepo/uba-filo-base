@@ -128,6 +128,16 @@
   function toggle() { if (!session) return false; visible = !visible; session.editorialVisible = visible; bar.querySelector('#editorial-visibility').setAttribute('aria-pressed',String(visible)); bar.querySelector('#editorial-visibility').textContent = visible ? 'Marcas visibles' : 'Marcas ocultas'; paint(); showComments(); hideMenu(); return true; }
   document.addEventListener('mouseup',ev=>{ if (!session || !visible || ev.target.closest?.('#editorial-bar,#editorial-menu,#editorial-comment-dialog')) return; selected = anchor(); if (!selected) { hideMenu(); return; } const rect = selected.range.getBoundingClientRect(); menu.style.left = `${Math.max(8,Math.min(rect.left,innerWidth-menu.offsetWidth-8))}px`; menu.style.top = `${Math.min(innerHeight-190,rect.bottom+8)}px`; menu.hidden = false; });
   document.addEventListener('keyup',ev=>{ if (!session || !visible || !ev.key.startsWith('Arrow')) return; selected = anchor(); if (selected) { const rect=selected.range.getBoundingClientRect();menu.style.left=`${Math.max(8,rect.left)}px`;menu.style.top=`${rect.bottom+8}px`;menu.hidden=false; } });
+  function dismissMenuOnEdit(ev) {
+    const root = host();
+    if (!session || !root || !(ev.target === root || root.contains(ev.target))) return;
+    hideMenu();
+    selected = null;
+  }
+  // Cover typing, paste, deletion, dictation and IME in either editor surface.
+  document.addEventListener('beforeinput', dismissMenuOnEdit, true);
+  document.addEventListener('input', dismissMenuOnEdit, true);
+  document.addEventListener('compositionstart', dismissMenuOnEdit, true);
   menu.addEventListener('mousedown',ev=>ev.preventDefault());
   menu.addEventListener('click',async ev=>{ const action=ev.target.closest('[data-editorial]')?.dataset.editorial; if (!action) return; if (action === 'reviewed' || action === 'needs_review') await add(action); else if (action === 'comment') openComment(); else if (action === 'synonyms') { const box=menu.querySelector('#editorial-synonym-results'); box.textContent='Buscando…'; try { const response=await fetch('/api/editorial-synonyms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:selected.quote,context:selected.prefix+' […] '+selected.suffix})}); const result=await response.json(); if (!response.ok) throw new Error(result.error); box.replaceChildren(); for (const word of result.synonyms) { const button=document.createElement('button');button.type='button';button.textContent=word;button.addEventListener('click',()=>{const sel=window.getSelection();sel.removeAllRanges();sel.addRange(selected.range);host().focus();document.execCommand('insertText',false,word);host().dispatchEvent(new Event('input',{bubbles:true}));hideMenu();});box.append(button); } if (!result.synonyms.length) box.textContent='Sin alternativas'; } catch(error) { box.textContent=error.message; } } });
   dialog.querySelector('#editorial-comment-cancel').addEventListener('click',()=>dialog.hidden=true);

@@ -96,8 +96,10 @@
       img.dataset.richImage="true"; img.loading="lazy";img.decoding="async";
       const figure=document.createElement("figure"), frame=document.createElement("div");
       figure.className="rich-image"; frame.className="rich-image-frame";
-      const width=Number(img.getAttribute("width")),height=Number(img.getAttribute("height"));
-      frame.style.aspectRatio=width>0&&height>0?`${width}/${height}`:"4/3";
+      const declaredWidth=img.getAttribute("width") || "";
+      if (/^(?:[1-9]\d?|100)%$/.test(declaredWidth)) frame.style.width=declaredWidth;
+      const width=Number(declaredWidth),height=Number(img.getAttribute("height"));
+      if (width>0 && height>0) frame.style.aspectRatio=`${width}/${height}`;
       img.before(figure); frame.append(img); figure.append(frame);
       const failure=document.createElement("span");failure.dataset.readerUi="media-status";failure.className="rich-image-failure";failure.hidden=true;failure.textContent=img.alt || "Imagen no disponible. Conservá la referencia de la fuente.";
       frame.append(failure);

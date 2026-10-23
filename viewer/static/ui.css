@@ -176,8 +176,8 @@ body[data-theme="dark"] .shortcuts button.active, body[data-theme="dark"] .ann-b
 .ann-comment-error pre { white-space: pre-wrap; max-height: 10rem; overflow: auto; }
 .ann-comment-error button { display: block; margin-top: .5rem; }
 .rich-image { margin: 1em 0; }
-.rich-image-frame { position: relative; width: 100%; max-height: 32rem; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
-.rich-image-frame img { width: 100%; height: 100%; object-fit: contain; }
+.rich-image-frame { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+.rich-image-frame img { width: 100%; height: auto; margin: 0; object-fit: contain; }
 .rich-image-failure { position: absolute; inset: 0; display: grid; place-content: center; padding: 1rem; background: var(--bg-main); color: var(--ink-muted); }
 .rich-image-failure[hidden], .rich-image-frame img[hidden] { display: none; }
 .rich-media-card { margin: 1rem 0; padding: .75rem; border: 1px solid var(--line); border-radius: 8px; }
@@ -345,3 +345,20 @@ body[data-theme="dark"] #audio-regenerate {color:#ff7777}
 [data-selection-origin="note"], [data-selection-origin="note"] * { user-select: none; -webkit-user-select: none; }
 [data-selection-origin="note"] [data-footnote-selectable],
 [data-selection-origin="note"] [data-footnote-selectable] * { user-select: text; -webkit-user-select: text; }
+
+/* Center the subject/title pair as a single header group. */
+.topbar .crumb:has(> .crumb-document) {
+  display:grid;
+  grid-template-columns:minmax(0, max-content) minmax(0, 1fr);
+  grid-template-rows:auto auto;
+  align-content:center;
+  align-items:center;
+  row-gap:2px;
+}
+.topbar .crumb > .crumb-document {
+  position:static;
+  grid-column:1;
+  grid-row:2;
+  min-width:0;
+}
+.topbar .crumb > .reading-progress-chips { grid-column:2; grid-row:1 / 3; align-self:center; }

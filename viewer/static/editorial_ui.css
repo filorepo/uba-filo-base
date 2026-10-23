@@ -24,3 +24,22 @@ body.markdown-editing .doc-actions { top:calc(var(--topbar-h) + var(--editorial-
 ::highlight(editorial-needs_review) { background:#ffe16a; color:#332900; }
 ::highlight(editorial-comment) { background:#b7d9f6; text-decoration:underline wavy #2867a1; }
 @media (prefers-reduced-motion:reduce) { .editorial-bar { animation:none; } }
+
+/* Zen keeps editing controls pinned to the reading surface in either theme. */
+body.zen-mode .editorial-bar {
+  position:fixed; top:0; left:0; right:0;
+  padding-left:6.5rem;
+  --bg:#fff1e5; --ink:#252525; --ink-muted:#5c6268;
+  --primary:#0072bb; --line:#d3c6bc; --danger:#b42318;
+  background:var(--bg); color:var(--ink); color-scheme:light;
+}
+body.zen-mode.markdown-editing .viewport {
+  padding-top:var(--editorial-bar-height, 3.15rem) !important;
+}
+body.zen-mode.markdown-editing .markdown-review-minimap {
+  top:calc(var(--editorial-bar-height, 3.15rem) + 12px);
+}
+
+body.zen-mode.markdown-editing .zen-tools {
+  top:calc(var(--editorial-bar-height, 3.15rem) + 12px);
+}

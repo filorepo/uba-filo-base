@@ -1249,11 +1249,54 @@
     setMarkdownEditButton(false);
   }
 
+  function captureMarkdownPassage() {
+    const vp = els.viewport;
+    const root = state.mdEdit ? (state.mdEdit.mode === "raw" ? state.mdEdit.rawEditor : state.mdEdit.preview) : vp.querySelector(".reader");
+    if (!root) return null;
+    const top = vp.getBoundingClientRect().top + (parseFloat(getComputedStyle(vp).paddingTop) || 0) + 16;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.textContent.trim() || node.parentElement.closest('[data-reader-ui],[data-concept-ui],.markdown-inline-remove')) continue;
+      const range = document.createRange(); range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (rect.bottom <= top) continue;
+        return { quote: node.textContent.trim().slice(0, 100), y: rect.top - vp.getBoundingClientRect().top, scroll: vp.scrollTop };
+      }
+    }
+    return { scroll: vp.scrollTop };
+  }
+
+  function restoreMarkdownPassage(saved) {
+    if (!saved) return;
+    const vp = els.viewport;
+    const root = state.mdEdit ? (state.mdEdit.mode === "raw" ? state.mdEdit.rawEditor : state.mdEdit.preview) : vp.querySelector(".reader");
+    const restore = () => {
+      if (!root?.isConnected) return;
+      if (saved.quote) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const index = node.textContent.indexOf(saved.quote);
+          if (index < 0) continue;
+          const range = document.createRange(); range.setStart(node, index); range.setEnd(node, index + saved.quote.length);
+          const rect = range.getClientRects()[0];
+          if (rect) { vp.scrollTop += rect.top - vp.getBoundingClientRect().top - saved.y; return; }
+        }
+      }
+      vp.scrollTop = saved.scroll;
+    };
+    restore();
+    requestAnimationFrame(restore);
+    root?.querySelectorAll('img').forEach(img => { if (!img.complete) img.addEventListener('load', restore, {once:true}); });
+  }
+
   async function finishMarkdownEdit() {
     const session = state.mdEdit;
     if (!session) return true;
     if (session.inFlight) await session.inFlight;
     if (state.mdEdit !== session) return true;
+    const passage = captureMarkdownPassage();
     retainMarkdownDraft(session);
     window.ViewerMarkdownReview.stop(session);
     window.ViewerEditorial?.close();
@@ -1267,6 +1310,7 @@
     state.mdEdit = null;
     setMarkdownEditButton(false);
     notifyMdReady(session.repo, session.path, reader);
+    restoreMarkdownPassage(passage);
     return true;
   }
 
@@ -1279,6 +1323,7 @@
       showMarkdownEditError("El servidor del viewer necesita reiniciarse para habilitar la edición. Reinicialo y recargá la página.");
       return;
     }
+    const passage = captureMarkdownPassage();
     window.ReadAloud?.stop();
     setZenMode(false, false);
     state.mdContext = null;
@@ -1292,6 +1337,7 @@
       setMarkdownEditButton(true);
       window.ViewerMarkdownReview.start(draft);
       void window.ViewerEditorial?.open(draft);
+      restoreMarkdownPassage(passage);
       return;
     }
     const shell = document.createElement("section");
@@ -1334,6 +1380,7 @@
     setMarkdownEditMode("preview");
     window.ViewerMarkdownReview.start(session);
     void window.ViewerEditorial?.open(session);
+    restoreMarkdownPassage(passage);
   }
 
   function toggleMarkdownEdit() {
