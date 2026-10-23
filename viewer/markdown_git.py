@@ -16,16 +16,18 @@ def checkpoint(root: Path, source: Path) -> dict:
     if head.returncode:
         return {"available": True, "tracked": False, "commit": None, "content": ""}
     revision = head.stdout.decode().strip()
+    ahead = git("log", "--format=%H", "@{upstream}..HEAD", "--", relative)
+    pending_push = ahead.returncode == 0 and bool(ahead.stdout.strip())
     entry = f"{revision}:{relative}"
     exists = git("cat-file", "-e", entry)
     if exists.returncode:
-        return {"available": True, "tracked": False, "commit": revision, "content": ""}
+        return {"available": True, "tracked": False, "commit": revision, "content": "", "pending_push": pending_push}
     data = git("show", entry)
     if data.returncode:
         raise ValueError("No se pudo leer la versión de Git")
     if len(data.stdout) > 8_000_000:
         raise ValueError("La versión de Git supera el límite de 8 MB")
-    return {"available": True, "tracked": True, "commit": revision, "content": data.stdout.decode("utf-8")}
+    return {"available": True, "tracked": True, "commit": revision, "content": data.stdout.decode("utf-8"), "pending_push": pending_push}
 
 
 def publish(root: Path, source: Path, revision: str) -> dict:

@@ -1108,7 +1108,9 @@
     els.editMd.dataset.dirty = String(dirty);
     if (els.publishMd) {
       els.publishMd.hidden = !active;
-      els.publishMd.disabled = dirty || Boolean(session?.inFlight || session?.publishing);
+      const base = session?.gitBase;
+      const pending = base?.available && (!base.tracked || session.savedContent !== base.content || base.pending_push);
+      els.publishMd.disabled = !pending || dirty || Boolean(session?.inFlight || session?.publishing);
       els.publishMd.title = dirty ? "Guardá con ⌘/Ctrl+S antes de hacer commit y push" : "Commit y push de este archivo";
     }
     const action = active ? "Terminar edición (Option/Alt+E o Esc)" : "Editar Markdown (Option/Alt+E)";
@@ -1209,6 +1211,19 @@
     finally { session.inFlight = null; if (state.mdEdit === session) setMarkdownEditButton(true); }
   }
 
+  function showMarkdownPublishSuccess() {
+    const button = els.publishMd;
+    if (!button) return;
+    clearTimeout(showMarkdownPublishSuccess.timer);
+    button.innerHTML = `<span class="publish-original">${window.ViewerIcons.icon("arrow-up")}</span><span class="publish-check">${window.ViewerIcons.icon("check")}</span>`;
+    button.classList.remove("publish-success");
+    requestAnimationFrame(() => {
+      button.classList.add("publish-success");
+      window.ViewerClickSpark?.burstAt(button);
+    });
+    showMarkdownPublishSuccess.timer = setTimeout(() => button.classList.remove("publish-success"), 1600);
+  }
+
   async function publishMarkdownFile() {
     const session = state.mdEdit;
     if (!session || session.inFlight || session.publishing || session.textarea.value !== session.savedContent) return;
@@ -1226,7 +1241,7 @@
       catch { throw Error("El servidor no reconoce la publicación. Reiniciá el viewer y recargá la página"); }
       if (!response.ok || !data.ok) throw Error(data.error || "No se pudo publicar este archivo");
       session.publishNotice = data.message;
-      if (state.mdEdit === session) window.ViewerClickSpark?.burstAt(els.publishMd);
+      if (state.mdEdit === session && data.pushed) showMarkdownPublishSuccess();
     } catch (error) {
       session.publishNotice = error.message;
       if (state.mdEdit === session) showMarkdownEditError(error.message);

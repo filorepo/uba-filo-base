@@ -362,3 +362,18 @@ body[data-theme="dark"] #audio-regenerate {color:#ff7777}
   min-width:0;
 }
 .topbar .crumb > .reading-progress-chips { grid-column:2; grid-row:1 / 3; align-self:center; }
+
+#publish-md { position:relative; }
+#publish-md .publish-original, #publish-md .publish-check {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  transition:opacity .22s ease, transform .22s ease;
+}
+#publish-md .publish-original { opacity:1; transform:scale(1) rotate(0); }
+#publish-md .publish-check { opacity:0; transform:scale(.45) rotate(-35deg); }
+#publish-md.publish-success .publish-original { opacity:0; transform:scale(.45) rotate(35deg); }
+#publish-md.publish-success .publish-check { opacity:1; transform:scale(1) rotate(0); }
+@media (prefers-reduced-motion:reduce) {
+  #publish-md .publish-original, #publish-md .publish-check { transition:none; }
+}
+
+.topbar #publish-md:disabled { background:#e5e7e9; color:#858b90; box-shadow:none; opacity:.65; cursor:default; }

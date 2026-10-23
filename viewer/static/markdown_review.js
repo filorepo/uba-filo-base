@@ -73,7 +73,12 @@
     const base=session.gitBase,status=session.shell.querySelector('.markdown-inline-status');
     session.shell.querySelector('.markdown-edit-notice').textContent=session.publishNotice||'';
     const button=document.getElementById('publish-md');
-    if(button)button.title=session.publishNotice||(button.disabled?'Guardá con ⌘/Ctrl+S antes de hacer commit y push':'Commit y push de este archivo');
+    if(button){
+      const dirty=session.textarea.value!==session.savedContent;
+      const pending=base?.available&&(!base.tracked||session.savedContent!==base.content||base.pending_push);
+      button.disabled=!pending||dirty||Boolean(session.inFlight||session.publishing);
+      button.title=session.publishing?'Creando commit y haciendo push…':dirty?'Guardá con ⌘/Ctrl+S antes de hacer commit y push':!pending?'Sin cambios pendientes de publicar':session.publishNotice||'Commit y push de este archivo';
+    }
     for(const surface of [session.preview,session.rawEditor])surface.classList.toggle('markdown-inline-diff',surface===field&&Boolean(session.showGitDiff));
     session.inlineDiff=field;
     session.shell.querySelector('.markdown-editor-layout').classList.toggle('has-minimap',Boolean(needsMap));minimap.hidden=!needsMap;

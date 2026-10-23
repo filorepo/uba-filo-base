@@ -95,3 +95,9 @@ El menú editorial de selección se cierra al comenzar a escribir, pegar, borrar
 ## Posición al alternar lectura y edición
 
 Al entrar o salir de edición, conservar el pasaje visible y su desplazamiento vertical mediante un ancla de texto, incluso al recuperar un borrador. Si el pasaje ya no existe, conservar el scroll anterior. El cambio de layout de la barra no debe enviar al comienzo del documento.
+
+## Confirmación del push
+
+Sólo después de un push exitoso, el botón de publicación transiciona a un check y dispara los mismos sparks del guardado; a los 1,6 segundos vuelve con transición a la flecha original. Errores y respuestas sin push no muestran éxito. Respetar movimiento reducido.
+
+El botón Publicar queda deshabilitado y gris cuando el archivo guardado coincide con HEAD y no tiene commits pendientes de push. Un push fallido conserva la opción de reintentar aunque el archivo ya coincida con HEAD.
