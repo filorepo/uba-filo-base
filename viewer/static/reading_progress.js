@@ -7,15 +7,16 @@
   const chips = document.createElement('div');
   chips.className = 'reading-progress-chips';
   chips.hidden = true;
-  chips.innerHTML = `<span class="reading-progress-chip" data-reading-time aria-label="Tiempo de lectura restante">${window.ViewerIcons.icon("calendar-check")}<span data-reading-minutes></span></span><span class="reading-progress-chip" data-reading-completion aria-label="Progreso de lectura">${window.ViewerIcons.icon("check-circle")}<span data-reading-percent></span></span>`;
+  chips.innerHTML = `<span class="reading-progress-indicator reading-time-indicator" data-reading-time aria-label="Tiempo de lectura restante"><span class="reading-stopwatch" aria-hidden="true"><span data-reading-minutes></span></span></span><span class="reading-progress-indicator" data-reading-completion aria-label="Progreso de lectura"><span class="reading-completion-disc" aria-hidden="true"><span data-reading-percent></span></span></span>`;
   const zen = chips.cloneNode(true);
   zen.classList.add('reading-progress-zen');
   document.querySelector('.main').append(zen);
 
   function placeInline() {
-    const title = document.querySelector('.crumb-document');
-    if (!title) return false;
-    if (chips.parentElement !== title) title.append(chips);
+    const crumb = document.querySelector('.crumb');
+    const documentTitle = crumb?.querySelector('.crumb-document');
+    if (!crumb || !documentTitle) return false;
+    if (chips.parentElement !== crumb || chips.nextElementSibling !== documentTitle) crumb.insertBefore(chips, documentTitle);
     return true;
   }
 
@@ -41,10 +42,12 @@
     const hours = Math.floor(minutes / 60);
     const remainingMinutes = minutes % 60;
     const duration = hours ? `${hours} h${remainingMinutes ? ` ${remainingMinutes} min` : ''}` : `${minutes} min`;
+    const compactDuration = hours ? `${hours}h${remainingMinutes ? ` ${String(remainingMinutes).padStart(2, '0')}m` : ''}` : `${minutes}m`;
     for (const el of [chips, zen]) {
       el.hidden = false;
-      el.querySelector('[data-reading-minutes]').textContent = `≈ ${duration}`;
+      el.querySelector('[data-reading-minutes]').textContent = compactDuration;
       el.querySelector('[data-reading-percent]').textContent = `${percent}%`;
+      el.querySelector('[data-reading-completion]').style.setProperty('--reading-progress', `${percent}%`);
       el.querySelector('[data-reading-time]').setAttribute('aria-label', `Tiempo de lectura restante: aproximadamente ${duration}`);
       el.querySelector('[data-reading-completion]').setAttribute('aria-label', `Progreso de lectura: ${percent}%`);
       el.title = `Lectura estimada a ${WORDS_PER_MINUTE} palabras/minuto. Progreso según posición en la página.`;

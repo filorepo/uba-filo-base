@@ -1244,6 +1244,7 @@
     if (!session) return;
     retainMarkdownDraft(session);
     window.ViewerMarkdownReview.stop(session);
+    window.ViewerEditorial?.close();
     state.mdEdit = null;
     setMarkdownEditButton(false);
   }
@@ -1255,6 +1256,7 @@
     if (state.mdEdit !== session) return true;
     retainMarkdownDraft(session);
     window.ViewerMarkdownReview.stop(session);
+    window.ViewerEditorial?.close();
     const reader = document.createElement("article");
     reader.className = "reader";
     const html = window.ViewerMarkdown.html(stripYamlFrontmatter(session.savedContent));
@@ -1289,6 +1291,7 @@
       els.viewport.replaceChildren(draft.shell);
       setMarkdownEditButton(true);
       window.ViewerMarkdownReview.start(draft);
+      void window.ViewerEditorial?.open(draft);
       return;
     }
     const shell = document.createElement("section");
@@ -1330,6 +1333,7 @@
     setMarkdownEditButton(true);
     setMarkdownEditMode("preview");
     window.ViewerMarkdownReview.start(session);
+    void window.ViewerEditorial?.open(session);
   }
 
   function toggleMarkdownEdit() {
@@ -4081,7 +4085,8 @@
       } else if (key === "t") {
         ev.preventDefault();
         closeHelp();
-        if (window.AnnPopups) window.AnnPopups.toggle();
+        if (state.mdEdit) window.ViewerEditorial?.toggle();
+        else if (window.AnnPopups) window.AnnPopups.toggle();
       } else if (key === "w") {
         ev.preventDefault();
         closeHelp();

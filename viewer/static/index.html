@@ -10,8 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@300;400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=20261021-editable-diff6" />
-  <link rel="stylesheet" href="/ink_cursor.css?v=20261020-editable-pointer1" />
+  <link rel="stylesheet" href="/style.css?v=20261022-reading-indicators8" />
+  <link rel="stylesheet" href="/vendor/react-md-editor-4.1.3.min.css" />
+  <link rel="stylesheet" href="/editorial_ui.css?v=20261023-2" />
+  <link rel="stylesheet" href="/ink_cursor.css?v=20261021-switch-pointer1" />
   <link rel="stylesheet" href="/gradual_blur.css?v=20261012-reading-pane4" />
   <link rel="stylesheet" href="/click_spark.css?v=20261012-click-spark2" />
   <link rel="stylesheet" href="/ui.css?v=20261016-notes1" />
@@ -29,7 +31,7 @@
   <script defer src="/read_aloud_alignment.js?v=20261005-long-book-anchor-alignment2"></script>
   <script defer src="/audio_recall.js?v=20261002-audio6"></script>
   <script defer src="/icons.js?v=20261010-iconoir1"></script>
-  <script defer src="/ink_cursor.js?v=20261017-dialog-platform3"></script>
+  <script defer src="/ink_cursor.js?v=20261021-switch-pointer1"></script>
   <script defer src="/home_layout.js?v=20261002-audio6"></script>
   <script defer src="/shortcuts.js?v=20261021-editable-diff6"></script>
   <script defer src="/dialogs.js?v=20261021-editable-diff6"></script>
@@ -63,13 +65,17 @@
   <script defer src="/markdown_minimap.js?v=20261021-editable-diff6"></script>
   <script defer src="/markdown_review.js?v=20261021-editable-diff6"></script>
   <script defer src="/markdown_editor.js?v=20261021-editable-diff6"></script>
-  <script defer src="/app.js?v=20261021-editable-diff6"></script>
+  <script defer src="/vendor/react-18.3.1.min.js"></script>
+  <script defer src="/vendor/react-dom-18.3.1.min.js"></script>
+  <script defer src="/vendor/react-md-editor-4.1.3.min.js"></script>
+  <script defer src="/editorial_ui.js?v=20261023-2"></script>
+  <script defer src="/app.js?v=20261023-editorial1"></script>
   <script defer src="/author_model.js?v=20261018-aliases1"></script>
   <script defer src="/authors_ui.js?v=20261018-author-add1"></script>
   <script defer src="/synthetic_annotations.js?v=20261007-long-md1"></script>
   <script defer src="/annotation_model.js?v=20261002-audio6"></script>
   <script defer src="/annotations.js?v=20261021-editable-diff6"></script>
-  <script defer src="/reading_progress.js?v=20261010-inline-progress2"></script>
+  <script defer src="/reading_progress.js?v=20261021-reading-indicators2"></script>
   <script defer src="/content_tags.js?v=20261012-settings-prompts1"></script>
   <script defer src="/study.js?v=20261021-editable-diff6"></script>
   <script defer src="/logic_check.js?v=20261002-audio6"></script>
@@ -140,6 +146,7 @@
         </div>
       </header>
       <div class="read-aloud-status read-aloud-toast" id="read-aloud-status" role="status" aria-live="polite" hidden></div>
+      <div id="editorial-bar" class="editorial-bar" hidden aria-label="Herramientas de edición Markdown"><div id="editorial-uiw"></div><button type="button" id="editorial-visibility" aria-pressed="true">Marcas visibles</button><span class="editorial-status" role="status"></span><div id="editorial-comments" class="editorial-comments"></div></div>
       <section class="read-aloud-player" id="read-aloud-player" aria-label="Control de lectura en voz alta" hidden>
         <button type="button" id="read-aloud-follow" class="read-aloud-follow" hidden>Volver a la lectura</button>
         <div class="read-aloud-toolbar">
@@ -354,7 +361,8 @@
           <tr><td><kbd>Shift</kbd>+<kbd>↓</kbd></td><td>Saltar 5 páginas OCR hacia abajo</td></tr>
           <tr><td><kbd>Option/Alt</kbd>+<kbd>m</kbd></td><td>Marcar rangos de página con una o más etiquetas</td></tr>
           <tr><td><kbd>Option/Alt</kbd>+<kbd>8</kbd></td><td>Alternar comentarios del documento / texto Markdown</td></tr>
-          <tr><td><kbd>Option/Alt</kbd>+<kbd>t</kbd></td><td>Activar / desactivar popups de notas y autores; oculta el arcoíris de autores y conserva las marcas personales</td></tr>
+          <tr><td><kbd>Option/Alt</kbd>+<kbd>t</kbd></td><td>En edición, mostrar u ocultar marcas y comentarios editoriales. En lectura, activar o desactivar popups de notas y autores.</td></tr>
+          <tr><td>Barra bajo el header</td><td>Durante la edición: formato Markdown, marcas Revisada y Revisar, comentarios editoriales y sinónimos de la selección. Las marcas no modifican el archivo fuente.</td></tr>
           <tr><td>Autor · nombre</td><td>Los nombres subrayados abren una ficha compartida. «Autores mencionados» ofrece acceso con teclado. Editar ficha global cambia todas sus apariciones. El catálogo AUTORES está en Carrera Filo.</td></tr>
           <tr><td><kbd>Option/Alt</kbd>+<kbd>w</kbd></td><td>Exportar el Markdown actual a Word (.docx)</td></tr>
           <tr><td><kbd>Option/Alt</kbd>+<kbd>h</kbd></td><td>Mostrar u ocultar esta ayuda</td></tr>
@@ -522,6 +530,20 @@
     </div>
   </div>
 
+  <div id="editorial-menu" class="ann-menu editorial-menu" hidden role="toolbar" aria-label="Anotar selección durante la edición">
+    <button type="button" data-editorial="reviewed"><span class="editorial-dot reviewed"></span> Revisada</button>
+    <button type="button" data-editorial="needs_review"><span class="editorial-dot needs-review"></span> Revisar</button>
+    <button type="button" data-editorial="comment"><span data-icon="chat-bubble"></span> Comentar edición</button>
+    <button type="button" data-editorial="synonyms">Sinónimos</button>
+    <div id="editorial-synonym-results" class="editorial-synonym-results" aria-live="polite"></div>
+  </div>
+  <div id="editorial-comment-dialog" class="search-overlay" hidden>
+    <div class="search-modal ann-comment-modal" role="dialog" aria-modal="true" aria-labelledby="editorial-comment-title">
+      <div class="search-head"><h2 id="editorial-comment-title">Comentario de edición</h2><button type="button" class="icon-btn" id="editorial-comment-cancel" aria-label="Cerrar"><span data-icon="xmark"></span></button></div>
+      <textarea id="editorial-comment-input" class="ann-comment-input" rows="7" placeholder="¿Qué falta o qué hay que corregir?"></textarea>
+      <div class="ann-comment-actions"><button type="button" id="editorial-comment-delete" class="ann-btn-danger" hidden>Borrar</button><span class="ann-comment-spacer"></span><button type="button" id="editorial-comment-save" class="ann-btn-primary">Guardar comentario</button></div>
+    </div>
+  </div>
   <div id="ann-menu" class="ann-menu" hidden>
     <button type="button" id="ann-highlight">
       <span data-icon="spark"></span>

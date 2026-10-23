@@ -12,7 +12,9 @@ async page=>{
  const change=async(id,value)=>page.locator('#'+id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},value);
  const settled=()=>page.waitForFunction(()=>document.getElementById('audio-settings-status').dataset.saveState==='saved');
  try{
- await page.setViewportSize({width:1280,height:1000});await page.goto('http://127.0.0.1:8765/?audio-settings-qa='+Date.now()+'#/12001');await page.locator('#settings-open').click();await page.locator('[data-tab="audio"]').click();await page.waitForFunction(()=>document.getElementById('audio-settings-voice').options.length>0);
+ await page.setViewportSize({width:1280,height:1000});await page.goto('http://127.0.0.1:8765/?audio-settings-qa='+Date.now()+'#/12001');await page.locator('#settings-open').click();
+ await page.locator('#settings-dark-theme').hover();check(await page.locator('.ink-cursor').evaluate(el=>el.classList.contains('is-visible')&&!el.classList.contains('is-text'))&&await page.locator('#settings-dark-theme').evaluate(el=>getComputedStyle(el).cursor)==='none','Dark-mode switch uses the circular platform cursor');
+ await page.locator('[data-tab="audio"]').click();await page.waitForFunction(()=>document.getElementById('audio-settings-voice').options.length>0);
  check(await page.locator('#audio-settings-save').count()===0,'No save button');check(puts.length===0,'Loading settings never saves or generates');
  await change('audio-settings-voice','marin');await change('audio-settings-profile','low');await settled();check(puts.length===1&&saved.voice==='marin'&&saved.profile==='low','Rapid changes coalesce and save automatically');
  delay=350;await change('audio-settings-speed','1.25');await page.waitForFunction(()=>document.getElementById('audio-settings-status').textContent==='Guardando…');await change('audio-settings-speed','1.5');await settled();check(saved.speed===1.5&&puts.length===3,'Changes during saving are queued with fresh revision');delay=0;

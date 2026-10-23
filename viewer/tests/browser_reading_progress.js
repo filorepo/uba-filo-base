@@ -23,13 +23,38 @@ async page => {
     await page.evaluate(()=>{document.getElementById('viewport').scrollTop=0;});
     await page.waitForFunction(()=>document.querySelector('[data-reading-percent]').textContent==='0%');
     check(true,'Beginning is 0%');
+    const desktopLayout=await page.locator('.crumb').evaluate(el=>{const barElement=el.closest('.topbar'),bar=barElement.getBoundingClientRect(),title=el.querySelector(':scope>strong').getBoundingClientRect(),icons=el.querySelector(':scope>.reading-progress-chips').getBoundingClientRect(),watch=el.querySelector('.reading-stopwatch').getBoundingClientRect(),disc=el.querySelector('.reading-completion-disc').getBoundingClientRect(),documentTitle=el.querySelector('.crumb-document').getBoundingClientRect(),center=rect=>(rect.top+rect.bottom)/2,barContentCenter=bar.top+barElement.clientHeight/2,borderGap=bar.bottom-documentTitle.bottom;return {ok:Math.abs(barContentCenter-center(title))<=.5&&Math.abs(barContentCenter-center(watch))<=.5&&Math.abs(center(watch)-center(disc))<=.5&&Math.abs(watch.top-disc.top)<=.5&&icons.left>=title.right&&documentTitle.top>=title.bottom-1&&borderGap>=3,centers:{barContent:barContentCenter,title:center(title),watch:center(watch),disc:center(disc)},documentTop:documentTitle.top,titleBottom:title.bottom,borderGap};});
+    if(!desktopLayout.ok) throw Error(`Desktop indicator layout: ${JSON.stringify(desktopLayout)}`);
+    check(true,'Title and both indicators sit exactly on the topbar vertical midpoint');
+    await page.setViewportSize({width:390,height:900});
+    await page.screenshot({path:'output/playwright/reading-progress-mobile.png'});
+    const mobileLayout=await page.locator('.crumb').evaluate(el=>{const title=el.querySelector(':scope>strong').getBoundingClientRect(),icons=el.querySelector(':scope>.reading-progress-chips').getBoundingClientRect(),watch=el.querySelector('.reading-stopwatch').getBoundingClientRect(),disc=el.querySelector('.reading-completion-disc').getBoundingClientRect(),documentTitle=el.querySelector('.crumb-document').getBoundingClientRect(),center=rect=>(rect.top+rect.bottom)/2;return {ok:Math.abs(center(title)-center(watch))<=1&&Math.abs(center(watch)-center(disc))<=.5&&Math.abs(watch.top-disc.top)<=.5&&icons.left>=title.right&&documentTitle.top>=title.bottom-1&&el.scrollWidth<=el.clientWidth+1,title:{top:title.top,bottom:title.bottom,right:title.right},watch:{top:watch.top,bottom:watch.bottom},disc:{top:disc.top,bottom:disc.bottom},icons:{left:icons.left},documentTitle:{top:documentTitle.top},overflow:el.scrollWidth-el.clientWidth};});
+    if(!mobileLayout.ok) throw Error(`Mobile indicator layout: ${JSON.stringify(mobileLayout)}`);
+    check(true,'Mobile keeps indicators beside the title without horizontal overflow');
+    await page.setViewportSize({width:1280,height:900});
     const initial=await page.locator('.topbar [data-reading-minutes]').textContent();
-    await page.evaluate(()=>{const v=document.getElementById('viewport');v.scrollTop=(v.scrollHeight-v.clientHeight)*.9;});
-    await page.waitForFunction(()=>parseInt(document.querySelector('[data-reading-percent]').textContent)>=89);
+    await page.evaluate(()=>{const v=document.getElementById('viewport');v.scrollTop=(v.scrollHeight-v.clientHeight)/3;});
+    await page.waitForFunction(()=>parseInt(document.querySelector('[data-reading-percent]').textContent)>=32);
     check(await page.locator('.topbar [data-reading-minutes]').textContent()!==initial,'Remaining minutes decrease with scroll');
+    check(await page.locator('.topbar [data-reading-completion]').evaluate(el=>el.style.getPropertyValue('--reading-progress')===el.textContent.trim()),'Completion disc fill matches the displayed percentage');
+    await page.screenshot({path:'output/playwright/reading-progress-partial.png'});
     await page.evaluate(()=>{const v=document.getElementById('viewport');v.scrollTop=v.scrollHeight;});
     await page.waitForFunction(()=>document.querySelector('[data-reading-percent]').textContent==='100%');
-    check(await page.locator('.topbar [data-reading-minutes]').textContent()==='≈ 0 min','End is 100%, zero remaining');
+    check(await page.locator('.topbar [data-reading-minutes]').textContent()==='0m','End is 100%, zero remaining');
+    check(await page.locator('.topbar [data-reading-completion]').evaluate(el=>el.style.getPropertyValue('--reading-progress')==='100%'),'Completion disc fill reaches 100%');
+    await page.screenshot({path:'output/playwright/reading-progress.png'});
+    await page.keyboard.press('Alt+z');
+    check(await page.locator('.reading-progress-zen').isVisible(),'Zen indicators visible');
+    for(const theme of ['light','dark']){
+      await page.evaluate(value=>document.body.dataset.theme=value,theme);
+      const ratios=await page.locator('.reading-progress-zen').evaluate(el=>{
+        const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number),lum=color=>color.map(value=>{value/=255;return value<=.04045?value/12.92:((value+.055)/1.055)**2.4;}).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0),ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+        return [...el.querySelectorAll('.reading-stopwatch>span,.reading-completion-disc>span')].map(label=>ratio(lum(rgb(getComputedStyle(label).color)),lum(rgb(getComputedStyle(label).backgroundColor))));
+      });
+      check(ratios.every(value=>value>=4.5),`Zen ${theme} indicator labels meet 4.5:1 contrast`);
+      await page.screenshot({path:`output/playwright/reading-progress-zen-${theme}.png`});
+    }
+    await page.keyboard.press('Alt+z');
     await page.locator('#read-aloud-toggle').dispatchEvent('click');
     await page.waitForFunction(()=>document.querySelector('#read-aloud-status').textContent!=='Preparando lectura…');
     await page.waitForTimeout(800);
@@ -50,10 +75,9 @@ async page => {
     await page.keyboard.press('Alt+z');
     check(await page.locator('.reading-progress-zen').isVisible(),'Zen chips visible');
     check(await page.locator('.reading-progress-zen').evaluate(el=>getComputedStyle(el).position==='fixed'),'Zen chips fixed at upper right');
-    check(await page.locator('.reading-progress-zen svg').count()===2,'Zen indicators have clock and progress icons');
+    check(await page.locator('.reading-progress-zen .reading-stopwatch').count()===1&&await page.locator('.reading-progress-zen .reading-completion-disc').count()===1,'Zen has stopwatch and filled progress icons');
     check(await page.locator('.reading-progress-zen').evaluate(el=>el.getBoundingClientRect().bottom < document.querySelector('#viewport > .reader').getBoundingClientRect().top + parseFloat(getComputedStyle(document.querySelector('#viewport > .reader')).paddingTop)),'Zen indicators clear the first text line');
     await page.keyboard.press('Alt+z');
-    await page.screenshot({path:'output/playwright/reading-progress.png'});
     return {checks,requests};
   } catch(error) {return {checks,requests,failure:error.message};}
   finally {await page.unroute('**/api/**',intercept);}

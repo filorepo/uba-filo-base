@@ -43,7 +43,7 @@
     lastTarget=event.target;syncReadCursor();
     const cursorLayer=event.target instanceof Element?event.target.closest('dialog[open]'):null;
     const desiredParent=cursorLayer||document.body;if(cursor.parentElement!==desiredParent)desiredParent.append(cursor);
-    const nativeTarget=event.target instanceof Element&&event.target.closest('input,textarea,select,[contenteditable="true"]');
+    const nativeTarget=event.target instanceof Element&&event.target.closest('input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="password"],input[type="url"],input[type="tel"],input[type="number"],textarea,select,[contenteditable="true"]');
     if(nativeTarget){setVisible(false);return;}
     isText=overSelectableText(event);cursor.classList.toggle('is-text',isText);
     if(!positioned){dots.forEach(dot=>{dot.x=x;dot.y=y;});positioned=true;}

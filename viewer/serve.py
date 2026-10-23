@@ -39,6 +39,7 @@ import philosopher
 import conversations
 from speech_document import extract as extract_speech
 import annotation_store
+import editorial_marks
 import reading_list
 import resources
 import library
@@ -49,7 +50,7 @@ import prompt_config
 import exams as exam_catalog
 import task_context
 import study_activity
-from generate import generate_markdown, public_prompt_items
+from generate import generate_markdown, public_prompt_items, call_openai_json
 from export_docx import DOCX_MIME, export_markdown_file
 from home import (
     TREE_IGNORE,
@@ -401,6 +402,17 @@ def annotations_paths(repo_id: str, rel: str) -> tuple[Path | None, Path | None,
     except ValueError:
         return None, None, "forbidden"
     return source, meta, None
+
+
+def editorial_path(repo_id: str, rel: str):
+    source, _meta, err = annotations_paths(repo_id, rel)
+    if err:
+        raise ValueError(err)
+    root = repo_map()[repo_id]['root']
+    normalized = source.relative_to(root).as_posix()
+    target = (root / META_DIR / 'editorial' / (normalized + '.json')).resolve()
+    target.relative_to((root / META_DIR / 'editorial').resolve())
+    return target, normalized
 
 
 def _prune_empty_meta_dirs(meta: Path, repo_root: Path) -> None:
@@ -991,6 +1003,14 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(payload, status)
             return
 
+        if path == "/api/editorial-marks":
+            try:
+                target, rel = editorial_path((qs.get('repo') or [''])[0], (qs.get('path') or [''])[0])
+                self._send_json(editorial_marks.read(target, rel))
+            except (ValueError, OSError, TypeError) as exc:
+                self._send_json({'error': str(exc)}, 400)
+            return
+
         if path == "/api/generate-prompts":
             repo = (qs.get("repo") or [""])[0]
             repos = repo_map()
@@ -1305,6 +1325,26 @@ class ViewerHandler(BaseHTTPRequestHandler):
             else None
         )
         body, err = self._read_json_body(max_body)
+
+        if path == '/api/editorial-synonyms':
+            try:
+                if err or not isinstance(body, dict):
+                    raise ValueError(err or 'Body inválido')
+                word = body.get('text')
+                if not isinstance(word, str) or not 1 <= len(word.strip()) <= 120 or len(word.split()) > 5:
+                    raise ValueError('Seleccioná una palabra o expresión breve')
+                result = call_openai_json(
+                    'Sos un diccionario de sinónimos en español. Devolvé hasta ocho alternativas naturales para la selección, adecuadas al contexto. No incluyas explicaciones ni repitas la selección.',
+                    json.dumps({'selección': word, 'contexto': str(body.get('context') or '')[:500]}, ensure_ascii=False),
+                    schema_name='editorial_synonyms',
+                    schema={'type': 'object', 'properties': {'synonyms': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['synonyms'], 'additionalProperties': False},
+                    max_output_tokens=200,
+                )
+                words = [x.strip() for x in result.get('synonyms', []) if isinstance(x, str) and x.strip()]
+                self._send_json({'synonyms': words[:8]})
+            except (ValueError, RuntimeError, OSError) as exc:
+                self._send_json({'error': str(exc)}, 400)
+            return
 
         if path == "/api/markdown-publish":
             origin = self.headers.get("Origin")
@@ -1775,6 +1815,18 @@ class ViewerHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
+        if path == '/api/editorial-marks':
+            body, err = self._read_json_body(1_000_000)
+            try:
+                if err or not isinstance(body, dict) or not isinstance(body.get('base_revision'), str):
+                    raise ValueError(err or 'Revisión editorial requerida')
+                target, rel = editorial_path((qs.get('repo') or [''])[0], (qs.get('path') or [''])[0])
+                self._send_json(editorial_marks.write(target, rel, body.get('marks'), body['base_revision']))
+            except RuntimeError:
+                self._send_json({'error': 'Las marcas cambiaron en otra pestaña; conservá tu borrador y recargá.', 'code': 'editorial_conflict'}, 409)
+            except (ValueError, OSError, TypeError) as exc:
+                self._send_json({'error': str(exc)}, 400)
+            return
         if path == '/api/file':
             # 8 MB of source can expand sixfold when JSON-escaped.
             body,err=self._read_json_body(50_000_000)

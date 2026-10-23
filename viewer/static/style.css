@@ -22,7 +22,7 @@
   --mono: "Roboto Mono", "SF Mono", Menlo, Consolas, monospace;
   --sidebar-w: 240px;
   --sidebar-collapsed-w: 64px;
-  --topbar-h: 3.45rem;
+  --topbar-h: 3.8rem;
   --read-max: 92ch;
   --radius: 4px;
   --glass-blur: 10px;
@@ -5386,29 +5386,58 @@ body[data-theme="dark"] .study-score.is-high {
   box-shadow: inset 0 0 0 2px currentColor;
 }
 
-.reading-progress-chips { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.reading-progress-chips { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
 .reading-progress-chips[hidden] { display: none; }
-.reading-progress-chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 8px; border: 1px solid currentColor; border-radius: 999px;
-  font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap;
+.reading-progress-indicator {
+  --reading-indicator-size: 34px;
+  position: relative; display: inline-grid; place-items: center;
+  width: var(--reading-indicator-size); height: var(--reading-indicator-size); flex: 0 0 var(--reading-indicator-size);
+  font: 700 9px/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.reading-progress-chip .iconoir-icon { width: 14px; height: 14px; flex: none; }
-.crumb-document { display: flex; align-items: center; gap: .55rem; }
+.reading-time-indicator { width: 39px; flex-basis: 39px; }
+.reading-stopwatch {
+  position: relative; box-sizing: border-box; display: grid; place-items: center;
+  width: 34px; height: 34px; border: 2px solid currentColor; border-radius: 50%;
+  background: var(--bg-main); color: var(--ink);
+}
+.reading-stopwatch::before {
+  content: ""; position: absolute; left: 50%; top: -7px; width: 10px; height: 5px;
+  border: 2px solid currentColor; border-bottom: 0; border-radius: 3px 3px 0 0; transform: translateX(-50%);
+}
+.reading-stopwatch::after {
+  content: ""; position: absolute; right: -5px; top: 4px; width: 6px; height: 2px;
+  border-radius: 2px; background: currentColor; transform: rotate(45deg);
+}
+.reading-completion-disc {
+  position: relative; box-sizing: border-box; display: grid; place-items: center;
+  width: 34px; height: 34px; overflow: hidden; border: 2px solid color-mix(in srgb, #239653 78%, var(--ink)); border-radius: 50%;
+  background: conic-gradient(#2eae62 0 var(--reading-progress, 0%), var(--line-soft) var(--reading-progress, 0%) 100%);
+  color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg-main) 68%, transparent);
+}
+.reading-stopwatch > span, .reading-completion-disc > span {
+  position: relative; z-index: 1; padding: 2px; border-radius: 4px;
+  background: color-mix(in srgb, var(--bg-main) 82%, transparent); text-shadow: 0 1px 0 var(--bg-main);
+}
+.crumb { height: 100%; align-items: center; align-content: normal; flex-wrap: nowrap; row-gap: 0; }
+.crumb > strong { align-self: center; }
+.crumb-document { position: absolute; left: 0; right: 0; top: calc(50% + 12px); display: flex; align-items: center; gap: .55rem; }
 .crumb-document-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.crumb-document .reading-progress-chips { margin-left: 0; gap: 3px; }
-.crumb-document .reading-progress-chip { font-size: 10px; padding: 3px 6px; gap: 3px; }
-.crumb-document .reading-progress-chip .iconoir-icon { width: 12px; height: 12px; }
+.crumb > .reading-progress-chips { align-self: center; margin-left: 2px; gap: 5px; }
 .reading-progress-zen { display: none; }
 body.zen-mode .reading-progress-zen:not([hidden]) {
   display: flex; position: fixed; top: 12px; right: 16px; z-index: 70;
-  color: #4b403a; background: #fff1e5; border-radius: 24px;
+  color: #2f2925; background: #fff1e5; border: 1px solid #c5b5a8; border-radius: 24px; padding: 7px 9px;
+  box-shadow: 0 2px 10px rgb(47 41 37 / .12);
 }
-body.zen-mode .reading-progress-zen .reading-progress-chip { font-size: 12px; padding: 5px 8px; }
+body.zen-mode .reading-progress-zen .reading-stopwatch { background: #fff1e5; color: #2f2925; }
+body.zen-mode .reading-progress-zen .reading-completion-disc {
+  border-color: #176d3a; background: conic-gradient(#23894d 0 var(--reading-progress, 0%), #ded1c6 var(--reading-progress, 0%) 100%); color: #2f2925;
+}
+body.zen-mode .reading-progress-zen :is(.reading-stopwatch, .reading-completion-disc) > span { background: #fff1e5; color: #2f2925; text-shadow: none; }
 @media (max-width: 600px) {
-  .topbar > .reading-progress-chips { gap: 3px; }
-  .topbar > .reading-progress-chips .reading-progress-chip { font-size: 10px; padding: 3px 5px; gap: 3px; }
-  .topbar > .reading-progress-chips .reading-progress-chip .iconoir-icon { width: 12px; height: 12px; }
+  .topbar > .reading-progress-chips { gap: 4px; }
+  .topbar .crumb { flex: 0 0 100%; width: 100%; height: 43px; flex-wrap: nowrap; }
+  .crumb > .crumb-document { flex: none; }
   body.zen-mode .reading-progress-zen { top: 8px; right: 8px; }
 }
 @media print { .reading-progress-chips { display: none !important; } }
