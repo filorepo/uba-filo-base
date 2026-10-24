@@ -9,6 +9,17 @@
     return clone.outerHTML;
   };
 
+  function prepareImages(fragment, session) {
+    if (typeof session.resolveImageSrc !== 'function') return;
+    for (const image of fragment.querySelectorAll('img[src]')) {
+      const original = image.getAttribute('src') || '';
+      const resolved = session.resolveImageSrc(original);
+      if (!resolved || resolved === original) continue;
+      image.dataset.mdEditSrcOriginal = original;
+      image.setAttribute('src', resolved);
+    }
+  }
+
   function render(session) {
     const source = session.textarea.value;
     const tokens = window.marked.lexer(source);
@@ -48,6 +59,7 @@
       const batch = [token];
       batch.links = tokens.links;
       template.innerHTML = window.ViewerMarkdown.clean(window.marked.parser(batch));
+      prepareImages(template.content, session);
       const nodes = Array.from(template.content.childNodes);
       if (!nodes.length) {
         keepInvisible(raw);
@@ -74,6 +86,12 @@
     const copy = node.cloneNode(true);
     if(copy.nodeType===1){for(const mark of copy.querySelectorAll('.markdown-inline-remove'))mark.remove();for(const mark of copy.querySelectorAll('.markdown-inline-add'))mark.replaceWith(...mark.childNodes);}
     if (copy.nodeType !== Node.ELEMENT_NODE) return `<!--${copy.nodeValue}-->`;
+    for (const image of [copy, ...copy.querySelectorAll('img[data-md-edit-src-original]')]) {
+      if (image.matches?.('img[data-md-edit-src-original]')) {
+        image.setAttribute('src', image.dataset.mdEditSrcOriginal);
+        image.removeAttribute('data-md-edit-src-original');
+      }
+    }
     for (const element of [copy, ...copy.querySelectorAll('[data-md-edit-token]')]) element.removeAttribute('data-md-edit-token');
     return copy.outerHTML;
   }
@@ -89,7 +107,7 @@
       if (tag === 'del' || tag === 's') return `~~${body}~~`;
       if (tag === 'code') return `\`${child.textContent}\``;
       if (tag === 'a') return `[${body}](${child.getAttribute('href') || ''})`;
-      if (tag === 'img') return `![${child.getAttribute('alt') || ''}](${child.getAttribute('src') || ''})`;
+      if (tag === 'img') return `![${child.getAttribute('alt') || ''}](${child.dataset.mdEditSrcOriginal || child.getAttribute('src') || ''})`;
       if (tag === 'sup' || tag === 'sub') return `<${tag}>${body}</${tag}>`;
       if (tag === 'br') return child === parent.lastChild ? '' : '  \n';
       if (tag === 'div' || tag === 'p') return `${child.previousSibling ? '  \n' : ''}${body}`;

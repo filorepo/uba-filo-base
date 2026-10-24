@@ -1372,6 +1372,12 @@
       requestedContent: null,
       mode: "raw",
     };
+    const imageBaseDir = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+    session.resolveImageSrc = src => {
+      if (!src || /^(?:https?:|data:|blob:|\/\/)/i.test(src)) return src;
+      const resolved = resolveRelative(imageBaseDir, src);
+      return resolved ? rawUrl(repo, resolved) : src;
+    };
     session.textarea.value = source.content;
     session.rawEditor.addEventListener("input", () => {
       session.textarea.value = window.ViewerMarkdownRaw.read(session.rawEditor);

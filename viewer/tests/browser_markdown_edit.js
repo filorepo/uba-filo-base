@@ -1,10 +1,11 @@
 // Hermetic editor regression: all source-file writes are intercepted.
 async page => {
   const checks=[];
-  let content='# Ensayo\n\n## Resumen\n\nTexto **original**.\n\nOtro párrafo.\n';
+  let content='# Ensayo\n\n## Resumen\n\nTexto **original**.\n\n![Diagrama](../assets/diagrama.png)\n\nOtro párrafo.\n';
   let revision='r1',writes=0,attempts=0,conflict=false,holdSave=false,releaseSave,ready=false,htmlError=false;
   const check=(value,label)=>{if(!value)throw Error(label);checks.push(label);};
   const target='bibliografia/practica/guia_de_ejercicios.md';
+  const imageRoute=handler=>handler.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="red"/></svg>'});
   const route=async handler=>{
     const request=handler.request(),url=new URL(request.url());
     if(url.pathname==='/api/file'&&(url.searchParams.get('path')===target||request.method()==='PUT')){
@@ -27,6 +28,7 @@ async page => {
   const acceptUnload=dialog=>dialog.type()==='beforeunload'?dialog.accept():dialog.dismiss();
   page.on('dialog',acceptUnload);
   await page.route('**/api/**',route);
+  await page.route('**/raw/12005/bibliografia/assets/diagrama.png',imageRoute);
   const waitFor=async predicate=>{
     for(let n=0;n<80;n++){if(predicate())return;await page.waitForTimeout(25);}
     throw Error('Timed out waiting for a mocked write');
@@ -45,6 +47,9 @@ async page => {
     const preview=page.locator('.markdown-editor-preview');await preview.waitFor();
     const paragraph=preview.locator('p').first(), raw=page.locator('.markdown-editor-raw');
     check(await preview.locator('h1').textContent()==='Ensayo','E opens rendered editing');
+    const image=preview.locator('img[alt="Diagrama"]');await image.waitFor();
+    check(await image.getAttribute('src')==='/raw/12005/bibliografia/assets/diagrama.png'&&await image.evaluate(el=>el.complete&&el.naturalWidth>0),'Rendered editing resolves and displays relative images');
+    check((await page.locator('.markdown-editor-source').inputValue()).includes('![Diagrama](../assets/diagrama.png)'),'Displaying an image keeps its original Markdown path');
     check(await page.locator('.markdown-editor-head').count()===0,'Editing adds no header');
     await preview.locator('h1').click();await page.keyboard.press('ArrowDown');
     check(await preview.locator('h2').evaluate(el=>el.contains(getSelection().anchorNode)),'ArrowDown crosses single-line headings');
@@ -110,5 +115,5 @@ async page => {
     check((await raw.evaluate(el=>ViewerMarkdownRaw.read(el))).includes('Cambio en conflicto'),'Navigation back recovers the unsaved draft');
     return {checks,writes,attempts};
   }catch(error){return {failure:error.message,checks,writes,attempts};}
-  finally{releaseSave?.();await page.unroute('**/api/**',route);page.off('dialog',acceptUnload);}
+  finally{releaseSave?.();await page.unroute('**/api/**',route);await page.unroute('**/raw/12005/bibliografia/assets/diagrama.png',imageRoute);page.off('dialog',acceptUnload);}
 }
