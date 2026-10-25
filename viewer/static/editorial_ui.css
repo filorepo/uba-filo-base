@@ -1,4 +1,5 @@
 .editorial-bar { position:absolute; top:var(--topbar-h); left:var(--sidebar-w); right:0; z-index:29; min-height:2.7rem; display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; padding:.22rem .8rem; background:var(--bg); border-bottom:1px solid var(--line); box-shadow:0 4px 12px rgba(0,0,0,.08); animation:editorial-in .18s ease-out; box-sizing:border-box; }
+body.sidebar-collapsed .editorial-bar { left:var(--sidebar-collapsed-w); }
 .editorial-bar[hidden], .editorial-menu[hidden] { display:none; }
 @keyframes editorial-in { from { opacity:0; transform:translateY(-6px) } to { opacity:1; transform:translateY(0) } }
 body.markdown-editing .viewport { padding-top:calc(var(--topbar-h) + var(--editorial-bar-height, 3.15rem)); }

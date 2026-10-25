@@ -43,9 +43,14 @@ async page => {
     check(await button.locator('.iconoir-edit-pencil').count()===1,'Pencil identifies the editor');
     await page.keyboard.press('Alt+h');
     check((await page.locator('#help-overlay').textContent()).includes('Entrar / salir de la edición'),'Help documents the edit toggle');
-    await page.keyboard.press('Alt+h');await page.keyboard.press('Alt+e');
+    await page.keyboard.press('Alt+h');
+    if(await page.evaluate(()=>document.body.classList.contains('sidebar-collapsed')))await page.keyboard.press('Alt+v');
+    await page.keyboard.press('Alt+v');await page.keyboard.press('Alt+e');
     const preview=page.locator('.markdown-editor-preview');await preview.waitFor();
     const paragraph=preview.locator('p').first(), raw=page.locator('.markdown-editor-raw');
+    await page.waitForTimeout(250);
+    const editorialBounds=await page.locator('#editorial-bar').evaluate(el=>{const bar=el.getBoundingClientRect(),top=document.querySelector('.topbar').getBoundingClientRect();return {barLeft:bar.left,barRight:bar.right,topLeft:top.left,viewport:innerWidth,collapsed:document.body.classList.contains('sidebar-collapsed')};});
+    check(editorialBounds.collapsed&&Math.abs(editorialBounds.barLeft-editorialBounds.topLeft)<1&&Math.abs(editorialBounds.barRight-editorialBounds.viewport)<1,'Collapsed sidebar lets the editorial bar use all available width');
     check(await preview.locator('h1').textContent()==='Ensayo','E opens rendered editing');
     const image=preview.locator('img[alt="Diagrama"]');await image.waitFor();
     check(await image.getAttribute('src')==='/raw/12005/bibliografia/assets/diagrama.png'&&await image.evaluate(el=>el.complete&&el.naturalWidth>0),'Rendered editing resolves and displays relative images');
