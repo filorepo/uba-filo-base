@@ -176,7 +176,7 @@ body[data-theme="dark"] .shortcuts button.active, body[data-theme="dark"] .ann-b
 .ann-comment-error pre { white-space: pre-wrap; max-height: 10rem; overflow: auto; }
 .ann-comment-error button { display: block; margin-top: .5rem; }
 .rich-image { margin: 1em 0; }
-.rich-image-frame { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+.rich-image-frame { position: relative; width: 100%; margin-inline: auto; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
 .rich-image-frame img { width: 100%; height: auto; margin: 0; object-fit: contain; }
 .rich-image-failure { position: absolute; inset: 0; display: grid; place-content: center; padding: 1rem; background: var(--bg-main); color: var(--ink-muted); }
 .rich-image-failure[hidden], .rich-image-frame img[hidden] { display: none; }

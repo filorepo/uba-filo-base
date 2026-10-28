@@ -6,6 +6,7 @@ async (page) => {
   const source='Pasaje original de la fuente.';
   const parent={id:'parent',type:'comment',quote:source,prefix:'',suffix:'',group_id:'group',title:'Lectura',tags:[],order:0,pinned:false,comment:'> Cita inicial.\n\nPrimer párrafo explicativo.\n\nSegundo párrafo explicativo.'};
   let annotations=[parent],revision='fixture';
+  await page.addInitScript(()=>localStorage.removeItem('uba-text-chat-width'));
   const route=async route=>{
     const request=route.request(),url=new URL(request.url());
     if(url.pathname==='/api/file'&&url.searchParams.get('path')==='discuss-comment.md')return route.fulfill({json:{content:'# Prueba\n\n'+source}});
@@ -13,7 +14,7 @@ async (page) => {
       if(request.method()==='PUT'){const body=request.postDataJSON();annotations=body.annotations;revision='saved';}
       return route.fulfill({json:{version:2,revision,annotations}});
     }
-    if(url.pathname==='/api/conversations')return route.fulfill({json:{version:1,chats:[],recordings:[]}});
+    if(url.pathname==='/api/conversations')return route.fulfill({json:{version:1,chats:[{id:'chat-1',title:'Chat de prueba',messages:[{role:'user',text:'¿Qué sostiene?'},{role:'assistant',text:'La respuesta se puede seleccionar.'}]}],recordings:[]}});
     if(['POST','PUT','DELETE'].includes(request.method()))return route.abort();
     return route.continue();
   };
@@ -21,6 +22,17 @@ async (page) => {
   try{
     await page.goto(origin+'/?fixture='+Date.now()+'#/12001/discuss-comment.md');
     await page.waitForFunction(()=>!document.getElementById('comments-view-toggle').disabled);
+    await page.locator('#text-chat-toggle').click();
+    const answer=page.locator('.text-chat-answer .text-chat-message');
+    await answer.waitFor({state:'visible'});
+    check(await answer.evaluate(node=>getComputedStyle(node).cursor==='text'&&getComputedStyle(node).userSelect==='text'),'Chat responses expose native text selection on hover');
+    check(await answer.evaluate(node=>{const range=document.createRange();range.selectNodeContents(node);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);const text=selection.toString();selection.removeAllRanges();return text==='La respuesta se puede seleccionar.';}),'Chat response text remains selectable');
+    const handle=page.locator('#text-chat-resize'),before=await page.locator('#text-chat').evaluate(node=>node.getBoundingClientRect().width),box=await handle.boundingBox();
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+180,box.y+box.height/2);await page.mouse.up();
+    const resized=await page.locator('#text-chat').evaluate(node=>node.getBoundingClientRect().width);
+    check(resized>before+150&&await page.evaluate(()=>Number(localStorage.getItem('uba-text-chat-width'))>0),'Dragging the right edge resizes and remembers the chat width');
+    await handle.focus();await page.keyboard.press('ArrowLeft');
+    check(await page.locator('#text-chat').evaluate((node,width)=>node.getBoundingClientRect().width<width,resized),'Resize handle supports keyboard compaction');
     await page.locator('#comments-view-toggle').click();
     const context=await page.evaluate(async()=>{
       const original=window.ViewerTextChat.askSelection;

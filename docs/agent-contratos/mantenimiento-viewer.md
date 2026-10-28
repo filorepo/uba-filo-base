@@ -86,7 +86,7 @@ Las marcas explícitas `FOOTNOTE START/END` se renderizan como dominios de nota;
 
 ## Imágenes del lector
 
-Las imágenes Markdown conservan su proporción original y altura natural, sin un marco 4:3 predeterminado ni una altura máxima que recorte el contenido. El marco no agrega fondo a los PNG transparentes y la imagen no lleva márgenes internos. Las tarjetas de autor conservan su presentación propia.
+Las imágenes Markdown conservan su proporción original y altura natural, sin un marco 4:3 predeterminado ni una altura máxima que recorte el contenido. El marco no agrega fondo a los PNG transparentes y la imagen no lleva márgenes internos. Las tarjetas de autor conservan su presentación propia. Para un ancho relativo explícito, usar el atributo HTML `width="50%"` (porcentajes de 1 a 100): el renderer aplica ese ancho al marco y CSS lo centra con márgenes automáticos. Los estilos inline del Markdown se eliminan durante la sanitización.
 
 ## Menú contextual durante la edición
 

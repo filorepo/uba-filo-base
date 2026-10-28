@@ -4,17 +4,52 @@
   const toggle=document.getElementById('text-chat-toggle');
   const viewport=document.getElementById('viewport');
   let context=null,history={chats:[],recordings:[]},activeId=null,requestEpoch=0,player=null,pending=null,soundContext=null,draftNewChat=false,draftPosition=null;
+  const widthPreferenceKey='uba-text-chat-width';
   const freshRecordingIds=new Set();
   const panel=document.createElement('section');
   panel.id='text-chat';panel.className='text-chat';panel.dataset.readerUi='text-chat';
   panel.setAttribute('aria-label','Chat sobre este texto');
-  panel.innerHTML=`<header><strong>Chat</strong><button type="button" id="text-chat-history" title="Chats guardados" aria-label="Chats guardados" aria-pressed="false">Chats</button><button type="button" id="text-chat-new" title="Nuevo chat" aria-label="Nuevo chat">${window.ViewerIcons.icon('chat-bubble')}</button><button type="button" id="text-chat-expand" title="Ampliar chat" aria-label="Ampliar chat" aria-pressed="false">${window.ViewerIcons.icon('expand')}</button><button type="button" id="text-chat-close" title="Cerrar chat" aria-label="Cerrar chat">${window.ViewerIcons.icon('xmark')}</button></header>
+  panel.innerHTML=`<div id="text-chat-resize" role="separator" aria-label="Cambiar ancho del chat" aria-orientation="vertical" tabindex="0"></div><header><strong>Chat</strong><button type="button" id="text-chat-history" title="Chats guardados" aria-label="Chats guardados" aria-pressed="false">Chats</button><button type="button" id="text-chat-new" title="Nuevo chat" aria-label="Nuevo chat">${window.ViewerIcons.icon('chat-bubble')}</button><button type="button" id="text-chat-expand" title="Ampliar chat" aria-label="Ampliar chat" aria-pressed="false">${window.ViewerIcons.icon('expand')}</button><button type="button" id="text-chat-close" title="Cerrar chat" aria-label="Cerrar chat">${window.ViewerIcons.icon('xmark')}</button></header>
     <div id="text-chat-threads" aria-label="Conversaciones guardadas" hidden></div>
     <div id="text-chat-messages" role="log" aria-live="polite"></div>
     <p id="text-chat-error" role="alert" hidden></p>
     <form id="text-chat-form"><textarea id="text-chat-input" rows="2" maxlength="8000" placeholder="Preguntá sobre el texto…" aria-label="Tu mensaje"></textarea></form>`;
   document.body.append(panel);
   const byId=id=>document.getElementById(id);
+  const resizeHandle=byId('text-chat-resize');
+  function widthLimits(){return {min:Math.min(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w'))||240,window.innerWidth),max:window.innerWidth};}
+  function setWidth(width,{persist=true}={}){
+    const limits=widthLimits(),value=Math.round(Math.max(limits.min,Math.min(limits.max,width)));
+    panel.style.width=value+'px';panel.classList.remove('is-expanded');
+    const expandButton=byId('text-chat-expand');
+    if(expandButton){expandButton.innerHTML=window.ViewerIcons.icon('expand');expandButton.title='Ampliar chat';expandButton.setAttribute('aria-label','Ampliar chat');expandButton.setAttribute('aria-pressed','false');}
+    resizeHandle.setAttribute('aria-valuemin',String(Math.round(limits.min)));resizeHandle.setAttribute('aria-valuemax',String(Math.round(limits.max)));resizeHandle.setAttribute('aria-valuenow',String(value));
+    if(persist)try{localStorage.setItem(widthPreferenceKey,String(value));}catch{/* Keep the width for this visit. */}
+  }
+  try{const saved=Number(localStorage.getItem(widthPreferenceKey));setWidth(Number.isFinite(saved)&&saved>0?saved:panel.getBoundingClientRect().width,{persist:false});}catch{/* Use the default width. */}
+  let widthDrag=null;
+  resizeHandle.addEventListener('pointerdown',event=>{
+    if(event.button!==0||window.innerWidth<=600)return;
+    widthDrag={id:event.pointerId,startX:event.clientX,startWidth:panel.getBoundingClientRect().width};
+    resizeHandle.setPointerCapture(event.pointerId);panel.classList.add('is-resizing');event.preventDefault();
+  });
+  resizeHandle.addEventListener('pointermove',event=>{
+    if(!widthDrag||event.pointerId!==widthDrag.id)return;
+    setWidth(widthDrag.startWidth+event.clientX-widthDrag.startX,{persist:false});event.preventDefault();
+  });
+  function finishWidthDrag(event){
+    if(!widthDrag||event.pointerId!==widthDrag.id)return;
+    widthDrag=null;panel.classList.remove('is-resizing');
+    if(resizeHandle.hasPointerCapture(event.pointerId))resizeHandle.releasePointerCapture(event.pointerId);
+    setWidth(panel.getBoundingClientRect().width);
+  }
+  resizeHandle.addEventListener('pointerup',finishWidthDrag);
+  resizeHandle.addEventListener('pointercancel',finishWidthDrag);
+  resizeHandle.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)||window.innerWidth<=600)return;
+    event.preventDefault();const limits=widthLimits(),current=panel.getBoundingClientRect().width;
+    setWidth(event.key==='Home'?limits.min:event.key==='End'?limits.max:current+(event.key==='ArrowRight'?24:-24));
+  });
   const markerLayer=document.createElement('div');markerLayer.className='conversation-markers';markerLayer.dataset.readerUi='conversation-markers';document.body.append(markerLayer);
   const readerResize=new ResizeObserver(()=>positionMarkers());
   const markerMenu=document.createElement('div');markerMenu.className='conversation-marker-menu';markerMenu.dataset.readerUi='conversation-marker-menu';markerMenu.setAttribute('role','menu');markerMenu.hidden=true;
@@ -352,6 +387,7 @@
   toggle.addEventListener('click',()=>open(!panel.classList.contains('is-open')));
   byId('text-chat-close').addEventListener('click',()=>open(false));
   function setExpanded(expanded){
+    panel.style.removeProperty('width');
     panel.classList.toggle('is-expanded',expanded);
     const button=byId('text-chat-expand');button.innerHTML=window.ViewerIcons.icon(expanded?'compress':'expand','',expanded?'text-chat-horizontal-compress':'');
     button.title=expanded?'Reducir chat':'Ampliar chat';button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(expanded));
@@ -418,7 +454,7 @@
     void load();
   });
   document.addEventListener('viewer:reading-view-changed',renderMarkers);
-  viewport.addEventListener('scroll',()=>{closeMarkerMenu();positionMarkers();},{passive:true});window.addEventListener('resize',positionMarkers);
+  viewport.addEventListener('scroll',()=>{closeMarkerMenu();positionMarkers();},{passive:true});window.addEventListener('resize',()=>{positionMarkers();if(panel.style.width)setWidth(panel.getBoundingClientRect().width,{persist:false});});
   viewport.addEventListener('transitionend',event=>{if(event.propertyName==='padding-left')positionMarkers();});
   new MutationObserver(positionMarkers).observe(document.body,{attributes:true,attributeFilter:['class']});
   new ResizeObserver(positionMarkers).observe(viewport);
