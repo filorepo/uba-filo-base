@@ -2,12 +2,12 @@
 (() => {
   'use strict';
   const WORDS_PER_MINUTE = 200;
-  let reader = null, words = 0, frame = 0, observer, countTimer = 0;
+  let reader = null, words = 0, frame = 0, observer, countTimer = 0, pages = [], totalPages = 0;
   const viewport = document.getElementById('viewport');
   const chips = document.createElement('div');
   chips.className = 'reading-progress-chips';
   chips.hidden = true;
-  chips.innerHTML = `<span class="reading-progress-indicator reading-time-indicator" data-reading-time aria-label="Tiempo de lectura restante"><span class="reading-stopwatch" aria-hidden="true"><span data-reading-minutes></span></span></span><span class="reading-progress-indicator" data-reading-completion aria-label="Progreso de lectura"><span class="reading-completion-disc" aria-hidden="true"><span data-reading-percent></span></span></span>`;
+  chips.innerHTML = `<span class="reading-progress-indicator reading-time-indicator" data-reading-time aria-label="Tiempo de lectura restante"><span class="reading-stopwatch" aria-hidden="true"><span data-reading-minutes></span></span></span><span class="reading-progress-indicator" data-reading-completion aria-label="Progreso de lectura"><span class="reading-completion-disc" aria-hidden="true"><span data-reading-percent></span></span></span><span class="reading-progress-indicator" data-reading-pages aria-label="Página actual y total"><span class="reading-page-disc"><span data-reading-page-label>pag. <span data-reading-page-current></span> / <span data-reading-page-total></span></span></span></span>`;
   const zen = chips.cloneNode(true);
   zen.classList.add('reading-progress-zen');
   document.querySelector('.main').append(zen);
@@ -22,6 +22,12 @@
 
   function countWords() {
     if (!reader) return;
+    pages = [...reader.querySelectorAll('.ocr-page')].map(el => {
+      const label = el.querySelector('strong') || el;
+      const match = label.textContent.trim().match(/^(?:pag\.?\s*|pág\.?\s*)?(\d+)$/i);
+      return {el, number:match ? Number(match[1]) : NaN};
+    }).filter(p=>Number.isFinite(p.number));
+    totalPages = pages.reduce((max,p)=>Math.max(max,p.number),0);
     const walker = document.createTreeWalker(reader, NodeFilter.SHOW_TEXT);
     let text = '';
     while (walker.nextNode()) {
@@ -42,11 +48,22 @@
     const hours = Math.floor(minutes / 60);
     const remainingMinutes = minutes % 60;
     const duration = hours ? `${hours} h${remainingMinutes ? ` ${remainingMinutes} min` : ''}` : `${minutes} min`;
-    const compactDuration = hours ? `${hours}h${remainingMinutes ? ` ${String(remainingMinutes).padStart(2, '0')}m` : ''}` : `${minutes}m`;
+    const compactDuration = hours ? `${hours}:${String(remainingMinutes).padStart(2, '0')}` : `${minutes}m`;
+    const top = viewport.getBoundingClientRect().top + 32;
+    let current = pages[0]?.number;
+    let low=0, high=pages.length-1;
+    while(low<=high){const mid=(low+high)>>1;if(pages[mid].el.getBoundingClientRect().top<=top){current=pages[mid].number;low=mid+1;}else high=mid-1;}
+    if (pages.length && fraction === 1) current = pages.at(-1).number;
+    const total = totalPages;
     for (const el of [chips, zen]) {
+      el.querySelector('[data-reading-pages]').hidden = !total;
+      el.querySelector('[data-reading-page-current]').textContent = total ? current : '—';
+      el.querySelector('[data-reading-page-total]').textContent = total || '—';
+      el.querySelector('[data-reading-pages]').setAttribute('aria-label', total ? `Página ${current} de ${total}` : 'Documento sin numeración de páginas');
       el.hidden = false;
       el.querySelector('[data-reading-minutes]').textContent = compactDuration;
       el.querySelector('[data-reading-percent]').textContent = `${percent}%`;
+      el.querySelector('.reading-completion-disc').classList.toggle('is-complete', percent === 100);
       el.querySelector('[data-reading-completion]').style.setProperty('--reading-progress', `${percent}%`);
       el.querySelector('[data-reading-time]').setAttribute('aria-label', `Tiempo de lectura restante: aproximadamente ${duration}`);
       el.querySelector('[data-reading-completion]').setAttribute('aria-label', `Progreso de lectura: ${percent}%`);

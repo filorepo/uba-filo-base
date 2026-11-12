@@ -23,8 +23,10 @@ body.sidebar-collapsed .sidebar-body { overflow-x: hidden; overflow-y: auto; }
 .shortcuts button:focus-visible { outline: 2px solid var(--active); outline-offset: -2px; }
 .shortcuts button { margin-top: 0; }
 .shortcuts button { animation: none; transition: none; transform: none; will-change: auto; }
-body.sidebar-collapsed .shortcuts button { transition: transform .28s cubic-bezier(.22, .8, .24, 1); transform-origin: center; will-change: transform; }
-body.sidebar-collapsed .shortcuts button:hover { position: relative; z-index: 2; transform: scale(1.5); }
+body.sidebar-collapsed .shortcuts button { transition: background-color .15s,color .15s; transform: none; will-change: auto; }
+body.sidebar-collapsed .shortcuts button:hover { transform: none; }
+body.sidebar-collapsed .shortcut-icon { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: 0 0 22px; }
+body.sidebar-collapsed .shortcuts .shortcut-icon > .iconoir-icon { font-size: 22px; width: 22px; height: 22px; }
 .shortcuts > button[data-shortcut-id] { cursor: grab; }
 .shortcuts > button[data-shortcut-id]:active { cursor: grabbing; }
 .shortcuts > button.is-dragging { opacity: .4; }
@@ -247,8 +249,8 @@ body.ann-popups-off .syn-author { background-image: none; cursor: inherit; }
 #task-capture-form{display:grid;gap:1rem;}
 .history-pagination{justify-content:center;}
 @media(max-width:600px){.organization-page,.resources-page,.examenes-page{padding:.8rem;}.organization-filters{align-items:stretch;}.organization-filters label{flex:1 1 100%;}.organization-tabs a{white-space:normal;}.resource-toolbar span{flex-basis:100%;}}
-.resources-page button:not(.repo-trigger):not(.repo-option),.continue-card button,.history-pagination button,#task-capture-form button{font:inherit;min-height:44px;padding:.5rem .8rem;border-radius:.5rem;cursor:pointer;}
-.resources-page button:not(.repo-trigger):not(.repo-option):not(.ann-btn-primary),.history-pagination button,#task-capture-reload{color:var(--ink);background:var(--bg-main);border:1px solid var(--line);}
+.resources-page button:not(.repo-trigger):not(.repo-option):not(.resource-delete):not(.resource-add-button),.continue-card button,.history-pagination button,#task-capture-form button{font:inherit;min-height:44px;padding:.5rem .8rem;border-radius:.5rem;cursor:pointer;}
+.resources-page button:not(.repo-trigger):not(.repo-option):not(.ann-btn-primary):not(.resource-delete):not(.resource-add-button),.history-pagination button,#task-capture-reload{color:var(--ink);background:var(--bg-main);border:1px solid var(--line);}
 .resources-page button:disabled,.history-pagination button:disabled{opacity:.55;cursor:default;}
 #home-partial{margin-bottom:1rem;}
 /* Library, sessions and prompt editor: separate from the source reader. */
@@ -377,3 +379,48 @@ body[data-theme="dark"] #audio-regenerate {color:#ff7777}
 }
 
 .topbar #publish-md:disabled { background:#e5e7e9; color:#858b90; box-shadow:none; opacity:.65; cursor:default; }
+
+body:not(.zen-mode) .zen-index-dialog { position:fixed; z-index:3100; max-width:calc(100vw - 24px); }
+
+/* Section and document labels share the compact header frame. */
+.topbar .crumb:has(> :is(.crumb-document,.crumb-section)){display:flex;flex-wrap:nowrap;gap:8px;min-width:0}
+.topbar .crumb > :is(.crumb-document,.crumb-section){position:static;display:flex;flex:0 1 auto;min-width:0;max-width:100%;height:34px;box-sizing:border-box;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg-main);color:var(--ink);font:500 .85rem/1.3 var(--sans);align-items:center}
+.topbar .crumb > .reading-progress-chips{flex:0 0 auto;margin:0}
+@media(max-width:600px){.topbar .crumb:has(> :is(.crumb-document,.crumb-section)){height:auto;min-height:43px;flex-wrap:wrap}.topbar .crumb > :is(.crumb-document,.crumb-section){flex:1 1 130px}}
+
+.topbar :is(.crumb-document-label,.crumb-section-label) { text-transform:uppercase; font-weight:700; }
+
+:root{--header-title-accent:#24965c;--header-title-ink:#23613e}
+body[data-theme="dark"]{--header-title-accent:#62c38f;--header-title-ink:#b9e8cd}
+.topbar .crumb > :is(.crumb-document,.crumb-section){background:color-mix(in srgb,var(--header-title-accent) 9%,var(--bg-main));border-color:color-mix(in srgb,var(--header-title-accent) 24%,var(--line));color:var(--header-title-ink)}
+.crumb-section-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Bold SVG strokes: filters on a masked element are clipped by its mask. */
+.topbar .iconoir-icon,
+.doc-actions .iconoir-icon { filter:none; }
+
+
+:is(.topbar,.doc-actions) .iconoir-arrow-up { --iconoir-src:url("/iconoir/bold/arrow-up.svg"); }
+:is(.topbar,.doc-actions) .iconoir-check { --iconoir-src:url("/iconoir/bold/check.svg"); }
+:is(.topbar,.doc-actions) .iconoir-sound-high { --iconoir-src:url("/iconoir/bold/sound-high.svg"); }
+:is(.topbar,.doc-actions) .iconoir-chat-lines { --iconoir-src:url("/iconoir/bold/chat-lines.svg"); }
+:is(.topbar,.doc-actions) .iconoir-search { --iconoir-src:url("/iconoir/bold/search.svg"); }
+:is(.topbar,.doc-actions) .iconoir-brain { --iconoir-src:url("/iconoir/bold/brain.svg"); }
+:is(.topbar,.doc-actions) .iconoir-light-bulb { --iconoir-src:url("/iconoir/bold/light-bulb.svg"); }
+:is(.topbar,.doc-actions) .iconoir-frame { --iconoir-src:url("/iconoir/bold/frame.svg"); }
+:is(.topbar,.doc-actions) .iconoir-list { --iconoir-src:url("/iconoir/bold/list.svg"); }
+:is(.topbar,.doc-actions) .iconoir-page-star { --iconoir-src:url("/iconoir/bold/page-star.svg"); }
+:is(.topbar,.doc-actions) .iconoir-bookmark { --iconoir-src:url("/iconoir/bold/bookmark.svg"); }
+:is(.topbar,.doc-actions) .iconoir-settings { --iconoir-src:url("/iconoir/bold/settings.svg"); }
+:is(.topbar,.doc-actions) .iconoir-copy { --iconoir-src:url("/iconoir/bold/copy.svg"); }
+:is(.topbar,.doc-actions) .iconoir-xmark { --iconoir-src:url("/iconoir/bold/xmark.svg"); }
+:is(.topbar,.doc-actions) .iconoir-edit-pencil { --iconoir-src:url("/iconoir/bold/edit-pencil.svg"); }
+:is(.topbar,.doc-actions) .iconoir-page-edit { --iconoir-src:url("/iconoir/bold/page-edit.svg"); }
+:is(.topbar,.doc-actions) .iconoir-chat-pair::before,
+:is(.topbar,.doc-actions) .iconoir-chat-pair::after {
+  -webkit-mask-image:url("/iconoir/bold/chat-bubble-empty.svg");
+  mask-image:url("/iconoir/bold/chat-bubble-empty.svg");
+}
+
+/* Upcoming exams in the subject selector use the same real bold SVG stroke. */
+.repo-option .exam-warn .iconoir-warning-triangle{--iconoir-src:url("/iconoir/bold/warning-triangle.svg")}

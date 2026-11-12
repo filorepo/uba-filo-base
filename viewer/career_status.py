@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -64,4 +65,21 @@ def catalog(repositories: dict[str, dict[str, Any]]) -> dict[str, Any]:
                 "evaluations": evaluations,
             }
         )
-    return {"subjects": subjects, "graded_count": graded_count}
+    result = {"subjects": subjects, "graded_count": graded_count}
+    base = repositories.get("base", {})
+    plan_path = Path(base.get("root", Path(__file__).resolve().parents[1])) / "carrera" / "plan.json"
+    if plan_path.is_file():
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        by_repo = {subject["repo"]: subject for subject in subjects}
+        for group in plan["groups"]:
+            for item in group["items"]:
+                item.setdefault("status", "pending")
+                if item["status"] not in {"approved", "in_progress", "pending"}:
+                    raise ValueError("Estado curricular inválido")
+                repo = item.get("repo")
+                item["available"] = bool(repo and repositories.get(repo, {}).get("exists"))
+                item["evaluations"] = by_repo.get(repo, {}).get("evaluations", [])
+            group["approved"] = sum(item["status"] == "approved" for item in group["items"])
+            group["in_progress"] = sum(item["status"] == "in_progress" for item in group["items"])
+        result["curriculum"] = plan
+    return result

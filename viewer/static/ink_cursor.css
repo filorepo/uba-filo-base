@@ -1,25 +1,5 @@
+/* Native OS cursors remain responsive even during main-thread work. */
 @media(hover:hover) and (pointer:fine){
-  body.ink-cursor-enabled,body.ink-cursor-enabled *{cursor:none!important}
-  body.ink-cursor-enabled :is(input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="password"],input[type="url"],input[type="tel"],input[type="number"],textarea,[contenteditable="true"],[contenteditable="true"] *){cursor:text!important}
-  body.ink-cursor-enabled select{cursor:default!important}
-  .ink-cursor{position:fixed;inset:0;z-index:10000;pointer-events:none;opacity:0;mix-blend-mode:difference;filter:url(#ink-cursor-goo);transition:opacity .12s ease}
-  .ink-cursor.is-visible{opacity:1}
-  .ink-cursor-filter{position:absolute;width:0;height:0;overflow:hidden}
-  .ink-cursor-dot{position:absolute;top:0;left:0;width:24px;height:24px;border-radius:999px;background:#fff;transform-origin:center;will-change:transform}
-  .ink-cursor.is-text{filter:none}
-  .ink-cursor.is-text .ink-cursor-dot:first-of-type{width:3px;height:21px;border-radius:2px;opacity:1;background:#fff;box-shadow:0 0 1px #111;transition:width .18s ease,height .18s ease,border-radius .18s ease}
-  .ink-cursor.is-text .ink-cursor-dot:nth-of-type(n+2){width:3px;height:21px;border-radius:2px;opacity:.48;transition:opacity .18s ease}
-  .ink-cursor-dot{transition:width .18s ease,height .18s ease,border-radius .18s ease,opacity .12s ease}
-  .ink-cursor-dot:nth-of-type(n+8){width:21px;height:21px}
-  .ink-cursor.is-pressed .ink-cursor-dot{background:#ff5c4d}
-  .ink-cursor-read-icon{position:absolute;left:0;top:0;display:none;width:30px;height:30px;place-items:center;border-radius:50%;background:#fff;color:#111;box-shadow:0 2px 9px #0005;transform:translate3d(var(--cursor-x,0),var(--cursor-y,0),0) translate(-50%,-50%)}
-  .ink-cursor-read-icon .iconoir-icon{width:19px;height:19px}
-  .ink-cursor.is-read-from-here{filter:none;mix-blend-mode:normal}
-  .ink-cursor.is-read-from-here .ink-cursor-dot{display:none}
-  .ink-cursor.is-read-from-here .ink-cursor-read-icon{display:grid}
-  body:is(.read-aloud-word-hover,.read-aloud-word-dragging) .ink-cursor{filter:url(#ink-cursor-goo);mix-blend-mode:difference}
-  body:is(.read-aloud-word-hover,.read-aloud-word-dragging) .ink-cursor .ink-cursor-read-icon{display:none}
-  body:is(.read-aloud-word-hover,.read-aloud-word-dragging) .ink-cursor.is-text .ink-cursor-dot{display:block;width:24px;height:24px;border-radius:999px;opacity:.72;background:#fff;box-shadow:none}
+  body.read-from-here-cursor .reader,body.read-from-here-cursor .reader *{cursor:url("data:image/svg+xml,%3Csvg%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cpath%20d%3D%22M1%2013.8571V10.1429C1%209.03829%201.89543%208.14286%203%208.14286H5.9C6.09569%208.14286%206.28708%208.08544%206.45046%207.97772L12.4495%204.02228C13.1144%203.5839%2014%204.06075%2014%204.85714V19.1429C14%2019.9392%2013.1144%2020.4161%2012.4495%2019.9777L6.45046%2016.0223C6.28708%2015.9146%206.09569%2015.8571%205.9%2015.8571H3C1.89543%2015.8571%201%2014.9617%201%2013.8571Z%22%20stroke%3D%22%23111%22%2F%3E%0A%3Cpath%20d%3D%22M17.5%207.5C17.5%207.5%2019%209%2019%2011.5C19%2014%2017.5%2015.5%2017.5%2015.5%22%20stroke%3D%22%23111%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M20.5%204.5C20.5%204.5%2023%207%2023%2011.5C23%2016%2020.5%2018.5%2020.5%2018.5%22%20stroke%3D%22%23111%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E%0A") 12 12, pointer!important}
+  body:is(.read-aloud-word-hover,.read-aloud-word-dragging),body:is(.read-aloud-word-hover,.read-aloud-word-dragging) *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2228%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2214%22%20r%3D%2210%22%20fill%3D%22white%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") 14 14, grab!important}
 }
-@media(prefers-reduced-motion:reduce){.ink-cursor{display:none!important}}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:reduce){body.ink-cursor-enabled,body.ink-cursor-enabled *{cursor:auto!important}}

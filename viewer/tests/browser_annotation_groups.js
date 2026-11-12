@@ -24,7 +24,7 @@ async (page) => {
     if(url.pathname==='/api/read-aloud')return route.fulfill({json:audioManifest});
     if(url.pathname==='/api/read-aloud-audio')return route.fulfill({body:Buffer.from('cached-fixture'),contentType:'audio/mpeg'});
     if(url.pathname==='/api/read-aloud-alignment')return route.fulfill({json:{words:[{word:'Párrafo',start:0,end:1},{word:'1',start:1,end:2}]}});
-    if(url.pathname==='/api/conversations')return route.fulfill({json:{version:1,chats:[],recordings:[conversationRecording]}});
+    if(url.pathname==='/api/conversations')return route.fulfill({json:{version:1,chats:[],recordings:[conversationRecording,{...conversationRecording,id:"00000000-0000-4000-8000-000000000003",reading_mode:"comments",comment_id:"c",anchor:paragraphs[8]}]}});
     if(url.pathname==='/api/edit-md' && request.method()==='POST') {
       editRequests.push(request.postDataJSON());
       return route.fulfill({json:{ok:true}});
@@ -110,16 +110,18 @@ async (page) => {
     await page.locator('#zen-outline a').first().hover();
     check(await page.locator('.zen-drawer > .ink-cursor.is-visible').count()===1&&await page.locator('#zen-outline a').first().evaluate(el=>getComputedStyle(el).cursor)==='none','Zen index keeps the platform cursor above the modal layer');
     await page.locator('#zen-drawer-close').click();await page.keyboard.press('Alt+z');
-    check(await page.locator('.conversation-marker').evaluate(el=>el._commentsFallback&&Boolean(el._anchor?.matches('.comments-summary'))&&!el.hidden),'Saved conversation without a matching comment remains visible in mode 8');
+    check(await page.locator('.conversation-marker').evaluate(el=>Boolean(el._anchor?.closest('.comments-summary-segment'))&&!el.hidden),'Mode 8 displays its own saved conversation at its comment');
     await page.evaluate(recording=>document.dispatchEvent(new CustomEvent('viewer:conversation-saved',{detail:{repoId:'12001',path:'fixture.md',recording}})),{
-      id:'00000000-0000-4000-8000-000000000002',anchor:paragraphs[8],mime:'audio/webm',complete:true,bytes:256
+      id:'00000000-0000-4000-8000-000000000002',reading_mode:'comments',comment_id:'c',anchor:paragraphs[8],mime:'audio/webm',complete:true,bytes:256
     });
     const freshMarker=page.locator('.conversation-marker[data-recording-id="00000000-0000-4000-8000-000000000002"]');
-    check(await page.locator('.conversation-marker').count()===2&&await freshMarker.evaluate(el=>el._commentsFallback&&!el.hidden),'A recording completed in mode 8 gets a visible draggable icon immediately');
+    check(await page.locator('.conversation-marker').count()===2&&await freshMarker.evaluate(el=>Boolean(el._anchor?.closest('.comments-summary-segment'))&&!el.hidden),'A recording completed in mode 8 gets a visible draggable icon immediately');
     await page.evaluate(()=>document.body.classList.add('ann-popups-off'));
     check(await freshMarker.isVisible(),'Turning annotation popups off does not hide saved recording controls');
     await page.evaluate(()=>document.body.classList.remove('ann-popups-off'));
-    const savedMarker=page.locator('.conversation-marker[data-recording-id="00000000-0000-4000-8000-000000000001"]');
+    const savedMarker=freshMarker;
+    // Leaving fullscreen restores the sidebar with a CSS transition. Measure after it settles.
+    await page.evaluate(()=>Promise.all(document.getAnimations().filter(animation=>animation instanceof CSSTransition).map(animation=>animation.finished.catch(()=>{}))));
     const markerBox=await savedMarker.boundingBox();
     await page.mouse.move(markerBox.x+markerBox.width/2,markerBox.y+markerBox.height/2);
     await page.mouse.down();await page.mouse.move(markerBox.x+110,markerBox.y+125,{steps:4});await page.mouse.up();

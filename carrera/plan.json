@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "title": "Licenciatura en Filosofía",
+  "source_url": "https://filosofia.filo.uba.ar/node/498",
+  "source_label": "Plan oficial · Res. CS 1508/24",
+  "status_source": "Declaración del estudiante",
+  "groups": [
+    {
+      "id": "cbc",
+      "title": "CBC · Ciclo Básico Común",
+      "required": 6,
+      "items": [
+        {
+          "id": "ipc",
+          "title": "Introducción al Pensamiento Científico",
+          "status": "approved"
+        },
+        {
+          "id": "icse",
+          "title": "Introducción al Conocimiento de la Sociedad y el Estado",
+          "status": "approved"
+        },
+        {
+          "id": "filosofia",
+          "title": "Filosofía",
+          "status": "approved"
+        },
+        {
+          "id": "quimica",
+          "title": "Química",
+          "status": "approved"
+        },
+        {
+          "id": "fisica",
+          "title": "Física",
+          "status": "approved"
+        },
+        {
+          "id": "algebra-a",
+          "title": "Álgebra A",
+          "status": "approved"
+        },
+        {
+          "id": "analisis-a",
+          "title": "Análisis Matemático A",
+          "status": "approved"
+        }
+      ],
+      "description": "IPC + ICSE + Filosofía + 3 electivas. Se conservan las 7 aprobaciones informadas; el requisito es de 6 materias. Las equivalencias de Álgebra A y Análisis Matemático A quedan pendientes de validación administrativa."
+    },
+    {
+      "id": "cfg-basic",
+      "title": "CFG · Tramo básico",
+      "required": 11,
+      "items": [
+        {
+          "id": "antigua",
+          "title": "Historia de la Filosofía Antigua",
+          "repo": "12001",
+          "status": "in_progress"
+        },
+        {
+          "id": "medieval",
+          "title": "Historia de la Filosofía Medieval"
+        },
+        {
+          "id": "moderna",
+          "title": "Historia de la Filosofía Moderna"
+        },
+        {
+          "id": "contemporanea",
+          "title": "Filosofía Contemporánea"
+        },
+        {
+          "id": "logica",
+          "title": "Lógica",
+          "repo": "12005",
+          "status": "in_progress"
+        },
+        {
+          "id": "etica",
+          "title": "Ética"
+        },
+        {
+          "id": "pensamiento",
+          "title": "Pensamiento Argentino y Latinoamericano"
+        },
+        {
+          "id": "metafisica",
+          "title": "Metafísica"
+        },
+        {
+          "id": "gnoseologia",
+          "title": "Gnoseología"
+        },
+        {
+          "id": "ciencias",
+          "title": "Filosofía de las Ciencias"
+        },
+        {
+          "id": "politica",
+          "title": "Filosofía Política"
+        }
+      ],
+      "description": "Once materias obligatorias. Requiere CBC aprobado."
+    },
+    {
+      "id": "cfg-elective",
+      "title": "CFG · Tramo electivo",
+      "required": 3,
+      "items": [
+        {
+          "id": "fundamentos",
+          "title": "Fundamentos de Filosofía",
+          "repo": "12012",
+          "status": "in_progress"
+        },
+        {
+          "id": "electiva-2",
+          "title": "Electiva CFG · por elegir"
+        },
+        {
+          "id": "electiva-3",
+          "title": "Electiva CFG · por elegir"
+        }
+      ],
+      "description": "Tres materias a elegir del listado del plan: Fundamentos, Lenguaje, Antropología, Estética, lenguas clásicas y otras opciones."
+    },
+    {
+      "id": "cfo-orientation",
+      "title": "CFO · Tramo de orientación",
+      "required": 4,
+      "items": [
+        {
+          "id": "orientacion-1",
+          "title": "Materia de orientación 1 · por elegir"
+        },
+        {
+          "id": "orientacion-2",
+          "title": "Materia de orientación 2 · por elegir"
+        },
+        {
+          "id": "orientacion-3",
+          "title": "Materia de orientación 3 · por elegir"
+        },
+        {
+          "id": "orientacion-4",
+          "title": "Materia de orientación 4 · por elegir"
+        }
+      ],
+      "description": "Cuatro materias de una orientación: Tradición filosófica, Filosofía teórica o Filosofía práctica; orientación propia mediante trámite. Requiere al menos cuatro materias del CFG cursadas."
+    },
+    {
+      "id": "cfo-elective",
+      "title": "CFO · Tramo electivo",
+      "required": 6,
+      "items": [
+        {
+          "id": "cfo-electiva-1",
+          "title": "Seminario PST · por elegir"
+        },
+        {
+          "id": "cfo-electiva-2",
+          "title": "Materia / seminario 2 · por elegir"
+        },
+        {
+          "id": "cfo-electiva-3",
+          "title": "Materia / seminario 3 · por elegir"
+        },
+        {
+          "id": "cfo-electiva-4",
+          "title": "Materia / seminario 4 · por elegir"
+        },
+        {
+          "id": "cfo-electiva-5",
+          "title": "Materia / seminario 5 · por elegir"
+        },
+        {
+          "id": "cfo-electiva-6",
+          "title": "Materia / seminario 6 · por elegir"
+        }
+      ],
+      "description": "Seis materias y seminarios: entre 3 y 5 seminarios, al menos uno PST; hasta 2 materias de otras carreras o facultades."
+    },
+    {
+      "id": "languages",
+      "title": "Idiomas · Requisito adicional",
+      "required": 6,
+      "items": [
+        {
+          "id": "latino-1",
+          "title": "Idioma latino · nivel 1"
+        },
+        {
+          "id": "latino-2",
+          "title": "Idioma latino · nivel 2"
+        },
+        {
+          "id": "latino-3",
+          "title": "Idioma latino · nivel 3"
+        },
+        {
+          "id": "sajón-1",
+          "title": "Idioma sajón · nivel 1"
+        },
+        {
+          "id": "sajón-2",
+          "title": "Idioma sajón · nivel 2"
+        },
+        {
+          "id": "sajón-3",
+          "title": "Idioma sajón · nivel 3"
+        }
+      ],
+      "description": "Tres niveles de un idioma latino (italiano, portugués o francés) y tres de uno sajón (inglés o alemán)."
+    },
+    {
+      "id": "thesis",
+      "title": "Tesis de licenciatura",
+      "required": 1,
+      "items": [
+        {
+          "id": "tesis",
+          "title": "Tesis de licenciatura"
+        }
+      ],
+      "description": "Requiere aprobación para el título. Inscripción: CBC y 20 asignaturas aprobadas, sin contar idiomas."
+    }
+  ]
+}

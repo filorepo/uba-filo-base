@@ -47,7 +47,7 @@ async page=>{
     await page.evaluate(()=>{for(const key of Object.keys(localStorage))if(key.startsWith('uba-audio-position:'))localStorage.removeItem(key);});
     const secondParagraph=page.locator('#viewport .reader p').filter({hasText:'Otra tesis para continuar.'});
     await secondParagraph.hover();await page.keyboard.down('Shift');
-    check(await page.locator('.ink-cursor').evaluate(el=>el.classList.contains('is-read-from-here')),'Shift changes the Markdown cursor to the reading icon');
+    check(await page.locator('body').evaluate(el=>el.classList.contains('read-from-here-cursor')),'Shift changes the Markdown cursor to the reading icon');
     await secondParagraph.click({position:{x:30,y:10},modifiers:['Shift']});await page.keyboard.up('Shift');
     await page.waitForFunction(()=>window.__qaAudios.findLast(a=>!a.paused)?.currentTime===12);
     check(await page.evaluate(()=>window.__qaAudios.findLast(a=>!a.paused)?.currentTime)===12,'Shift-click starts directly from the selected text point');
@@ -58,10 +58,10 @@ async page=>{
     });
     await page.mouse.move(dragPoints.from.x,dragPoints.from.y);
     check(await page.locator('body').evaluate(node=>node.classList.contains('read-aloud-word-hover')),'Hovering the spoken word activates the circular cursor before dragging');
-    check(await page.locator('.ink-cursor-dot').first().evaluate(node=>getComputedStyle(node).borderRadius==='999px'&&getComputedStyle(node).width==='24px'),'Spoken-word hover uses the circular platform cursor');
+    check(await page.locator('.reader p').first().evaluate(node=>getComputedStyle(node).cursor.includes('data:image/svg+xml')&&getComputedStyle(node).cursor.includes('14 14')),'Spoken-word hover uses the native circular cursor');
     await page.mouse.down();await page.mouse.move(dragPoints.to.x,dragPoints.to.y,{steps:5});
-    check(await page.locator('.read-aloud-drag-outline').evaluateAll(nodes=>nodes.length>0&&nodes.every(node=>getComputedStyle(node).borderStyle==='dotted')),'Audio word drag shows a dotted destination border');
-    check(await page.locator('.ink-cursor-dot').first().evaluate(node=>getComputedStyle(node).borderRadius==='999px'&&getComputedStyle(node).width==='24px'),'Audio word drag uses the circular platform cursor');
+    check(await page.locator('.read-aloud-drag-outline').evaluateAll(nodes=>nodes.length>0&&nodes.every(node=>getComputedStyle(node,'::before').backgroundImage.includes('conic-gradient')&&node.getBoundingClientRect().width>0)),'Audio word drag shows the existing animated destination border');
+    check(await page.locator('.reader p').first().evaluate(node=>getComputedStyle(node).cursor.includes('data:image/svg+xml')&&getComputedStyle(node).cursor.includes('14 14')),'Audio word drag uses the native circular cursor');
     await page.mouse.up();
     await page.waitForFunction(()=>window.__qaAudios.findLast(a=>!a.paused)?.currentTime===13);
     check(await page.evaluate(()=>window.__qaAudios.findLast(a=>!a.paused)?.currentTime)===13,'Dragging the spoken word seeks to the destination word timestamp');

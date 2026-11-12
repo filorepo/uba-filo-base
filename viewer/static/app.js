@@ -35,7 +35,7 @@
     { icon: "page-edit", label: "TRABAJOS PRÁCTICOS", path: "__tps__", repos: "materia" },
     { icon: "calculator", label: "EJERCICIOS", path: "ejercicios/README.md", repos: EJERCICIOS_REPOS },
     { icon: "spark", label: "RECURSOS", path: "__recursos__", repos: "materia" },
-    { icon: "badge-check", label: "EXAMENES", path: "__examenes__", repos: "materia" },
+    { icon: "badge-check", label: "MATERIAL EXÁMENES", path: "__examenes__", repos: "materia" },
     { icon: "book-stack", label: "BIBLIOGRAFIA", path: "__biblioteca__", repos: "materia" },
     { icon: "folder", label: "ADMINISTRACION", path: "administracion", repos: "materia" },
     { icon: "graduation-cap", label: "AUTORES", path: "__autores__", repos:"base" },
@@ -552,7 +552,14 @@
         (_match, prefix) => `${prefix}\\\\\n`,
       );
     }
+    // Large mathematical books otherwise duplicate every formula as MathML
+    // plus a much larger tree of positioned HTML spans. Modern engines can
+    // render the same accessible MathML directly, keeping the complete book.
+    const nativeMath = root.textContent.length >= 300000 &&
+      typeof MathMLElement !== "undefined" && CSS.supports("math-style", "normal");
+    root.classList.toggle("native-math", nativeMath);
     renderMathInElement(root, {
+      output: nativeMath ? "mathml" : "htmlAndMathml",
       delimiters: [
         { left: "$$", right: "$$", display: true },
         { left: "$", right: "$", display: false },
@@ -563,7 +570,7 @@
     });
     root.querySelectorAll(".katex-display").forEach((display) => {
       if (display.scrollWidth <= display.clientWidth + 1) return;
-      const rows = Array.from(display.querySelectorAll(".katex-mathml mtr"))
+      const rows = Array.from(display.querySelectorAll("math mtr"))
         .map((row) => Array.from(row.querySelectorAll(":scope > mtd"))
           .map((cell) => String(cell.textContent || "").replace(/\s+/g, " ").trim())
           .filter(Boolean))
@@ -591,57 +598,16 @@
 
   function setCrumb(repoId, path) {
     const repo = state.repos.find((r) => r.id === repoId);
-    const meta = repoMeta(repoId);
-    const label = repo ? `${repo.label}` : repoId;
-    const screenTitles = {__orbe__: "ORBE", __autores__:"AUTORES",__home__: "HOME", __estado__: "ESTADO", __todo__: "TODO", __progress__: "PROGRESO", __evaluar__: "EVALUAR", __examenes__: "EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TRABAJOS PRÁCTICOS", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice"};
-    const title = screenTitles[path] || (path?.startsWith("__biblioteca__/") ? (repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA") : null) || (path?.startsWith("__examenes__/") ? "EXÁMENES" : null) || (path?.startsWith("__tag__/") ? "Contenido de examen" : path ? readableName(path.split("/").pop()) : "HOME");
-    document.title = path === '__autores__' ? 'Autores' : `${title} · ${repo?.label || "UBA Filo"}`;
-    els.crumb.title = path ? `${label} · ${path}` : label;
-    if (!path || path === "__home__") {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · HOME`;
-      return;
-    }
-    if (path === "__todo__") {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · TODO`;
-      return;
-    }
-    if (path === "__estado__") {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · ESTADO`;
-      return;
-    }
-    if (path === "__progress__") {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · PROGRESO`;
-      return;
-    }
-    if (path === "__evaluar__") {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · EVALUAR`;
-      return;
-    }
-    if (path === "__examenes__" || path?.startsWith("__examenes__/")) {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · EXÁMENES`;
-      return;
-    }
-    if (path === "__cursada__") {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · CURSADA`;
-      return;
-    }
-    if (screenTitles[path] || path?.startsWith("__biblioteca__/")) {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · ${escapeHtml(title)}`;
-      return;
-    }
-    if (path === "administracion") {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · ADMINISTRACION`;
-      return;
-    }
-    if (path === "prompts") {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · PROMPTS`;
-      return;
-    }
-    if (path && path.startsWith("__tag__/")) {
-      els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong> · Contenido`;
-      return;
-    }
-    els.crumb.innerHTML = `<strong>${escapeHtml(label)}</strong><span class="crumb-document"><span class="crumb-document-label">${escapeHtml(readableName(path.split("/").pop()))}</span></span>`;
+    const screenTitles = {__orbe__: "ORBE", __autores__:"AUTORES",__home__: "HOME", __estado__: "ESTADO", __todo__: "TODO", __progress__: "PROGRESO", __evaluar__: "EVALUAR", __examenes__: "MATERIAL EXÁMENES", __cursada__: "CURSADA",__recursos__: "RECURSOS", __biblioteca__: repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA", __tps__: "TRABAJOS PRÁCTICOS", __prompts__: "PROMPTS", __cursada_indice__: "CURSADA · índice", administracion: "ADMINISTRACIÓN", prompts: "PROMPTS"};
+    const section = !path ? "HOME" : screenTitles[path]
+      || (path.startsWith("__biblioteca__/") ? (repoId === "extras" ? "LIBROS" : "BIBLIOGRAFÍA") : null)
+      || (path.startsWith("__examenes__/") ? "MATERIAL EXÁMENES" : null)
+      || (path.startsWith("__tag__/") ? "CONTENIDO DE EXAMEN" : null);
+    const title = section || readableName(path.split("/").pop());
+    document.title = path === "__autores__" ? "Autores" : `${title} · ${repo?.label || "UBA Filo"}`;
+    els.crumb.title = section || path;
+    const kind = section ? "section" : "document";
+    els.crumb.innerHTML = `<span class="crumb-${kind}"><span class="crumb-${kind}-label">${escapeHtml(title)}</span></span>`;
   }
 
   function readableName(value) {
@@ -949,8 +915,9 @@
         btn.className = "search-hit";
         const icon = FILE_ICON[hit.ext] || "page";
         btn.title = `${hit.repo_label} · ${hit.path}`;
+        btn.setAttribute("aria-label", `${hit.title || readableName(hit.name)} · ${(hit.ext || "archivo").replace(".", "").toUpperCase()} · ${hit.repo_label}`);
         btn.innerHTML = `
-          <span class="search-hit-title">${window.ViewerIcons.icon(icon)} ${escapeHtml(hit.name)}</span>
+          <span class="search-hit-title">${window.ViewerIcons.icon(icon)} ${escapeHtml(hit.title || readableName(hit.name))}</span>
           <span class="search-hit-path">${escapeHtml(hit.repo_label)} · ${escapeHtml(hit.path)}</span>
           ${hit.snippet ? `<span class="search-hit-snippet">${escapeHtml(hit.snippet)}</span>` : ""}`;
         btn.addEventListener("click", async () => {
@@ -1904,11 +1871,41 @@
         throw new Error("No se pudo cargar el dashboard de progreso.");
       }
       window.StudyUI.renderProgress(wrap, data, { hashFor });
+      const grades=document.createElement("section");wrap.prepend(grades);
+      await window.AcademicGrades.mount(grades,repoId);
+      if(gen!==state.fileGen)return;
+      els.viewport.scrollTop=0;
       markShown(repoId, "__progress__");
     } catch (err) {
       if (gen !== state.fileGen) return;
       showError(err.message || String(err));
     }
+  }
+
+  function renderCurriculum(plan) {
+    if (!plan) return "";
+    const labels = {approved: "Aprobada", in_progress: "En curso", pending: "Pendiente"};
+    const groups = plan.groups || [];
+    const all = groups.flatMap(group => group.items);
+    const count = status => all.filter(item => item.status === status).length;
+    const card = item => {
+      const tag = item.available ? "a" : "article";
+      const href = item.available ? ` href="${hashFor(item.repo, "__home__")}"` : "";
+      const grades = (item.evaluations || []).filter(row => row.graded);
+      return `<${tag}${href} class="curriculum-card is-${escapeHtml(item.status)}">
+        <span class="curriculum-card-top"><span>${item.status === "approved" ? "✓" : item.status === "in_progress" ? "◉" : "○"} ${labels[item.status] || labels.pending}</span>${item.available ? '<span aria-hidden="true">↗</span>' : ""}</span>
+        <h4>${escapeHtml(item.title)}</h4>
+        <div class="curriculum-grades">${grades.map(row => `<span title="${escapeHtml(row.instance)}">${escapeHtml(row.instance)} <strong>${escapeHtml(row.grade)}</strong></span>`).join("") || `<span>${item.status === "approved" ? "Nota no informada" : item.status === "in_progress" ? "Sin notas registradas" : "Por cursar"}</span>`}</div>
+        ${!item.available ? '<span class="curriculum-unlinked">Sin repositorio asociado</span>' : '<span class="curriculum-open">Abrir materia →</span>'}
+      </${tag}>`;
+    };
+    return `<section class="curriculum" aria-label="Mapa de la carrera">
+      <header class="curriculum-heading"><div><p class="page-eyebrow">Tu recorrido</p><h2>${escapeHtml(plan.title)}</h2></div><a class="ui-button" href="${escapeHtml(/^https:\/\//.test(plan.source_url || "") ? plan.source_url : "https://filosofia.filo.uba.ar/node/498")}" target="_blank" rel="noopener">Plan oficial ↗</a></header>
+      <div class="curriculum-stats"><div class="is-approved"><span class="curriculum-stat-label">✓ Aprobadas</span><strong>${count("approved")}</strong><span>materias declaradas</span></div><div class="is-in_progress"><span class="curriculum-stat-label">◉ En curso</span><strong>${count("in_progress")}</strong><span>materias actuales</span></div><div class="is-pending"><span class="curriculum-stat-label">○ Pendientes</span><strong>${count("pending")}</strong><span>espacios pendientes</span></div></div>
+      <p class="muted">Aprobaciones y cursadas declaradas · Las notas de evaluaciones se actualizan desde cada materia.</p>
+      <div class="curriculum-legend"><span>✓ Aprobada</span><span>◉ En curso</span><span>○ Pendiente</span></div>
+      ${groups.map((group, i) => `<section class="curriculum-group" aria-labelledby="curriculum-${escapeHtml(group.id)}"><header><span class="curriculum-step">${String(i + 1).padStart(2, "0")}</span><div><h3 id="curriculum-${escapeHtml(group.id)}">${escapeHtml(group.title)}</h3><p>${escapeHtml(group.description)}</p></div><span class="curriculum-count">${group.approved} aprobadas${group.in_progress ? ` · ${group.in_progress} en curso` : ""}<small>${group.required} ${group.id === "languages" ? "niveles requeridos" : group.id === "thesis" ? "tesis requerida" : "materias requeridas"}</small></span></header><div class="curriculum-track" aria-hidden="true">${group.items.map(item => `<span class="is-${escapeHtml(item.status)}"></span>`).join("")}</div><div class="curriculum-grid">${group.items.map(card).join("")}</div></section>`).join("")}
+    </section>`;
   }
 
   async function openCareerStatus(repoId, historyMode = "push") {
@@ -1931,7 +1928,9 @@
       if (gen !== state.fileGen) return;
       const subjects = data.subjects || [];
       page.innerHTML = `
-        <header class="screen-header"><div><p class="page-eyebrow">Carrera</p><h1>Estado</h1><p class="muted">Calificaciones registradas en cada materia.</p></div></header>
+        <header class="screen-header"><div><p class="page-eyebrow">Carrera</p><h1>Estado</h1><p class="muted">Tu recorrido y las calificaciones de la carrera.</p></div></header>
+        ${renderCurriculum(data.curriculum)}
+        <h2>Calificaciones por materia</h2>
         <p class="career-status-summary"><strong>${Number(data.graded_count || 0)}</strong> ${Number(data.graded_count || 0) === 1 ? "calificación registrada" : "calificaciones registradas"}</p>
         <div class="career-status-subjects">${subjects.map((subject) => `
           <section class="career-status-subject">
@@ -1973,7 +1972,7 @@
         <p class="evaluate-mode-note" id="evaluate-mode-note">Disponés de 30 minutos. Al agotarse el tiempo, la entrega se cierra.</p>
         <button class="ann-btn-primary evaluate-start" type="submit">Iniciar evaluación</button>
       </form>
-      <section class="evaluate-history"><div class="evaluate-history-head"><div><p class="study-kicker">Intentos anteriores</p><h2>Preguntas y resultados</h2></div><input id="evaluate-search" type="search" placeholder="Buscar por pregunta, tema o devolución…"></div><div id="evaluate-results"><p class="muted">Cargando historial…</p></div><nav class="evaluate-pages" aria-label="Páginas del historial"><button id="evaluate-prev" type="button">Anterior</button><span id="evaluate-page"></span><button id="evaluate-next" type="button">Siguiente</button></nav></section>`;
+      <section class="evaluate-history"><div class="evaluate-history-head"><div><p class="study-kicker">Intentos anteriores</p><h2>Preguntas y resultados</h2></div><label class="evaluate-search-field" for="evaluate-search"><span class="sr-only">Buscar por pregunta, tema o devolución</span>${window.ViewerIcons.icon("search")}<input id="evaluate-search" class="search-input" type="search" placeholder="Buscar por pregunta, tema o devolución…"></label></div><div id="evaluate-results"><p class="muted">Cargando historial…</p></div><nav class="evaluate-pages" aria-label="Páginas del historial"><button id="evaluate-prev" type="button">Anterior</button><span id="evaluate-page"></span><button id="evaluate-next" type="button">Siguiente</button></nav></section>`;
     els.viewport.replaceChildren(page);
     window.ViewerSelects?.enhance(page.querySelector("#evaluate-exam"));
     const level = page.querySelector("#evaluate-level"), levelLabel = page.querySelector("#evaluate-level-label");
@@ -1997,7 +1996,7 @@
     };
     let attempts=[], offset=0;
     const result=page.querySelector("#evaluate-results"), search=page.querySelector("#evaluate-search");
-    const paint=()=>{const q=search.value.trim().toLowerCase();const filtered=attempts.filter(a=>`${a.question||''} ${a.topic||''} ${a.verdict||''}`.toLowerCase().includes(q));offset=Math.min(offset,Math.max(0,Math.ceil(filtered.length/10)-1)*10);result.innerHTML=filtered.slice(offset,offset+10).map(a=>`<article class="evaluate-attempt"><div><span>${escapeHtml(a.profile_label||a.answer_mode||"")}</span><span>${escapeHtml(a.complexity_label||"")}</span><span>${escapeHtml(a.created_at?new Date(a.created_at).toLocaleDateString("es-AR"):"")}</span></div><h3>${escapeHtml(a.question||"Pregunta sin texto")}</h3><p>${a.status==="evaluated"?`<strong>${a.score==null?"—":escapeHtml(a.score)+"/10"}</strong> · ${escapeHtml(a.verdict||"Evaluada")}`:"Pendiente"}</p></article>`).join("")||'<p class="muted">No hay preguntas que coincidan.</p>';page.querySelector("#evaluate-page").textContent=filtered.length?`${offset+1}–${Math.min(offset+10,filtered.length)} de ${filtered.length}`:"0 resultados";page.querySelector("#evaluate-prev").disabled=!offset;page.querySelector("#evaluate-next").disabled=offset+10>=filtered.length;};
+    const paint=()=>{const q=search.value.trim().toLowerCase();const filtered=attempts.filter(a=>`${a.question||''} ${a.topic||''} ${a.verdict||''}`.toLowerCase().includes(q));offset=Math.min(offset,Math.max(0,Math.ceil(filtered.length/10)-1)*10);result.innerHTML=filtered.slice(offset,offset+10).map(a=>`<article class="evaluate-attempt"><div><span>${escapeHtml(a.profile_label||a.answer_mode||"")}</span><span>${escapeHtml(a.complexity_label||"")}</span><span>${escapeHtml(a.created_at?new Date(a.created_at).toLocaleDateString("es-AR"):"")}</span></div><h3>${escapeHtml(a.question||"Pregunta sin texto")}</h3><p>${a.status==="evaluated"?`<strong>${a.score==null?"Sin nota fiable":escapeHtml(a.score)+"/10"}</strong> · ${escapeHtml(a.verdict||"Evaluada")}`:"Pendiente"}</p></article>`).join("")||'<p class="muted">No hay preguntas que coincidan.</p>';page.querySelector("#evaluate-page").textContent=filtered.length?`${offset+1}–${Math.min(offset+10,filtered.length)} de ${filtered.length}`:"0 resultados";page.querySelector("#evaluate-prev").disabled=!offset;page.querySelector("#evaluate-next").disabled=offset+10>=filtered.length;};
     async function loadHistory(){try{const data=await api(`/api/progress?repo=${encodeURIComponent(repoId)}`);if(gen!==state.fileGen)return;attempts=(data.attempts||[]).filter(a=>a.question).sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));paint();}catch(e){result.innerHTML=`<p class="error">${escapeHtml(e.message)}</p>`;}}
     search.oninput=()=>{offset=0;paint();};page.querySelector("#evaluate-prev").onclick=()=>{offset=Math.max(0,offset-10);paint();};page.querySelector("#evaluate-next").onclick=()=>{offset+=10;paint();};
     await loadHistory();
@@ -2008,13 +2007,16 @@
   function renderHome(data) {
     const wrap = document.createElement("div");
     wrap.className = "home";
-    const agg = data.aggregate
-      ? "Calendario y pendientes de todas las materias."
-      : "Tu cursada, próximas evaluaciones y materiales de estudio.";
+    const banners = {
+      "12001": {file:"12001.jpg", alt:"La escuela de Atenas, de Rafael: encuentro de filósofos de la Antigüedad."},
+      "12005": {file:"12005.png", alt:"Diagramas combinatorios del Ars Magna de Ramon Llull, representativos del razonamiento lógico."},
+      "12012": {file:"12012.jpg", alt:"Filósofo en meditación, de Rembrandt: una imagen de la reflexión filosófica."},
+    };
+    const banner = !data.aggregate && banners[state.repoId];
     wrap.innerHTML = `
       <p class="page-eyebrow">Mi espacio de estudio</p>
       <h1>${escapeHtml(data.label || "HOME")}</h1>
-      <p class="home-lead">${agg}</p>
+      ${banner ? `<figure class="home-banner home-banner-${state.repoId}"><img src="/home_banners/${banner.file}" alt="${escapeHtml(banner.alt)}" width="1584" height="396" decoding="async" fetchpriority="high"></figure>` : '<p class="home-lead">Calendario y pendientes de todas las materias.</p>'}
       <section id="home-continue"></section><section class="home-card" id="home-partial"></section><section class="home-card" id="home-now"></section><section class="home-card" id="home-resources"></section>
       <div class="home-grid">
         <section class="home-card" id="home-tps"></section>
@@ -2521,6 +2523,7 @@
     return openOrganization(repoId,path,historyMode,(host,valid)=>window.LibraryUI.mount(host,repoId,path,valid,next=>{if(!valid())return;rememberMdPos();state.path=next;setHash(repoId,next,'replace');state.shownPath=next;}));
   }
   async function openResources(repoId,historyMode='push') {
+    setSidebarCollapsed(true);
     return openOrganization(repoId,'__recursos__',historyMode,(host,valid)=>window.OrganizationUI.resources(host,repoId,valid));
   }
 
@@ -2622,7 +2625,7 @@
       const frags = (data.fragments || []).filter(f => !listedPaths || listedPaths.has(f.path));
       wrap.innerHTML = `
         <header class="tag-pack-head">
-          <p class="muted"><a href="${escapeHtml(hashFor(repoId, "__examenes__"))}">← EXÁMENES</a></p>
+          <p class="muted"><a href="${escapeHtml(hashFor(repoId, "__examenes__"))}">← MATERIAL EXÁMENES</a></p>
           <h1>${escapeHtml(tag.label || tag.name || tagId)}</h1>
           <p class="home-lead">Abrí cada título para leer y anotar el documento. Los fragmentos etiquetados se conservan al pie.</p>
         </header>`;
@@ -2749,8 +2752,10 @@
           : "";
       const repo = data.aggregate ? ` · ${tp.repo_label || ""}` : "";
       const href = hashFor(tp.repo || data.repo, tp.path || "tps/README.md");
+      const result = tp.academic_result;
+      const status = result?.graded ? `Calificación: ${result.grade}` : `Entrega: ${tp.status || "sin estado"}`;
       li.innerHTML = `<a href="${escapeHtml(href)}"><strong>${escapeHtml(readableName(tp.instance || tp.id || "TP"))}</strong></a>${soon}
-        <span class="exam-meta">${escapeHtml(when)} · entrega · ${escapeHtml(tp.status || "")}${escapeHtml(repo)}</span>`;
+        <span class="exam-meta">${escapeHtml(when)} · ${escapeHtml(status)}${tp.requirement === "optional" ? " · Optativo" : ""}${escapeHtml(repo)}</span>`;
       ul.appendChild(li);
     });
     el.appendChild(ul);
@@ -2773,8 +2778,9 @@
           ? ` ${window.ViewerIcons.icon("warning-triangle")}`
           : "";
       const repo = ` · ${ex.repo_label || ""}`;
+      const status = ex.academic_result?.graded ? `Calificación: ${ex.academic_result.grade}` : `${typeof ex.days_until === "number" && ex.days_until < 0 ? "Fecha pasada · " : ""}Fecha ${ex.status || "a confirmar"}`;
       li.innerHTML = `<strong>${escapeHtml(ex.instance)}</strong>${soon}
-        <span class="exam-meta">${escapeHtml(when)} · ${escapeHtml(ex.kind || "")} · ${escapeHtml(ex.status || "")}${escapeHtml(repo)}</span>`;
+        <span class="exam-meta">${escapeHtml(when)} · ${escapeHtml(ex.kind || "")} · ${escapeHtml(status)}${escapeHtml(repo)}</span>`;
       ul.appendChild(li);
     });
     el.appendChild(ul);
@@ -3432,6 +3438,7 @@
 
   async function openFile(repoId, path, historyMode = "push") {
     closePrinceGame();
+    if(path==='CRONOGRAMA.md'&&window.ScheduleUI){await openOrganization(repoId,path,historyMode,(host,valid)=>window.ScheduleUI.mount(host,repoId,valid,md=>window.ViewerMarkdown.html(md)));return;}
     if (path === "__orbe__") { openOrbe(repoId, historyMode); return; }
     if(path==='__biblioteca__'||path?.startsWith('__biblioteca__/')) {await openLibrary(repoId,path,historyMode);return;}
     if(path==='__tps__') {await openOrganization(repoId,path,historyMode,(host,valid)=>window.CourseworkUI.tps(host,repoId,valid));return;}

@@ -122,7 +122,7 @@
         const field=document.createElement('label');
         const select=document.createElement('select');
         select.setAttribute('aria-label',label);
-        for(const value of values) select.add(new Option(value,value));
+        for(const value of values) select.add(new Option(value==='Aprendido'?'Completo':value,value));
         select.value=saved[key]; field.append(select); controls.append(field);
         select.addEventListener('change',async()=>{
           const value=select.value;

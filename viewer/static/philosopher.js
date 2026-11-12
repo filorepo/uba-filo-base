@@ -200,7 +200,7 @@
       if(commentsOnly){
         const segment=node.closest('.comments-summary-segment');
         const anchor=segment?.querySelector('.comments-summary-quote')?.textContent?.replace(/\s+/g,' ').trim() || text(node);
-        if(anchor)blocks.push({node,page:null,section:'',sourceAnchor:anchor});
+        if(anchor)blocks.push({node,page:null,section:'',sourceAnchor:anchor,commentId:segment.dataset.annId});
         continue;
       }
       if(node.matches('.ocr-page')){const number=parseInt(node.textContent,10);if(Number.isFinite(number))page=number;continue;}
@@ -229,7 +229,7 @@
         const offset=before.toString().replace(/\s+/g,' ').length;anchor=anchor.slice(Math.max(0,offset-150));
       }
     }
-    return {repo:context.repoId,path:context.path,voice_settings:session?.voiceSettings||voicePreferences(),conversation_mode:preferences.mode,position:{anchor:anchor.slice(0,900),selection,page:block.page,section:block.section.slice(0,1500),ordinal:index}};
+    return {repo:context.repoId,path:context.path,voice_settings:session?.voiceSettings||voicePreferences(),conversation_mode:preferences.mode,position:{anchor:anchor.slice(0,900),selection,page:block.page,section:block.section.slice(0,1500),ordinal:index,reading_mode:block.sourceAnchor!==undefined?'comments':'text',comment_id:block.commentId||null}};
   }
   async function api(route,body,s,signal=s?.abort.signal){
     const response=await fetch('/api/philosopher/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
@@ -253,7 +253,7 @@
     const book={repo:s.book.repo,path:s.book.path};
     try{
       await recordingRequest('start',{...book,id:s.id,anchor:s.book.position.anchor,page:s.book.position.page,
-        section:s.book.position.section,ordinal:s.book.position.ordinal,created_at:new Date().toISOString(),mime});
+        section:s.book.position.section,ordinal:s.book.position.ordinal,reading_mode:s.book.position.reading_mode,comment_id:s.book.position.comment_id,created_at:new Date().toISOString(),mime});
       if(session!==s){await recordingRequest('finish',{...book,id:s.id});return;}
       const mix=s.voice.output.createMediaStreamDestination();
       s.recordingMic=s.voice.output.createMediaStreamSource(s.stream);

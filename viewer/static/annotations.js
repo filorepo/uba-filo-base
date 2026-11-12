@@ -218,8 +218,39 @@
       const mid = (lo + hi) >>> 1;
       if (map.nodes[mid].end <= start) lo = mid + 1; else hi = mid;
     }
+    // KaTeX positions accents and spaces relative to its original span tree.
+    // Wrap rendered objects outside their glyph tree, never individual symbols.
+    const mathNodes = new Set();
+    let firstMathMark = null;
+    if (className === "md-ann-highlight" || className === "md-ann-comment") {
+      const candidates = new Map();
+      for (let i = lo; i < map.nodes.length && map.nodes[i].start < end; i++) {
+        const entry = map.nodes[i];
+        let math = className === 'md-ann-comment'
+          ? (entry.node.parentElement?.closest('.katex') || entry.node.parentElement?.closest('svg'))
+          : entry.node.parentElement?.closest('.katex-html');
+        while (math?.ownerSVGElement) math = math.ownerSVGElement;
+        if (math && root.contains(math)) {
+          if (!candidates.has(math)) candidates.set(math, []);
+          candidates.get(math).push(entry);
+        }
+      }
+      for (const [math, entries] of candidates) {
+        // Even a partial formula must never split the KaTeX glyph tree.
+        // Keep source offsets unchanged; only the visual marker expands.
+        const objectClass = className === 'md-ann-comment' ? 'md-ann-rendered-comment' : 'md-ann-math-highlight';
+        if (math.closest('mark.' + objectClass)) continue;
+        const mark = document.createElement('mark');
+        mark.className = className + ' ' + objectClass;
+        mark.dataset.annId = id;
+        math.before(mark); mark.append(math);
+        for (const entry of entries) mathNodes.add(entry.node);
+        firstMathMark = mark;
+      }
+    }
     for (let index = lo; index < map.nodes.length && map.nodes[index].start < end; index++) {
       const entry = map.nodes[index];
+      if (mathNodes.has(entry.node) || (['md-ann-highlight', 'md-ann-comment'].includes(className) && entry.node.parentElement?.closest('.katex-html, .katex-mathml, svg, math'))) continue;
       const a = Math.max(start, entry.start);
       const b = Math.min(end, entry.end);
       if (a < b) {
@@ -241,8 +272,8 @@
         }
       }
     }
-    if (!ops.length) return false;
-    let firstMark = null;
+    if (!ops.length) return firstMathMark || false;
+    let firstMark = firstMathMark;
     for (let i = ops.length - 1; i >= 0; i -= 1) {
       const op = ops[i];
       const node = op.node;
@@ -1158,16 +1189,29 @@
   function openEditDialog() {
     const pending = state.pending;
     if (!pending || !els.editOverlay || !els.editInput) return;
+    const range = pending.range;
+    const startMath = range?.startContainer?.parentElement?.closest('.katex');
+    const endMath = range?.endContainer?.parentElement?.closest('.katex');
+    const math = startMath && startMath === endMath ? startMath : null;
+    const tex = math?.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
+    let context = pending;
+    if (tex) {
+      const formulaRange = document.createRange();
+      formulaRange.selectNode(math);
+      context = captureRange(state.reader, formulaRange) || pending;
+    }
     state.editSelection = {
-      quote: pending.quote,
-      prefix: pending.prefix,
-      suffix: pending.suffix,
+      math: tex ? math : null,
+      quote: tex || pending.quote,
+      prefix: context.prefix,
+      suffix: context.suffix,
       range: pending.range?.cloneRange(),
     };
     state.editScrollTop = document.getElementById("viewport")?.scrollTop ?? 0;
     hideMenu();
     hideHover();
-    els.editInput.value = pending.quote;
+    els.editInput.value = tex || pending.quote;
+    els.editInput.title = tex ? 'Editar fórmula en LaTeX (se conserva su formato matemático)' : '';
     els.editOverlay.hidden = false;
     els.editInput.focus();
     els.editInput.select();
@@ -1194,6 +1238,16 @@
       els.editSave.textContent = "Guardando…";
     }
     try {
+      let renderedMath = null;
+      if (pending.math) {
+        const host = document.createElement('span');
+        window.katex.render(replacement, host, {
+          throwOnError:true,
+          displayMode:!!pending.math.closest('.katex-display'),
+          output:pending.math.querySelector('.katex-html') ? 'htmlAndMathml' : 'mathml',
+        });
+        renderedMath = host.querySelector('.katex');
+      }
       await api("/api/edit-md", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1204,12 +1258,18 @@
           prefix: pending.prefix,
           suffix: pending.suffix,
           replacement,
+          math: !!pending.math,
         }),
       });
       window.getSelection()?.removeAllRanges();
       const liveRange=state.editSelection?.range;
       closeEditDialog();
-      if(liveRange?.startContainer?.isConnected&&liveRange.endContainer?.isConnected&&state.reader.contains(liveRange.commonAncestorContainer)){
+      if (pending.math?.isConnected && renderedMath) {
+        if (!replacement.trim()) {
+          (pending.math.closest('.katex-display') || pending.math).remove();
+        } else pending.math.replaceWith(renderedMath);
+        state.reader.dispatchEvent(new CustomEvent('viewer:markdown-edited',{bubbles:true}));
+      } else if(liveRange?.startContainer?.isConnected&&liveRange.endContainer?.isConnected&&state.reader.contains(liveRange.commonAncestorContainer)){
         const node=document.createTextNode(replacement);liveRange.deleteContents();liveRange.insertNode(node);
         node.parentNode?.normalize();state.reader.dispatchEvent(new CustomEvent('viewer:markdown-edited',{bubbles:true}));
       }

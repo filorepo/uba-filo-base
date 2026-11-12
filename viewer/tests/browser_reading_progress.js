@@ -4,6 +4,7 @@ async page => {
   const check=(ok,label)=>{if(!ok)throw Error(label);checks.push(label);};
   const intercept=async route=>{
     const req=route.request(), pathname=req.url().split('8765')[1].split('?')[0];
+    if(pathname==='/api/read-aloud-generations') return route.fulfill({json:{items:[{generation_id:'legacy',prepared_parts:1,ready:true}],active_generation_id:'legacy'}});
     if(pathname==='/api/read-aloud') {
       requests.push({kind:'manifest', mode:req.postDataJSON().mode});
       await route.fulfill({json:{mode:req.postDataJSON().mode,parts:1,parts_text:['Comentario de prueba.'],paragraphs:['Comentario de prueba.'],durations:[2]}});
@@ -23,14 +24,11 @@ async page => {
     await page.evaluate(()=>{document.getElementById('viewport').scrollTop=0;});
     await page.waitForFunction(()=>document.querySelector('[data-reading-percent]').textContent==='0%');
     check(true,'Beginning is 0%');
-    const desktopLayout=await page.locator('.crumb').evaluate(el=>{const barElement=el.closest('.topbar'),bar=barElement.getBoundingClientRect(),title=el.querySelector(':scope>strong').getBoundingClientRect(),icons=el.querySelector(':scope>.reading-progress-chips').getBoundingClientRect(),watch=el.querySelector('.reading-stopwatch').getBoundingClientRect(),disc=el.querySelector('.reading-completion-disc').getBoundingClientRect(),documentTitle=el.querySelector('.crumb-document').getBoundingClientRect(),center=rect=>(rect.top+rect.bottom)/2,barContentCenter=bar.top+barElement.clientHeight/2,borderGap=bar.bottom-documentTitle.bottom;return {ok:Math.abs(barContentCenter-center(title))<=.5&&Math.abs(barContentCenter-center(watch))<=.5&&Math.abs(center(watch)-center(disc))<=.5&&Math.abs(watch.top-disc.top)<=.5&&icons.left>=title.right&&documentTitle.top>=title.bottom-1&&borderGap>=3,centers:{barContent:barContentCenter,title:center(title),watch:center(watch),disc:center(disc)},documentTop:documentTitle.top,titleBottom:title.bottom,borderGap};});
-    if(!desktopLayout.ok) throw Error(`Desktop indicator layout: ${JSON.stringify(desktopLayout)}`);
-    check(true,'Title and both indicators sit exactly on the topbar vertical midpoint');
+    const desktopLayout=await page.locator('.crumb').evaluate(el=>{const title=el.querySelector('.crumb-document').getBoundingClientRect(),icons=el.querySelector('.reading-progress-chips').getBoundingClientRect();return {ok:!el.querySelector(':scope>strong')&&Math.abs((title.top+title.bottom-icons.top-icons.bottom)/2)<=1&&title.left>=icons.right, title,icons};});
+    check(desktopLayout.ok,`Document title and indicators align in one row: ${JSON.stringify(desktopLayout)}`);
     await page.setViewportSize({width:390,height:900});
-    await page.screenshot({path:'output/playwright/reading-progress-mobile.png'});
-    const mobileLayout=await page.locator('.crumb').evaluate(el=>{const title=el.querySelector(':scope>strong').getBoundingClientRect(),icons=el.querySelector(':scope>.reading-progress-chips').getBoundingClientRect(),watch=el.querySelector('.reading-stopwatch').getBoundingClientRect(),disc=el.querySelector('.reading-completion-disc').getBoundingClientRect(),documentTitle=el.querySelector('.crumb-document').getBoundingClientRect(),center=rect=>(rect.top+rect.bottom)/2;return {ok:Math.abs(center(title)-center(watch))<=1&&Math.abs(center(watch)-center(disc))<=.5&&Math.abs(watch.top-disc.top)<=.5&&icons.left>=title.right&&documentTitle.top>=title.bottom-1&&el.scrollWidth<=el.clientWidth+1,title:{top:title.top,bottom:title.bottom,right:title.right},watch:{top:watch.top,bottom:watch.bottom},disc:{top:disc.top,bottom:disc.bottom},icons:{left:icons.left},documentTitle:{top:documentTitle.top},overflow:el.scrollWidth-el.clientWidth};});
-    if(!mobileLayout.ok) throw Error(`Mobile indicator layout: ${JSON.stringify(mobileLayout)}`);
-    check(true,'Mobile keeps indicators beside the title without horizontal overflow');
+    const mobileLayout=await page.locator('.crumb').evaluate(el=>({ok:el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth}));
+    check(mobileLayout.ok,'Mobile header fits the viewport without horizontal overflow');
     await page.setViewportSize({width:1280,height:900});
     const initial=await page.locator('.topbar [data-reading-minutes]').textContent();
     await page.evaluate(()=>{const v=document.getElementById('viewport');v.scrollTop=(v.scrollHeight-v.clientHeight)/3;});

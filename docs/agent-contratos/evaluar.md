@@ -49,3 +49,7 @@ Si no hay evidencia suficiente, la nota es `null`. Las notas son orientativas; n
 | `prompts/learning.json` | Perfiles y criterio oral transversal |
 
 El QA automático usa proveedores y micrófono simulados, temporales para toda escritura y cero consumo pago. Verificar escritorio/móvil, temas claro/oscuro, cinco niveles, tres alcances de parcial, ambas modalidades, vencimiento, error/reintento de transcripción, liberación del micrófono, búsqueda y paginación 10+1.
+
+## Buscador del historial
+
+El campo «Buscar por pregunta, tema o devolución» usa `search-input`, tipografía y colores del tema, borde redondeado, icono de búsqueda y foco visible. Conserva etiqueta accesible y el filtrado existente; en móvil ocupa el ancho disponible sin desbordarse. La presentación vive en `.evaluate-search-field` de `style.css`; QA de escritorio/móvil en `browser_application_chat.py`, sin generar preguntas ni evaluaciones.

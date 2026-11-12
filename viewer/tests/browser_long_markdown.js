@@ -5,7 +5,7 @@ async page => {
   const count=650, path='bibliografia/long-performance-fixture.md';
   const paragraphs=Array.from({length:count},(_,i)=>`Pasaje único ${i+1}: Platón examina una cuestión extensa. `+'El argumento necesita una lectura cuidadosa. '.repeat(12));
   const multiline='Primera línea de la selección.\n \nSegunda línea de la selección.';
-  const markdown='# Libro de prueba\n\n'+paragraphs.map((p,i)=>`## Capítulo ${i+1}\n\n<p class="ocr-page"><strong>${i+1}</strong></p>\n\n${p}`).join('\n\n')+`\n\n<p id="qa-multiline">${multiline}</p>\n\nFinal buscable irrepetible Ω.`;
+  const markdown='# Libro de prueba\n\n$\\forall x (Px \\to Qx)$ y $\\frac{a}{b}$.\n\n$$\\begin{aligned}p &\\to q \\\\ q &\\to r\\end{aligned}$$\n\n'+paragraphs.map((p,i)=>`## Capítulo ${i+1}\n\n<p class="ocr-page"><strong>${i+1}</strong></p>\n\n${p}`).join('\n\n')+`\n\n<p id="qa-multiline">${multiline}</p>\n\nFinal buscable irrepetible Ω.`;
   const annotations=paragraphs.map((p,i)=>({id:'h'+i,type:'highlight',quote:p.slice(0,45),prefix:'',suffix:''}));
   annotations.push({id:'overlap',type:'comment',quote:paragraphs[320].slice(9,70),prefix:paragraphs[320].slice(0,9),suffix:'',comment:'Comentario superpuesto',title:'Nota intermedia',group_id:'g'});
   annotations.push({id:'inline',type:'highlight',quote:'buscable irrepetible',prefix:'Final ',suffix:' Ω.'});
@@ -43,6 +43,11 @@ async page => {
     check(await page.locator('mark[data-ann-id="inline"]').textContent()==='buscable irrepetible','Later annotation in a split text node keeps offsets');
     check(await page.locator('#qa-multiline mark.md-ann-highlight').evaluateAll(nodes=>nodes.every(n=>n.textContent.trim())), 'Multiline highlight preserves blank lines outside marks');
     check(await page.locator('mark[data-ann-id="after-split"]').textContent()==='Segunda línea de la selección.', 'Shared map stays correct after several splits of the same text node');
+    check(await page.locator('.reader.native-math').count()===1,'Large book uses native MathML');
+    check(await page.locator('.reader .katex-html').count()===0,'Large formulas do not duplicate positioned HTML trees');
+    check(await page.locator('.reader math mfrac').count()===1,'Native formula preserves fraction structure');
+    check(await page.locator('.reader math mtable').count()>=1,'Aligned derivation preserves mathematical rows');
+    check(await page.locator('.ink-cursor').count()===0,'Pointer does not allocate animated overlays');
     check(await page.evaluate(()=>window.find('Final buscable irrepetible Ω.',false,false,true)),'Native browser find reaches the end of the full book');
     await page.evaluate(()=>window.getSelection().removeAllRanges());
     await page.locator('#zen-mode-toggle').click();

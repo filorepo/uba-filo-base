@@ -18,14 +18,14 @@ class SampleTests(unittest.TestCase):
         if not target.exists():target.write_bytes(b'cached sample')
         return {'bytes':target.read_bytes()}
     def test_matrix_distinct_stable_and_read_only(self):
-        first=samples.catalog(self.root);self.assertEqual(first['total'],39);self.assertEqual(first['ready'],0)
-        self.assertEqual(len({i['generation_id'] for i in first['items']}),39)
+        first=samples.catalog(self.root);self.assertEqual(first['total'],52);self.assertEqual(first['ready'],0)
+        self.assertEqual(len({i['generation_id'] for i in first['items']}),52)
         self.assertEqual(first,samples.catalog(self.root));self.assertFalse((self.root/'.meta').exists())
     def test_generate_matrix_without_changing_preferences_or_documents(self):
         before=audio_settings.read(self.root)
         with patch('read_aloud.generate_part',side_effect=self.provider):
-            self.assertEqual(samples.prepare_all(self.root),{'ready':39,'total':39,'errors':[]})
-        self.assertEqual(samples.catalog(self.root)['ready'],39);self.assertEqual(before,audio_settings.read(self.root))
+            self.assertEqual(samples.prepare_all(self.root),{'ready':52,'total':52,'errors':[]})
+        self.assertEqual(samples.catalog(self.root)['ready'],52);self.assertEqual(before,audio_settings.read(self.root))
         sample=samples.describe(self.root,'cedar','low');self.assertEqual(samples.audio(self.root,sample['generation_id']),b'cached sample')
     def test_retry_preserves_manifest_and_audio(self):
         with patch('read_aloud.generate_part',side_effect=self.provider):

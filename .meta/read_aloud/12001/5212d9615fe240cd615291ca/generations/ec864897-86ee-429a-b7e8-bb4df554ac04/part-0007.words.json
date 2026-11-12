@@ -1,0 +1,2902 @@
+{
+  "generation_id": "ec864897-86ee-429a-b7e8-bb4df554ac04",
+  "version": 1,
+  "repo": "12001",
+  "path": "bibliografia/teorico/unidad_5/FICHA_de_clase_ousia_en_metafisica.md",
+  "part": 6,
+  "method": "mlx-whisper-small-word-timestamps",
+  "created_at": "2026-10-29T19:35:05.933932+00:00",
+  "duration": 211.92,
+  "words": [
+    {
+      "word": "1.",
+      "start": 0.0,
+      "end": 0.42
+    },
+    {
+      "word": "Si",
+      "start": 0.96,
+      "end": 1.16
+    },
+    {
+      "word": "se",
+      "start": 1.16,
+      "end": 1.3
+    },
+    {
+      "word": "trata",
+      "start": 1.3,
+      "end": 1.58
+    },
+    {
+      "word": "del",
+      "start": 1.58,
+      "end": 1.82
+    },
+    {
+      "word": "sentido",
+      "start": 1.82,
+      "end": 2.22
+    },
+    {
+      "word": "en",
+      "start": 2.22,
+      "end": 2.46
+    },
+    {
+      "word": "que",
+      "start": 2.46,
+      "end": 2.52
+    },
+    {
+      "word": "el",
+      "start": 2.52,
+      "end": 2.64
+    },
+    {
+      "word": "individuo,",
+      "start": 2.64,
+      "end": 3.14
+    },
+    {
+      "word": "compuesto",
+      "start": 3.36,
+      "end": 3.78
+    },
+    {
+      "word": "de",
+      "start": 3.78,
+      "end": 3.98
+    },
+    {
+      "word": "materia",
+      "start": 3.98,
+      "end": 4.32
+    },
+    {
+      "word": "y",
+      "start": 4.32,
+      "end": 4.54
+    },
+    {
+      "word": "forma,",
+      "start": 4.54,
+      "end": 4.86
+    },
+    {
+      "word": "es",
+      "start": 5.14,
+      "end": 5.26
+    },
+    {
+      "word": "separado,",
+      "start": 5.26,
+      "end": 5.76
+    },
+    {
+      "word": "alude",
+      "start": 6.44,
+      "end": 6.78
+    },
+    {
+      "word": "a",
+      "start": 6.78,
+      "end": 6.94
+    },
+    {
+      "word": "su",
+      "start": 6.94,
+      "end": 7.04
+    },
+    {
+      "word": "independencia",
+      "start": 7.04,
+      "end": 7.72
+    },
+    {
+      "word": "ontológica,",
+      "start": 7.72,
+      "end": 8.38
+    },
+    {
+      "word": "puede",
+      "start": 8.94,
+      "end": 9.2
+    },
+    {
+      "word": "moverse",
+      "start": 9.2,
+      "end": 9.62
+    },
+    {
+      "word": "solo",
+      "start": 9.62,
+      "end": 10.06
+    },
+    {
+      "word": "sin",
+      "start": 10.06,
+      "end": 10.68
+    },
+    {
+      "word": "estar",
+      "start": 10.68,
+      "end": 10.96
+    },
+    {
+      "word": "en",
+      "start": 10.96,
+      "end": 11.1
+    },
+    {
+      "word": "otra",
+      "start": 11.1,
+      "end": 11.26
+    },
+    {
+      "word": "cosa,",
+      "start": 11.26,
+      "end": 11.62
+    },
+    {
+      "word": "a",
+      "start": 12.22,
+      "end": 12.36
+    },
+    {
+      "word": "diferencia",
+      "start": 12.36,
+      "end": 12.66
+    },
+    {
+      "word": "del",
+      "start": 12.66,
+      "end": 13.02
+    },
+    {
+      "word": "accidente,",
+      "start": 13.02,
+      "end": 13.66
+    },
+    {
+      "word": "que",
+      "start": 14.08,
+      "end": 14.22
+    },
+    {
+      "word": "no",
+      "start": 14.22,
+      "end": 14.36
+    },
+    {
+      "word": "se",
+      "start": 14.36,
+      "end": 14.52
+    },
+    {
+      "word": "mueve",
+      "start": 14.52,
+      "end": 14.78
+    },
+    {
+      "word": "por",
+      "start": 14.78,
+      "end": 14.96
+    },
+    {
+      "word": "sí",
+      "start": 14.96,
+      "end": 15.1
+    },
+    {
+      "word": "mismo,",
+      "start": 15.1,
+      "end": 15.44
+    },
+    {
+      "word": "sino",
+      "start": 15.66,
+      "end": 15.88
+    },
+    {
+      "word": "por",
+      "start": 15.88,
+      "end": 16.12
+    },
+    {
+      "word": "otro.",
+      "start": 16.12,
+      "end": 16.36
+    },
+    {
+      "word": "Al",
+      "start": 17.18,
+      "end": 17.44
+    },
+    {
+      "word": "individuo,",
+      "start": 17.44,
+      "end": 17.96
+    },
+    {
+      "word": "la",
+      "start": 18.46,
+      "end": 18.54
+    },
+    {
+      "word": "separación",
+      "start": 18.54,
+      "end": 19.08
+    },
+    {
+      "word": "alude",
+      "start": 19.08,
+      "end": 19.42
+    },
+    {
+      "word": "a",
+      "start": 19.42,
+      "end": 19.54
+    },
+    {
+      "word": "la",
+      "start": 19.54,
+      "end": 19.6
+    },
+    {
+      "word": "posibilidad",
+      "start": 19.6,
+      "end": 20.14
+    },
+    {
+      "word": "de",
+      "start": 20.14,
+      "end": 20.32
+    },
+    {
+      "word": "conceptualizarla,",
+      "start": 20.32,
+      "end": 21.24
+    },
+    {
+      "word": "es",
+      "start": 21.78,
+      "end": 21.96
+    },
+    {
+      "word": "decir,",
+      "start": 21.96,
+      "end": 22.32
+    },
+    {
+      "word": "de",
+      "start": 22.7,
+      "end": 22.8
+    },
+    {
+      "word": "pensarla,",
+      "start": 22.8,
+      "end": 23.38
+    },
+    {
+      "word": "lo",
+      "start": 23.88,
+      "end": 24.02
+    },
+    {
+      "word": "cual",
+      "start": 24.02,
+      "end": 24.18
+    },
+    {
+      "word": "la",
+      "start": 24.18,
+      "end": 24.32
+    },
+    {
+      "word": "diferencia",
+      "start": 24.32,
+      "end": 24.66
+    },
+    {
+      "word": "de",
+      "start": 24.66,
+      "end": 24.96
+    },
+    {
+      "word": "la",
+      "start": 24.96,
+      "end": 25.06
+    },
+    {
+      "word": "materia,",
+      "start": 25.06,
+      "end": 25.42
+    },
+    {
+      "word": "que",
+      "start": 25.84,
+      "end": 26.14
+    },
+    {
+      "word": "no",
+      "start": 26.14,
+      "end": 26.26
+    },
+    {
+      "word": "puede",
+      "start": 26.26,
+      "end": 26.46
+    },
+    {
+      "word": "ser",
+      "start": 26.46,
+      "end": 26.66
+    },
+    {
+      "word": "pensada",
+      "start": 26.66,
+      "end": 27.16
+    },
+    {
+      "word": "sin",
+      "start": 27.16,
+      "end": 27.36
+    },
+    {
+      "word": "la",
+      "start": 27.36,
+      "end": 27.5
+    },
+    {
+      "word": "forma.",
+      "start": 27.5,
+      "end": 27.78
+    },
+    {
+      "word": "En",
+      "start": 28.54,
+      "end": 28.74
+    },
+    {
+      "word": "función",
+      "start": 28.74,
+      "end": 29.02
+    },
+    {
+      "word": "de",
+      "start": 29.02,
+      "end": 29.26
+    },
+    {
+      "word": "la",
+      "start": 29.26,
+      "end": 29.36
+    },
+    {
+      "word": "indeterminación,",
+      "start": 29.36,
+      "end": 30.12
+    },
+    {
+      "word": "que",
+      "start": 30.52,
+      "end": 30.64
+    },
+    {
+      "word": "Aristóteles",
+      "start": 30.64,
+      "end": 31.16
+    },
+    {
+      "word": "acaba",
+      "start": 31.16,
+      "end": 31.48
+    },
+    {
+      "word": "de",
+      "start": 31.48,
+      "end": 31.7
+    },
+    {
+      "word": "precisar",
+      "start": 31.7,
+      "end": 32.24
+    },
+    {
+      "word": "como",
+      "start": 32.24,
+      "end": 32.66
+    },
+    {
+      "word": "rasgo",
+      "start": 32.66,
+      "end": 33.06
+    },
+    {
+      "word": "distintivo",
+      "start": 33.06,
+      "end": 33.66
+    },
+    {
+      "word": "de",
+      "start": 33.66,
+      "end": 33.8
+    },
+    {
+      "word": "la",
+      "start": 33.8,
+      "end": 33.9
+    },
+    {
+      "word": "materia.",
+      "start": 33.9,
+      "end": 34.2
+    },
+    {
+      "word": "2.",
+      "start": 35.02,
+      "end": 35.02
+    },
+    {
+      "word": "Usa",
+      "start": 35.5,
+      "end": 35.82
+    },
+    {
+      "word": "separación",
+      "start": 35.82,
+      "end": 36.4
+    },
+    {
+      "word": "a",
+      "start": 36.4,
+      "end": 36.82
+    },
+    {
+      "word": "falta",
+      "start": 36.82,
+      "end": 36.98
+    },
+    {
+      "word": "de",
+      "start": 36.98,
+      "end": 37.2
+    },
+    {
+      "word": "un",
+      "start": 37.2,
+      "end": 37.28
+    },
+    {
+      "word": "concepto",
+      "start": 37.28,
+      "end": 37.74
+    },
+    {
+      "word": "técnico",
+      "start": 37.74,
+      "end": 38.14
+    },
+    {
+      "word": "mejor.",
+      "start": 38.14,
+      "end": 38.4
+    },
+    {
+      "word": "Luego",
+      "start": 39.12,
+      "end": 39.7
+    },
+    {
+      "word": "de",
+      "start": 39.7,
+      "end": 39.88
+    },
+    {
+      "word": "dejar",
+      "start": 39.88,
+      "end": 40.14
+    },
+    {
+      "word": "sentada",
+      "start": 40.14,
+      "end": 40.64
+    },
+    {
+      "word": "que",
+      "start": 40.64,
+      "end": 40.78
+    },
+    {
+      "word": "la",
+      "start": 40.78,
+      "end": 40.9
+    },
+    {
+      "word": "materia",
+      "start": 40.9,
+      "end": 41.24
+    },
+    {
+      "word": "solo",
+      "start": 41.24,
+      "end": 41.9
+    },
+    {
+      "word": "cumple",
+      "start": 41.9,
+      "end": 42.3
+    },
+    {
+      "word": "con",
+      "start": 42.3,
+      "end": 42.46
+    },
+    {
+      "word": "el",
+      "start": 42.46,
+      "end": 42.56
+    },
+    {
+      "word": "requisito",
+      "start": 42.56,
+      "end": 43.04
+    },
+    {
+      "word": "de",
+      "start": 43.04,
+      "end": 43.18
+    },
+    {
+      "word": "ser",
+      "start": 43.18,
+      "end": 43.32
+    },
+    {
+      "word": "sustrato,",
+      "start": 43.32,
+      "end": 43.86
+    },
+    {
+      "word": "y",
+      "start": 44.34,
+      "end": 44.58
+    },
+    {
+      "word": "demostrar",
+      "start": 44.58,
+      "end": 45.06
+    },
+    {
+      "word": "que",
+      "start": 45.06,
+      "end": 45.24
+    },
+    {
+      "word": "el",
+      "start": 45.24,
+      "end": 45.34
+    },
+    {
+      "word": "compuesto",
+      "start": 45.34,
+      "end": 45.78
+    },
+    {
+      "word": "es",
+      "start": 45.78,
+      "end": 46.0
+    },
+    {
+      "word": "más",
+      "start": 46.0,
+      "end": 46.16
+    },
+    {
+      "word": "o",
+      "start": 46.16,
+      "end": 46.36
+    },
+    {
+      "word": "ucía",
+      "start": 46.36,
+      "end": 46.68
+    },
+    {
+      "word": "que",
+      "start": 46.68,
+      "end": 47.08
+    },
+    {
+      "word": "la",
+      "start": 47.08,
+      "end": 47.2
+    },
+    {
+      "word": "materia,",
+      "start": 47.2,
+      "end": 47.58
+    },
+    {
+      "word": "en",
+      "start": 48.1,
+      "end": 48.3
+    },
+    {
+      "word": "virtud",
+      "start": 48.3,
+      "end": 48.6
+    },
+    {
+      "word": "de",
+      "start": 48.6,
+      "end": 48.74
+    },
+    {
+      "word": "que",
+      "start": 48.74,
+      "end": 48.84
+    },
+    {
+      "word": "además",
+      "start": 48.84,
+      "end": 49.14
+    },
+    {
+      "word": "de",
+      "start": 49.14,
+      "end": 49.32
+    },
+    {
+      "word": "ser",
+      "start": 49.32,
+      "end": 49.5
+    },
+    {
+      "word": "sustrato,",
+      "start": 49.5,
+      "end": 50.02
+    },
+    {
+      "word": "es",
+      "start": 50.44,
+      "end": 50.66
+    },
+    {
+      "word": "también",
+      "start": 50.66,
+      "end": 50.92
+    },
+    {
+      "word": "determinado",
+      "start": 50.92,
+      "end": 51.7
+    },
+    {
+      "word": "y",
+      "start": 51.7,
+      "end": 51.92
+    },
+    {
+      "word": "separado,",
+      "start": 51.92,
+      "end": 52.4
+    },
+    {
+      "word": "deja",
+      "start": 52.98,
+      "end": 53.34
+    },
+    {
+      "word": "del",
+      "start": 53.34,
+      "end": 53.52
+    },
+    {
+      "word": "lado",
+      "start": 53.52,
+      "end": 53.78
+    },
+    {
+      "word": "el",
+      "start": 53.78,
+      "end": 54.06
+    },
+    {
+      "word": "tratamiento",
+      "start": 54.06,
+      "end": 54.54
+    },
+    {
+      "word": "del",
+      "start": 54.54,
+      "end": 54.76
+    },
+    {
+      "word": "compuesto",
+      "start": 54.76,
+      "end": 55.22
+    },
+    {
+      "word": "por",
+      "start": 55.22,
+      "end": 55.44
+    },
+    {
+      "word": "ser,",
+      "start": 55.44,
+      "end": 55.7
+    },
+    {
+      "word": "dice,",
+      "start": 55.8,
+      "end": 56.08
+    },
+    {
+      "word": "bien",
+      "start": 56.56,
+      "end": 56.72
+    },
+    {
+      "word": "conocido",
+      "start": 56.72,
+      "end": 57.32
+    },
+    {
+      "word": "y",
+      "start": 57.32,
+      "end": 57.74
+    },
+    {
+      "word": "menos",
+      "start": 57.74,
+      "end": 57.96
+    },
+    {
+      "word": "aportérico",
+      "start": 57.96,
+      "end": 58.56
+    },
+    {
+      "word": "que",
+      "start": 58.56,
+      "end": 58.68
+    },
+    {
+      "word": "el",
+      "start": 58.68,
+      "end": 58.82
+    },
+    {
+      "word": "sentido",
+      "start": 58.82,
+      "end": 59.1
+    },
+    {
+      "word": "de",
+      "start": 59.1,
+      "end": 59.32
+    },
+    {
+      "word": "sustrato",
+      "start": 59.32,
+      "end": 59.7
+    },
+    {
+      "word": "que",
+      "start": 59.7,
+      "end": 59.86
+    },
+    {
+      "word": "resta.",
+      "start": 59.86,
+      "end": 60.22
+    },
+    {
+      "word": "La",
+      "start": 60.84,
+      "end": 61.04
+    },
+    {
+      "word": "forma.",
+      "start": 61.04,
+      "end": 61.36
+    },
+    {
+      "word": "Es",
+      "start": 62.1,
+      "end": 62.32
+    },
+    {
+      "word": "decir,",
+      "start": 62.32,
+      "end": 62.62
+    },
+    {
+      "word": "que",
+      "start": 62.72,
+      "end": 62.78
+    },
+    {
+      "word": "el",
+      "start": 62.78,
+      "end": 62.88
+    },
+    {
+      "word": "compuesto",
+      "start": 62.88,
+      "end": 63.32
+    },
+    {
+      "word": "es",
+      "start": 63.32,
+      "end": 63.58
+    },
+    {
+      "word": "o",
+      "start": 63.58,
+      "end": 63.7
+    },
+    {
+      "word": "ucía,",
+      "start": 63.7,
+      "end": 64.02
+    },
+    {
+      "word": "pero",
+      "start": 64.52,
+      "end": 64.7
+    },
+    {
+      "word": "lo",
+      "start": 64.7,
+      "end": 64.84
+    },
+    {
+      "word": "que",
+      "start": 64.84,
+      "end": 64.96
+    },
+    {
+      "word": "va",
+      "start": 64.96,
+      "end": 65.12
+    },
+    {
+      "word": "a",
+      "start": 65.12,
+      "end": 65.22
+    },
+    {
+      "word": "sostener",
+      "start": 65.22,
+      "end": 65.6
+    },
+    {
+      "word": "cuando",
+      "start": 65.6,
+      "end": 65.86
+    },
+    {
+      "word": "estudie",
+      "start": 65.86,
+      "end": 66.3
+    },
+    {
+      "word": "la",
+      "start": 66.3,
+      "end": 66.44
+    },
+    {
+      "word": "forma,",
+      "start": 66.44,
+      "end": 66.76
+    },
+    {
+      "word": "es",
+      "start": 67.14,
+      "end": 67.36
+    },
+    {
+      "word": "que",
+      "start": 67.36,
+      "end": 67.48
+    },
+    {
+      "word": "el",
+      "start": 67.48,
+      "end": 67.62
+    },
+    {
+      "word": "compuesto",
+      "start": 67.62,
+      "end": 68.04
+    },
+    {
+      "word": "es",
+      "start": 68.04,
+      "end": 68.24
+    },
+    {
+      "word": "o",
+      "start": 68.24,
+      "end": 68.34
+    },
+    {
+      "word": "ucía,",
+      "start": 68.34,
+      "end": 68.68
+    },
+    {
+      "word": "a",
+      "start": 68.96,
+      "end": 69.08
+    },
+    {
+      "word": "causa",
+      "start": 69.08,
+      "end": 69.3
+    },
+    {
+      "word": "de",
+      "start": 69.3,
+      "end": 69.54
+    },
+    {
+      "word": "su",
+      "start": 69.54,
+      "end": 69.64
+    },
+    {
+      "word": "forma",
+      "start": 69.64,
+      "end": 69.94
+    },
+    {
+      "word": "imanente.",
+      "start": 69.94,
+      "end": 70.44
+    },
+    {
+      "word": "De",
+      "start": 70.92,
+      "end": 71.16
+    },
+    {
+      "word": "modo",
+      "start": 71.16,
+      "end": 71.32
+    },
+    {
+      "word": "que",
+      "start": 71.32,
+      "end": 71.52
+    },
+    {
+      "word": "esta",
+      "start": 71.52,
+      "end": 71.7
+    },
+    {
+      "word": "forma",
+      "start": 71.7,
+      "end": 72.02
+    },
+    {
+      "word": "es",
+      "start": 72.02,
+      "end": 72.18
+    },
+    {
+      "word": "más",
+      "start": 72.18,
+      "end": 72.34
+    },
+    {
+      "word": "o",
+      "start": 72.34,
+      "end": 72.52
+    },
+    {
+      "word": "ucía",
+      "start": 72.52,
+      "end": 72.8
+    },
+    {
+      "word": "que",
+      "start": 72.8,
+      "end": 72.94
+    },
+    {
+      "word": "el",
+      "start": 72.94,
+      "end": 73.04
+    },
+    {
+      "word": "compuesto,",
+      "start": 73.04,
+      "end": 73.5
+    },
+    {
+      "word": "en",
+      "start": 73.94,
+      "end": 74.16
+    },
+    {
+      "word": "el",
+      "start": 74.16,
+      "end": 74.3
+    },
+    {
+      "word": "sentido",
+      "start": 74.3,
+      "end": 74.6
+    },
+    {
+      "word": "en",
+      "start": 74.6,
+      "end": 74.82
+    },
+    {
+      "word": "que",
+      "start": 74.82,
+      "end": 74.9
+    },
+    {
+      "word": "es",
+      "start": 74.9,
+      "end": 75.1
+    },
+    {
+      "word": "lo",
+      "start": 75.1,
+      "end": 75.22
+    },
+    {
+      "word": "que",
+      "start": 75.22,
+      "end": 75.34
+    },
+    {
+      "word": "posibilita,",
+      "start": 75.34,
+      "end": 76.0
+    },
+    {
+      "word": "que",
+      "start": 76.3,
+      "end": 76.4
+    },
+    {
+      "word": "el",
+      "start": 76.4,
+      "end": 76.52
+    },
+    {
+      "word": "compuesto",
+      "start": 76.52,
+      "end": 76.9
+    },
+    {
+      "word": "sea",
+      "start": 76.9,
+      "end": 77.18
+    },
+    {
+      "word": "ucía.",
+      "start": 77.18,
+      "end": 77.62
+    },
+    {
+      "word": "Esto",
+      "start": 78.34,
+      "end": 78.62
+    },
+    {
+      "word": "no",
+      "start": 78.62,
+      "end": 78.76
+    },
+    {
+      "word": "significa,",
+      "start": 78.76,
+      "end": 79.22
+    },
+    {
+      "word": "por",
+      "start": 79.34,
+      "end": 79.46
+    },
+    {
+      "word": "cierto,",
+      "start": 79.46,
+      "end": 79.72
+    },
+    {
+      "word": "que",
+      "start": 80.2,
+      "end": 80.28
+    },
+    {
+      "word": "el",
+      "start": 80.28,
+      "end": 80.38
+    },
+    {
+      "word": "compuesto",
+      "start": 80.38,
+      "end": 80.78
+    },
+    {
+      "word": "no",
+      "start": 80.78,
+      "end": 81.02
+    },
+    {
+      "word": "sea",
+      "start": 81.02,
+      "end": 81.24
+    },
+    {
+      "word": "ucía.",
+      "start": 81.24,
+      "end": 81.66
+    },
+    {
+      "word": "De",
+      "start": 82.2,
+      "end": 82.38
+    },
+    {
+      "word": "modo",
+      "start": 82.38,
+      "end": 82.58
+    },
+    {
+      "word": "que",
+      "start": 82.58,
+      "end": 82.74
+    },
+    {
+      "word": "no",
+      "start": 82.74,
+      "end": 82.88
+    },
+    {
+      "word": "está",
+      "start": 82.88,
+      "end": 83.08
+    },
+    {
+      "word": "negando",
+      "start": 83.08,
+      "end": 83.46
+    },
+    {
+      "word": "el",
+      "start": 83.46,
+      "end": 83.58
+    },
+    {
+      "word": "planteo",
+      "start": 83.58,
+      "end": 84.02
+    },
+    {
+      "word": "de",
+      "start": 84.02,
+      "end": 84.1
+    },
+    {
+      "word": "categorías,",
+      "start": 84.1,
+      "end": 84.72
+    },
+    {
+      "word": "sino",
+      "start": 85.06,
+      "end": 85.32
+    },
+    {
+      "word": "profundizando",
+      "start": 85.32,
+      "end": 86.06
+    },
+    {
+      "word": "el",
+      "start": 86.06,
+      "end": 86.2
+    },
+    {
+      "word": "análisis.",
+      "start": 86.2,
+      "end": 86.66
+    },
+    {
+      "word": "Ahora",
+      "start": 87.34,
+      "end": 87.9
+    },
+    {
+      "word": "bien,",
+      "start": 87.9,
+      "end": 88.2
+    },
+    {
+      "word": "después",
+      "start": 88.58,
+      "end": 88.9
+    },
+    {
+      "word": "de",
+      "start": 88.9,
+      "end": 89.1
+    },
+    {
+      "word": "proponer",
+      "start": 89.1,
+      "end": 89.46
+    },
+    {
+      "word": "la",
+      "start": 89.46,
+      "end": 89.64
+    },
+    {
+      "word": "investigación",
+      "start": 89.64,
+      "end": 90.04
+    },
+    {
+      "word": "del",
+      "start": 90.04,
+      "end": 90.42
+    },
+    {
+      "word": "sentido",
+      "start": 90.42,
+      "end": 90.88
+    },
+    {
+      "word": "en",
+      "start": 90.88,
+      "end": 91.38
+    },
+    {
+      "word": "el",
+      "start": 91.38,
+      "end": 91.5
+    },
+    {
+      "word": "cual",
+      "start": 91.5,
+      "end": 91.66
+    },
+    {
+      "word": "puede",
+      "start": 91.66,
+      "end": 91.96
+    },
+    {
+      "word": "afirmarse",
+      "start": 91.96,
+      "end": 92.5
+    },
+    {
+      "word": "que",
+      "start": 92.5,
+      "end": 92.66
+    },
+    {
+      "word": "la",
+      "start": 92.66,
+      "end": 92.76
+    },
+    {
+      "word": "forma",
+      "start": 92.76,
+      "end": 93.04
+    },
+    {
+      "word": "es",
+      "start": 93.04,
+      "end": 93.22
+    },
+    {
+      "word": "o",
+      "start": 93.22,
+      "end": 93.34
+    },
+    {
+      "word": "ucía,",
+      "start": 93.34,
+      "end": 93.6
+    },
+    {
+      "word": "elige,",
+      "start": 94.18,
+      "end": 94.64
+    },
+    {
+      "word": "de",
+      "start": 94.9,
+      "end": 95.08
+    },
+    {
+      "word": "los",
+      "start": 95.08,
+      "end": 95.22
+    },
+    {
+      "word": "dos",
+      "start": 95.22,
+      "end": 95.4
+    },
+    {
+      "word": "grupos",
+      "start": 95.4,
+      "end": 95.66
+    },
+    {
+      "word": "que",
+      "start": 95.66,
+      "end": 95.88
+    },
+    {
+      "word": "había",
+      "start": 95.88,
+      "end": 96.08
+    },
+    {
+      "word": "identificado",
+      "start": 96.08,
+      "end": 96.78
+    },
+    {
+      "word": "en",
+      "start": 96.78,
+      "end": 96.9
+    },
+    {
+      "word": "el",
+      "start": 96.9,
+      "end": 97.0
+    },
+    {
+      "word": "capítulo",
+      "start": 97.0,
+      "end": 97.38
+    },
+    {
+      "word": "2,",
+      "start": 97.38,
+      "end": 97.68
+    },
+    {
+      "word": "el",
+      "start": 98.34,
+      "end": 98.44
+    },
+    {
+      "word": "que",
+      "start": 98.44,
+      "end": 98.54
+    },
+    {
+      "word": "está",
+      "start": 98.54,
+      "end": 98.74
+    },
+    {
+      "word": "integrado",
+      "start": 98.74,
+      "end": 99.18
+    },
+    {
+      "word": "por",
+      "start": 99.18,
+      "end": 99.38
+    },
+    {
+      "word": "cosas",
+      "start": 99.38,
+      "end": 99.62
+    },
+    {
+      "word": "sensibles,",
+      "start": 99.62,
+      "end": 100.22
+    },
+    {
+      "word": "sus",
+      "start": 100.62,
+      "end": 100.8
+    },
+    {
+      "word": "partes",
+      "start": 100.8,
+      "end": 101.14
+    },
+    {
+      "word": "y",
+      "start": 101.14,
+      "end": 101.46
+    },
+    {
+      "word": "elementos",
+      "start": 101.46,
+      "end": 101.8
+    },
+    {
+      "word": "constituyentes,",
+      "start": 101.8,
+      "end": 102.68
+    },
+    {
+      "word": "y",
+      "start": 103.12,
+      "end": 103.3
+    },
+    {
+      "word": "el",
+      "start": 103.3,
+      "end": 103.4
+    },
+    {
+      "word": "que",
+      "start": 103.4,
+      "end": 103.48
+    },
+    {
+      "word": "está",
+      "start": 103.48,
+      "end": 103.68
+    },
+    {
+      "word": "conformado",
+      "start": 103.68,
+      "end": 104.28
+    },
+    {
+      "word": "por",
+      "start": 104.28,
+      "end": 104.46
+    },
+    {
+      "word": "objetos",
+      "start": 104.46,
+      "end": 104.74
+    },
+    {
+      "word": "matemáticos",
+      "start": 104.74,
+      "end": 105.52
+    },
+    {
+      "word": "y",
+      "start": 105.52,
+      "end": 105.76
+    },
+    {
+      "word": "universales,",
+      "start": 105.76,
+      "end": 106.28
+    },
+    {
+      "word": "dedicarse",
+      "start": 106.98,
+      "end": 107.64
+    },
+    {
+      "word": "a",
+      "start": 107.64,
+      "end": 107.72
+    },
+    {
+      "word": "las",
+      "start": 107.72,
+      "end": 107.84
+    },
+    {
+      "word": "cosas",
+      "start": 107.84,
+      "end": 108.04
+    },
+    {
+      "word": "sensibles.",
+      "start": 108.04,
+      "end": 108.62
+    },
+    {
+      "word": "Pues",
+      "start": 109.3,
+      "end": 109.58
+    },
+    {
+      "word": "ellas",
+      "start": 109.58,
+      "end": 109.8
+    },
+    {
+      "word": "son",
+      "start": 109.8,
+      "end": 110.04
+    },
+    {
+      "word": "más",
+      "start": 110.04,
+      "end": 110.24
+    },
+    {
+      "word": "asequibles",
+      "start": 110.24,
+      "end": 110.74
+    },
+    {
+      "word": "para",
+      "start": 110.74,
+      "end": 111.0
+    },
+    {
+      "word": "nosotros",
+      "start": 111.0,
+      "end": 111.4
+    },
+    {
+      "word": "que",
+      "start": 111.4,
+      "end": 111.88
+    },
+    {
+      "word": "los",
+      "start": 111.88,
+      "end": 112.02
+    },
+    {
+      "word": "universales.",
+      "start": 112.02,
+      "end": 112.66
+    },
+    {
+      "word": "Para",
+      "start": 113.4,
+      "end": 113.68
+    },
+    {
+      "word": "justificar",
+      "start": 113.68,
+      "end": 114.2
+    },
+    {
+      "word": "esto,",
+      "start": 114.2,
+      "end": 114.54
+    },
+    {
+      "word": "establece",
+      "start": 114.96,
+      "end": 115.4
+    },
+    {
+      "word": "una",
+      "start": 115.4,
+      "end": 115.54
+    },
+    {
+      "word": "distinción",
+      "start": 115.54,
+      "end": 116.16
+    },
+    {
+      "word": "que",
+      "start": 116.16,
+      "end": 116.64
+    },
+    {
+      "word": "es",
+      "start": 116.64,
+      "end": 116.82
+    },
+    {
+      "word": "una",
+      "start": 116.82,
+      "end": 116.98
+    },
+    {
+      "word": "de",
+      "start": 116.98,
+      "end": 117.1
+    },
+    {
+      "word": "las",
+      "start": 117.1,
+      "end": 117.22
+    },
+    {
+      "word": "afirmaciones",
+      "start": 117.22,
+      "end": 117.8
+    },
+    {
+      "word": "más",
+      "start": 117.8,
+      "end": 118.12
+    },
+    {
+      "word": "importantes",
+      "start": 118.12,
+      "end": 118.7
+    },
+    {
+      "word": "de",
+      "start": 118.7,
+      "end": 119.22
+    },
+    {
+      "word": "la",
+      "start": 119.22,
+      "end": 119.32
+    },
+    {
+      "word": "gnociología",
+      "start": 119.32,
+      "end": 119.96
+    },
+    {
+      "word": "aristotélica",
+      "start": 119.96,
+      "end": 120.66
+    },
+    {
+      "word": "y",
+      "start": 120.66,
+      "end": 121.38
+    },
+    {
+      "word": "que",
+      "start": 121.38,
+      "end": 121.48
+    },
+    {
+      "word": "se",
+      "start": 121.48,
+      "end": 121.6
+    },
+    {
+      "word": "encuentra",
+      "start": 121.6,
+      "end": 121.9
+    },
+    {
+      "word": "en",
+      "start": 121.9,
+      "end": 122.08
+    },
+    {
+      "word": "varios",
+      "start": 122.08,
+      "end": 122.28
+    },
+    {
+      "word": "pasajes.",
+      "start": 122.28,
+      "end": 122.8
+    },
+    {
+      "word": "Es,",
+      "start": 123.58,
+      "end": 123.9
+    },
+    {
+      "word": "desde",
+      "start": 123.96,
+      "end": 124.1
+    },
+    {
+      "word": "luego,",
+      "start": 124.1,
+      "end": 124.46
+    },
+    {
+      "word": "provechoso",
+      "start": 124.88,
+      "end": 125.4
+    },
+    {
+      "word": "avanzar",
+      "start": 125.4,
+      "end": 125.92
+    },
+    {
+      "word": "hacia",
+      "start": 125.92,
+      "end": 126.1
+    },
+    {
+      "word": "lo",
+      "start": 126.1,
+      "end": 126.26
+    },
+    {
+      "word": "más",
+      "start": 126.26,
+      "end": 126.44
+    },
+    {
+      "word": "cognosible,",
+      "start": 126.44,
+      "end": 127.06
+    },
+    {
+      "word": "ya",
+      "start": 127.52,
+      "end": 127.86
+    },
+    {
+      "word": "que",
+      "start": 127.86,
+      "end": 128.0
+    },
+    {
+      "word": "el",
+      "start": 128.0,
+      "end": 128.12
+    },
+    {
+      "word": "aprendizaje",
+      "start": 128.12,
+      "end": 128.68
+    },
+    {
+      "word": "se",
+      "start": 128.68,
+      "end": 128.86
+    },
+    {
+      "word": "lleva",
+      "start": 128.86,
+      "end": 129.06
+    },
+    {
+      "word": "a",
+      "start": 129.06,
+      "end": 129.22
+    },
+    {
+      "word": "cabo,",
+      "start": 129.22,
+      "end": 129.4
+    },
+    {
+      "word": "para",
+      "start": 129.68,
+      "end": 129.82
+    },
+    {
+      "word": "todos,",
+      "start": 129.82,
+      "end": 130.12
+    },
+    {
+      "word": "procediendo",
+      "start": 130.52,
+      "end": 131.08
+    },
+    {
+      "word": "así,",
+      "start": 131.08,
+      "end": 131.34
+    },
+    {
+      "word": "a",
+      "start": 131.88,
+      "end": 132.04
+    },
+    {
+      "word": "través",
+      "start": 132.04,
+      "end": 132.3
+    },
+    {
+      "word": "de",
+      "start": 132.3,
+      "end": 132.44
+    },
+    {
+      "word": "las",
+      "start": 132.44,
+      "end": 132.6
+    },
+    {
+      "word": "cosas",
+      "start": 132.6,
+      "end": 132.84
+    },
+    {
+      "word": "menos",
+      "start": 132.84,
+      "end": 133.16
+    },
+    {
+      "word": "cognosibles",
+      "start": 133.16,
+      "end": 133.84
+    },
+    {
+      "word": "por",
+      "start": 133.84,
+      "end": 134.1
+    },
+    {
+      "word": "naturaleza,",
+      "start": 134.1,
+      "end": 134.74
+    },
+    {
+      "word": "hacia",
+      "start": 135.02,
+      "end": 135.26
+    },
+    {
+      "word": "las",
+      "start": 135.26,
+      "end": 135.44
+    },
+    {
+      "word": "que",
+      "start": 135.44,
+      "end": 135.56
+    },
+    {
+      "word": "son",
+      "start": 135.56,
+      "end": 135.74
+    },
+    {
+      "word": "cognosibles",
+      "start": 135.74,
+      "end": 136.34
+    },
+    {
+      "word": "en",
+      "start": 136.34,
+      "end": 136.54
+    },
+    {
+      "word": "mayor",
+      "start": 136.54,
+      "end": 136.76
+    },
+    {
+      "word": "grado.",
+      "start": 136.76,
+      "end": 137.12
+    },
+    {
+      "word": "Y",
+      "start": 137.68,
+      "end": 137.9
+    },
+    {
+      "word": "esto",
+      "start": 137.9,
+      "end": 138.12
+    },
+    {
+      "word": "es",
+      "start": 138.12,
+      "end": 138.24
+    },
+    {
+      "word": "lo",
+      "start": 138.24,
+      "end": 138.34
+    },
+    {
+      "word": "que",
+      "start": 138.34,
+      "end": 138.44
+    },
+    {
+      "word": "hay",
+      "start": 138.44,
+      "end": 138.54
+    },
+    {
+      "word": "que",
+      "start": 138.54,
+      "end": 138.64
+    },
+    {
+      "word": "hacer.",
+      "start": 138.64,
+      "end": 138.86
+    },
+    {
+      "word": "Al",
+      "start": 139.52,
+      "end": 139.68
+    },
+    {
+      "word": "igual",
+      "start": 139.68,
+      "end": 139.9
+    },
+    {
+      "word": "que",
+      "start": 139.9,
+      "end": 140.08
+    },
+    {
+      "word": "tratándose",
+      "start": 140.08,
+      "end": 140.6
+    },
+    {
+      "word": "de",
+      "start": 140.6,
+      "end": 140.74
+    },
+    {
+      "word": "las",
+      "start": 140.74,
+      "end": 140.9
+    },
+    {
+      "word": "acciones,",
+      "start": 140.9,
+      "end": 141.32
+    },
+    {
+      "word": "hay",
+      "start": 141.84,
+      "end": 141.98
+    },
+    {
+      "word": "que",
+      "start": 141.98,
+      "end": 142.08
+    },
+    {
+      "word": "conseguir",
+      "start": 142.08,
+      "end": 142.5
+    },
+    {
+      "word": "que",
+      "start": 142.5,
+      "end": 143.0
+    },
+    {
+      "word": "las",
+      "start": 143.0,
+      "end": 143.16
+    },
+    {
+      "word": "cosas",
+      "start": 143.16,
+      "end": 143.4
+    },
+    {
+      "word": "que",
+      "start": 143.4,
+      "end": 143.64
+    },
+    {
+      "word": "son",
+      "start": 143.64,
+      "end": 143.84
+    },
+    {
+      "word": "absolutamente",
+      "start": 143.84,
+      "end": 144.42
+    },
+    {
+      "word": "buenas,",
+      "start": 144.42,
+      "end": 144.82
+    },
+    {
+      "word": "lleguen",
+      "start": 145.3,
+      "end": 145.62
+    },
+    {
+      "word": "a",
+      "start": 145.62,
+      "end": 145.72
+    },
+    {
+      "word": "ser",
+      "start": 145.72,
+      "end": 145.9
+    },
+    {
+      "word": "buenas",
+      "start": 145.9,
+      "end": 146.12
+    },
+    {
+      "word": "para",
+      "start": 146.12,
+      "end": 146.38
+    },
+    {
+      "word": "cada",
+      "start": 146.38,
+      "end": 146.56
+    },
+    {
+      "word": "uno,",
+      "start": 146.56,
+      "end": 146.88
+    },
+    {
+      "word": "a",
+      "start": 147.24,
+      "end": 147.4
+    },
+    {
+      "word": "partir",
+      "start": 147.4,
+      "end": 147.64
+    },
+    {
+      "word": "de",
+      "start": 147.64,
+      "end": 147.84
+    },
+    {
+      "word": "las",
+      "start": 147.84,
+      "end": 147.98
+    },
+    {
+      "word": "que",
+      "start": 147.98,
+      "end": 148.1
+    },
+    {
+      "word": "son",
+      "start": 148.1,
+      "end": 148.3
+    },
+    {
+      "word": "buenas",
+      "start": 148.3,
+      "end": 148.54
+    },
+    {
+      "word": "para",
+      "start": 148.54,
+      "end": 148.8
+    },
+    {
+      "word": "cada",
+      "start": 148.8,
+      "end": 149.0
+    },
+    {
+      "word": "uno.",
+      "start": 149.0,
+      "end": 149.3
+    },
+    {
+      "word": "Así",
+      "start": 150.04,
+      "end": 150.26
+    },
+    {
+      "word": "también,",
+      "start": 150.26,
+      "end": 150.68
+    },
+    {
+      "word": "habrá",
+      "start": 151.04,
+      "end": 151.34
+    },
+    {
+      "word": "de",
+      "start": 151.34,
+      "end": 151.44
+    },
+    {
+      "word": "conseguirse,",
+      "start": 151.44,
+      "end": 152.12
+    },
+    {
+      "word": "que",
+      "start": 152.4,
+      "end": 152.5
+    },
+    {
+      "word": "las",
+      "start": 152.5,
+      "end": 152.66
+    },
+    {
+      "word": "cosas",
+      "start": 152.66,
+      "end": 152.9
+    },
+    {
+      "word": "cognosibles",
+      "start": 152.9,
+      "end": 153.54
+    },
+    {
+      "word": "por",
+      "start": 153.54,
+      "end": 153.8
+    },
+    {
+      "word": "naturaleza,",
+      "start": 153.8,
+      "end": 154.42
+    },
+    {
+      "word": "lleguen",
+      "start": 154.78,
+      "end": 155.12
+    },
+    {
+      "word": "a",
+      "start": 155.12,
+      "end": 155.26
+    },
+    {
+      "word": "ser",
+      "start": 155.26,
+      "end": 155.38
+    },
+    {
+      "word": "cognosibles",
+      "start": 155.38,
+      "end": 155.94
+    },
+    {
+      "word": "para",
+      "start": 155.94,
+      "end": 156.24
+    },
+    {
+      "word": "el",
+      "start": 156.24,
+      "end": 156.36
+    },
+    {
+      "word": "individuo,",
+      "start": 156.36,
+      "end": 156.84
+    },
+    {
+      "word": "a",
+      "start": 157.24,
+      "end": 157.36
+    },
+    {
+      "word": "partir",
+      "start": 157.36,
+      "end": 157.6
+    },
+    {
+      "word": "de",
+      "start": 157.6,
+      "end": 157.8
+    },
+    {
+      "word": "las",
+      "start": 157.8,
+      "end": 157.94
+    },
+    {
+      "word": "que",
+      "start": 157.94,
+      "end": 158.06
+    },
+    {
+      "word": "son",
+      "start": 158.06,
+      "end": 158.26
+    },
+    {
+      "word": "más",
+      "start": 158.26,
+      "end": 158.48
+    },
+    {
+      "word": "cognosibles",
+      "start": 158.48,
+      "end": 159.04
+    },
+    {
+      "word": "para",
+      "start": 159.04,
+      "end": 159.34
+    },
+    {
+      "word": "él.",
+      "start": 159.34,
+      "end": 159.54
+    },
+    {
+      "word": "Por",
+      "start": 160.4,
+      "end": 160.76
+    },
+    {
+      "word": "lo",
+      "start": 160.76,
+      "end": 160.88
+    },
+    {
+      "word": "demás,",
+      "start": 160.88,
+      "end": 161.16
+    },
+    {
+      "word": "las",
+      "start": 161.72,
+      "end": 161.84
+    },
+    {
+      "word": "cosas",
+      "start": 161.84,
+      "end": 162.12
+    },
+    {
+      "word": "que",
+      "start": 162.12,
+      "end": 162.34
+    },
+    {
+      "word": "son",
+      "start": 162.34,
+      "end": 162.52
+    },
+    {
+      "word": "cognosibles",
+      "start": 162.52,
+      "end": 163.16
+    },
+    {
+      "word": "y",
+      "start": 163.16,
+      "end": 163.42
+    },
+    {
+      "word": "primeras",
+      "start": 163.42,
+      "end": 163.8
+    },
+    {
+      "word": "para",
+      "start": 163.8,
+      "end": 164.04
+    },
+    {
+      "word": "cada",
+      "start": 164.04,
+      "end": 164.24
+    },
+    {
+      "word": "uno,",
+      "start": 164.24,
+      "end": 164.58
+    },
+    {
+      "word": "son",
+      "start": 164.88,
+      "end": 165.1
+    },
+    {
+      "word": "a",
+      "start": 165.1,
+      "end": 165.2
+    },
+    {
+      "word": "menudo",
+      "start": 165.2,
+      "end": 165.56
+    },
+    {
+      "word": "escasamente",
+      "start": 165.56,
+      "end": 166.32
+    },
+    {
+      "word": "cognosibles,",
+      "start": 166.32,
+      "end": 167.02
+    },
+    {
+      "word": "por",
+      "start": 167.02,
+      "end": 167.6
+    },
+    {
+      "word": "naturaleza.",
+      "start": 167.6,
+      "end": 168.3
+    },
+    {
+      "word": "Y",
+      "start": 168.58,
+      "end": 168.94
+    },
+    {
+      "word": "poco",
+      "start": 168.94,
+      "end": 169.14
+    },
+    {
+      "word": "o",
+      "start": 169.14,
+      "end": 169.34
+    },
+    {
+      "word": "nada",
+      "start": 169.34,
+      "end": 169.46
+    },
+    {
+      "word": "hay",
+      "start": 169.46,
+      "end": 169.7
+    },
+    {
+      "word": "en",
+      "start": 169.7,
+      "end": 169.82
+    },
+    {
+      "word": "ellas",
+      "start": 169.82,
+      "end": 170.02
+    },
+    {
+      "word": "de",
+      "start": 170.02,
+      "end": 170.36
+    },
+    {
+      "word": "lo",
+      "start": 170.36,
+      "end": 170.5
+    },
+    {
+      "word": "que",
+      "start": 170.5,
+      "end": 170.62
+    },
+    {
+      "word": "es.",
+      "start": 170.62,
+      "end": 170.86
+    },
+    {
+      "word": "No",
+      "start": 171.92,
+      "end": 172.24
+    },
+    {
+      "word": "obstante,",
+      "start": 172.24,
+      "end": 172.68
+    },
+    {
+      "word": "aprovecharse",
+      "start": 173.16,
+      "end": 173.84
+    },
+    {
+      "word": "la",
+      "start": 173.84,
+      "end": 173.96
+    },
+    {
+      "word": "cognosología",
+      "start": 173.96,
+      "end": 174.62
+    },
+    {
+      "word": "aristotélica.",
+      "start": 174.62,
+      "end": 175.32
+    },
+    {
+      "word": "Es",
+      "start": 175.92,
+      "end": 176.12
+    },
+    {
+      "word": "una",
+      "start": 176.12,
+      "end": 176.26
+    },
+    {
+      "word": "de",
+      "start": 176.26,
+      "end": 176.38
+    },
+    {
+      "word": "las",
+      "start": 176.38,
+      "end": 176.52
+    },
+    {
+      "word": "afra",
+      "start": 176.52,
+      "end": 176.72
+    },
+    {
+      "word": "de",
+      "start": 176.72,
+      "end": 177.12
+    },
+    {
+      "word": "intentar",
+      "start": 177.12,
+      "end": 177.6
+    },
+    {
+      "word": "se",
+      "start": 177.6,
+      "end": 177.8
+    },
+    {
+      "word": "llegar",
+      "start": 177.8,
+      "end": 178.06
+    },
+    {
+      "word": "a",
+      "start": 178.06,
+      "end": 178.16
+    },
+    {
+      "word": "conocer",
+      "start": 178.16,
+      "end": 178.56
+    },
+    {
+      "word": "las",
+      "start": 178.56,
+      "end": 179.04
+    },
+    {
+      "word": "cosas",
+      "start": 179.04,
+      "end": 179.32
+    },
+    {
+      "word": "totalmente",
+      "start": 179.32,
+      "end": 179.9
+    },
+    {
+      "word": "cognosibles,",
+      "start": 179.9,
+      "end": 180.64
+    },
+    {
+      "word": "a",
+      "start": 181.2,
+      "end": 181.36
+    },
+    {
+      "word": "partir",
+      "start": 181.36,
+      "end": 181.62
+    },
+    {
+      "word": "de",
+      "start": 181.62,
+      "end": 181.82
+    },
+    {
+      "word": "las",
+      "start": 181.82,
+      "end": 181.96
+    },
+    {
+      "word": "que",
+      "start": 181.96,
+      "end": 182.08
+    },
+    {
+      "word": "son",
+      "start": 182.08,
+      "end": 182.28
+    },
+    {
+      "word": "escasamente",
+      "start": 182.28,
+      "end": 182.82
+    },
+    {
+      "word": "cognosibles,",
+      "start": 182.82,
+      "end": 183.52
+    },
+    {
+      "word": "pero",
+      "start": 184.02,
+      "end": 184.26
+    },
+    {
+      "word": "cognosibles",
+      "start": 184.26,
+      "end": 184.82
+    },
+    {
+      "word": "para",
+      "start": 184.82,
+      "end": 185.1
+    },
+    {
+      "word": "uno.",
+      "start": 185.1,
+      "end": 185.34
+    },
+    {
+      "word": "Avanzando",
+      "start": 186.06,
+      "end": 186.58
+    },
+    {
+      "word": "a",
+      "start": 186.58,
+      "end": 186.7
+    },
+    {
+      "word": "través",
+      "start": 186.7,
+      "end": 186.9
+    },
+    {
+      "word": "de",
+      "start": 186.9,
+      "end": 187.08
+    },
+    {
+      "word": "estas,",
+      "start": 187.08,
+      "end": 187.34
+    },
+    {
+      "word": "como",
+      "start": 187.82,
+      "end": 188.0
+    },
+    {
+      "word": "queda",
+      "start": 188.0,
+      "end": 188.26
+    },
+    {
+      "word": "dicho.",
+      "start": 188.26,
+      "end": 188.54
+    },
+    {
+      "word": "Aquí",
+      "start": 189.34,
+      "end": 189.58
+    },
+    {
+      "word": "distingue",
+      "start": 189.58,
+      "end": 190.06
+    },
+    {
+      "word": "entre",
+      "start": 190.06,
+      "end": 190.24
+    },
+    {
+      "word": "dos",
+      "start": 190.24,
+      "end": 190.46
+    },
+    {
+      "word": "tipos",
+      "start": 190.46,
+      "end": 190.72
+    },
+    {
+      "word": "de",
+      "start": 190.72,
+      "end": 190.9
+    },
+    {
+      "word": "distancias.",
+      "start": 190.9,
+      "end": 191.36
+    },
+    {
+      "word": "Uno,",
+      "start": 192.16,
+      "end": 192.42
+    },
+    {
+      "word": "las",
+      "start": 192.86,
+      "end": 192.96
+    },
+    {
+      "word": "que",
+      "start": 192.96,
+      "end": 193.1
+    },
+    {
+      "word": "son",
+      "start": 193.1,
+      "end": 193.3
+    },
+    {
+      "word": "más",
+      "start": 193.3,
+      "end": 193.48
+    },
+    {
+      "word": "cognosibles",
+      "start": 193.48,
+      "end": 194.04
+    },
+    {
+      "word": "para",
+      "start": 194.04,
+      "end": 194.32
+    },
+    {
+      "word": "nosotros,",
+      "start": 194.32,
+      "end": 194.7
+    },
+    {
+      "word": "pero",
+      "start": 194.7,
+      "end": 195.4
+    },
+    {
+      "word": "son",
+      "start": 195.4,
+      "end": 195.64
+    },
+    {
+      "word": "menos",
+      "start": 195.64,
+      "end": 195.86
+    },
+    {
+      "word": "cognosibles",
+      "start": 195.86,
+      "end": 196.46
+    },
+    {
+      "word": "en",
+      "start": 196.46,
+      "end": 196.72
+    },
+    {
+      "word": "sí",
+      "start": 196.72,
+      "end": 196.82
+    },
+    {
+      "word": "mismas,",
+      "start": 196.82,
+      "end": 197.28
+    },
+    {
+      "word": "en",
+      "start": 197.82,
+      "end": 197.88
+    },
+    {
+      "word": "general,",
+      "start": 197.88,
+      "end": 198.24
+    },
+    {
+      "word": "accesibles",
+      "start": 198.66,
+      "end": 199.16
+    },
+    {
+      "word": "a",
+      "start": 199.16,
+      "end": 199.3
+    },
+    {
+      "word": "la",
+      "start": 199.3,
+      "end": 199.38
+    },
+    {
+      "word": "percepción,",
+      "start": 199.38,
+      "end": 200.0
+    },
+    {
+      "word": "pero",
+      "start": 200.24,
+      "end": 200.42
+    },
+    {
+      "word": "no",
+      "start": 200.42,
+      "end": 200.58
+    },
+    {
+      "word": "al",
+      "start": 200.58,
+      "end": 200.68
+    },
+    {
+      "word": "intelecto.",
+      "start": 200.68,
+      "end": 201.38
+    },
+    {
+      "word": "Dos,",
+      "start": 201.8,
+      "end": 202.22
+    },
+    {
+      "word": "las",
+      "start": 202.72,
+      "end": 202.86
+    },
+    {
+      "word": "que",
+      "start": 202.86,
+      "end": 203.02
+    },
+    {
+      "word": "son",
+      "start": 203.02,
+      "end": 203.2
+    },
+    {
+      "word": "menos",
+      "start": 203.2,
+      "end": 203.42
+    },
+    {
+      "word": "cognosibles",
+      "start": 203.42,
+      "end": 204.04
+    },
+    {
+      "word": "para",
+      "start": 204.04,
+      "end": 204.32
+    },
+    {
+      "word": "nosotros,",
+      "start": 204.32,
+      "end": 204.68
+    },
+    {
+      "word": "pero",
+      "start": 205.34,
+      "end": 205.5
+    },
+    {
+      "word": "más",
+      "start": 205.5,
+      "end": 205.72
+    },
+    {
+      "word": "cognosibles",
+      "start": 205.72,
+      "end": 206.32
+    },
+    {
+      "word": "en",
+      "start": 206.32,
+      "end": 206.54
+    },
+    {
+      "word": "sí",
+      "start": 206.54,
+      "end": 206.66
+    },
+    {
+      "word": "mismas",
+      "start": 206.66,
+      "end": 207.06
+    },
+    {
+      "word": "y",
+      "start": 207.06,
+      "end": 207.16
+    },
+    {
+      "word": "por",
+      "start": 207.16,
+      "end": 207.28
+    },
+    {
+      "word": "naturaleza.",
+      "start": 207.28,
+      "end": 207.92
+    },
+    {
+      "word": "En",
+      "start": 208.54,
+      "end": 208.68
+    },
+    {
+      "word": "general,",
+      "start": 208.68,
+      "end": 209.02
+    },
+    {
+      "word": "accesibles",
+      "start": 209.44,
+      "end": 209.9
+    },
+    {
+      "word": "al",
+      "start": 209.9,
+      "end": 210.08
+    },
+    {
+      "word": "intelecto,",
+      "start": 210.08,
+      "end": 210.76
+    },
+    {
+      "word": "pero",
+      "start": 210.92,
+      "end": 211.06
+    },
+    {
+      "word": "no",
+      "start": 211.06,
+      "end": 211.22
+    },
+    {
+      "word": "a",
+      "start": 211.22,
+      "end": 211.32
+    },
+    {
+      "word": "la",
+      "start": 211.32,
+      "end": 211.38
+    },
+    {
+      "word": "percepción.",
+      "start": 211.38,
+      "end": 211.92
+    }
+  ]
+}

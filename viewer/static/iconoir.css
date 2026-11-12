@@ -76,3 +76,19 @@
 .iconoir-warning-triangle { --iconoir-src: url("/iconoir/warning-triangle.svg"); }
 .iconoir-xmark { --iconoir-src: url("/iconoir/xmark.svg"); }
 .iconoir-xmark-square { --iconoir-src: url("/iconoir/xmark-square.svg"); }
+
+/* Two copies of Iconoir's empty bubble distinguish chat from comments. */
+.iconoir-chat-pair { position:relative; background:none; -webkit-mask:none; mask:none; }
+.iconoir-chat-pair::before, .iconoir-chat-pair::after {
+  content:""; position:absolute; width:76%; height:76%; background:currentColor;
+  -webkit-mask:url("/iconoir/chat-bubble-empty.svg") center / contain no-repeat;
+  mask:url("/iconoir/chat-bubble-empty.svg") center / contain no-repeat;
+}
+.iconoir-chat-pair::before { top:0; left:0; }
+.iconoir-chat-pair::after { bottom:0; right:0; transform:scaleX(-1); }
+
+.iconoir-trash { --iconoir-src: url("/iconoir/trash.svg"); }
+
+.iconoir-plus { --iconoir-src: url("/iconoir/plus.svg"); }
+
+.iconoir-drag { --iconoir-src: url("/iconoir/drag.svg"); }

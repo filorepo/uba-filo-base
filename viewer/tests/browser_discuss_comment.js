@@ -27,6 +27,10 @@ async (page) => {
     await answer.waitFor({state:'visible'});
     check(await answer.evaluate(node=>getComputedStyle(node).cursor==='text'&&getComputedStyle(node).userSelect==='text'),'Chat responses expose native text selection on hover');
     check(await answer.evaluate(node=>{const range=document.createRange();range.selectNodeContents(node);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);const text=selection.toString();selection.removeAllRanges();return text==='La respuesta se puede seleccionar.';}),'Chat response text remains selectable');
+    await page.waitForTimeout(400); // Allow the opening transform to finish before dragging.
+    check(await page.locator('#text-chat').evaluate(node=>Math.abs(node.getBoundingClientRect().height-innerHeight)<2),'Chat uses the full viewport height');
+    check(await page.locator('#text-chat').evaluate(node=>Math.abs(node.getBoundingClientRect().width-Math.min(innerWidth,2*parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w'))))<2),'Default chat width doubles the sidebar width');
+    check(await answer.evaluate(node=>parseFloat(getComputedStyle(node).fontSize)>=16),'Chat responses use readable text size');
     const handle=page.locator('#text-chat-resize'),before=await page.locator('#text-chat').evaluate(node=>node.getBoundingClientRect().width),box=await handle.boundingBox();
     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+180,box.y+box.height/2);await page.mouse.up();
     const resized=await page.locator('#text-chat').evaluate(node=>node.getBoundingClientRect().width);
@@ -51,6 +55,15 @@ async (page) => {
     });
     check(context?.parent_id==='parent','Discuss preserves the selected comment parent');
     check(context.text.includes('Cita inicial.')&&context.text.includes('Segundo párrafo explicativo.'),'Selection may cross a blockquote and multiple paragraphs');
+    await page.evaluate(context=>window.ViewerTextChat.askSelection(context),context);
+    const excerpt=page.locator('#text-chat-selection');
+    check(await excerpt.isVisible()&&await excerpt.evaluate(node=>node.open),'Discuss opens a dedicated visible selection preview');
+    check(await excerpt.locator('blockquote').textContent()===context.text,'Preview preserves the complete selected passage');
+    check(await page.locator('#text-chat-input').inputValue()==='','Discuss leaves the composer empty while retaining the selected context');
+    check(await page.locator('#text-chat-send').isVisible(),'Composer exposes an explicit send button');
+    await page.setViewportSize({width:390,height:720});
+    check(await excerpt.evaluate(node=>node.getBoundingClientRect().right<=innerWidth),'Selection preview fits a mobile viewport');
+    check(await page.locator('#text-chat-input').evaluate(node=>node.getBoundingClientRect().bottom<=innerHeight),'Composer remains inside the mobile viewport');
     await page.evaluate(context=>window.ViewerAnnotations.addConversationComment({repo:'12001',path:'discuss-comment.md',quote:context.text,prefix:context.prefix,suffix:context.suffix,parent_id:context.parent_id,comment:'Respuesta persistida desde el chat.'}),context);
     check(annotations.some(item=>item.parent_id==='parent'&&item.comment==='Respuesta persistida desde el chat.'),'Chat answer is persisted and rendered as a nested comment on the selected passage');
     return {checks};

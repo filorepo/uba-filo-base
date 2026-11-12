@@ -604,7 +604,8 @@ def load_exams(root: Path) -> list[dict[str, Any]]:
     if not path.is_file():
         return []
     try:
-        return parse_fechas_md(path.read_text(encoding="utf-8"))
+        from academic_grades import project_results
+        return project_results(root, parse_fechas_md(path.read_text(encoding="utf-8")))
     except OSError:
         return []
 
@@ -888,7 +889,8 @@ def load_tps(root: Path) -> list[dict[str, Any]]:
                 folder=root/ref['path'];folder=folder if folder.is_dir() else folder.parent
                 index=folder/'README.md';text=index.read_text() if index.is_file() else ''
                 row['requirement']='optional' if re.search(r'\|\s*(?:Modalidad|Tipo|Carácter)\s*\|\s*(?:\*\*)?Optativ[oa]',text,re.I) else 'unknown'
-        return rows
+        from academic_grades import project_results
+        return project_results(root, rows, 'tp')
     except OSError:
         return []
 

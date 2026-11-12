@@ -75,6 +75,69 @@ class ConversationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             conversations.new_chat(self.source, self.root, {'quote': '', 'unexpected': True})
 
+    def test_application_chat_is_persistent_and_separate_from_documents(self):
+        (self.root / 'README.md').write_text('# Materia\nInformación de cursada.')
+        (self.root / 'CALIFICACIONES.md').write_text('# Notas\nParcial: 8/10.')
+        source = self.root / conversations.APP_SCOPE
+        chat = conversations.new_chat(source, self.root)
+        with patch.object(conversations, '_answer', return_value='Respuesta general') as answer, patch.object(conversations.philosopher, 'context') as document_context:
+            updated = conversations.send_message(source, self.root, {
+                'chat_id': chat['id'], 'message': '¿Qué tengo que repasar?', 'section': '__home__'
+            })
+        document_context.assert_not_called()
+        passage = answer.call_args.args[2]
+        self.assertIn('Información de cursada', passage)
+        self.assertIn('Parcial: 8/10', passage)
+        self.assertIn('__home__', passage)
+        self.assertIn('No hay un documento abierto', passage)
+        self.assertEqual(conversations.listing(source, self.root)['chats'][0], updated)
+        self.assertEqual(conversations.listing(self.source, self.root)['chats'], [])
+        self.assertFalse(source.exists())
+        with self.assertRaises(ValueError):
+            conversations.new_chat(source, self.root, {'quote': 'Otro documento'})
+        conversations.delete_chat(source, self.root, chat['id'])
+        self.assertEqual(conversations.listing(source, self.root)['chats'], [])
+
+    def test_application_context_is_bounded_and_does_not_follow_external_symlinks(self):
+        (self.root / 'README.md').write_text('A' * 100_000)
+        (self.root / '.env').write_text('SECRET_MUST_NOT_BE_SENT')
+        with tempfile.TemporaryDirectory() as external:
+            foreign = Path(external) / 'private.md'
+            foreign.write_text('EXTERNAL_MUST_NOT_BE_SENT')
+            (self.root / 'TODO.md').symlink_to(foreign)
+            passage = conversations.application_passage(self.root, '__progress__')
+        self.assertLessEqual(len(passage), 12000)
+        self.assertNotIn('SECRET_MUST_NOT_BE_SENT', passage)
+        self.assertNotIn('EXTERNAL_MUST_NOT_BE_SENT', passage)
+        with self.assertRaises(ValueError):
+            conversations.application_passage(self.root, 'bad\nsection')
+
+    def test_application_scope_is_only_allowed_for_text_chat_routes(self):
+        import serve
+        repos = {'fixture': {'exists': True, 'root': self.root}}
+        with patch.object(serve, 'repo_map', return_value=repos):
+            source, root = serve.conversation_source('fixture', '__app__', allow_application=True)
+            self.assertEqual((source, root), (self.root / '__app__', self.root))
+            for repo, path in [('fixture', '__app__'), ('fixture', '../escape.md'), ('unknown', '__app__')]:
+                with self.assertRaises(ValueError):
+                    serve.conversation_source(repo, path)
+            with self.assertRaises(ValueError):
+                serve.conversation_source('fixture', '__app__/../private', allow_application=True)
+
+    def test_recording_preserves_reading_view_and_comment_identity(self):
+        ident = str(uuid4())
+        row = conversations.start_recording(self.source, self.root, {
+            'id': ident, 'anchor': 'Un pasaje del libro.', 'mime': 'audio/webm',
+            'reading_mode': 'comments', 'comment_id': 'comment-1',
+        })
+        self.assertEqual(row['reading_mode'], 'comments')
+        self.assertEqual(conversations.listing(self.source, self.root)['recordings'][0]['comment_id'], 'comment-1')
+        for extra in ({'reading_mode': 'invalid'}, {'reading_mode': []}, {'comment_id': []}, {'comment_id': ''}):
+            with self.assertRaises(ValueError):
+                conversations.start_recording(self.source, self.root, {
+                    'id': str(uuid4()), 'anchor': 'Un pasaje', 'mime': 'audio/webm', **extra,
+                })
+
     def test_recording_chunks_are_ordered_and_scoped_to_document(self):
         ident = str(uuid4())
         row = conversations.start_recording(self.source, self.root, {'id': ident, 'anchor': 'Un pasaje del libro.', 'mime': 'audio/webm', 'created_at': '2026-10-11T00:00:00Z'})

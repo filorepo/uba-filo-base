@@ -1,0 +1,17 @@
+{
+  "model": "gpt-4o-mini-tts-2025-12-15",
+  "voice": "echo",
+  "profile": "warm_lecturer",
+  "profile_version": 1,
+  "instructions": "Leé fielmente el texto suministrado en su idioma original, con español latinoamericano natural y una voz masculina de registro medio grave, cálida y resonante. Mantené un ritmo moderado y parejo, sin prisa. Explicá con serenidad y energía medida: hacé pausas breves entre ideas, marcá suavemente los contrastes y elevá apenas la entonación en preguntas retóricas. Articulá con claridad nombres y términos técnicos. Evitá la cadencia de locutor, la monotonía y la teatralidad. No agregues, resumas ni omitas contenido.",
+  "speed": 1.0,
+  "generation_id": "43973fa8-c12e-5f40-89e6-356d2192bf84",
+  "ready": false,
+  "version": 2,
+  "repo": "samples",
+  "path": "voice-profile-bank-v1.md",
+  "created_at": "2026-11-01T18:16:13.143705+00:00",
+  "chunks": [
+    "La filosofía examina las razones de nuestras afirmaciones. Una distinción precisa permite comprender el argumento. Heráclito, Sócrates, Platón y Aristóteles invitan a leer con atención, sin confundir una pregunta con su respuesta."
+  ]
+}

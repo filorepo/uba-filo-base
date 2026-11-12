@@ -1,5 +1,6 @@
-"""Sessions and practical assignments derived from existing indexes, without writes."""
-import hashlib,re,posixpath
+"""Derived coursework catalogs with separate personal presentation preferences."""
+import hashlib,re,posixpath,json
+from storage import atomic_json, atomic_bytes, file_lock
 from pathlib import Path
 from urllib.parse import urlsplit,unquote
 import markdown
@@ -69,7 +70,7 @@ def sessions(root):
         row['resources']=[r for r in row['resources'] if r not in row['audio'] and r is not note]
     return {'items':sorted(items.values(),key=lambda i:(i['date'],i['tipo']),reverse=True),'note':'Sesiones derivadas del índice; los archivos y las tablas originales se conservan.'}
 
-def tps(root):
+def _derived_tps(root):
     rows=home.load_tps(root)
     for row in rows:
         ref=index_link(root,'tps/README.md',row['path'])
@@ -95,3 +96,66 @@ def tps(root):
         row.setdefault('requirement','unknown')
         row['stable_id']=hashlib.sha256((row['id']+'\0'+row['path']).encode()).hexdigest()[:24]
     return {'items':rows,'note':'El estado es el declarado en el índice. Un archivo de desarrollo no acredita entrega ni aprobación.'}
+
+
+VIEW = Path('.meta/coursework_view.json')
+
+def _preferences(root):
+    path = root / VIEW
+    raw = path.read_bytes() if path.exists() else b''
+    data = json.loads(raw) if path.exists() else {'version': 1, 'order': [], 'hidden': []}
+    if not isinstance(data, dict) or data.get('version') != 1:
+        raise ValueError('Preferencias de TPs inválidas; se conservaron')
+    for key in ('order', 'hidden'):
+        ids = data.get(key)
+        if not isinstance(ids, list) or any(not isinstance(i, str) for i in ids) or len(ids) != len(set(ids)):
+            raise ValueError('Preferencias de TPs inválidas; se conservaron')
+    return data, raw
+
+def _catalog(root):
+    data, raw = _preferences(root)
+    result = _derived_tps(root)
+    # Revision includes the derived projection, so source changes require review too.
+    projection = json.dumps(result, ensure_ascii=False, sort_keys=True).encode()
+    result['revision'] = hashlib.sha256(raw + b'\0' + projection).hexdigest()
+    order = {value: index for index, value in enumerate(data['order'])}
+    rows = sorted(result['items'], key=lambda row: order.get(row['stable_id'], len(order)))
+    result['items'] = [row for row in rows if row['stable_id'] not in data['hidden']]
+    result['hidden_items'] = [row for row in rows if row['stable_id'] in data['hidden']]
+    return result
+
+def tps(root):
+    with file_lock(root / VIEW):
+        return _catalog(root)
+
+def update_view(root, body):
+    """Only personal presentation metadata is writable; never source files."""
+    with file_lock(root / VIEW):
+        current = _catalog(root)
+        if body.get('base_revision') != current['revision']:
+            raise RuntimeError('La lista cambió; actualizala antes de guardar')
+        data, raw = _preferences(root)
+        action = body.get('action')
+        visible = [row['stable_id'] for row in current['items']]
+        hidden = [row['stable_id'] for row in current['hidden_items']]
+        if action == 'reorder':
+            ids = body.get('ids')
+            if not isinstance(ids, list) or any(not isinstance(i, str) for i in ids) or len(ids) != len(visible) or set(ids) != set(visible):
+                raise ValueError('Orden de TPs inválido')
+            data['order'] = ids + hidden
+        elif action in ('hide', 'restore'):
+            identity = body.get('id')
+            if not isinstance(identity, str) or identity not in (visible if action == 'hide' else hidden):
+                raise ValueError('Trabajo práctico no disponible en esta lista')
+            if action == 'hide':
+                if body.get('confirm') is not True:
+                    raise ValueError('Confirmá quitar de la lista; los archivos se conservan')
+                data['hidden'].append(identity)
+            else:
+                data['hidden'].remove(identity)
+        else:
+            raise ValueError('Acción de TPs inválida')
+        if raw:
+            atomic_bytes(root / '.meta/.backups/coursework_view' / (current['revision'] + '.json'), raw)
+        atomic_json(root / VIEW, data)
+        return _catalog(root)

@@ -42,6 +42,7 @@ import annotation_store
 import editorial_marks
 import reading_list
 import resources
+import academic_grades
 import library
 import coursework
 import career_status
@@ -194,6 +195,19 @@ def _normalize_rel(rel: str) -> str | None:
             continue
         parts.append(part)
     return "/".join(parts)
+
+
+def conversation_source(repo_id: str, rel: str, *, allow_application: bool = False):
+    info = repo_map().get(repo_id)
+    if not info or not info.get("exists"):
+        raise ValueError("Materia no encontrada")
+    root = info["root"]
+    if rel == conversations.APP_SCOPE and allow_application:
+        return root / conversations.APP_SCOPE, root
+    source = safe_resolve(repo_id, rel)
+    if source is None or not source.is_file() or source.suffix.lower() != ".md":
+        raise ValueError("Documento Markdown no encontrado")
+    return source, root
 
 
 def safe_resolve(repo_id: str, rel: str) -> Path | None:
@@ -512,13 +526,34 @@ def edit_markdown_selection(repo_id: str, rel: str, body: Any) -> dict[str, Any]
     # normalization while still selecting a unique occurrence below.
     match_lengths: dict[int, int] = {idx: len(quote) for idx in hits}
     if not hits:
-        flexible_quote = re.sub(r"\s+", r"\\s+", re.escape(quote.strip()))
+        flexible_quote = r"\s+".join(re.escape(part) for part in re.split(r"\s+", quote.strip()))
         if flexible_quote:
             for match in re.finditer(flexible_quote, text):
                 hits.append(match.start())
                 match_lengths[match.start()] = match.end() - match.start()
+    if body.get("math"):
+        delimiters = (("$$", "$$"), (r"\[", r"\]"), (r"\(", r"\)"), ("$", "$"))
+        hits = [idx for idx in hits if any(text[:idx].rstrip().endswith(left) and text[idx + match_lengths[idx]:].lstrip().startswith(right) for left, right in delimiters)]
     if not hits:
         return {"error": "la selección ya no coincide con el Markdown", "repo": repo_id, "path": rel}
+
+    def context_text(value: str) -> str:
+        # Compare visible context across emphasis, links, HTML and line wrapping.
+        import html
+        value = re.sub(r"<[^>]*>|<!--.*?-->", "", value, flags=re.S)
+        value = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", value)
+        return re.sub(r"[\s*_`#$]", "", html.unescape(value))
+
+    def shared_context(left: str, right: str, reverse: bool = False) -> int:
+        left, right = context_text(left), context_text(right)
+        if reverse:
+            left, right = left[::-1], right[::-1]
+        count = 0
+        for a, b in zip(left, right):
+            if a != b:
+                break
+            count += 1
+        return count if count >= 8 else 0
 
     selected: int | None = None
     if len(hits) == 1:
@@ -526,11 +561,13 @@ def edit_markdown_selection(repo_id: str, rel: str, body: Any) -> dict[str, Any]
     else:
         scored: list[tuple[int, int]] = []
         for idx in hits:
-            before = text[max(0, idx - len(prefix)) : idx]
-            after = text[idx + len(quote) : idx + len(quote) + len(suffix)]
-            score = (len(prefix) if prefix and before == prefix else 0) + (
-                len(suffix) if suffix and after == suffix else 0
-            )
+            length = match_lengths[idx]
+            before = text[max(0, idx - max(512, len(prefix) * 4)) : idx]
+            after = text[idx + length : idx + length + max(512, len(suffix) * 4)]
+            if body.get("math"):
+                before = re.sub(r"(?:\$\$?|\\[([])\s*$", "", before)
+                after = re.sub(r"^\s*(?:\$\$?|\\[)\]])", "", after)
+            score = (len(prefix) if prefix and before.endswith(prefix) else shared_context(before, prefix, reverse=True)) + (len(suffix) if suffix and after.startswith(suffix) else shared_context(after, suffix))
             scored.append((score, idx))
         best_score = max(score for score, _idx in scored)
         best = [idx for score, idx in scored if score == best_score]
@@ -543,6 +580,15 @@ def edit_markdown_selection(repo_id: str, rel: str, body: Any) -> dict[str, Any]
         selected = best[0]
 
     selected_length = match_lengths.get(selected, len(quote))
+    if body.get("math") and not replacement.strip():
+        # Delete delimiters too, otherwise empty $$ can consume adjacent math.
+        for opening, closing in (("$$", "$$"), (r"\[", r"\]"), (r"\(", r"\)"), ("$", "$")):
+            before, after = text[:selected], text[selected + selected_length:]
+            if before.rstrip().endswith(opening) and after.lstrip().startswith(closing):
+                begin = len(before.rstrip()) - len(opening)
+                finish = selected + selected_length + len(after) - len(after.lstrip()) + len(closing)
+                selected, selected_length = begin, finish - begin
+                break
     updated = text[:selected] + replacement + text[selected + selected_length :]
     try:
         atomic_text(source, updated)
@@ -598,6 +644,29 @@ def _search_files(root: Path):
             path = Path(directory) / name
             if not path.is_symlink() and path.is_file():
                 yield path
+
+
+@lru_cache(maxsize=512)
+def _search_title(path: Path, mtime_ns: int, size: int) -> str:
+    """Bounded heading lookup; never cache the contents of whole books."""
+    if path.suffix.lower() == '.md':
+        try:
+            with path.open(encoding='utf-8', errors='ignore') as stream:
+                head = stream.read(16 * 1024)
+            match = re.search(r'^#\s+(.+?)\s*#*\s*$', head, re.M)
+            if match:
+                title = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', match[1])
+                title = re.sub(r'<[^>]+>', '', title)
+                title = re.sub(r'(\*\*|__|`)(.*?)\1', r'\2', title).strip('*_` ')
+                if title:
+                    return title
+        except OSError:
+            pass
+    stem = path.stem
+    if stem.lower() in {'resumen', 'readme', 'notas'}:
+        stem += ' · ' + path.parent.name
+    title = stem.replace('_', ' ').strip()
+    return title[:1].upper() + title[1:]
 
 
 def search_docs(
@@ -674,8 +743,22 @@ def search_docs(
                 }
             )
 
-    hits.sort(key=lambda h: (-h["score"], h["repo"], h["path"]))
-    return {"q": query, "results": hits[:MAX_SEARCH_HITS], "tags": tag_filter}
+    def rank(hit):
+        parts = hit['path'].lower().split('/')
+        technical = any(part in {'administracion', 'auditorias', 'backups', 'templates', 'prompts', 'viewer'} for part in parts[:-1])
+        study = parts[0] in {'bibliografia', 'cursada', 'resumenes', 'recursos', 'examenes'}
+        return (technical, -hit['score'], not study, hit['repo'], hit['path'])
+    hits.sort(key=rank)
+    selected = hits[:MAX_SEARCH_HITS]
+    repos = repo_map()
+    for hit in selected:
+        path = repos[hit['repo']]['root'] / hit['path']
+        try:
+            stat = path.stat()
+            hit['title'] = _search_title(path, stat.st_mtime_ns, stat.st_size)
+        except OSError:
+            hit['title'] = path.stem.replace('_', ' ')
+    return {"q": query, "results": selected, "tags": tag_filter}
 
 
 def parse_range(header: str | None, size: int) -> tuple[int, int] | None:
@@ -753,11 +836,8 @@ class ViewerHandler(BaseHTTPRequestHandler):
         if path in {"/api/conversations", "/api/conversations/audio"}:
             repo = (qs.get("repo") or [""])[0]
             rel = (qs.get("path") or [""])[0]
-            source = safe_resolve(repo, rel)
-            if source is None or not source.is_file() or source.suffix.lower() != ".md":
-                self._send_json({"error": "Documento Markdown no encontrado"}, 404); return
             try:
-                root = repo_map()[repo]["root"]
+                source, root = conversation_source(repo, rel, allow_application=path == "/api/conversations")
                 if path == "/api/conversations":
                     self._send_json(conversations.listing(source, root))
                 else:
@@ -891,12 +971,13 @@ class ViewerHandler(BaseHTTPRequestHandler):
             self._send_json(career_status.catalog(repo_map()))
             return
 
-        if path in ('/api/resources','/api/resource-html','/api/resource-asset','/api/resource-sources','/api/exams','/api/task-context','/api/activity','/api/activity-export'):
+        if path in ('/api/academic-grades','/api/resources','/api/resource-html','/api/resource-asset','/api/resource-sources','/api/exams','/api/task-context','/api/activity','/api/activity-export'):
             try:
                 repo=(qs.get('repo') or [''])[0];info=repo_map().get(repo)
                 if not info or not info['exists']:raise ValueError('Materia no encontrada')
                 root=info['root'];rel=(qs.get('path') or [''])[0]
-                if path=='/api/resources':payload=resources.catalog(root)
+                if path=='/api/academic-grades':payload=academic_grades.load(root)
+                elif path=='/api/resources':payload=resources.catalog(root)
                 elif path=='/api/resource-html':
                     raw,csp,_=resources.html_view(root,repo,rel)
                     self._send(200,raw,'text/html; charset=utf-8',{'Content-Security-Policy':csp,'X-Content-Type-Options':'nosniff'});return
@@ -1386,10 +1467,9 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 if err or not isinstance(body, dict):
                     raise ValueError(err or "JSON inválido")
                 repo, rel = str(body.get("repo") or ""), str(body.get("path") or "")
-                source = safe_resolve(repo, rel)
-                if source is None or not source.is_file() or source.suffix.lower() != ".md":
-                    raise ValueError("Documento Markdown no encontrado")
-                root = repo_map()[repo]["root"]
+                source, root = conversation_source(repo, rel, allow_application=path in {
+                    "/api/conversations/new", "/api/conversations/message", "/api/conversations/delete-chat"
+                })
                 if path.endswith("/new"):
                     payload = conversations.new_chat(source, root, body.get("selection"))
                 elif path.endswith("/message"):
@@ -1697,13 +1777,17 @@ class ViewerHandler(BaseHTTPRequestHandler):
             except (ValueError,OSError,TypeError,KeyError) as exc:self._send_json({'error':str(exc)},400)
             return
 
-        if path in ('/api/resources','/api/task-context','/api/activity','/api/activity-settings','/api/activity-clear'):
+        if path in ('/api/academic-grades','/api/resources','/api/tps','/api/task-context','/api/activity','/api/activity-settings','/api/activity-clear'):
             try:
                 if err or not isinstance(body,dict):raise ValueError(err or 'Body inválido')
                 repo=body.get('repo');info=repo_map().get(repo)
                 if not info or not info['exists']:raise ValueError('Materia no encontrada')
                 root=info['root']
-                if path=='/api/resources':payload=resources.save(root,body)
+                if path=='/api/academic-grades':payload=academic_grades.save(root,body)
+                elif path=='/api/resources':
+                    action=body.get('action')
+                    payload=resources.remove(root,body) if action=='remove' else resources.reorder(root,body) if action=='reorder' else resources.save(root,body)
+                elif path=='/api/tps':payload=coursework.update_view(root,body)
                 elif path=='/api/task-context':payload=task_context.mutate(root,body,str(info.get('label') or ''))
                 elif path=='/api/activity-settings':payload=study_activity.configure(BASE_REPO,body)
                 elif path=='/api/activity-clear':

@@ -20,6 +20,8 @@ Los cuadros HTML se enlazan desde `resumenes/README.md`. El viewer abre sus ruta
 
 ## Interfaz y bookmarks
 
+La sección visible se llama **Material Exámenes** y conserva las rutas existentes. El selector muestra **Completo** para la clave histórica `Aprendido`; se mantiene ese valor en el almacenamiento y en las API, sin migraciones ni reinterpretación de estados anteriores.
+
 Cada fila usa data-reading-state (0–5): rojo, amarillo, verde claro, verde oscuro, degradado arcoíris estático y gris para Omitido. Elegir texto claro/oscuro por fondo (contraste mínimo 4.5:1), manteniendo el nombre del estado visible. Las estrellas quedan centradas en el espacio disponible entre el selector de estado y el borde derecho del ítem. Oscuro y zen conservan controles tematizados. Cambiar el fondo sólo después de guardar con éxito; ante fallo, conservar estado y color previos. CSS propietario: reading_list.css. Probar los seis estados en claro/oscuro/zen y móvil.
 
 `static/reading_list.js` y `reading_list.css`: filas responsivas con controles ViewerSelects (mismos trigger/menu/options del selector de materias), no select nativo visible. Errores de guardado visibles y rollback, también al reordenar; sin reconstruir página al guardar. No agregar controles al mapa de anotaciones.

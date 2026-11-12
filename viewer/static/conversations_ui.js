@@ -2,18 +2,19 @@
 (() => {
   'use strict';
   const toggle=document.getElementById('text-chat-toggle');
+  const tab=document.getElementById('text-chat-tab');
   const viewport=document.getElementById('viewport');
-  let context=null,history={chats:[],recordings:[]},activeId=null,requestEpoch=0,player=null,pending=null,soundContext=null,draftNewChat=false,draftPosition=null;
+  let context=null,history={chats:[],recordings:[]},activeId=null,requestEpoch=0,player=null,pending=null,soundContext=null,draftNewChat=false,draftPosition=null,loading=false;
   const widthPreferenceKey='uba-text-chat-width';
-  const freshRecordingIds=new Set();
   const panel=document.createElement('section');
   panel.id='text-chat';panel.className='text-chat';panel.dataset.readerUi='text-chat';
   panel.setAttribute('aria-label','Chat sobre este texto');
   panel.innerHTML=`<div id="text-chat-resize" role="separator" aria-label="Cambiar ancho del chat" aria-orientation="vertical" tabindex="0"></div><header><strong>Chat</strong><button type="button" id="text-chat-history" title="Chats guardados" aria-label="Chats guardados" aria-pressed="false">Chats</button><button type="button" id="text-chat-new" title="Nuevo chat" aria-label="Nuevo chat">${window.ViewerIcons.icon('chat-bubble')}</button><button type="button" id="text-chat-expand" title="Ampliar chat" aria-label="Ampliar chat" aria-pressed="false">${window.ViewerIcons.icon('expand')}</button><button type="button" id="text-chat-close" title="Cerrar chat" aria-label="Cerrar chat">${window.ViewerIcons.icon('xmark')}</button></header>
     <div id="text-chat-threads" aria-label="Conversaciones guardadas" hidden></div>
+    <details id="text-chat-selection" hidden open><summary>Fragmento seleccionado</summary><blockquote></blockquote></details>
     <div id="text-chat-messages" role="log" aria-live="polite"></div>
     <p id="text-chat-error" role="alert" hidden></p>
-    <form id="text-chat-form"><textarea id="text-chat-input" rows="2" maxlength="8000" placeholder="Preguntá sobre el texto…" aria-label="Tu mensaje"></textarea></form>`;
+    <form id="text-chat-form"><textarea id="text-chat-input" rows="2" maxlength="8000" placeholder="Preguntá sobre el texto…" aria-label="Tu mensaje" aria-describedby="text-chat-input-help"></textarea><div class="text-chat-compose-actions"><span id="text-chat-input-help">Enter envía · Shift+Enter nueva línea</span><button type="submit" id="text-chat-send">Enviar</button></div></form>`;
   document.body.append(panel);
   const byId=id=>document.getElementById(id);
   const resizeHandle=byId('text-chat-resize');
@@ -64,7 +65,12 @@
     markerMenu.style.top=Math.max(8,Math.min(event.clientY,window.innerHeight-markerMenu.offsetHeight-8))+'px';
     deleteMarkerButton.focus();
   }
-  function open(value){panel.classList.toggle('is-open',value);toggle.setAttribute('aria-pressed',String(value));panel.inert=!value;}
+  function open(value){
+    if(value&&!context)return;
+    panel.classList.toggle('is-open',value);toggle.setAttribute('aria-pressed',String(value));
+    tab?.setAttribute('aria-expanded',String(value));panel.inert=!value;
+    if(value&&!loading&&!pending)requestAnimationFrame(()=>input.focus());
+  }
   function focusComposerAtEnd(){
     if(!draftNewChat||!panel.classList.contains('is-open')||input.disabled)return;
     input.focus();input.setSelectionRange(input.value.length,input.value.length);input.scrollTop=input.scrollHeight;
@@ -150,19 +156,24 @@
       const remove=document.createElement('button');remove.type='button';remove.className='text-chat-thread-delete';remove.title='Eliminar chat';remove.setAttribute('aria-label',`Eliminar chat: ${chat.title}`);remove.innerHTML=window.ViewerIcons.icon('xmark');
       remove.addEventListener('click',async()=>{
         if(pending)return;
-        remove.disabled=true;
+        const book=context;remove.disabled=true;
         try{
-          await call('delete-chat',{id:chat.id});
+          await call('delete-chat',{id:chat.id},book);
+          if(book!==context)return;
           history.chats=history.chats.filter(item=>item.id!==chat.id);
           if(activeId===chat.id)activeId=null;
           render();error('');
-        }catch(exc){remove.disabled=false;error(exc.message);}
+        }catch(exc){if(book===context){remove.disabled=false;error(exc.message);}}
       });
       row.append(select,remove);threads.append(row);
     }
+    const excerpt=byId('text-chat-selection');
+    const quote=(draftNewChat?selectionContext:selected()?.selection)?.quote||'';
+    excerpt.hidden=!quote;
+    excerpt.querySelector('blockquote').textContent=quote;
     const list=byId('text-chat-messages');list.replaceChildren();
     const messages=pending?.newChat||draftNewChat?[]:(selected()?.messages||[]);
-    if(!messages.length&&!pending){const empty=document.createElement('p');empty.className='text-chat-empty';empty.textContent='Preguntá algo sobre el pasaje que estás leyendo.';list.append(empty);}
+    if(!messages.length&&!pending){const empty=document.createElement('p');empty.className='text-chat-empty';empty.textContent=loading?'Cargando chats…':context?.reader?'Preguntá algo sobre el pasaje que estás leyendo.':'Preguntá sobre tu materia o la carrera. Este chat se guarda separado de los documentos.';list.append(empty);}
     for(const item of messages){
       const bubble=document.createElement(item.role==='assistant'?'div':'p');bubble.className='text-chat-message '+item.role;
       if(item.role!=='assistant'){bubble.textContent=item.text;list.append(bubble);continue;}
@@ -187,19 +198,48 @@
     }else list.scrollTop=list.scrollHeight;
   }
   async function call(route,body,book=context){
-    const response=await fetch('/api/conversations/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,repo:book.repoId,path:book.path})});
+    const response=await fetch('/api/conversations/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,repo:book.repoId,path:book.path,...(!book.reader?{section:book.section}:{})})});
     return jsonResponse(response);
   }
   async function load(){
     const epoch=++requestEpoch,book=context;if(!book)return;
+    loading=true;input.disabled=true;byId('text-chat-send').disabled=true;byId('text-chat-new').disabled=true;render();
     try{
       const response=await fetch('/api/conversations?'+new URLSearchParams({repo:book.repoId,path:book.path}));
       const value=await jsonResponse(response);
       if(epoch!==requestEpoch||context!==book)return;
       history=value;render();renderMarkers();error('');
     }catch(exc){if(epoch===requestEpoch)error(exc.message);}
+    finally{if(epoch===requestEpoch&&context===book){loading=false;input.disabled=false;byId('text-chat-send').disabled=false;byId('text-chat-new').disabled=false;render();}}
+  }
+  function readingMode(){return context?.reader?.querySelector('.comments-summary')?'comments':'text';}
+  function recordingMode(recording){
+    if(['text','comments'].includes(recording.reading_mode))return recording.reading_mode;
+    // Old comments captures always had null page, empty section and a block ordinal.
+    return recording.page===null&&recording.section===''&&Number.isInteger(recording.ordinal)?'comments':'text';
+  }
+  function commentBody(id){
+    return [...context.reader.querySelectorAll('.comments-summary-segment')].find(node=>node.dataset.annId===id)?.querySelector(':scope > div')||null;
+  }
+  function markerAnchors(){
+    if(readingMode()==='comments')return [...context.reader.querySelectorAll('.comments-summary-segment > div')];
+    return [...context.reader.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table')].filter(node=>
+      !node.matches('.ocr-page,.page-break')&&!node.closest('[data-reader-ui],[data-concept-ui],[hidden]')&&
+      !node.parentElement?.closest('p,li,blockquote,pre,table'));
+  }
+  function placementAnchor(placement){
+    if(placement.comment_id)return commentBody(placement.comment_id);
+    if(!placement.anchor_quote)return null;
+    const nodes=markerAnchors().filter(node=>(node.textContent||'').replace(/\s+/g,' ').trim().startsWith(placement.anchor_quote));
+    return nodes[placement.anchor_occurrence||0]||null;
   }
   function findAnchor(recording){
+    if(readingMode()==='comments'){
+      if(recording.comment_id)return commentBody(recording.comment_id);
+      const needle=(recording.anchor||'').replace(/\s+/g,' ').trim().slice(0,100);
+      return [...context.reader.querySelectorAll('.comments-summary-segment')].find(node=>
+        needle&&(node.querySelector('.comments-summary-quote')?.textContent||'').replace(/\s+/g,' ').includes(needle))?.querySelector(':scope > div')||null;
+    }
     const needle=recording.anchor.replace(/\s+/g,' ').trim().slice(0,100);
     if(!needle)return null;
     let page=null,index=0,best=null,bestDistance=Infinity;
@@ -239,11 +279,25 @@
     button.style.top=Math.min(bounds.top+bounds.height,Math.max(bounds.top,top))+'px';
   }
   function saveMarkerPlacement(button){
-    const box=viewport.getBoundingClientRect(),anchor=button._anchor?.isConnected?button._anchor.getBoundingClientRect():null;
-    const value={docLeft:parseFloat(button.style.left)-box.left+viewport.scrollLeft,
-      docTop:parseFloat(button.style.top)-box.top+viewport.scrollTop};
-    if(anchor){value.anchorDx=parseFloat(button.style.left)-anchor.left;value.anchorDy=parseFloat(button.style.top)-anchor.top;}
-    button._placement=value;
+    const box=viewport.getBoundingClientRect(),rect={left:parseFloat(button.style.left),top:parseFloat(button.style.top),height:button.offsetHeight};
+    // Anchor the drop location, rather than the passage where the conversation began.
+    const nodes=markerAnchors().filter(node=>node.getClientRects().length);
+    const center=rect.top+rect.height/2;
+    const distance=node=>{const r=node.getBoundingClientRect();return Math.max(r.top-center,center-r.bottom,0);};
+    const node=nodes.reduce((best,node)=>!best||distance(node)<distance(best)?node:best,null);
+    const anchor=node?.getBoundingClientRect();
+    const value={version:2,reading_mode:readingMode(),docLeft:rect.left-box.left+viewport.scrollLeft,
+      docTop:rect.top-box.top+viewport.scrollTop};
+    if(anchor){
+      value.anchorDx=rect.left-anchor.left;value.anchorDy=rect.top-anchor.top;
+      const segment=node.closest('.comments-summary-segment');
+      if(segment)value.comment_id=segment.dataset.annId;
+      else{
+        value.anchor_quote=(node.textContent||'').replace(/\s+/g,' ').trim().slice(0,180);
+        value.anchor_occurrence=nodes.filter(item=>(item.textContent||'').replace(/\s+/g,' ').trim().startsWith(value.anchor_quote)).indexOf(node);
+      }
+    }
+    button._anchor=node;button._placement=value;
     try{localStorage.setItem(button._storageKey,JSON.stringify(value));}catch{/* Keep the placement for this visit. */}
     anchorMarkerInDocument(button);
   }
@@ -254,14 +308,14 @@
   }
   function floatMarkerForDrag(button){
     if(!button.classList.contains('is-document-anchored'))return;
-    const rect=button.getBoundingClientRect();markerLayer.append(button);button.classList.remove('is-document-anchored');
-    button.style.left=rect.left+'px';button.style.top=rect.top+'px';
+    const box=viewport.getBoundingClientRect(),left=box.left+parseFloat(button.style.left)-viewport.scrollLeft,top=box.top+parseFloat(button.style.top)-viewport.scrollTop;
+    markerLayer.append(button);button.classList.remove('is-document-anchored');
+    button.style.left=left+'px';button.style.top=top+'px';
   }
   function makeDraggable(button){
     let drag=null;
     button.addEventListener('pointerdown',event=>{
       if(event.button!==0)return;
-      floatMarkerForDrag(button);
       drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:parseFloat(button.style.left),top:parseFloat(button.style.top),moved:false};
       button.setPointerCapture(event.pointerId);
     });
@@ -269,6 +323,7 @@
       if(!drag||event.pointerId!==drag.id)return;
       const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
       if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+      if(!drag.moved){floatMarkerForDrag(button);drag.left=parseFloat(button.style.left);drag.top=parseFloat(button.style.top);}
       drag.moved=true;button.classList.add('is-dragging');
       placeMarker(button,drag.left+dx,drag.top+dy);
       event.preventDefault();
@@ -277,10 +332,11 @@
       if(!drag||event.pointerId!==drag.id)return;
       if(drag.moved){saveMarkerPlacement(button);button._draggedUntil=performance.now()+350;}
       button.classList.remove('is-dragging');drag=null;
+      positionMarkers();
       if(button.hasPointerCapture(event.pointerId))button.releasePointerCapture(event.pointerId);
     }
     button.addEventListener('pointerup',end);
-    button.addEventListener('pointercancel',event=>{if(drag?.id===event.pointerId){drag=null;button.classList.remove('is-dragging');positionMarkers();}});
+    button.addEventListener('pointercancel',event=>{if(drag?.id===event.pointerId){drag=null;button.classList.remove('is-dragging');if(button._placement)anchorMarkerInDocument(button);positionMarkers();}});
   }
   function positionMarkers(){
     const box=viewport.getBoundingClientRect(),reader=context?.reader?.getBoundingClientRect();
@@ -288,13 +344,8 @@
     const safeLeft=box.left+(parseFloat(viewportStyle.paddingLeft)||0);
     const safeTop=box.top+(parseFloat(viewportStyle.paddingTop)||0);
     markerLayer.style.clipPath=`inset(${Math.max(0,safeTop)}px ${Math.max(0,window.innerWidth-box.right)}px ${Math.max(0,window.innerHeight-box.bottom)}px ${Math.max(0,safeLeft)}px)`;
-    for(const button of markerLayer.children){
+    for(const button of document.querySelectorAll('.conversation-marker')){
       if(button.classList.contains('is-dragging'))continue;
-      if(button._commentsFallback&&!button._placement){
-        button.hidden=!reader||reader.width<=0;
-        if(!button.hidden)placeMarker(button,reader.left-4,safeTop+8+button._commentsFallbackIndex*36);
-        continue;
-      }
       if(button._placement){
         let placement=button._placement,changed=false;
         const anchor=button._anchor?.isConnected?button._anchor.getBoundingClientRect():null;
@@ -305,18 +356,15 @@
           placement={docLeft:left-box.left+viewport.scrollLeft,docTop:top-box.top+viewport.scrollTop};
           changed=true;
         }
-        if(anchor&&!Number.isFinite(placement.anchorDx)){
-          placement.anchorDx=box.left+placement.docLeft-viewport.scrollLeft-anchor.left;
-          placement.anchorDy=box.top+placement.docTop-viewport.scrollTop-anchor.top;
-          changed=true;
-        }
         if(changed){
           button._placement=placement;
           try{localStorage.setItem(button._storageKey,JSON.stringify(placement));}catch{/* Continue with the in-memory position. */}
         }
-        const left=anchor&&Number.isFinite(placement.anchorDx)?anchor.left+placement.anchorDx:box.left+placement.docLeft-viewport.scrollLeft;
-        const top=anchor&&Number.isFinite(placement.anchorDy)?anchor.top+placement.anchorDy:box.top+placement.docTop-viewport.scrollTop;
-        button.style.left=left+'px';button.style.top=top+'px';
+        const left=placement.version===2&&anchor&&Number.isFinite(placement.anchorDx)?anchor.left+placement.anchorDx:box.left+placement.docLeft-viewport.scrollLeft;
+        const top=placement.version===2&&anchor&&Number.isFinite(placement.anchorDy)?anchor.top+placement.anchorDy:box.top+placement.docTop-viewport.scrollTop;
+        const anchored=button.classList.contains('is-document-anchored');
+        button.style.left=(anchored?left-box.left+viewport.scrollLeft:left)+'px';
+        button.style.top=(anchored?top-box.top+viewport.scrollTop:top)+'px';
         button.hidden=left+(button.offsetWidth||32)<=safeLeft||left>=box.right||top+(button.offsetHeight||32)<=safeTop||top>=box.bottom;
         continue;
       }
@@ -328,37 +376,52 @@
       }
     }
   }
+  function playbackError(current){
+    if(player!==current)return;
+    current.playing=false;current.button.classList.remove('is-playing');
+    current.button.title='No se pudo reproducir la grabación. Tocá para reintentar.';
+    current.button.setAttribute('aria-label',current.button.title);
+    error(current.button.title);open(true);
+  }
   function renderMarkers(){
     closeMarkerMenu();
     readerResize.disconnect();
     for(const orb of document.querySelectorAll('.conversation-marker .orb-visual'))orb._disposeOrb?.();
     for(const button of viewport.querySelectorAll(':scope > .conversation-marker'))button.remove();
-    markerLayer.replaceChildren();if(!context)return;
-    let commentsFallbackIndex=0;
-    const latestRecording=history.recordings.filter(item=>item.complete&&item.bytes).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
+    markerLayer.replaceChildren();if(!context?.reader)return;
+    const mode=readingMode();
+    if(player&&!history.recordings.some(item=>item.id===player.id&&recordingMode(item)===mode)){player.audio.pause();player=null;}
     for(const recording of history.recordings){
-      if(!recording.complete||!recording.bytes)continue;
+      if(!recording.complete||!recording.bytes||recordingMode(recording)!==mode)continue;
       const placement=savedPlacement(markerStorageKey(recording));
-      const matchedNode=findAnchor(recording),commentsSummary=context.reader.querySelector('.comments-summary');
-      const commentsFallback=Boolean(commentsSummary&&!placement&&(freshRecordingIds.has(recording.id)||recording.id===latestRecording?.id||!matchedNode));
-      const node=matchedNode||commentsSummary;if(!node&&!placement)continue;
+      if(placement?.reading_mode&&placement.reading_mode!==mode)continue;
+      const node=placement?.version===2?placementAnchor(placement):findAnchor(recording);
+      if(mode==='comments'&&!node&&(placement?.comment_id||recording.comment_id))continue;
+      if(!node&&!placement)continue;
       const button=document.createElement('button');button.type='button';button.className='conversation-marker';
       button.dataset.recordingId=recording.id;
-      button._anchor=node;button.innerHTML=`<span class="orb-visual" aria-hidden="true"></span><span class="conversation-marker-playing" aria-hidden="true">${window.ViewerIcons.icon('refresh-circle')}</span>`;
-      button._commentsFallback=Boolean(commentsFallback);button._commentsFallbackIndex=commentsFallback?commentsFallbackIndex++:0;
+      button._anchor=node;button.innerHTML=`<span class="orb-visual" aria-hidden="true"></span><span class="conversation-marker-playing" aria-hidden="true">${window.ViewerIcons.icon('pause')}</span>`;
       button._storageKey=markerStorageKey(recording);button._placement=placement;
+      if(player?.id===recording.id){player.button=button;button.classList.toggle('is-playing',!!player.playing);}
       button.title='Reproducir conversación guardada · arrastrá para mover';button.setAttribute('aria-label','Reproducir conversación guardada; arrastrar para mover');
       makeDraggable(button);
       button.addEventListener('contextmenu',event=>openMarkerMenu(event,button,recording));
       button.addEventListener('click',()=>{
         if(performance.now()<(button._draggedUntil||0))return;
-        if(player?.id===recording.id&&!player.audio.paused){player.audio.pause();button.classList.remove('is-playing');return;}
+        if(player?.id===recording.id){
+          if(!player.audio.paused){player.audio.pause();return;}
+          if(!player.audio.ended){const resumed=player;resumed.audio.play().catch(()=>playbackError(resumed));return;}
+        }
         if(player){player.audio.pause();player.button.classList.remove('is-playing');}
         const audio=new Audio('/api/conversations/audio?'+new URLSearchParams({repo:context.repoId,path:context.path,id:recording.id}));
-        player={id:recording.id,audio,button};audio.onended=()=>button.classList.remove('is-playing');
-        audio.onpause=()=>button.classList.remove('is-playing');
-        audio.onerror=()=>{button.classList.remove('is-playing');error('No se pudo reproducir esta grabación.');};
-        audio.play().then(()=>button.classList.add('is-playing')).catch(()=>error('El navegador bloqueó la reproducción. Tocá el icono otra vez.'));
+        const current={id:recording.id,audio,button,playing:false};player=current;
+        const sync=playing=>{if(player!==current)return;current.playing=playing;current.button.classList.toggle('is-playing',playing);current.button.setAttribute('aria-pressed',String(playing));};
+        audio.onplaying=()=>sync(true);
+        audio.onwaiting=()=>sync(false);
+        audio.onended=()=>sync(false);
+        audio.onpause=()=>sync(false);
+        audio.onerror=()=>{sync(false);playbackError(current);};
+        audio.play().catch(()=>{sync(false);playbackError(current);});
       });
       markerLayer.append(button);
       window.ViewerOrb?.mount(button.querySelector('.orb-visual'));
@@ -366,6 +429,7 @@
     }
     positionMarkers();
     readerResize.observe(context.reader);
+    for(const button of document.querySelectorAll('.conversation-marker'))if(button._anchor)readerResize.observe(button._anchor);
   }
   deleteMarkerButton.addEventListener('click',async()=>{
     const target=markerMenuTarget;if(!target||!target.book)return;
@@ -385,7 +449,8 @@
   document.addEventListener('pointerdown',event=>{if(!markerMenu.hidden&&!markerMenu.contains(event.target))closeMarkerMenu();});
   document.addEventListener('keydown',event=>{if((event.key==='Escape'||window.ViewerShortcuts.key(event)==='t')&&!markerMenu.hidden)closeMarkerMenu();});
   toggle.addEventListener('click',()=>open(!panel.classList.contains('is-open')));
-  byId('text-chat-close').addEventListener('click',()=>open(false));
+  tab?.addEventListener('click',()=>open(!panel.classList.contains('is-open')));
+  byId('text-chat-close').addEventListener('click',()=>{open(false);(tab&&!tab.disabled?tab:toggle).focus();});
   function setExpanded(expanded){
     panel.style.removeProperty('width');
     panel.classList.toggle('is-expanded',expanded);
@@ -395,20 +460,20 @@
   byId('text-chat-expand').addEventListener('click',()=>setExpanded(!panel.classList.contains('is-expanded')));
   byId('text-chat-new').addEventListener('click',async()=>{
     if(pending)return;
-    const button=byId('text-chat-new');button.disabled=true;
-    try{const chat=await call('new',{});history.chats.unshift(chat);activeId=chat.id;selectionContext=null;draftNewChat=false;draftPosition=null;byId('text-chat-input').value='';showThreads(false);render();error('');byId('text-chat-input').focus();}catch(exc){error(exc.message);}finally{button.disabled=false;}
+    const button=byId('text-chat-new'),book=context;button.disabled=true;
+    try{const chat=await call('new',{},book);if(book!==context)return;history.chats.unshift(chat);activeId=chat.id;selectionContext=null;draftNewChat=false;draftPosition=null;byId('text-chat-input').value='';showThreads(false);render();error('');byId('text-chat-input').focus();}catch(exc){if(book===context)error(exc.message);}finally{if(book===context)button.disabled=false;}
   });
   byId('text-chat-history').addEventListener('click',()=>showThreads(!panel.classList.contains('is-history')));
   const form=byId('text-chat-form'),input=byId('text-chat-input');
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}});
   async function sendQuestion(message,{newChat=false,position=null}={}){
-    message=message.trim();if(!message||!context||pending)return;
+    message=message.trim();if(!message||!context||pending||loading)return;
     const firstDiscussQuestion=Boolean(selectionContext?.chatId===null&&draftNewChat);
     if(firstDiscussQuestion)setExpanded(true);
     prepareSound();
-    const book=context,snapshot=position?null:window.Philosopher.capture();let responseArrived=false;
+    const book=context,snapshot=position||!context.reader?null:window.Philosopher.capture();let responseArrived=false;
     const currentPending={message,newChat:newChat||draftNewChat||!selected()};pending=currentPending;
-    input.disabled=true;byId('text-chat-new').disabled=true;byId('text-chat-history').disabled=true;showThreads(false);open(true);error('');render();
+    input.disabled=true;byId('text-chat-send').disabled=true;byId('text-chat-new').disabled=true;byId('text-chat-history').disabled=true;showThreads(false);open(true);error('');render();
     try{
       if(currentPending.newChat){const selection=selectionContext?{quote:selectionContext.quote,prefix:selectionContext.prefix,suffix:selectionContext.suffix,...(selectionContext.parent_id?{parent_id:selectionContext.parent_id}:{})}:null;const chat=await call('new',selection?{selection}:{},book);if(book!==context)return;history.chats.unshift(chat);activeId=chat.id;if(selectionContext)selectionContext.chatId=chat.id;draftNewChat=false;draftPosition=null;currentPending.newChat=false;render();}
       const chatId=activeId;
@@ -416,7 +481,7 @@
       if(book!==context)return;
       history.chats=history.chats.map(row=>row.id===chat.id?chat:row);if(input.value.trim()===message)input.value='';playAnswerSound();responseArrived=true;
     }catch(exc){if(book===context){if(!input.value.trim())input.value=message;error(exc.message);}}
-    finally{if(pending===currentPending){pending=null;input.disabled=false;byId('text-chat-new').disabled=false;byId('text-chat-history').disabled=false;if(book===context){render(responseArrived?'response-start':'bottom');input.focus();}}}
+    finally{if(pending===currentPending){pending=null;input.disabled=false;byId('text-chat-send').disabled=false;byId('text-chat-new').disabled=false;byId('text-chat-history').disabled=false;if(book===context){render(responseArrived?'response-start':'bottom');input.focus();}}}
   }
   form.addEventListener('submit',e=>{
     e.preventDefault();
@@ -432,7 +497,7 @@
     if(pending||!context||context.repoId!==repo||context.path!==path)return;
     selectionContext={repo,path,quote:text,prefix,suffix,...(parent_id?{parent_id}:{}),chatId:null};
     activeId=null;draftNewChat=true;draftPosition=position||null;
-    input.value=text.trim()+'\n\n';showThreads(false);open(true);error('');render();
+    byId('text-chat-selection').open=true;input.value='';showThreads(false);open(true);error('');render();
     focusComposerAtEnd();
     requestAnimationFrame(focusComposerAtEnd);
   }};
@@ -440,13 +505,25 @@
     if(window.ViewerShortcuts.key(e)!=='1'||window.ViewerShortcuts.typingOutsideEditor(e)||window.ViewerDialogs?.active()||!context)return;
     e.preventDefault();e.stopImmediatePropagation();open(!panel.classList.contains('is-open'));
   },true);
-  document.addEventListener('viewer:md-ready',e=>{context=e.detail;toggle.disabled=false;void load();});
-  document.addEventListener('viewer:md-leave',()=>{requestEpoch++;context=null;selectionContext=null;history={chats:[],recordings:[]};freshRecordingIds.clear();activeId=null;draftNewChat=false;draftPosition=null;pending=null;input.value='';input.disabled=false;byId('text-chat-new').disabled=false;byId('text-chat-history').disabled=false;toggle.disabled=true;open(false);showThreads(false);renderMarkers();if(player){player.audio.pause();player=null;}});
+  function activateContext(book){
+    context=book;toggle.disabled=false;if(tab)tab.disabled=false;
+    panel.setAttribute('aria-label',book.reader?'Chat sobre este texto':'Chat de la materia o carrera');
+    input.placeholder=book.reader?'Preguntá sobre el texto…':'Preguntá sobre tu materia o la carrera…';
+    void load();
+  }
+  document.addEventListener('viewer:md-ready',e=>activateContext(e.detail));
+  window.addEventListener('viewer:context-changed',e=>{
+    const {repoId,path}=e.detail||{};if(!repoId)return;
+    // Markdown readiness owns document chats, including legacy reader routes.
+    if(context?.reader&&context.repoId===repoId&&context.path===path)return;
+    if(context?.path==='__app__'&&context.repoId===repoId){context.section=path||'__home__';return;}
+    activateContext({repoId,path:'__app__',section:path||'__home__',reader:null});
+  });
+  document.addEventListener('viewer:md-leave',()=>{requestEpoch++;context=null;selectionContext=null;history={chats:[],recordings:[]};activeId=null;draftNewChat=false;draftPosition=null;pending=null;input.value='';input.disabled=false;byId('text-chat-send').disabled=false;byId('text-chat-new').disabled=false;byId('text-chat-history').disabled=false;loading=false;toggle.disabled=true;if(tab)tab.disabled=true;open(false);showThreads(false);renderMarkers();if(player){player.audio.pause();player=null;}});
   document.addEventListener('viewer:conversation-saved',e=>{
     if(context?.repoId!==e.detail.repoId||context?.path!==e.detail.path)return;
     const recording=e.detail.recording;
     if(recording?.id&&recording.complete&&recording.bytes){
-      freshRecordingIds.add(recording.id);
       history.recordings=[...history.recordings.filter(item=>item.id!==recording.id),recording];
       renderMarkers();
       return;
@@ -458,5 +535,9 @@
   viewport.addEventListener('transitionend',event=>{if(event.propertyName==='padding-left')positionMarkers();});
   new MutationObserver(positionMarkers).observe(document.body,{attributes:true,attributeFilter:['class']});
   new ResizeObserver(positionMarkers).observe(viewport);
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||!panel.classList.contains('is-open')||window.ViewerDialogs?.active())return;
+    event.preventDefault();event.stopImmediatePropagation();open(false);(tab&&!tab.disabled?tab:toggle).focus();
+  },true);
   panel.inert=true;
 })();

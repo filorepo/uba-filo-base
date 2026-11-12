@@ -35,3 +35,24 @@ class SearchTests(unittest.TestCase):
             self.assertEqual(result["results"][0]["path"], "parmenides.md")
             self.assertEqual(len(result["results"]), serve.MAX_SEARCH_HITS)
             self.assertFalse(any(".meta" in hit["path"] for hit in result["results"]))
+
+    def test_readings_before_audits_with_legible_titles_and_exact_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for folder in ('administracion/auditorias', 'bibliografia', 'resumenes/platon'):
+                (root / folder).mkdir(parents=True)
+            (root / 'administracion/auditorias/000_platon.md').write_text('# Auditoría de Platón')
+            reading = root / 'bibliografia/platon_menon.md'
+            reading.write_text('# Platón: **Menón**\n\nTexto.')
+            (root / 'bibliografia/platon_menon.pdf').write_bytes(b'pdf')
+            (root / 'resumenes/platon/resumen.md').write_text('Sin encabezado')
+            info = {'test': {'id': 'test', 'label': 'Test', 'root': root, 'exists': True}}
+            with patch.object(serve, 'repo_map', return_value=info):
+                rows = serve.search_docs('platon')['results']
+                self.assertEqual(rows[0]['path'], 'bibliografia/platon_menon.md')
+                self.assertEqual(rows[0]['title'], 'Platón: Menón')
+                self.assertEqual(rows[-1]['path'], 'administracion/auditorias/000_platon.md')
+                self.assertTrue(any(r['ext'] == '.pdf' for r in rows))
+                self.assertEqual(next(r['title'] for r in rows if r['name'] == 'resumen.md'), 'Resumen · platon')
+                reading.write_text('# Nuevo título de Platón\n')
+                self.assertEqual(serve.search_docs('platon')['results'][0]['title'], 'Nuevo título de Platón')

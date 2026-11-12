@@ -28,6 +28,8 @@ def revision(root):
 def stored(root):
     p=root/REL;data=json.loads(p.read_text()) if p.exists() else {'version':1,'items':[]}
     if not isinstance(data,dict) or data.get('version')!=1 or not isinstance(data.get('items'),list):raise ValueError('Catálogo inválido; se conservó')
+    order=data.get('order',[])
+    if not isinstance(order,list) or any(not isinstance(i,str) for i in order) or len(order)!=len(set(order)):raise ValueError('Orden de recursos inválido; se conservó el catálogo')
     ids=set()
     for i in data['items']:
         if not isinstance(i,dict) or not isinstance(i.get('id'),str) or i['id'] in ids or not isinstance(i.get('path'),str):raise ValueError('Identidad de recurso inválida')
@@ -72,8 +74,30 @@ def _catalog(root):
         item=dict(row)
         try:resolve(root,item['path']);item['missing']=False
         except ValueError:item['missing']=True
+        try:item['deletion_files']=deletion_files(root,item)
+        except ValueError as exc:item['delete_error']=str(exc)
         result.append(item)
-    return {'version':1,'items':result,'revision':revision(root),'types':TYPES}
+    return {'version':1,'items':result,'order':data.get('order',[]),'revision':revision(root),'types':TYPES}
+
+def reorder(root,body):
+    """Persist presentation order without registering or editing derived resources."""
+    with file_lock(root/REL):
+        current=_catalog(root)
+        if body.get('base_revision')!=current['revision']:
+            raise RuntimeError('El catálogo cambió; actualizalo antes de ordenar')
+        ids=body.get('ids')
+        if not isinstance(ids,list) or any(not isinstance(i,str) for i in ids) or len(set(ids))!=len(ids):
+            raise ValueError('Orden de recursos inválido')
+        if set(ids)!={i['id'] for i in current['items']}:
+            raise RuntimeError('Los recursos cambiaron; actualizá el catálogo antes de ordenar')
+        data=stored(root)
+        if data.get('order',[])==ids:return current
+        if (root/REL).exists():
+            atomic_bytes(root/'.meta/.backups/resources'/(current['revision']+'.json'),(root/REL).read_bytes())
+        data['order']=ids
+        atomic_json(root/REL,data)
+        return _catalog(root)
+
 
 def save(root,body):
     with file_lock(root/REL):
@@ -149,3 +173,41 @@ def asset(root,path,name):
     target=resolve(root,path,{'.html','.htm'});p=resolve(root,name,ASSETS)
     if not p.is_relative_to(target.parent):raise ValueError('Asset fuera del paquete autorizado')
     return p
+
+def deletion_files(root,item):
+    paths=list(dict.fromkeys(p for p in (item['path'],item.get('fallback_path')) if p))
+    files=[]
+    for path in paths:
+        if not path.startswith(('resumenes/','recursos/')) or Path(path).name.lower()=='readme.md':
+            raise ValueError('Sólo se pueden borrar materiales bajo resumenes/ o recursos/; los índices y fuentes se conservan')
+        target=resolve(root,path,exists=False)
+        if (root/path).is_symlink():raise ValueError('No se borran enlaces simbólicos')
+        if target.exists():files.append({'path':path,'sha256':hashlib.sha256(target.read_bytes()).hexdigest()})
+    return files
+
+def remove(root,body):
+    with file_lock(root/REL):
+        current=_catalog(root)
+        if body.get('base_revision')!=current['revision']:raise RuntimeError('El catálogo cambió; actualizalo antes de borrar')
+        item=next((i for i in current['items'] if i['id']==body.get('id')),None)
+        if not item:raise ValueError('Recurso inexistente')
+        files=deletion_files(root,item)
+        if body.get('confirm') is not True or body.get('files')!=files:raise RuntimeError('Los archivos cambiaron; revisá de nuevo antes de borrar')
+        paths={f['path'] for f in files}|{item['path']}
+        for other in current['items']:
+            if other['path'] not in paths and other.get('fallback_path') in paths:raise ValueError('Otro recurso comparte estos archivos; quitá primero esa vinculación')
+        data=stored(root)
+        data['items']=[i for i in data['items'] if i['path'] not in paths]
+        originals={resolve(root,f['path']):resolve(root,f['path']).read_bytes() for f in files}
+        catalog_raw=(root/REL).read_bytes() if (root/REL).exists() else None
+        backup=root/'.meta/.backups/resources-deleted'/str(uuid.uuid4())
+        for target,raw in originals.items():atomic_bytes(backup/target.relative_to(root.resolve()),raw)
+        if catalog_raw:atomic_bytes(backup/'catalog.json',catalog_raw)
+        try:
+            for target in originals:target.unlink()
+            atomic_json(root/REL,data)
+        except OSError:
+            for target,raw in originals.items():atomic_bytes(target,raw)
+            if catalog_raw is not None:atomic_bytes(root/REL,catalog_raw)
+            raise
+        return _catalog(root)
