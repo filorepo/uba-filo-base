@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "base",
+  "name": "Carrera",
+  "institution": "Universidad de Buenos Aires",
+  "sections": [
+    "home",
+    "status",
+    "todo",
+    "readme",
+    "authors",
+    "orbe"
+  ],
+  "data": "subject.json",
+  "readme": "README.md",
+  "content_format": "json-v2"
+}

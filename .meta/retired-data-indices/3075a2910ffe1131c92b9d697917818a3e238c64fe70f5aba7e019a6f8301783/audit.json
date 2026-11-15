@@ -1,0 +1,22 @@
+{
+  "subject": "base",
+  "folder": "uba-filo-base",
+  "indices": [
+    {
+      "path": "README.md",
+      "sha256": "25958e6e4fc6533e44d27ff5aa13da0effa41fe1c0221afc93d568490672dd3a",
+      "bytes": 18489,
+      "equivalence": "exact content"
+    },
+    {
+      "path": "TODO.md",
+      "sha256": "9d4e1b915ec3271623d7139e9d6a3a49d0e31768be9c229e96145c21be087aa0",
+      "bytes": 356,
+      "equivalence": "structured equality"
+    }
+  ],
+  "inventory_rows_removed": 2,
+  "applied": true,
+  "physical_files_deleted": 0,
+  "archive": ".meta/retired-data-indices/3075a2910ffe1131c92b9d697917818a3e238c64fe70f5aba7e019a6f8301783"
+}
