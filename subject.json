@@ -2577,37 +2577,44 @@
           {
             "id": "ipc",
             "title": "Introducción al Pensamiento Científico",
-            "status": "approved"
+            "status": "approved",
+            "final_grade": 8
           },
           {
             "id": "icse",
             "title": "Introducción al Conocimiento de la Sociedad y el Estado",
-            "status": "approved"
+            "status": "approved",
+            "final_grade": 8
           },
           {
             "id": "filosofia",
             "title": "Filosofía",
-            "status": "approved"
+            "status": "approved",
+            "final_grade": 10
           },
           {
             "id": "quimica",
             "title": "Química",
-            "status": "approved"
+            "status": "approved",
+            "final_grade": 7
           },
           {
             "id": "fisica",
             "title": "Física",
-            "status": "approved"
+            "status": "approved",
+            "final_grade": 7
           },
           {
             "id": "algebra-a",
             "title": "Álgebra A",
-            "status": "approved"
+            "status": "approved",
+            "final_grade": 6
           },
           {
             "id": "analisis-a",
             "title": "Análisis Matemático A",
-            "status": "approved"
+            "status": "approved",
+            "final_grade": 7
           }
         ],
         "description": "IPC + ICSE + Filosofía + 3 electivas. Se conservan las 7 aprobaciones informadas; el requisito es de 6 materias. Las equivalencias de Álgebra A y Análisis Matemático A quedan pendientes de validación administrativa."
@@ -2639,7 +2646,7 @@
             "id": "logica",
             "title": "Lógica",
             "repo": "12005",
-            "status": "in_progress"
+            "status": "approved"
           },
           {
             "id": "etica",
@@ -2677,7 +2684,7 @@
             "id": "fundamentos",
             "title": "Fundamentos de Filosofía",
             "repo": "12012",
-            "status": "in_progress"
+            "status": "approved"
           },
           {
             "id": "electiva-2",
