@@ -1,0 +1,50 @@
+name: Actualizar catálogo público en filorepo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: filorepo-public-main
+  cancel-in-progress: false
+jobs:
+  export:
+    if: ${{ github.repository_owner == 'juancancela' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Publicar solo el catálogo filtrado
+        env:
+          SOURCE: ${{ github.repository }}
+          SOURCE_TOKEN: ${{ github.token }}
+          DESTINATION_TOKEN: ${{ secrets.FILOREPO_MIRROR_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$SOURCE" in
+            juancancela/uba-12001-historia-filo-antigua|juancancela/uba-12005-logica|juancancela/uba-12012-fundamentos-filo|juancancela/uba-filo-base) ;;
+            *) exit 1 ;;
+          esac
+          : "${SOURCE_TOKEN:?Falta el token de lectura del workflow}"
+          : "${DESTINATION_TOKEN:?Falta FILOREPO_MIRROR_TOKEN}"
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          cat > "$dir/askpass" <<'SCRIPT'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' x-access-token ;;
+            *Password*) printf '%s\n' "$FILO_AUTH_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          SCRIPT
+          chmod 700 "$dir/askpass"
+          export GIT_ASKPASS="$dir/askpass" GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+          git init -q -b main "$dir/source"
+          FILO_AUTH_TOKEN="$SOURCE_TOKEN" git -C "$dir/source" fetch --depth=1 --no-tags \
+            "https://github.com/$SOURCE.git" refs/heads/main
+          git -C "$dir/source" reset -q --hard FETCH_HEAD
+          FILO_AUTH_TOKEN="$DESTINATION_TOKEN" bash "$dir/source/.github/filorepo/sync-public.sh" \
+            "$dir/source" "${SOURCE#*/}" "https://github.com/filorepo/${SOURCE#*/}.git"
