@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "base",
+  "name": "Carrera Filosofía",
+  "institution": "Universidad de Buenos Aires",
+  "sections": [
+    "home",
+    "readme"
+  ],
+  "data": "subject.json",
+  "readme": "README.md",
+  "content_format": "json-v2"
+}
