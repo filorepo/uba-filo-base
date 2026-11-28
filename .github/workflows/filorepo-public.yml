@@ -1,4 +1,4 @@
-name: Actualizar catálogo público en filorepo
+name: Sincronizar main e historial completo en filorepo
 on:
   push:
     branches: [main]
@@ -9,44 +9,95 @@ concurrency:
   group: filorepo-public-main
   cancel-in-progress: false
 jobs:
-  export:
+  mirror:
     if: ${{ github.repository_owner == 'juancancela' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
     steps:
-      - name: Publicar solo el catálogo filtrado
+      - name: Obtener token de corta duración para este espejo
+        id: mirror-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: '5968497'
+          private-key: ${{ secrets.FILOREPO_APP_PRIVATE_KEY }}
+          owner: filorepo
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-workflows: write
+      - name: Sincronizar main sin sobrescribir commits remotos
         env:
           SOURCE: ${{ github.repository }}
           SOURCE_TOKEN: ${{ github.token }}
-          DESTINATION_TOKEN: ${{ secrets.FILOREPO_MIRROR_TOKEN }}
+          DESTINATION_TOKEN: ${{ steps.mirror-token.outputs.token }}
           GIT_TERMINAL_PROMPT: '0'
+          GIT_LFS_SKIP_SMUDGE: '1'
         shell: bash
         run: |
           set -euo pipefail
           case "$SOURCE" in
-            juancancela/uba-12001-historia-filo-antigua|juancancela/uba-12005-logica|juancancela/uba-12012-fundamentos-filo|juancancela/uba-filo-base) ;;
+            juancancela/uba-12005-logica) checkpoints="" ;;
+            juancancela/uba-12001-historia-filo-antigua)
+              checkpoints="e7e827546b2d44b000ab6db93453710602208cba 4f6a2b7e638cb10b1b558ce6aa4bd792e10f4151 284c8c9ede53cd9bc5158e29c024f2c0fc925300" ;;
+            juancancela/uba-12012-fundamentos-filo)
+              checkpoints="b32ca510bc9e8f85000e2622d82115efd2b9b5e9" ;;
+            juancancela/uba-filo-base)
+              checkpoints="a7384ef52f451ea7cb27facb408501a384cc0337 95fe9a0a53dff03ebf7180e29646ed7abf062616" ;;
             *) exit 1 ;;
           esac
           : "${SOURCE_TOKEN:?Falta el token de lectura del workflow}"
-          : "${DESTINATION_TOKEN:?Falta FILOREPO_MIRROR_TOKEN}"
+          : "${DESTINATION_TOKEN:?La GitHub App no generó un token}"
           dir=$(mktemp -d)
           trap 'rm -rf "$dir"' EXIT
           cat > "$dir/askpass" <<'SCRIPT'
           #!/bin/sh
           case "$1" in
             *Username*) printf '%s\n' x-access-token ;;
-            *Password*) printf '%s\n' "$FILO_AUTH_TOKEN" ;;
+            *Password*github.com/juancancela/*|*Password*github.com/juancancela%2f*) printf '%s\n' "$SOURCE_TOKEN" ;;
+            *Password*github.com/filorepo/*|*Password*github.com/filorepo%2f*) printf '%s\n' "$DESTINATION_TOKEN" ;;
             *) exit 1 ;;
           esac
           SCRIPT
           chmod 700 "$dir/askpass"
-          export GIT_ASKPASS="$dir/askpass" GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
-          git init -q -b main "$dir/source"
-          git -C "$dir/source" remote add origin "https://github.com/$SOURCE.git"
-          git -C "$dir/source" sparse-checkout set --no-cone /subject.json /.github/filorepo/
-          FILO_AUTH_TOKEN="$SOURCE_TOKEN" git -C "$dir/source" fetch --filter=blob:none --depth=1 --no-tags \
-            origin refs/heads/main
-          FILO_AUTH_TOKEN="$SOURCE_TOKEN" git -C "$dir/source" reset -q --hard FETCH_HEAD
-          FILO_AUTH_TOKEN="$DESTINATION_TOKEN" bash "$dir/source/.github/filorepo/sync-public.sh" \
-            "$dir/source" "${SOURCE#*/}" "https://github.com/filorepo/${SOURCE#*/}.git"
+          export GIT_ASKPASS="$dir/askpass"
+          origin="https://github.com/$SOURCE.git"
+          destination="https://github.com/filorepo/${SOURCE#*/}.git"
+          git init -q --bare "$dir/git"
+          cd "$dir/git"
+          git config credential.helper ""
+          git config credential.useHttpPath true
+          git remote add origin "$origin"
+          git remote add mirror "$destination"
+          git config remote.origin.promisor true
+          git config remote.origin.partialclonefilter blob:none
+          git fetch --no-tags --filter=blob:none origin +refs/heads/main:refs/remotes/origin/main
+          ref=refs/heads/main
+          stage=refs/heads/filorepo-initial-import
+          tip=$(git rev-parse refs/remotes/origin/main)
+          remote=$(git ls-remote mirror "$ref" | cut -f1)
+          staged=$(git ls-remote mirror "$stage" | cut -f1)
+          if [[ "$remote" == "$tip" && -z "$staged" ]]; then
+            echo "main ya está sincronizado: $tip"
+            exit 0
+          fi
+          if [[ -n "$remote" ]]; then
+            git merge-base --is-ancestor "$remote" "$tip" ||
+              { echo "main público divergió: primero revisar ambos historiales." >&2; exit 1; }
+          fi
+          if [[ -n "$staged" ]]; then
+            git merge-base --is-ancestor "$staged" "$tip" ||
+              { echo "La rama temporal contiene commits ajenos. No se reemplaza." >&2; exit 1; }
+          fi
+          for commit in $checkpoints; do
+            git merge-base --is-ancestor "$commit" "$tip" ||
+              { echo "El historial de main cambió desde la preparación de la importación." >&2; exit 1; }
+            if [[ -n "$remote" ]] && git merge-base --is-ancestor "$commit" "$remote"; then continue; fi
+            if [[ -n "$staged" ]] && git merge-base --is-ancestor "$commit" "$staged"; then continue; fi
+            git push mirror "$commit:$stage"
+            staged=$commit
+          done
+          git push mirror "$tip:$ref"
+          [[ "$(git ls-remote mirror "$ref" | cut -f1)" == "$tip" ]]
+          if [[ -n "$staged" ]]; then
+            git push --force-with-lease="$stage:$staged" mirror ":$stage"
+          fi
+          echo "main verificado: $tip"
