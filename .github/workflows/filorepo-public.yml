@@ -43,8 +43,10 @@ jobs:
           export GIT_ASKPASS="$dir/askpass" GIT_CONFIG_COUNT=1
           export GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
           git init -q -b main "$dir/source"
-          FILO_AUTH_TOKEN="$SOURCE_TOKEN" git -C "$dir/source" fetch --depth=1 --no-tags \
-            "https://github.com/$SOURCE.git" refs/heads/main
-          git -C "$dir/source" reset -q --hard FETCH_HEAD
+          git -C "$dir/source" remote add origin "https://github.com/$SOURCE.git"
+          git -C "$dir/source" sparse-checkout set --no-cone /subject.json /.github/filorepo/
+          FILO_AUTH_TOKEN="$SOURCE_TOKEN" git -C "$dir/source" fetch --filter=blob:none --depth=1 --no-tags \
+            origin refs/heads/main
+          FILO_AUTH_TOKEN="$SOURCE_TOKEN" git -C "$dir/source" reset -q --hard FETCH_HEAD
           FILO_AUTH_TOKEN="$DESTINATION_TOKEN" bash "$dir/source/.github/filorepo/sync-public.sh" \
             "$dir/source" "${SOURCE#*/}" "https://github.com/filorepo/${SOURCE#*/}.git"
