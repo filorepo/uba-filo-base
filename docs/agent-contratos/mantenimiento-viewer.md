@@ -33,7 +33,7 @@ Este contrato consolida los cambios de organización, comentarios, autores, audi
 
 ## Orbe (Carrera)
 
-Carrera ofrece **ORBE**, ruta `#/base/__orbe__`, como pantalla inicial persistente del futuro grafo de autores, conceptos e ideas. Primera iteración: Crystalized Ball sobre el título Orbe con Tech Text, fondo oscuro dentro del área de contenido y navegación disponible. No inicia consultas de IA ni construye relaciones todavía. Los componentes de React Bits se adaptan a montaje/desmontaje explícitos sin React; OGL y licencias se incluyen localmente. Al navegar se cancelan frames, observadores y listeners y se libera WebGL; una pestaña oculta pausa las animaciones. Movimiento reducido usa presentación estática y falta de WebGL2 conserva una esfera alternativa. Implementación: `static/orbe.js`, `orbe.css`, `orbe_tech_text.js`, `orbe_crystalized_ball.js`; QA: `tests/browser_orbe.js`.
+Fuera del menú de Carrera, la ruta directa `#/base/__orbe__` se conserva como pantalla inicial persistente del futuro grafo de autores, conceptos e ideas. Primera iteración: Crystalized Ball sobre el título Orbe con Tech Text, fondo oscuro dentro del área de contenido y navegación disponible. No inicia consultas de IA ni construye relaciones todavía. Los componentes de React Bits se adaptan a montaje/desmontaje explícitos sin React; OGL y licencias se incluyen localmente. Al navegar se cancelan frames, observadores y listeners y se libera WebGL; una pestaña oculta pausa las animaciones. Movimiento reducido usa presentación estática y falta de WebGL2 conserva una esfera alternativa. Implementación: `static/orbe.js`, `orbe.css`, `orbe_tech_text.js`, `orbe_crystalized_ball.js`; QA: `tests/browser_orbe.js`.
 
 ## Extras / Libros
 

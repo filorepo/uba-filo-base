@@ -38,8 +38,6 @@
     { icon: "badge-check", label: "MATERIAL EXÁMENES", path: "__examenes__", repos: "materia" },
     { icon: "book-stack", label: "BIBLIOGRAFIA", path: "__biblioteca__", repos: "materia" },
     { icon: "folder", label: "ADMINISTRACION", path: "administracion", repos: "materia" },
-    { icon: "graduation-cap", label: "AUTORES", path: "__autores__", repos:"base" },
-    { icon: "network", label: "ORBE", path: "__orbe__", repos: "base" },
   ];
   const SHORTCUT_ORDER_KEY = "uba-viewer-sidebar-order:v1";
 

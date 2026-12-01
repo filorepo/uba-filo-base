@@ -19,8 +19,7 @@ async page => {
     await page.locator('.orbe-ball.effect-ready canvas').waitFor();
     await page.locator('.orbe-wordmark.effect-ready').waitFor();
     check(await page.getByRole('heading', { name: 'Orbe', exact: true }).count() === 1, 'Accessible Orbe heading');
-    check(await page.locator('#shortcuts button.active').textContent().then(t => t.includes('ORBE')), 'Orbe shortcut active');
-    check(await page.locator('.iconoir-network').evaluate(e => getComputedStyle(e).maskImage !== 'none'), 'Shortcut has a local icon');
+    check(await page.locator('#shortcuts [data-path="__orbe__"], #shortcuts [data-path="__autores__"]').count() === 0, 'Neither Orbe nor Autores appears in the career menu');
     check(await page.evaluate(() => {
       const ball = document.querySelector('.orbe-ball').getBoundingClientRect();
       const text = document.querySelector('.orbe-wordmark').getBoundingClientRect();
@@ -35,7 +34,7 @@ async page => {
     await page.locator('.orbe-ball.effect-ready canvas').waitFor();
     await page.goForward();
     await page.locator('.home').waitFor();
-    await page.getByRole('button', { name: 'ORBE', exact: true }).click();
+    await page.evaluate(() => { location.hash = '#/base/__orbe__'; });
     await page.locator('.orbe-ball.effect-ready canvas').waitFor();
     check(await page.locator('.orbe-ball canvas').count() === 1, 'Back, forward and reopening mount one sphere');
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -60,7 +59,7 @@ async page => {
     check(await page.locator('.orbe-ball canvas').count() === 0 && await page.locator('.orbe-word').isVisible(), 'Direct loading respects reduced motion');
     await page.goto('http://127.0.0.1:8765/#/12001');
     await page.locator('.home').waitFor();
-    check(await page.getByRole('button', { name: 'ORBE', exact: true }).count() === 0, 'Orbe appears only in Carrera');
+    check(await page.getByRole('button', { name: 'ORBE', exact: true }).count() === 0, 'Orbe stays out of subject menus');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.evaluate(() => {
       const original = HTMLCanvasElement.prototype.getContext;
